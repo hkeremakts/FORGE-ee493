@@ -15,7 +15,9 @@ in the camera image, and tracks the target across frames so the robot can follow
 
 ## Current status
 - First test trainings on a first dataset done; YOLO fine-tuning researched.
-- Training pipeline for the first 3-class model (person, rc_car, rover) prepared. Not run yet.
+- First 3-class model (person, rc_car, rover): PLAN.md steps 1–6 done on my Windows PC. Merged dataset built
+  (11,784 train / 2,208 val images, see `raptor-detection/results/merge_report.md`), smoke test passed.
+  Next: YOLO11s and YOLO26s baseline trainings (steps 7–8), then evaluation.
 
 ## Open problems
 - Which target will actually be used (human, rover or RC car)? Ask the instructor.

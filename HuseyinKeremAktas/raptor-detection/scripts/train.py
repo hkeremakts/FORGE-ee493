@@ -7,6 +7,7 @@ Quick smoke test (a few minutes, checks that everything works):
     python scripts/train.py --model yolo11s.pt --name smoke --epochs 1 --fraction 0.05
 """
 import argparse
+from pathlib import Path
 
 from common import MERGED_DIR, ROOT
 
@@ -44,7 +45,12 @@ def main():
         exist_ok=False,
         plots=True,
     )
-    print(f"\nBest weights: {ROOT / 'runs' / args.name / 'weights' / 'best.pt'}")
+    # If runs/<name> already exists, Ultralytics writes to runs/<name>2, <name>3, ...
+    # so take the real output folder from the trainer instead of building the path.
+    save_dir = Path(model.trainer.save_dir)
+    if save_dir.name != args.name:
+        print(f"\nNOTE: runs/{args.name} already existed, so this run was saved as runs/{save_dir.name}")
+    print(f"\nBest weights: {save_dir / 'weights' / 'best.pt'}")
 
 
 if __name__ == "__main__":  # required on Windows (dataloader workers use multiprocessing)

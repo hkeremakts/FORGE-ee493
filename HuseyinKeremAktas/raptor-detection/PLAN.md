@@ -132,6 +132,9 @@ python scripts/train.py --model yolo11s.pt --name smoke --epochs 1 --fraction 0.
 ```
 Must finish without errors. Open `runs/smoke/train_batch0.jpg` and `runs/smoke/labels.jpg`. The boxes must sit
 on the right objects with the right class names. If the batch size is too large for the GPU memory (CUDA out of memory), use `--batch 8`.
+**Note:** `--fraction` takes the *first* 5 % of the alphabetically sorted files, so the smoke run only contains
+`coco_person` images. Check rc_car and rover labels separately (e.g. plot a batch of those images from the
+Ultralytics training loader).
 Delete `runs/smoke` afterwards.
 
 ### Step 7 – Baseline training (long: run overnight)

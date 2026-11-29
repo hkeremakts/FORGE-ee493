@@ -19,55 +19,68 @@ coco_person:
 # map:     source class name -> target class name (or null to drop that class).
 #          Leave empty ({}) to use the keyword guess in merge_datasets.py,
 #          then CHECK the printed mapping and fill it in explicitly.
+#          Quote class names that YAML would read as booleans: 'yes', 'no', 'on', 'off',
+#          'true', 'false' (otherwise the merge stops with an error). Numbers like 0 are fine.
 # max_train: cap on training images taken from this dataset (null = no cap),
 #            so one large dataset does not dominate the others.
 # has_person_labels: true if people in these images are already labelled.
 #            If false, add_person_labels.py adds person boxes automatically.
 roboflow:
+  # Mappings checked by hand on 2026-11-29 (contact sheets of the val split).
+  # Versions are pinned to what was downloaded that day.
+
+  # Outdoor RC buggies (tracks, forest). Train = 3x augmented copies (brightness/exposure).
   - name: rc_car_hugo
     workspace: hugo-miquel
     project: rc-car-detection-rpaw4
-    version: 7                 # 7,194 images
+    version: 7                 # 7,194 images (6,291 train incl. 3x augmentation)
     max_train: 3000
-    has_person_labels: false
-    map: {}
+    has_person_labels: false   # people holding cars are unlabelled -> pseudo-labels
+    map: {rc-car: rc_car}
 
+  # 1:10 RC trucks in an indoor hall. "vehicle" = RC car. Drones in some images are unlabelled (fine).
   - name: rc_car_cranfield
     workspace: yo-lo
     project: rc-car-dataset-gdp-avdc-2023-cranfield
-    version: latest
+    version: 10                # was "latest"; 1,621 images
     max_train: 1500
     has_person_labels: false
-    map: {}
+    map: {vehicle: rc_car}
 
+  # TurtleBot 2, low camera on the floor in an office. Close to our robot's viewpoint.
   - name: rover_turtlebot2
     workspace: charm-lqi9x
     project: turtlebot2
-    version: latest
+    version: 3                 # was "latest"; 903 images, no augmentation
     max_train: null
     has_person_labels: false
-    map: {}
+    map: {turtlebot: rover}
 
+  # TurtleBot in a lab, elevated camera. People ARE labelled here; chair is dropped for now
+  # (possible obstacle class later).
   - name: rover_turtlebot_liam
     workspace: liam-q39pj
     project: turtlebot-y5xg8
-    version: latest
+    version: 5                 # was "latest"; 555 images, no augmentation
     max_train: null
-    has_person_labels: false
-    map: {}
+    has_person_labels: true
+    map: {a-person-: person, b-chair-: null, c-turtlebot-: rover}
 
+  # DJI RoboMaster, low camera in offices/outdoors. Class "0" = the robot.
+  # 16,368 train images = 3x augmented (blur) video frames -> capped so rover does not dominate.
   - name: rover_robomaster
     workspace: godwyll-aikins
     project: robomaster-i5ydd
     version: 1
-    max_train: null
+    max_train: 3000
     has_person_labels: false
-    map: {}
+    map: {0: rover}
 
+  # Overhead fisheye CCTV in offices, densely labelled people.
   - name: person_cctv_indoor
     workspace: cctvindoorperson
     project: cctv-indoor-person-detection
     version: 4                 # 1,350 indoor images
     max_train: null
     has_person_labels: true
-    map: {}
+    map: {person: person}

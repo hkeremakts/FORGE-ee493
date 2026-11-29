@@ -40,8 +40,25 @@ def guess(src_name: str, dataset_name: str, n_classes: int):
     return None
 
 
+def normalize_map(ds_name: str, raw: dict) -> dict:
+    """Turn the YAML `map:` keys into strings so they can match the class names.
+
+    YAML reads unquoted keys like 0 or 1 as integers, and yes/no/on/off/true/false
+    as booleans. Integers are converted back safely; booleans and null cannot be
+    (both "no" and "false" become False), so those must be quoted in the config.
+    """
+    explicit = {}
+    for k, v in (raw or {}).items():
+        if isinstance(k, bool) or k is None:
+            raise ValueError(f"{ds_name}: map key {k!r} was read by YAML as a boolean/null. "
+                             f"Put the class name in quotes in config/datasets.yaml, e.g. 'no': rover")
+        explicit[str(k)] = v
+    return explicit
+
+
 def build_mapping(ds_cfg: dict, names: list, classes: list):
-    explicit = ds_cfg.get("map") or {}
+    explicit = normalize_map(ds_cfg["name"], ds_cfg.get("map"))
+    unused = sorted(set(explicit) - set(names))  # map keys that match no source class (typo?)
     mapping, source = {}, {}
     for i, n in enumerate(names):
         if n in explicit:
@@ -52,7 +69,11 @@ def build_mapping(ds_cfg: dict, names: list, classes: list):
             raise ValueError(f"{ds_cfg['name']}: target '{t}' is not in classes {classes}")
         mapping[i] = None if t is None else classes.index(t)
         source[n] = (t, how)
-    return mapping, source
+    return mapping, source, unused
+
+
+def clip01(v: float) -> float:
+    return min(1.0, max(0.0, v))
 
 
 def convert_line(line: str, mapping: dict):
@@ -65,10 +86,13 @@ def convert_line(line: str, mapping: dict):
     vals = [float(v) for v in parts[1:]]
     if len(vals) == 4:
         x, y, w, h = vals
+        x0, x1, y0, y1 = x - w / 2, x + w / 2, y - h / 2, y + h / 2
     else:  # polygon: x1 y1 x2 y2 ... -> bounding box
         xs, ys = vals[0::2], vals[1::2]
         x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
-        x, y, w, h = (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0
+    # Clip to the image: Ultralytics rejects the whole image if any coordinate is outside 0..1.
+    x0, x1, y0, y1 = clip01(x0), clip01(x1), clip01(y0), clip01(y1)
+    x, y, w, h = (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0
     if w <= 0 or h <= 0:
         return None
     return f"{cls} {x:.6f} {y:.6f} {w:.6f} {h:.6f}"
@@ -112,7 +136,10 @@ def main():
             warnings.append(f"{name}: not downloaded (no data.yaml), skipped")
             continue
         names = read_names(yaml_path)
-        mapping, source = build_mapping(ds, names, classes)
+        mapping, source, unused = build_mapping(ds, names, classes)
+        for k in unused:
+            warnings.append(f"{name}: map key '{k}' matches no source class {names} – typo?")
+            print(f"  WARNING: map key {k!r} matches no source class – typo?")
 
         print(f"\n=== {name} ===")
         report += [f"## {name}", "", "| Source class | Target | How |", "|---|---|---|"]
