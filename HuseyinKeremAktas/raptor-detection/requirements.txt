@@ -1,0 +1,6 @@
+# Install PyTorch with CUDA FIRST (see PLAN.md step 1), then: pip install -r requirements.txt
+ultralytics>=8.4
+roboflow>=1.1
+requests
+pyyaml
+tqdm
