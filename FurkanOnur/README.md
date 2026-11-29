@@ -13,11 +13,18 @@
 ## What this part does
 The ground station GUI shows the robot position, target track, sensor health, mission status and faults in real time. It logs data and lets the operator set up the mission, send commands and trigger an emergency stop.
 
+## Folder contents
+| Path | What |
+|---|---|
+| `LOG.md` | Dated work log |
+| `dataset_candidates.md` | Proposed public datasets for Kerem's detection model (obstacles, low camera angle) |
+
 ## How to run it
 Not runnable yet.
 
 ## Current status
 Early concept stage. Researched UWB communication methods (pros/cons list ready for discussion) and camera options (preliminary recommendation ready, not yet discussed with the team). Ground station platform (web vs. desktop) not decided yet. No code yet.
+Support work for detection: dataset candidates for obstacles and low-angle views listed in `dataset_candidates.md`, to be reviewed by Kerem.
 
 ## Open problems
 - Platform choice for the ground station GUI (web-based vs. desktop app).

@@ -2,6 +2,38 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-11-29 – Dataset search for Kerem's detection model (obstacles and low camera angle)
+- **What I did:** Searched public datasets to fill two gaps in Kerem's merged detection set (see `HuseyinKeremAktas/README.md`):
+  (A) no obstacle data (FR3.2), (B) no data from a low, robot-height camera (FR4.2, FR4.3). Checked class lists, size,
+  license and viewpoint for each candidate. Results and links are in [dataset_candidates.md](dataset_candidates.md).
+- **Decisions:**
+  - **Decision:** Propose CURC F1Tenth Car Detection (3,034 images, CC BY 4.0) as the first addition for `rc_car`.
+    **Alternatives considered:** keep only the current RC car sets (Hugo, Cranfield); other small F1/F1TENTH sets on Roboflow.
+    **Reason:** 1:10 RC cars, the same scale as an RC target; largest set found with an open license. Viewpoint must still be checked on a contact sheet.
+  - **Decision:** Propose a generic `obstacle` class built from inovive obstacles-detection + extra COCO classes (+ Duckietown cones), only if Kerem adds an obstacle class.
+    **Alternatives considered:** project-wcqez indoor-obstacles (size unknown); many small cone/box sets (20–300 images, outdoor or top-down).
+    **Reason:** Real arena obstacles are not defined yet; a generic class from the largest indoor CC BY 4.0 sources costs least until the instructor answers.
+  - **Decision:** Propose JRDB as the robot-egocentric `person` source; TPT-Bench as lower priority.
+    **Alternatives considered:** TPT-Bench first.
+    **Reason:** JRDB labels all people; TPT-Bench labels only the target person, so other people would need pseudo-labels.
+  - **Decision:** Rank datasets by match to our camera (Raspberry Pi Camera Module v2, rectilinear lens, 62.2° H / 48.8° V FOV); Duckietown moved to lower priority.
+    **Alternatives considered:** rank only by size and class match.
+    **Reason:** YOLO resizes to 640 px, so resolution hardly matters, but lens distortion and viewpoint do. Duckiebots likely use a wide/fisheye lens (to verify).
+  - **Decision:** Final proposal to Kerem: add F1Tenth (rc_car) and truncated-person crops generated from the existing COCO/CCTV person images now; JRDB only if its license allows; obstacle sets wait for the obstacle-class decision; Duckietown, TPT-Bench and small sets not used now.
+    **Alternatives considered:** adding every candidate at once.
+    **Reason:** These cover the two largest gaps (low-angle RC cars, close truncated people) with the least risk. The others have open license, lens or labelling problems.
+  - All of the above are proposals. The final choice is Kerem's (his folder and config).
+- **Results / measurements:** No public dataset found with people seen from ~20–40 cm camera height. Duckietown is the only
+  floor-level obstacle/rover source (~1,956 images, small robots). Own arena recordings remain necessary for `person`.
+  - Geometry check (calculation, not measured): with a level Pi Cam v2 at 0.2–0.4 m height, the top of the visible area at 1.0 m is
+    0.65–0.85 m and at 2.0 m is 1.11–1.31 m; a whole 1.75 m person fits only beyond ~3.0–3.4 m. At the FR3.3 following
+    distance (1.0–2.0 m) only legs/hips are visible, so truncated-person examples are needed and the camera tilt is critical.
+- **Problems / open questions:** Duckietown original license page and the F1Tenth capture setup could not be read (rate limit / empty description).
+  JRDB license and download terms not checked yet. Obstacle type in the arena still unknown. Camera height and tilt still open (Ömer).
+- **Next steps:** Discuss camera tilt with Ömer, Kerem and Şevval (truncated-person problem). Send dataset_candidates.md to Kerem.
+  Record test frames with the Pi Cam v2 at 2–3 candidate heights/tilts. Kerem checks contact sheets (viewpoint, class names) before adding to `datasets.yaml`.
+  Record own arena images once the camera height is fixed. Datasets go to the team Google Drive, not Git.
+
 ### 2026-11-24 – Repository setup, UWB research and ground station planning
 - **What I did:** Set up repository access and my AI workspace. Filled in README with subsystem, related FR codes (FR5.1, FR5.2, FR2.5, FR2.3) and work package T11. Researched how the UWB anchors and tag communicate and work, as support for Mehmet Ali (Localization). Started thinking about the ground station platform.
   - Researched how UWB works, how the anchors communicate with the tag, and the possible communication methods. Prepared a pros/cons comparison of these methods, to be discussed with Mehmet Ali (Localization) and Şevval.
