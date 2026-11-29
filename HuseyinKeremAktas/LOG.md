@@ -2,6 +2,43 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-11-30 – First detection model trained and evaluated (PLAN.md steps 7–9)
+- **What I did:** Trained YOLO11s and YOLO26s overnight on the merged 3-class dataset (person, rc_car, rover) with
+  identical settings (100 epochs, patience 20, batch 16, imgsz 640, seed 0, default augmentation) on my RTX 3060 Laptop.
+  Neither run stopped early (YOLO11s 4.6 h, YOLO26s 5.4 h). Evaluated both with `scripts/evaluate.py` on the val split
+  (PLAN default) and on the test split. Wrote the full report `raptor-detection/results/first_model_report.md` with
+  figures in `raptor-detection/results/figures/`. FR4.2, FR4.3, FR4.4.
+- **Decisions:**
+  - **Decision (provisional, to be confirmed in the step 10 live demo):** use YOLO26s. **Alternatives considered:**
+    YOLO11s. **Reason:** higher val mAP50-95 for every class (person 0.655 vs 0.638, rc_car 0.712 vs 0.688, rover
+    0.825 vs 0.823) and ahead in all 100 epochs; on the test split equal or better (0.751 vs 0.747); same speed, both
+    far above 30 FPS. The margin is small, so the real camera test decides.
+  - **Decision:** Also evaluate on the test split. **Alternatives considered:** val only (PLAN default).
+    **Reason:** val was used to choose `best.pt`; the test split was never seen during training and contains no COCO
+    crowds, so it is a second check.
+  - **Decision:** Commit small result figures and per-epoch CSVs (about 1.2 MB) under `results/figures/`.
+    **Alternatives considered:** only the comparison tables. **Reason:** the team can read the curves without `runs/`.
+    Weights and `runs/` stay out of Git.
+- **Results / measurements:**
+  - Val (2,208 images), mAP50-95 / mAP50: YOLO11s 0.717 / 0.931, YOLO26s 0.731 / 0.939.
+    Per class (mAP50-95), YOLO26s: person 0.655, rc_car 0.712, rover 0.825.
+  - Test (899 images), mAP50-95: YOLO11s 0.747, YOLO26s 0.751 (person 0.740, rc_car 0.699, rover 0.816).
+  - Speed: 57–78 FPS single-image incl. image loading (about 3.3 ms pure inference) for both models.
+  - Curves: both models were within 0.01 of their best by epoch 48–49. Val loss flat from about epoch 60, no rise, so
+    no harmful overfitting. Train loss kept falling (growing gap). Mosaic-off (epochs 91–100) dropped the train loss
+    but gave no val gain.
+  - Confusion matrix (YOLO26s, val): classes almost never mixed up. Missed: person 6 %, rc_car 2 %. Most false alarms
+    are `person`, partly real but unlabelled people.
+- **Problems / open questions:**
+  - Scores are optimistic: val/test come from the same datasets, partly neighbouring video frames (rover is 75 %
+    RoboMaster frames, precision ≈ 1.0). No dataset matches our arena or camera height.
+  - Person is the weakest class on val because of COCO crowds and small people. It is 0.74 on test (no COCO).
+  - My earlier per-class check on the CPU during training was stopped (the PC ran out of RAM: 15.7 GB, training used
+    about 12 GB). Training was not affected.
+- **Next steps:** Step 10 live demo with YOLO26s (longer BoT-SORT `track_buffer`, about 90 frames, for FR4.4); upload
+  both `best.pt` to the team Google Drive and link them in README; own arena images as an independent test set;
+  about 60 epochs for future runs.
+
 ### 2026-11-29 – Detection dataset built, smoke test passed (PLAN.md steps 1–6)
 - **What I did:** Ran `raptor-detection/PLAN.md` steps 1–6 on my Windows PC (RTX 3060 Laptop, 6 GB) with Claude Code.
   Fixed three script bugs first: `merge_datasets.py` ignored `map:` keys that YAML reads as numbers (e.g. `0`) and gave no
