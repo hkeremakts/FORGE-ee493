@@ -1,0 +1,73 @@
+# RAPTOR detection – dataset configuration
+# Used by download_datasets.py, merge_datasets.py and add_person_labels.py.
+
+# Final class list. The order defines the class IDs (0 = person, 1 = rc_car, 2 = rover).
+classes: [person, rc_car, rover]
+
+# Seed for every random choice (splits, sampling), so runs are reproducible.
+seed: 0
+
+# --- COCO person subset (downloaded directly from cocodataset.org, no API key) ---
+coco_person:
+  enabled: true
+  name: coco_person
+  max_images: 2500        # person images taken from COCO val2017 (about 2,700 available)
+  val_fraction: 0.15
+
+# --- Roboflow Universe datasets (need ROBOFLOW_API_KEY) ---
+# version: an integer, or "latest" to take the newest published version.
+# map:     source class name -> target class name (or null to drop that class).
+#          Leave empty ({}) to use the keyword guess in merge_datasets.py,
+#          then CHECK the printed mapping and fill it in explicitly.
+# max_train: cap on training images taken from this dataset (null = no cap),
+#            so one large dataset does not dominate the others.
+# has_person_labels: true if people in these images are already labelled.
+#            If false, add_person_labels.py adds person boxes automatically.
+roboflow:
+  - name: rc_car_hugo
+    workspace: hugo-miquel
+    project: rc-car-detection-rpaw4
+    version: 7                 # 7,194 images
+    max_train: 3000
+    has_person_labels: false
+    map: {}
+
+  - name: rc_car_cranfield
+    workspace: yo-lo
+    project: rc-car-dataset-gdp-avdc-2023-cranfield
+    version: latest
+    max_train: 1500
+    has_person_labels: false
+    map: {}
+
+  - name: rover_turtlebot2
+    workspace: charm-lqi9x
+    project: turtlebot2
+    version: latest
+    max_train: null
+    has_person_labels: false
+    map: {}
+
+  - name: rover_turtlebot_liam
+    workspace: liam-q39pj
+    project: turtlebot-y5xg8
+    version: latest
+    max_train: null
+    has_person_labels: false
+    map: {}
+
+  - name: rover_robomaster
+    workspace: godwyll-aikins
+    project: robomaster-i5ydd
+    version: 1
+    max_train: null
+    has_person_labels: false
+    map: {}
+
+  - name: person_cctv_indoor
+    workspace: cctvindoorperson
+    project: cctv-indoor-person-detection
+    version: 4                 # 1,350 indoor images
+    max_train: null
+    has_person_labels: true
+    map: {}
