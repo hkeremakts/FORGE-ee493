@@ -1,5 +1,8 @@
 # RAPTOR – First Detection Model: Results Report
 
+> **Update 2026-12-01:** round 2 (+ F1TENTH RC cars) is better for rc_car (val mAP50-95 0.630 → 0.733 on the same images)
+> and equal for person and rover. It is now the current model. See [`round2_report.md`](round2_report.md).
+
 **Owner:** Hüseyin Kerem Aktaş (Target and Obstacle Detection)
 **Date:** 2026-11-30
 **Related requirements:** FR4.2 (detect the target ≤ 2 s), FR4.3 (keep target in FOV ≥ 90 %), FR4.4 (reacquire ≤ 3 s)

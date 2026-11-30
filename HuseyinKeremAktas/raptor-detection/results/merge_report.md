@@ -20,6 +20,12 @@ Classes: ['person', 'rc_car', 'rover']
 |---|---|---|
 | vehicle | rc_car | config |
 
+## rc_car_f1tenth
+
+| Source class | Target | How |
+|---|---|---|
+| car | rc_car | config |
+
 ## rover_turtlebot2
 
 | Source class | Target | How |
@@ -53,6 +59,7 @@ Classes: ['person', 'rc_car', 'rover']
 | coco_person | 2097 | 368 | 0 |
 | rc_car_hugo | 3000 | 591 | 312 |
 | rc_car_cranfield | 1416 | 133 | 72 |
+| rc_car_f1tenth | 720 | 264 | 108 |
 | rover_turtlebot2 | 636 | 207 | 60 |
 | rover_turtlebot_liam | 486 | 46 | 23 |
 | rover_robomaster | 3000 | 751 | 376 |
@@ -62,9 +69,9 @@ Classes: ['person', 'rc_car', 'rover']
 
 | Split | person | rc_car | rover |
 |---|---|---|---|
-| train | 15461 | 5410 | 4116 |
-| val | 2062 | 893 | 1004 |
-| test | 560 | 448 | 465 |
+| train | 15461 | 6116 | 4116 |
+| val | 2062 | 1155 | 1004 |
+| test | 560 | 556 | 465 |
 
 ## Warnings
 
@@ -72,4 +79,4 @@ Classes: ['person', 'rc_car', 'rover']
 
 ## Person pseudo-labels
 
-Pseudo-labelled persons with yolo11x.pt (conf 0.5) on ['rc_car_hugo', 'rc_car_cranfield', 'rover_turtlebot2', 'rover_robomaster']: scanned 10554 images, added 3530 person boxes to 2275 images.
+Pseudo-labelled persons with yolo11x.pt (conf 0.5) on ['rc_car_hugo', 'rc_car_cranfield', 'rc_car_f1tenth', 'rover_turtlebot2', 'rover_robomaster']: scanned 11646 images, added 4134 person boxes to 2657 images.

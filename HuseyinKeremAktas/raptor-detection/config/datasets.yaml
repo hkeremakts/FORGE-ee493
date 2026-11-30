@@ -14,6 +14,22 @@ coco_person:
   max_images: 2500        # person images taken from COCO val2017 (about 2,700 available)
   val_fraction: 0.15
 
+# --- Synthetic lower-body persons (scripts/make_lowerbody_crops.py, run after the merge) ---
+# Crops of hand-labelled person images with the head/torso cut off, as a low robot camera sees a person
+# at 1–2 m. Sources must have ALL people labelled (no pseudo-labels; not the overhead CCTV set).
+lowerbody_synth:
+  enabled: true
+  name: lowerbody_synth
+  sources: [coco_person, rover_turtlebot_liam]
+  max_train: 1500
+  max_val: 250
+  min_person_height: 0.3      # only large, fully visible people (fraction of the image height)
+  min_aspect: 1.8             # standing/walking people only: box height >= 1.8 x width (in pixels)
+  cut_range: [0.3, 0.8]       # cut this fraction of the person's height away from the top
+  min_visible: 0.15           # drop OTHER boxes that keep less than 15 % of their height/width in the crop
+                              # (keep below 1 - cut_range max, or people beside the chosen one lose their box
+                              # while their legs stay visible; the chosen person is always kept)
+
 # --- Roboflow Universe datasets (need ROBOFLOW_API_KEY) ---
 # version: an integer, or "latest" to take the newest published version.
 # map:     source class name -> target class name (or null to drop that class).
@@ -47,6 +63,18 @@ roboflow:
     has_person_labels: false
     map: {vehicle: rc_car}
 
+  # 1:10 F1TENTH race cars, mostly indoor halls/corridors, many shots from floor level
+  # (proposed by Furkan Onur, FurkanOnur/dataset_candidates.md, B1). Added 2026-11-30.
+  # v3 = original images without Roboflow augmentation (later versions are 3-5x augmented
+  # copies of ~870 source images, resized to 416 px). License CC BY 4.0.
+  - name: rc_car_f1tenth
+    workspace: curc-autonomous-vehicle-project
+    project: f1tenth-car-detection
+    version: 3                 # 720 train / 264 val / 108 test, single class "car"
+    max_train: null
+    has_person_labels: false   # legs/people in some images are unlabelled -> pseudo-labels
+    map: {car: rc_car}
+
   # TurtleBot 2, low camera on the floor in an office. Close to our robot's viewpoint.
   - name: rover_turtlebot2
     workspace: charm-lqi9x
@@ -75,6 +103,42 @@ roboflow:
     max_train: 3000
     has_person_labels: false
     map: {0: rover}
+
+  # --- Round 3 additions (2026-11-30, see results/dataset_search_2026-11-30.md) ---
+
+  # Clearpath Jackal seen from a floor-level camera in a large lab. A second rover type.
+  # People in the background are unlabelled -> pseudo-labels.
+  - name: rover_jackal_asl
+    workspace: autonomous-systems-lab-jackal-dataset
+    project: jackal-dataset
+    version: 2                 # 687 images, no augmentation
+    max_train: null
+    has_person_labels: false
+    map: {Jackal: rover}
+
+  # Phone at knee/hip height, people standing/walking indoors, upper body cut off by the top edge.
+  # Only the legs are boxed, so every box is extended up to the top edge (= the visible person).
+  - name: person_legs_finder
+    workspace: project-whwa9
+    project: legs-finder
+    version: 1                 # 2,226 images, no augmentation; few rooms and people -> capped
+    max_train: 1000
+    has_person_labels: true
+    box_top_to_edge: true
+    map: {legs: person}
+
+  # Floor-level camera in a corridor/mall, walking legs, often dim light. Frames are screenshots of a
+  # video player: 40 px toolbar at the top and 22 px bar at the bottom (of 416 px) are cropped away, and the
+  # portrait video has black bars of 19 % on each side (measured on all 2,253 images) that are cropped too.
+  - name: person_lower_limb
+    workspace: dsa3101project
+    project: human-lower-limb
+    version: 1                 # 957 source images, train 3x augmented (box-level rotation)
+    max_train: 800
+    has_person_labels: true
+    box_top_to_edge: true
+    crop: {top: 0.1, bottom: 0.055, left: 0.19, right: 0.19}
+    map: {human-lower-limb: person}
 
   # Overhead fisheye CCTV in offices, densely labelled people.
   - name: person_cctv_indoor
