@@ -2,6 +2,68 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-11-30 – Test design: Wi-Fi drive, camera stream to YOLO, wired backup
+- **What I did:**
+  - Planned this week's tests: live object detection (Pi Camera V2 → Pi 4 → laptop running Kerem's YOLO) and driving the motors over Wi-Fi.
+  - Wrote [`TEST_PROCEDURE.md`](TEST_PROCEDURE.md): Pi setup on Ubuntu 26.04 Server, laptop setup, Tests A–D with record tables.
+  - Wrote the code: [`wifi_drive/pi_bridge.py`](wifi_drive/pi_bridge.py), [`wifi_drive/laptop_drive.py`](wifi_drive/laptop_drive.py), [`camera_stream/start_stream.sh`](camera_stream/start_stream.sh), [`camera_stream/ms_clock.py`](camera_stream/ms_clock.py).
+  - Tested the bridge and the keyboard window in simulation (fake ESP32 on a virtual serial port, UDP on localhost).
+  - Read a Raspberry Pi forum thread on rolling vs global shutter (2020–21, answers by Raspberry Pi engineers).
+- **Decisions:**
+  - **Decision:** Pi ↔ ESP32 over USB, using the fixed name under `/dev/serial/by-id/` and waiting 2.5 s after opening the port. Switch to UART only if USB fails.
+    **Alternatives considered:** UART on the Pi's GPIO14/15 or an extra UART (uart2–5).
+    **Reason:** One cable that also powers the ESP32; Şevval's sketch works unchanged (it uses `Serial` = USB); same setup as the laptop bench test. UART would need the Linux serial console turned off, the Pi 4's mini UART replaced (its baud rate follows the core clock), a separate ESP32 supply and a firmware change. Speed is not a factor: a command takes under 1 ms at 115200 baud.
+  - **Decision:** Keep Şevval's text commands (`L`, `R`, `B`, `S`) for this week. The real protocol (speeds in SI units, sequence number, checksum) comes later in `pi_esp32_link/`.
+    **Alternatives considered:** Define the final protocol now.
+    **Reason:** No firmware change before the first test; her PID is not ready yet.
+  - **Decision:** Laptop → Pi drive commands over UDP (port 5005), sent 20×/s as a heartbeat. The Pi stops the motors after 0.5 s without a command.
+    **Alternatives considered:** TCP; ROS 2 topics over Wi-Fi now.
+    **Reason:** With TCP, commands sent during a Wi-Fi stall are delivered late in a burst, so the robot would carry out stale commands. With UDP the newest command wins. ROS 2 networking over Wi-Fi is not worth setting up this week; the bridge can become a ROS 2 node later. Ubuntu 26.04 is Tier 1 for ROS 2 Lyrical on arm64.
+  - **Decision:** Keyboard control in a pygame window on Windows (my laptop now, Kerem's later).
+    **Alternatives considered:** Terminal input; web page served by the Pi.
+    **Reason:** A terminal cannot easily detect key release. A window can show the link state, round-trip time and ESP32 data.
+  - **Decision:** Video: `rpicam-vid` hardware H.264 over TCP (port 8888), full-view sensor mode `--mode 1640:1232:10:P` scaled to 640×480, 30 fps, keyframe every 15 frames, 3 Mbit/s.
+    **Alternatives considered:** UDP or RTSP for video; the sensor's own 640×480 mode; MJPEG.
+    **Reason:**
+    - The sensor's 640×480 mode is a centre crop (1280×960 region), which would shrink the view from 62.2° to about 26.5° (bad for FR4.3).
+    - TCP is what ffplay and Ultralytics open most easily, and Ultralytics drops old frames on its side. A late frame is useless for a robot, so if the delay builds up over Wi-Fi we change the transport later.
+    - A keyframe every 0.5 s instead of 2 s means the picture heals faster after a glitch.
+  - **Decision:** First tests on a phone hotspot. Backup: a direct Ethernet cable, with the laptop at 192.168.77.1 and the Pi at 192.168.77.2 (the Pi keeps DHCP as well).
+    **Alternatives considered:** Campus Wi-Fi; networking over the Pi 4's USB-C port; the laptop's Windows hotspot.
+    **Reason:** The Pi cannot easily join eduroam. USB-C is also the Pi's 5 V / 3 A power input, which a laptop port cannot reliably supply. A Windows hotspot is still Wi-Fi. The cable also gives a way to log in if the Wi-Fi setup fails, and a baseline for the delay: cable minus Wi-Fi = what Wi-Fi adds. `192.168.77.x` avoids the common home-router networks (`192.168.0.x`, `192.168.1.x`, and `192.168.50.x` on many ASUS routers).
+  - **Decision:** Add a blur check to the camera test: log the exposure time, turn the robot, and repeat with the exposure capped at 10 ms (`--shutter 10000`) if the target smears.
+    **Alternatives considered:** No check; buying a global shutter camera.
+    **Reason:** All official Pi camera modules before 2023 are rolling shutter, with no setting to change that (forum, Raspberry Pi engineers). The calculated skew is small (below), but exposure blur in dim light can be larger and is easy to reduce.
+  - **Decision:** Code in two new folders, `wifi_drive/` and `camera_stream/`.
+- **Results / measurements:**
+  - Course rule (from the team): stereo cameras are not allowed, so the single Pi Camera V2 is now required, not only chosen.
+  - Professor: wheel encoders will not be used for localization (wheel slip). They are still needed on the ESP32 for wheel-speed control.
+  - Ubuntu: since 25.04, all Pi models with a camera port can use the camera stack, and `rpicam-apps` installs with apt (Ubuntu docs). Not yet proven on our Pi.
+  - IMX219 modes (Raspberry Pi docs): 640×480 at 206.65 fps is a crop of the (1000, 752) 1280×960 region; 1640×1232 at 41.85 fps is the full sensor.
+  - Rolling shutter: 18.9 µs per row (3448 pixel-times at 182.4 Mpixel/s, kernel driver), so about 23 ms for 1232 rows. A person walking at 1 m/s, 2 m away: skew about 6 px. Robot turning at 90°/s: about 19 px (image speed f·ω is independent of distance).
+  - Raspberry Pi docs: Camera Module 2 boards made from November 2026 use an IMX355 sensor instead of the IMX219.
+  - Simulation of `pi_bridge.py`: watchdog stopped 0.48 s after the last packet; an old (out-of-order) packet was ignored; 90 % was capped to 60 %; emergency stop, Ctrl+C and window close all sent `S`; pings and ESP32 lines reached the laptop.
+- **Problems / open questions:**
+  - Camera and hardware encoder on Ubuntu 26.04 Server: unproven until Test D1–D2. Which sensor is on our camera (IMX219 or IMX355)?
+  - Şevval's sketch: `S` ramps down 1 % per 10 ms (0.6 s from 60 %, over the 0.5 s of FR5.2), and its own timeout is 5 s (FR2.5 wants a stop within 1 s). To ask her; her file.
+  - Some phone hotspots block traffic between connected devices. Check with ping first.
+  - Mehmet Ali also plans camera calibration. Agree who does it.
+  - Nothing has run on the real hardware yet.
+- **Next steps:** Run Part 1–2 setup, then Tests A–D from `TEST_PROCEDURE.md`, and log the numbers. Ask Şevval about the immediate stop and a 1 s timeout.
+
+### 2026-11-24 – Depth calculations for the Week 9 report
+- **What I did:**
+  - Wrote out the single camera vs stereo depth-error calculation with derivations (pinhole model, lecture slides 27–36).
+  - Rewrote my part of the Week 9 progress report: this week's work, the formulas as Word equations and the comparison table, within 2 pages.
+- **Decisions:** –
+- **Results / measurements:** (calculated, not measured)
+  - Corrected inputs compared with 2026-11-22: camera height h = 0.26 m (from Şevval's chassis CAD: camera centre at 261.5 mm), f = 530 px for the Pi Camera V2 at 640 px (62.2° HFOV), f = 432 px for the IMX219-83 stereo reference.
+  - Depth error at 2 m: stereo 3.1 cm (0.2 px disparity error) to 7.7 cm (0.5 px); single camera 5.8 cm (2 px row error). The 0.2 px value is implied by Luxonis's published OAK-D Lite accuracy under ideal texture.
+  - Unknown robot pitch adds δZ ≈ Z²δθ/h: about 13 cm at 2 m for 0.5°.
+  - The "similar accuracy" in the 2026-11-22 entry depends on the assumed pixel errors: stereo is 1.9× better at 0.2 px matching, 1.3× worse at 0.5 px.
+- **Problems / open questions:** The pixel errors and pitch accuracy are assumptions. The calculation script was not committed.
+- **Next steps:** Measure the real distance error with a target at 1–5 m.
+
 ### 2026-11-22 – Stereo vs single camera on a single-CSI Pi 4; plan written
 - **What I did:**
   - Re-read the RAPTOR project description for camera-related requirements.
