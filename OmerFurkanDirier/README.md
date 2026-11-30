@@ -11,6 +11,7 @@ Provides the data links between the Raspberry Pi 4 on RAPTOR and the ground-stat
 | Path | What |
 |---|---|
 | `TEST_PROCEDURE.md` | Setup and test procedure for this week's tests: Pi–ESP32, network, Wi-Fi drive, camera stream to YOLO, wired backup |
+| `TEST_PROCEDURE.pdf` | Printable version of the same procedure (10 pages), with checkboxes and blank record tables |
 | `wifi_drive/` | `pi_bridge.py` (Pi: UDP → USB serial to the ESP32, watchdog) and `laptop_drive.py` (Windows: keyboard drive window) |
 | `camera_stream/` | `start_stream.sh` (Pi: rpicam-vid H.264 over TCP) and `ms_clock.py` (laptop: clock for delay measurement) |
 | `pi_esp32_link/` | Placeholder for the final Pi–ESP32 protocol (not started) |

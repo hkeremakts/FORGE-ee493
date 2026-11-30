@@ -5,7 +5,7 @@ Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 ### 2026-11-30 – Test design: Wi-Fi drive, camera stream to YOLO, wired backup
 - **What I did:**
   - Planned this week's tests: live object detection (Pi Camera V2 → Pi 4 → laptop running Kerem's YOLO) and driving the motors over Wi-Fi.
-  - Wrote [`TEST_PROCEDURE.md`](TEST_PROCEDURE.md): Pi setup on Ubuntu 26.04 Server, laptop setup, Tests A–D with record tables.
+  - Wrote [`TEST_PROCEDURE.md`](TEST_PROCEDURE.md): Pi setup on Ubuntu 26.04 Server, laptop setup, Tests A–D with record tables. Printable version with a checkbox on every step: [`TEST_PROCEDURE.pdf`](TEST_PROCEDURE.pdf) (shared in the team group chat as the reference).
   - Wrote the code: [`wifi_drive/pi_bridge.py`](wifi_drive/pi_bridge.py), [`wifi_drive/laptop_drive.py`](wifi_drive/laptop_drive.py), [`camera_stream/start_stream.sh`](camera_stream/start_stream.sh), [`camera_stream/ms_clock.py`](camera_stream/ms_clock.py).
   - Tested the bridge and the keyboard window in simulation (fake ESP32 on a virtual serial port, UDP on localhost).
   - Read a Raspberry Pi forum thread on rolling vs global shutter (2020–21, answers by Raspberry Pi engineers).
