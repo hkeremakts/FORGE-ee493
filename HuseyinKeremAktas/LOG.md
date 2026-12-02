@@ -2,6 +2,61 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-02 – Second search for lower-body data, round 3 trained and evaluated
+- **What I did:** (with Claude Code; the dataset search was on 2026-12-01) FR4.2, FR4.3, FR4.4.
+  - **Second search for people seen from a low camera:**
+    - checked about 20 more candidates: Roboflow sets, robot, gait and person-following datasets;
+    - the Roboflow export limit was still active, so each Roboflow candidate was judged on a preview sheet of 16 labelled
+      images fetched through the API;
+    - none is usable. Results: `raptor-detection/results/dataset_search_2026-11-30.md`, section "Second search".
+  - **Round 3:** trained YOLO26s for 65 epochs on `data/merged_v3` (`runs/yolo26s_round3`) in my own PowerShell window.
+  - **Round 3 evaluation:**
+    - compared it with round 2 on the same round-3 val/test images and per source dataset;
+    - reran the lower-body test.
+    - Report: `raptor-detection/results/round3_report.md`.
+- **Decisions:**
+  - **Decision:** Train round 3 with the data as it is. **Alternatives considered:** first adding 2,000–3,000 synthetic crops
+    from COCO train2017 (about 45 min extra). **Reason:** test whether the crops and the legs datasets help at all before
+    scaling them up.
+  - **Decision:** Run long trainings in my own PowerShell window. **Alternatives considered:** starting them from Claude
+    Code; restarting Claude Code with its memory reaper turned off; fewer data loaders (`--workers 2`).
+    **Reason:** training needs about 10 GB of RAM during validation. Claude Code stopped the first start while RAM was low.
+    A separate window is independent of the Claude Code session.
+  - **Decision:** Round 3 replaces round 2 as the current model (provisional until the live demo). **Alternatives
+    considered:** keeping round 2. **Reason:** better person and rover scores on the same images, rc_car equal, nothing
+    lost on the old sources, same speed.
+  - **Decision:** Propose round 4 with more varied lower-body data: COCO train2017 crops weighted towards deep cuts, and own
+    recordings. **Alternatives considered:** more epochs or a bigger model on the same data. **Reason:** the model learns
+    the legs datasets almost perfectly (legs-finder 0.96), but on unseen scenes legs only improved by just 1.9 points. The
+    data has too few rooms and people.
+- **Results / measurements:**
+  - **Training:** 4.8 h, about 266 s per epoch, no sleep pause. Best epoch 55 (val mAP50-95 0.754); within 0.01 of the
+    best by epoch 33.
+  - **Round 3 vs round 2** (mAP50-95, same round-3 images; round 3 / round 2):
+
+    | Split | All | person | rc_car | rover |
+    |---|---|---|---|---|
+    | Val | 0.754 / 0.700 | 0.685 / 0.602 | 0.739 / 0.732 | 0.840 / 0.766 |
+    | Test | 0.772 / 0.709 | 0.758 / 0.657 | 0.725 / 0.728 | 0.834 / 0.741 |
+
+    - New sources (val): Jackal rover 0.180 → 0.955, legs-finder person 0.502 → 0.964, human-lower-limb person
+      0.321 → 0.413, synthetic crops person 0.344 → 0.477.
+    - Old sources: within ±0.03, except Cranfield person −0.058 (41 pseudo-label boxes).
+    - Same speed (69–71 FPS for one image).
+  - **Lower-body test** (217 people, round 3 / round 2): torso + legs 86.2 % / 81.1 %, hips + legs 76.0 % / 71.4 %,
+    legs only 54.4 % / 52.5 %.
+- **Problems / open questions:**
+  - **Legs only still weak:** about half the people seen only from the knees down are missed on unseen scenes.
+  - **Optimistic scores:** legs-finder and Jackal val/test come from the same few recordings, so 0.96 mostly means the model
+    learned those scenes.
+  - **RAM:** training uses about 10 GB of the 16 GB during validation. Close other programs while training.
+  - Still open: is the demo stream 640×480 (Ömer's `camera_stream/start_stream.sh`) or 1080p?
+- **Next steps:**
+  - Step 10 live demo with the round-3 model.
+  - Round 4 (proposal): COCO train2017 crops and own Pi-camera recordings at robot height (person from behind, legs only).
+  - Upload the weights to Google Drive.
+  - Ask the instructor about the target and the obstacles.
+
 ### 2026-11-30 – Speed benchmark, dataset search, round 2 (F1TENTH) trained, round 3 data prepared
 - **What I did:** (with Claude Code; round 2 trained during the day and was evaluated overnight on 2026-12-01) FR4.2, FR4.3, FR4.4.
   - **Speed:** measured the whole live pipeline (letterbox → model → NMS → tracker) on my laptop. Also measured bigger models,

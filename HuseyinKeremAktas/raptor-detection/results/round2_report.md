@@ -1,5 +1,9 @@
 # RAPTOR – Detection Round 2: F1TENTH RC Cars
 
+> **Update 2026-12-02:** round 3 was trained (section 8). On the same round-3 images it beats round 2 for person
+> (val mAP50-95 0.602 → 0.685) and rover (0.766 → 0.840), and is equal for rc_car. It is now the current model. See
+> [`round3_report.md`](round3_report.md).
+
 **Owner:** Hüseyin Kerem Aktaş (Target and Obstacle Detection)
 **Date:** 2026-12-01 (trained 2026-11-30)
 **Related requirements:** FR4.2 (detect the target ≤ 2 s), FR4.3 (keep target in FOV ≥ 90 %), FR4.4 (reacquire ≤ 3 s)
@@ -102,7 +106,7 @@ File: [`round2_per_source.md`](round2_per_source.md). mAP50-95 per source and cl
 - The whole gain comes from the new kind of image. The other sources change by 0.012 or less, which is noise on these
   sample sizes. The one exception is Cranfield person (+0.067), which has only 41 boxes.
 - Cranfield (1:10 trucks in a large hall, often small and far away) is now the weakest RC car source at 0.55.
-- Person boxes in the RC car and rover datasets are yolo11x pseudo-labels. Small sets (41–56 boxes) are noisy, and the
+- Person boxes in the RC car and rover datasets are yolo11x pseudo-labels, except the Liam lab (hand-labelled). Small sets (41–56 boxes) are noisy, and the
   person score there partly measures agreement with yolo11x.
 - COCO person (crowds, very small people) stays the hardest person source. Our scenes will have one or two people.
 

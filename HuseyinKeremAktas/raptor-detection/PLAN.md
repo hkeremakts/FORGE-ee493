@@ -181,8 +181,9 @@ Then: `git pull`, `git add HuseyinKeremAktas/`, check `git status` shows only fi
 | Round | Data change | Model | Status |
 |---|---|---|---|
 | 1 | 7 public datasets (steps 1–9) | YOLO11s, YOLO26s, 100 epochs | Done, YOLO26s recommended (`results/first_model_report.md`) |
-| 2 | + F1TENTH RC cars (low camera) | YOLO26s, 65 epochs | Done 2026-12-01, **current model** (`runs/yolo26s_f1tenth_e65`). Same val images as round 1: mAP50-95 0.741 vs 0.704, rc_car 0.733 vs 0.630, person/rover equal (`results/round2_report.md`) |
-| 3 | + ASL Jackal (second rover type), legs-finder and human-lower-limb (low-camera legs), synthetic lower-body crops | YOLO26s, 65 epochs | Data built in `data/merged_v3` (train 15,869 images: person 22,382 / rc_car 6,116 / rover 4,854 boxes; `results/merge_report_merged_v3.md`), **not trained** (waits for Hüseyin's OK) |
+| 2 | + F1TENTH RC cars (low camera) | YOLO26s, 65 epochs | Done 2026-12-01 (`runs/yolo26s_f1tenth_e65`). Same val images as round 1: mAP50-95 0.741 vs 0.704, rc_car 0.733 vs 0.630, person/rover equal (`results/round2_report.md`) |
+| 3 | + ASL Jackal (second rover type), legs-finder and human-lower-limb (low-camera legs), synthetic lower-body crops | YOLO26s, 65 epochs | Done 2026-12-02, **current model** (`runs/yolo26s_round3`). Same round-3 val images as round 2: mAP50-95 0.754 vs 0.700, person 0.685 vs 0.602, rover 0.840 vs 0.766, rc_car equal. Lower-body test: hips + legs 76.0 % vs 71.4 %, legs only 54.4 % vs 52.5 % (`results/round3_report.md`) |
+| 4 | Proposal: 2,000–3,000 more synthetic crops from COCO train2017 (deep cuts), own Pi-camera recordings | YOLO26s (optionally YOLO26m) | Not started (`results/round3_report.md`, section 8) |
 
 Why round 3: with a low camera at 1–2 m only the legs/hips of a person are visible. Both round 1 and round 2 find only
 about half of the people whose legs alone are visible (`scripts/eval_lowerbody.py`, `results/lowerbody_test.md`).
@@ -201,6 +202,8 @@ Compare models on the **same** split (`evaluate.py --data ...`) and always run `
 `results/round<N>_comparison_<split>.md` and restore the original with `git checkout -- results/comparison.md`.
 Before training, look at sample images of every new source (boxes, crops). The round-3 check found two problems that the
 numbers did not show: synthetic crops without a person box, and black side bars in human-lower-limb.
+Start long trainings in a separate PowerShell window. Training needs about 10 GB of RAM during validation (4 training +
+8 validation data loaders), and Claude Code stops its own background jobs when RAM runs low. Make sure the PC cannot sleep.
 
 **Notes**
 - The Roboflow account (younger than 30 days) may download only 20 datasets per week from other workspaces.

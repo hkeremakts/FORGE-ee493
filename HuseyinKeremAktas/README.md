@@ -21,28 +21,34 @@ in the camera image, and tracks the target across frames so the robot can follow
 - **Round 2 (2026-12-01):** YOLO26s with F1TENTH RC cars added (low camera). Same images for both models:
   - rc_car mAP50-95 0.630 → 0.733 (val), 0.630 → 0.729 (test);
   - person and rover unchanged; same speed.
-  
-  **Current model: `runs/yolo26s_f1tenth_e65`.** Report:
-  [raptor-detection/results/round2_report.md](raptor-detection/results/round2_report.md).
+
+  Report: [raptor-detection/results/round2_report.md](raptor-detection/results/round2_report.md).
+- **Round 3 (2026-12-02):** YOLO26s with a second rover type (Jackal), legs seen from a low camera and synthetic lower-body
+  crops added. Same images for both models (mAP50-95, val):
+  - person 0.602 → 0.685, rover 0.766 → 0.840, rc_car unchanged; same speed;
+  - lower-body test: hips + legs 71.4 % → 76.0 %, but legs only just 52.5 % → 54.4 %.
+
+  **Current model: `runs/yolo26s_round3`.** Report:
+  [raptor-detection/results/round3_report.md](raptor-detection/results/round3_report.md).
 - **Speed:** the model is fast enough, but Ultralytics' default BoT-SORT tracker gives only about 19 FPS on 1080p frames. Use
   720p frames (about 30 FPS); 20–25 FPS is enough.
   [raptor-detection/results/fps_benchmark.md](raptor-detection/results/fps_benchmark.md).
-- **Round 3 data built, not trained:** `data/merged_v3` adds a second rover type (Jackal), legs seen from a low camera and
-  synthetic lower-body crops. See the rounds table in [raptor-detection/PLAN.md](raptor-detection/PLAN.md).
 - **Next:**
-  - round-3 training (waiting for my OK);
-  - live detection + tracking demo (step 10);
+  - live detection + tracking demo (step 10) with the round-3 model;
+  - round 4 (proposal): more synthetic crops from COCO train2017 and our own Pi-camera recordings, see the rounds table in
+    [raptor-detection/PLAN.md](raptor-detection/PLAN.md);
   - upload the weights to Google Drive.
 
 ## Open problems
 - Which target will actually be used (human, rover or RC car)? Ask the instructor.
 - What the obstacles look like is not specified. This decides between a generic `obstacle` class and class-agnostic detection.
-- **People seen only from the hips down:** with only the legs visible, the model finds about half of the people
-  (`raptor-detection/scripts/eval_lowerbody.py`). Round 3 targets this.
-- **Rover variety:** only RoboMaster and TurtleBot so far (Jackal comes in round 3). Photos of the real rover are needed.
+- **People seen only from the knees down:** with only the shins and feet visible, the model still finds only about half of
+  the people in unseen scenes (`raptor-detection/scripts/eval_lowerbody.py`). Round 3 helped for hips + legs, hardly for
+  legs only. More varied data is needed (round 4).
+- **Rover variety:** RoboMaster, TurtleBot and Jackal so far. Photos of the real rover are needed.
 - **Datasets vs our setup:** public datasets don't match our camera height or the real rover/RC car, so our own arena images
   are needed. The current scores are optimistic because val/test come from the same datasets (partly neighbouring video frames).
 - **Roboflow limit:** the free account may download only 20 datasets per week from other workspaces until it is 30 days old.
 
 ## Large files (Google Drive links)
-- _Trained weights (round 1 YOLO26s, round 2): to be uploaded to the team Google Drive; link will be added here._
+- _Trained weights (round 1 YOLO26s, round 2, round 3): to be uploaded to the team Google Drive; link will be added here._
