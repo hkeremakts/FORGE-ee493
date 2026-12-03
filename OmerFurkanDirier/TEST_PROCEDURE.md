@@ -1,6 +1,8 @@
 # RAPTOR – Camera stream and Wi-Fi drive tests
 
-**Owner:** Ömer Furkan Dirier · **Written:** 2026-11-30 · **Status:** not run yet
+**Owner:** Ömer Furkan Dirier · **Written:** 2026-11-30 · **Status:** B, D1, D2, D4, D5, D6 run on 2026-12-03 ([results](test_results/2026-12-03/RESULTS.md)); A, C, D3, D7, D8 not run yet
+
+> **Note (2026-12-03):** the camera on the Pi is currently an **OV5647 (Camera V1)**, not a Camera V2. Its full-view mode is `--mode 1296:972:10:P` (use it instead of `1640:1232:10:P` in D2 and D3; expected D3 width ≈ 1.01 m). `start_stream.sh` picks the right mode by itself. The Pi is on meturoam at `144.122.247.148` (hostname `forge-pi`); use that address instead of `raptor.local`. In Test C, always give the ESP32 port with `--port`: the UWB board's J-Link is also plugged into the Pi.
 **Related requirements:** FR5.1 (GUI latency < 0.5 s), FR5.2 (e-stop < 0.5 s), FR2.5 (stop within 1 s on comm loss), FR4.2 (detect target ≤ 2 s)
 **Code:** [`wifi_drive/`](wifi_drive/) (drive bridge + keyboard window), [`camera_stream/`](camera_stream/) (stream script + ms clock)
 

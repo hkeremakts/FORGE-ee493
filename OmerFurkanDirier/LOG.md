@@ -2,6 +2,41 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-03 – First hardware run: network, camera stream and live YOLO
+- **What I did:**
+  - Ran Test B and Tests D1, D2, D4, D5, D6 from [`TEST_PROCEDURE.md`](TEST_PROCEDURE.md) on the real Pi 4. Full record tables and screenshots: [`test_results/2026-12-03/RESULTS.md`](test_results/2026-12-03/RESULTS.md).
+  - Pi setup: installed `iw`, `iperf3`, `avahi-daemon` and the Wi-Fi power-save service (Part 1.4); power save stayed off after a reboot. Copied the code to the Pi. Key-based SSH login from my laptop.
+  - Laptop setup: ffplay, iperf3, pygame-ce (pygame does not build on Python 3.14), and a separate CPU-only YOLO environment (PyTorch 2.15.0, Ultralytics 8.4.220) outside the repo. Kerem's quick check on `bus.jpg` gave exactly his reference result.
+  - `start_stream.sh` now detects the camera sensor and picks its full-view mode (`MODE=` overrides it).
+  - New [`camera_stream/yolo_fps.py`](camera_stream/yolo_fps.py): same tracking as Kerem's `demo.py`, with FPS on the picture and a summary at the end.
+- **Decisions:**
+  - **Decision:** Test today on meturoam instead of the phone hotspot.
+    **Alternatives considered:** Phone hotspot (as in the procedure); Ethernet cable.
+    **Reason:** The Pi was already on meturoam (Mehmet Ali's setup) and reachable from my laptop; the hotspot netplan would have replaced his configuration on a shared Pi.
+  - **Decision:** Pick the camera mode from the detected sensor instead of a fixed `--mode 1640:1232:10:P`.
+    **Alternatives considered:** Hard-code the OV5647 mode; pass `--mode` by hand each time.
+    **Reason:** The camera on the Pi is an OV5647 (V1), on which the V2 mode does not exist, and the final camera will change again. Unknown sensors stop with a message instead of streaming a wrong (cropped) view.
+  - **Decision:** Run D5–D6 on my CPU laptop now, and repeat them on Kerem's GPU laptop.
+    **Alternatives considered:** Wait for Kerem's laptop.
+    **Reason:** Proves the camera → Wi-Fi → YOLO chain end to end today; CPU numbers are a lower bound.
+  - **Decision:** Skip D3 (field of view) until the final camera arrives.
+    **Alternatives considered:** Measure it on the OV5647.
+    **Reason:** The result only matters for the camera we will use.
+- **Results / measurements:**
+  - Camera is an **OV5647 (Camera V1)**, temporary. Full-view mode 1296×972 (2×2 binned), about 53.5° HFOV.
+  - Network (meturoam, 5620 MHz, −49 dBm): ping 3 / 7 / 31 ms, 0 % loss; iperf3 7.96 Mbit/s laptop→Pi, 8.60 Mbit/s Pi→laptop. Flat at about 8.4 Mbit/s although the link is 86.6 Mbit/s: a per-client limit on meturoam. The 3 Mbit/s video uses about 35 % of it.
+  - Hardware H.264 encoder works on Ubuntu 26.04: 2.2 Mbit/s for a static scene, rpicam-vid about 13 % CPU.
+  - Glass-to-glass delay over meturoam: **ffplay 153 ms** (pass, FR5.1 < 500 ms); **YOLO on my CPU 842 ms** (fail; YOLO adds about 690 ms on this laptop).
+  - YOLO on CPU: mean 8.9 FPS (min 2.9, max 13.5), about 160 ms per inference. Detection happens on the first frame the target appears in (FR4.2 met).
+  - Tracking: ID kept while the person is in view. After about 3 s out of view the ID is sometimes kept, sometimes new (BoT-SORT track buffer 30 frames ≈ 3.3 s at 9 FPS). IDs advance by about 8 (short-lived tentative tracks).
+- **Problems / open questions:**
+  - YOLO delay on CPU is over 500 ms. To check on a GPU; if still high, look at frame buffering in the Ultralytics/OpenCV stream reader.
+  - meturoam's per-client limit (about 8 Mbit/s) leaves little headroom for higher resolution or bitrate.
+  - Tracker settings are in frames, so behaviour changes with FPS. Reacquiring the same person (FR4.3) needs ReID or own logic. To tell Kerem (his subsystem).
+  - `pi_bridge.py` takes the first device under `/dev/serial/by-id/`. The UWB board's J-Link is plugged into the Pi, so Test C must give `--port` explicitly, or the bridge should only accept the ESP32's USB chip.
+  - Only 3 delay readings per path instead of 5.
+- **Next steps:** D5–D6 on Kerem's GPU laptop; D8 cable baseline; Tests A and C with the ESP32; D3 and D7 when the final camera arrives.
+
 ### 2026-11-30 – Test design: Wi-Fi drive, camera stream to YOLO, wired backup
 - **What I did:**
   - Planned this week's tests: live object detection (Pi Camera V2 → Pi 4 → laptop running Kerem's YOLO) and driving the motors over Wi-Fi.
