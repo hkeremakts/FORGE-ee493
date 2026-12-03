@@ -1,6 +1,6 @@
 # RAPTOR UWB research workspace
 
-**Current status: PARTIAL / physical ranging BLOCKED.** No valid UWB measurement was obtained. Pi flash capture contains only 0xFF; protection/read reliability still needs independent read-only confirmation. Windows flash state is unknown. No firmware was written or erased by this work.
+**Current status: PARTIAL / physical ranging BLOCKED.** No valid UWB measurement was obtained. Pi flash capture contains only 0xFF; protection/read reliability still needs independent read-only confirmation. Windows flash state is unknown. A 2026-12-03 read-only attempt stopped before target access: J-Link listed no probe, and the BULK interface has no driver (ProblemCode 28). See [hardware/evidence/host_readonly_20261203T144730Z.md](hardware/evidence/host_readonly_20261203T144730Z.md). No firmware was written or erased by this work.
 
 Read [SESSION_REPORT.md](SESSION_REPORT.md) for evidence, all 14 hardware answers, limitations and commands. [hardware/closeout_audit.json](hardware/closeout_audit.json) contains hashes, captured FICR values and 32 verified package image configurations.
 

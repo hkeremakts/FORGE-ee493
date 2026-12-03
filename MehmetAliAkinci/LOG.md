@@ -2,6 +2,22 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-03 - Attempt read-only J-Link inspection of the Windows DWM3001CDK
+- **Record ID:** maa-2026-12-03-uwb-host-readonly-attempt
+- **Source:** Claude Code; work date 2026-12-03; live Windows inspection; user-reported serial observations. References maa-2026-12-03-uwb-closeout-audit (Windows flash unknown).
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Read-only inspection planned for the Windows-connected board (COM3, J-Link serial 760226117); Pi powered off and not used. Found `C:/Users/memoa/SEGGER/JLink_V998/JLink.exe` (V9.98, per-user install). Ran `exec DisableAutoUpdateFW` + `ShowEmuList USB` in a new folder `raptor/UWB/logs/hardware_discovery/host_readonly_20261203T144730Z/` (ignored by Git). No probe was listed, so I stopped before target access. Wrote the read-only command file (Connect, Halt, SaveBin flash/UICR/FICR, Go) but did not run it. Recorded USB driver state. Summary: `raptor/UWB/hardware/evidence/host_readonly_20261203T144730Z.md`.
+- **Decisions:**
+  - **Decision:** Stop after the failed probe listing and do not install the SEGGER USB driver. **Alternatives considered:** Install `USBDriver/x64/JLink.inf` with pnputil, or re-run the installer as administrator. **Reason:** It needs administrator rights and changes the system, which this read-only task did not authorize. The user should install it.
+- **Results / measurements:**
+  - **Observed:** `ShowEmuList USB` printed no probes (Commander exit code 0). `Get-PnpDevice`: COM3 serial interface OK, composite device `000760226117` OK, **BULK interface (MI_02) Error, ProblemCode 28** (driver not installed), no DriverInfPath. `pnputil /enum-drivers` showed no SEGGER package. Shell not elevated. No Connect/Halt/SaveBin/Go, erase, unlock, recover, load, write or probe firmware update was executed. No flash, UICR or FICR data obtained. Second read/SHA-256 comparison, FICR PART check, all-0xFF check and HEX comparison were not performed.
+  - **User-reported (not re-observed by me):** COM3 returned no data in two 20 s listens with SW1/SW2 pressed. The BULK interface showed Error before the J-Link pack was installed. My check found it still Error after the per-user V9.98 install.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** A per-user install that skipped the USB driver would explain the missing probe and the earlier `USB 760226117 ... FAILED`. Not yet confirmed by installing the driver.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Windows board firmware, role, set and bias are still unknown. COM3 silence does not prove a blank flash.
+- **Next steps:** User installs the J-Link USB driver with administrator rights (for example, run the J-Link installer for all users, or right-click `C:\Users\memoa\SEGGER\JLink_V998\USBDriver\x64\JLink.inf` > Install), then replugs J9 and confirms the BULK interface shows OK. Then re-run `ShowEmuList USB` and the prepared read-only script into a new timestamped folder. Read flash twice and compare SHA-256, check FICR PART = 0x52833, check for all-0xFF, and if not blank, compare offline against the 32 package HEX images. No flashing.
+
 ### 2026-12-03 - Close UWB session with qualified flash evidence and incomplete software status
 - **Record ID:** maa-2026-12-03-uwb-closeout-audit
 - **Source:** User-requested stop; existing flash/FICR files, J-Link transcripts, live read-only process/file inspection, local source inspection; Codex; work date 2026-12-03. References maa-2026-12-03-uwb-blank-flash and maa-2026-12-03-uwb-discovery.
