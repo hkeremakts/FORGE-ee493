@@ -2,6 +2,22 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-03 - Configure Raspberry Pi Wi-Fi for meturoam (in progress)
+- **Record ID:** maa-2026-12-03-pi-meturoam-wifi
+- **Source:** Claude Code; work date 2026-12-03; live Pi inspection and changes over Ethernet SSH (192.168.77.2); METU FAQ https://faq.cc.metu.edu.tr/node/2917. The user provided credentials in the conversation; they are not recorded here.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** At the user's request, began connecting the Pi (Ubuntu 26.04.1, netplan + systemd-networkd + wpasupplicant 2.11) to meturoam. Backed up `/etc/netplan/50-cloud-init.yaml` to `/var/backups/` and left it unchanged. Added root-only `/etc/netplan/55-eth0-static.yaml` (eth0 192.168.77.2/24). That address was present but not defined in netplan, so this keeps SSH after `netplan apply`. Added `/etc/netplan/60-meturoam.yaml` (PEAP/MSCHAPv2, anonymous identity, password stored as an NT hash). Ran `netplan generate` (OK) and `netplan apply`. Set the Pi clock from the host UTC (2026-12-03 16:38:30); before that it read 2026-07-27. Then disabled the meturoam network at runtime with `wpa_cli disable_network 1` to stop repeated failed logins.
+- **Decisions:**
+  - **Decision:** Persist the eth0 address before applying netplan. **Alternatives considered:** Apply netplan unchanged. **Reason:** networkd could drop the unmanaged address and cut the only SSH path.
+  - **Decision:** Stop and ask the user instead of editing the pre-existing wpa_supplicant configuration. **Alternatives considered:** Overwrite it with the user's account. **Reason:** It was created earlier today, outside this session, and holds a different METU account. Its owner and intent are unknown.
+- **Results / measurements:**
+  - **Observed:** First EAP attempt: TLS failed with "certificate is not yet valid" for server `border.metu.edu.tr` (chain to DigiCert Global Root G2), caused by the wrong Pi clock. After the clock fix, TLS passed, but MSCHAPv2 returned error 691 (authentication failed). A pre-existing `netplan-wpa-wlan0.service.d/override.conf` (2026-12-03 17:02 +03) runs wpa_supplicant with `/etc/wpa_supplicant/raptor-wlan0.conf`. That file holds a different METU account, a plaintext password, CA validation and a server `domain_match`. So the 691 failure was for that account. My netplan Wi-Fi file is not used while the override exists. wlan0 has no IP and there is no default route. The existing "mali" PSK network was not changed.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** The Pi has no RTC. If the clock is wrong again after power loss, EAP-TLS validation will fail again until the time is corrected.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Who created the override, and which account should be used? The pre-existing file stores a plaintext password; both passwords were exposed in the chat and should be changed. The meturoam network stays disabled only until wpa_supplicant restarts.
+- **Next steps:** After the user decides, put the chosen account into one configuration, keeping CA + domain_match validation. Remove the unused duplicate (likely `60-meturoam.yaml`). Verify DHCP, the default route, DNS, ping and NTP sync, then record the outcome as a new entry that references this ID.
+
 ### 2026-12-03 - Attempt read-only J-Link inspection of the Windows DWM3001CDK
 - **Record ID:** maa-2026-12-03-uwb-host-readonly-attempt
 - **Source:** Claude Code; work date 2026-12-03; live Windows inspection; user-reported serial observations. References maa-2026-12-03-uwb-closeout-audit (Windows flash unknown).
