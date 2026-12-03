@@ -7,7 +7,8 @@
 This is the **current model** (provisional until the live demo, PLAN step 10). It is a copy of
 `runs/yolo26s_round3/weights/best.pt`. SHA-256: `0163b59f0aa4ae21b2d39eb24c369dfb00d75f8263baf002e4b963b77cd5d152`.
 
-**Use** (from `raptor-detection/`, with the environment from PLAN.md step 1):
+**Use** (from `raptor-detection/`). To set up another computer, see [`../SETUP.md`](../SETUP.md): Python, PyTorch and
+Ultralytics 8.4.220 are enough.
 ```powershell
 python scripts/demo.py --weights weights/raptor_yolo26s_round3.pt              # webcam
 python scripts/demo.py --weights weights/raptor_yolo26s_round3.pt --source video.mp4 --save

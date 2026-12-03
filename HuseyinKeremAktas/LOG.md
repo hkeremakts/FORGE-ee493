@@ -2,11 +2,17 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
-### 2026-12-03 – Round-3 weights pushed to GitHub
+### 2026-12-03 – Round-3 weights pushed to GitHub, setup guide for other computers
 - **What I did:** (with Claude Code) FR4.2.
   - Added the current best model to the repo: `raptor-detection/weights/raptor_yolo26s_round3.pt` (20 MB). It is a copy of
     `runs/yolo26s_round3/weights/best.pt` with the same SHA-256, and it loads with the classes person / rc_car / rover.
   - Added `raptor-detection/weights/README.md` (model, data, scores, usage, checksum).
+  - Added `raptor-detection/SETUP.md`: how to run the model on another computer (environment, quick test, live demo, own
+    code, problems).
+    - Tested it in a fresh Windows environment with CPU-only PyTorch 2.15.0 and Ultralytics 8.4.220.
+    - The quick test found 4 persons on `bus.jpg`.
+    - Tracking kept the same ID for one person across 5 frames.
+    - The tracker installed `lap` by itself on the first run.
   - Updated the PLAN.md rules and README.md.
 - **Decisions:**
   - **Decision:** Keep the current best weights in Git, not only on my laptop. **Alternatives considered:** the team Google

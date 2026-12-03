@@ -10,6 +10,9 @@ in the camera image, and tracks the target across frames so the robot can follow
 (allowed by the instructor).
 
 ## How to run it
+- **Run the trained model on any computer (detection + tracking):**
+  [raptor-detection/SETUP.md](raptor-detection/SETUP.md). You need only Python, PyTorch and Ultralytics. The model file is
+  in the repo.
 - First detection model: see [raptor-detection/PLAN.md](raptor-detection/PLAN.md). It covers environment setup, dataset
   download, merging, training (YOLO11s / YOLO26s), evaluation and a live tracking demo.
 
