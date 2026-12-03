@@ -1,0 +1,11 @@
+exec DisableAutoUpdateFW
+USB 760226117
+Device nRF52833_xxAA
+SI SWD
+Speed 4000
+Connect
+Halt
+SaveBin C:/Users/memoa/FORGE-ee493/MehmetAliAkinci/raptor/UWB/logs/hardware_discovery/host_flash.bin, 0, 0x80000
+SaveBin C:/Users/memoa/FORGE-ee493/MehmetAliAkinci/raptor/UWB/logs/hardware_discovery/host_ficr.bin, 0x10000000, 0x120
+Go
+Exit

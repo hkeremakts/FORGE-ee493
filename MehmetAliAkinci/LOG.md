@@ -2,6 +2,55 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-03 - Close UWB session with qualified flash evidence and incomplete software status
+- **Record ID:** maa-2026-12-03-uwb-closeout-audit
+- **Source:** User-requested stop; existing flash/FICR files, J-Link transcripts, live read-only process/file inspection, local source inspection; Codex; work date 2026-12-03. References maa-2026-12-03-uwb-blank-flash and maa-2026-12-03-uwb-discovery.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Stopped new development, found no active experiment/J-Link process, closed the assistant's interactive SSH shell and preserved unrelated sessions. Copied all Pi experimental logs and console records into a separate host closeout folder without deleting originals. Created SESSION_REPORT.md with all fourteen hardware answers and explicit unfinished-work status, current README, exact transcripts, hash audit and file inventory. Recorded draft localization code created before interruption.
+- **Decisions:**
+  - **Decision:** Qualify the earlier erased-flash claim as a single successful all-FF read strongly consistent with empty application flash. **Alternatives considered:** Treat the first read as conclusive physical erasure proof. **Reason:** Protection status and a second independent read were not checked; cause/time of erasure is unknown.
+  - **Decision:** Stop hardware changes and feature development, preserving existing evidence. **Alternatives considered:** Continue synthetic validation and benchmark implementation. **Reason:** User explicitly requested closeout and a pause before work on the physical modules.
+  - **Decision:** Commit source/documentation and compact evidence, retaining raw logs/dumps/installers locally and on Pi. **Alternatives considered:** Commit all acquired artifacts. **Reason:** Repository forbids datasets/large files; no verified Drive link is available.
+- **Results / measurements:**
+  - **Observed:** Recounted 524288 flash bytes, all FF; original Pi and two host copies hash identically. Previously captured FICR gives PART=0x52833, page size 4096 bytes, 128 pages, INFO.FLASH=512 KiB. No new target access was performed during closeout. Transcript/visible command audit found no issued erase/unlock/recover/program/protection operation; Pi Halt/SaveBin/Go did run, and J-Link initialization internals were not independently instrumented. Host J-Link failed before target connection. Pi initial serial test: 30.073 s, zero bytes, 0.1227% one-core process CPU. Reopen test: 35.103 s, zero bytes, three scheduled reopens, 0.1099% one-core process CPU. Host: 30.063 s, zero bytes. No RSS/localization CPU benchmark. Offline checksum checks passed for 32/32 HEX images, HEX/config parsing succeeded, 13 Python sources passed syntax-only AST parsing; three deployed Python hashes match host. These are not algorithm correctness tests.
+  - **Simulation:** Not performed. No synthetic localization validation, benchmark, filter/calibration comparison or graphs exist. Five solver variants and support modules are untested drafts on host only. No localization CLI/config was delivered.
+  - **Theoretical expectations:** All-FF vector table and captured HardFault support absence of runnable application, subject to unverified read/protection alternatives.
+  - **Unverified imported claims:** DWM3001CDK board/DW3110 identity is documentation-based; physical markings/radio ID not inspected. Firmware protocol/rate/DS-TWR not demonstrated.
+- **Problems / open questions:** Corrections to prior entries: flash emptiness is not independently confirmed, and the pure-Python Pi decision was not realized as a deployed/tested localization application. No evidence supports continuous three-hour experiment execution. Windows flash and cause of silence remain unknown. Initial closeout remote command had quoting errors; corrected subprocess invocation succeeded. Log clocks differ by months. Main flash/FICR dump is not a full UICR/OTP backup. Worklog guard returned exit 1 only for two ignored local SEGGER archives larger than 50 MB; neither is staged, and both are preserved. Tracked transcript copies normalize encoding/trailing blank lines; originals remain untouched.
+- **Next steps:** After this requested pause, confirm physical board labels and plan read-only protection/flash verification; obtain explicit authorization before any provisioning. No firmware erase/write/protection change now. Complete scoped worklog/Git validation and report actual commit/push outcomes.
+
+### 2026-12-03 - Diagnose blocked physical UWB ranging
+- **Record ID:** maa-2026-12-03-uwb-blank-flash
+- **Source:** Live serial tests and read-only SWD capture; Codex; work date 2026-12-03; follows maa-2026-12-03-uwb-discovery.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Deployed bounded recording code to Pi and ran 30-second initial serial acquisition. Downloaded official SEGGER V9.98 tools on host and transferred ARM64 archive offline. Disabled probe auto firmware update, read Pi module flash/FICR, then resumed core; did not flash/reset/erase. Saved capture and SHA-256 in UWB/hardware/discovery.json and local ignored logs.
+- **Decisions:**
+  - **Decision:** Mark physical ranging blocked and preserve erased flash. **Alternatives considered:** Program supplied tag image. **Reason:** User explicitly requires reporting necessary firmware changes and continuing other safe work.
+  - **Decision:** Use dependency-light pure Python localization on Pi. **Alternatives considered:** Transfer NumPy binary wheels. **Reason:** Small two-dimensional systems can be solved without offline installation complexity; benchmark before expanding dependencies.
+- **Results / measurements:**
+  - **Observed:** Pi 30.073 s acquisition received zero bytes/packets/ranges; CPU 0.123% of one core. SWD identifies nRF52833 Cortex-M4; complete 524288-byte flash is all 0xFF, SHA-256 043e238a765f7cfbc62596a50e53c8ffb6b188a99357b0ebede251725d67589f. Halt showed HardFault PC FFFFFFFE; Go executed after capture. Windows J-Link connection failed while COM3 remains accessible. Linux probe device group access was temporarily granted to dialout; no persistent udev/network changes.
+  - **Simulation:** Not performed yet.
+  - **Theoretical expectations:** No valid ranges can be obtained from this erased Pi application without firmware provisioning.
+  - **Unverified imported claims:** Installed host application, tag/anchor identity, DS-TWR implementation and adjustable ranging frequency remain unknown.
+- **Problems / open questions:** T01/T02 cannot produce measurements; T03-T06/T08/T09 physical analysis blocked. No bias, RMSE or covariance is claimed. SEGGER user installer ignores custom directory for per-user install and installed at ~/SEGGER/JLink_V998; source edits remain personal-folder only.
+- **Next steps:** Finish software reconnect check, synthetic localization and replay/filter tests, Pi benchmark/deployment and manual physical procedures. User must confirm board roles/labels and approve provisioning after return.
+
+### 2026-12-03 - Inspect UWB package and establish Pi access
+- **Record ID:** maa-2026-12-03-uwb-discovery
+- **Source:** Local repository, supplied RAPTOR_UWB_GUIDE package, live Windows/Pi inspection; Codex; work date 2026-12-03.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Read required instructions and package Python readers/flash tooling. Preserved pre-existing untracked package. Verified password SSH then authorized existing public key; added Pi user to dialout for serial access. Inspected USB, ports and Pi resources.
+- **Decisions:**
+  - **Decision:** Use existing lowercase raptor/UWB workspace and one portable Python source tree. **Alternatives considered:** New uppercase RAPTOR tree and separate Pi implementation. **Reason:** Preserve actual layout and avoid divergent implementations.
+  - **Decision:** Preserve installed firmware and use passive serial discovery before any configuration. **Alternatives considered:** Flash supplied HEX files. **Reason:** User prohibits unnecessary firmware changes; current firmware is unidentified.
+- **Results / measurements:**
+  - **Observed:** Startup pull succeeded to be1898e. Pi reports Raspberry Pi 4 Model B Rev 1.5, aarch64, 3.7 GiB RAM. Windows COM3 J-Link serial 000760226117; Pi ttyACM0 J-Link serial 000760231265. BatchMode SSH with explicit existing raptor_logger key succeeds. Initial reads at documented 115200 8N1 and newline probes return zero bytes on both devices. Initial Pi permission failure resolved via dialout membership/new SSH session. Pi UTC date is July 2026 while host date is December 3; clocks are not synchronized.
+  - **Simulation:** Not performed yet.
+  - **Theoretical expectations:** Package documents approximately 5 JSON cycles/s and four links per selected set; not measured.
+  - **Unverified imported claims:** Package identifies DWM3001CDK hardware; connected USB bridges alone do not establish installed application identity or DS-TWR support.
+- **Problems / open questions:** No ranging yet; firmware version/roles/set unknown. Pi has no default network route, NumPy or pip. SEGGER Commander not installed in inspected locations (Java jlink is unrelated). No IMU/VO implementation exists in inspected personal folder.
+- **Next steps:** Record bounded serial tests, investigate safe firmware identification, develop offline-capable processing/localization and deploy to Pi. Preserve physical reference at user-reported 0.80 m; orientation/environment unknown.
+
 ### 2026-11-26 - Establish shared AI work-record workflow
 - **Record ID:** maa-2026-11-26-work-record-setup
 - **Source:** Local repository inspection and Codex; work date 2026-11-26; user-provided subsystem scope. No external work summary imported.

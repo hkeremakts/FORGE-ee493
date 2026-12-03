@@ -10,13 +10,14 @@ Develop and validate robot pose, velocity, and sensor-state estimation using UWB
 
 ## Current status
 
-- The inspected personal-folder history contains the initial template entry dated 2026-11-14; no localization implementation or experimental results are recorded yet.
+- UWB discovery and a serial collector are available under [raptor/UWB](raptor/UWB/README.md). Real ranging is blocked: Pi main-flash capture is all 0xFF (independent protection/read confirmation pending); Windows flash is unknown. No firmware write/erase was performed.
+- Localization modules are untested drafts, not deployed to Pi. No synthetic validation or localization benchmark exists. See [session report](raptor/UWB/SESSION_REPORT.md) for evidence, preserved logs and commands. New development and hardware changes are paused at user request.
 - Shared AI instructions, an English log template, and optional Codex/Claude lifecycle hooks are available. See [WORKFLOW.md](WORKFLOW.md) for activation, checks, and limits.
 - [LOG.md](LOG.md) holds history; [AGENTS.md](AGENTS.md) holds common rules; [CLAUDE.md](CLAUDE.md) imports them for Claude Code.
 
 ## How to run
 
-Localization software: **Not runnable yet.**
+Integrated localization application: **Not runnable yet.** The bounded serial collector is runnable; see the UWB README. Physical serial tests received zero bytes. SSH with the explicitly selected existing key works.
 
 Work-record tooling requires Git and Python 3.9+. From this folder:
 

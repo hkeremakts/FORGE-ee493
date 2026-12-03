@@ -1,0 +1,11 @@
+exec DisableAutoUpdateFW
+USB 760231265
+Device nRF52833_xxAA
+SI SWD
+Speed 4000
+Connect
+Halt
+SaveBin /home/raptor/raptor/uwb/logs/hardware_discovery/pi_flash.bin, 0, 0x80000
+SaveBin /home/raptor/raptor/uwb/logs/hardware_discovery/pi_ficr.bin, 0x10000000, 0x120
+Go
+Exit
