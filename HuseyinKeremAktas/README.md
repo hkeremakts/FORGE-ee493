@@ -28,7 +28,7 @@ in the camera image, and tracks the target across frames so the robot can follow
   - person 0.602 → 0.685, rover 0.766 → 0.840, rc_car unchanged; same speed;
   - lower-body test: hips + legs 71.4 % → 76.0 %, but legs only just 52.5 % → 54.4 %.
 
-  **Current model: `runs/yolo26s_round3`.** Report:
+  **Current model: `runs/yolo26s_round3`, in Git as `raptor-detection/weights/raptor_yolo26s_round3.pt`.** Report:
   [raptor-detection/results/round3_report.md](raptor-detection/results/round3_report.md).
 - **Speed:** the model is fast enough, but Ultralytics' default BoT-SORT tracker gives only about 19 FPS on 1080p frames. Use
   720p frames (about 30 FPS); 20–25 FPS is enough.
@@ -37,7 +37,7 @@ in the camera image, and tracks the target across frames so the robot can follow
   - live detection + tracking demo (step 10) with the round-3 model;
   - round 4 (proposal): more synthetic crops from COCO train2017 and our own Pi-camera recordings, see the rounds table in
     [raptor-detection/PLAN.md](raptor-detection/PLAN.md);
-  - upload the weights to Google Drive.
+  - tell the team that the current weights are now in Git (exception to RULEBOOK rule 5).
 
 ## Open problems
 - Which target will actually be used (human, rover or RC car)? Ask the instructor.
@@ -51,4 +51,6 @@ in the camera image, and tracks the target across frames so the robot can follow
 - **Roboflow limit:** the free account may download only 20 datasets per week from other workspaces until it is 30 days old.
 
 ## Large files (Google Drive links)
-- _Trained weights (round 1 YOLO26s, round 2, round 3): to be uploaded to the team Google Drive; link will be added here._
+- **Current model (round 3) is in Git:** [raptor-detection/weights/raptor_yolo26s_round3.pt](raptor-detection/weights/)
+  (20 MB, exception to RULEBOOK rule 5; see [raptor-detection/weights/README.md](raptor-detection/weights/README.md)).
+- _Older weights (round 1 YOLO11s/YOLO26s, round 2): only on my laptop; Google Drive link to be added here if needed._

@@ -2,6 +2,29 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-03 – Round-3 weights pushed to GitHub
+- **What I did:** (with Claude Code) FR4.2.
+  - Added the current best model to the repo: `raptor-detection/weights/raptor_yolo26s_round3.pt` (20 MB). It is a copy of
+    `runs/yolo26s_round3/weights/best.pt` with the same SHA-256, and it loads with the classes person / rc_car / rover.
+  - Added `raptor-detection/weights/README.md` (model, data, scores, usage, checksum).
+  - Updated the PLAN.md rules and README.md.
+- **Decisions:**
+  - **Decision:** Keep the current best weights in Git, not only on my laptop. **Alternatives considered:** the team Google
+    Drive (RULEBOOK rule 5); a GitHub Release asset (keeps the file out of the Git history). **Reason:** my decision, so
+    teammates get the model with `git pull`. The file is 20 MB, under the 50 MB limit.
+    - This is an exception to RULEBOOK rule 5, which names model weights.
+    - `*.pt` stays in `.gitignore`; only this one file is force-added.
+    - Older rounds stay out of Git.
+    - A committed file stays in the history for good, so commit only weights the team will really use.
+- **Results / measurements:** none (no training).
+- **Problems / open questions:**
+  - The team has to know about the rule-5 exception.
+  - Every new current model adds about 20 MB to the history. Replace the file only when a new round really is better.
+- **Next steps:**
+  - Tell the team the weights are in `HuseyinKeremAktas/raptor-detection/weights/`.
+  - Step 10 live demo with `weights/raptor_yolo26s_round3.pt`.
+  - Round 4 (proposal): COCO train2017 crops with stricter filters, own Pi-camera recordings.
+
 ### 2026-12-02 – Second search for lower-body data, round 3 trained and evaluated
 - **What I did:** (with Claude Code; the dataset search was on 2026-12-01) FR4.2, FR4.3, FR4.4.
   - **Second search for people seen from a low camera:**

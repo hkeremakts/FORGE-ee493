@@ -8,7 +8,8 @@
 > **For Claude Code:** this file is your task description. Work through the steps in order.
 > Stop at every **🛑 CHECKPOINT** and show the user what is asked there before continuing.
 > Rules: never ask the user to paste the Roboflow API key into the chat; never commit
-> `data/`, `runs/` or `*.pt` files to Git; do not delete anything outside `data/` and `runs/`
+> `data/`, `runs/` or `*.pt` files to Git (only exception: the current best model in `weights/`, force-added one file at a
+> time, Hüseyin's decision 2026-12-03, see `weights/README.md`); do not delete anything outside `data/` and `runs/`
 > without asking; if a step fails twice, stop and report instead of improvising.
 > This folder lives in the team repository at `FORGE-ee493/HuseyinKeremAktas/raptor-detection/`.
 > Follow `../../RULEBOOK.md`: change files only inside `HuseyinKeremAktas/`, stage with
