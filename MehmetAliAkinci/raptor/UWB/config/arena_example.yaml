@@ -1,0 +1,40 @@
+# RAPTOR UWB arena configuration (example positions - edit for the real layout).
+# Every length in this file uses coordinate_system.units (m, cm or mm).
+# Frame, viewed from above (right-handed): origin = arena lower-left corner;
+# +x runs along width, +y along height, +z is up. Anchor positions use the same frame.
+coordinate_system:
+  units: cm
+  origin: [0, 0]
+  width: 200
+  height: 200
+  bounds_margin: 0        # estimates outside the arena (+margin) are flagged, never clamped
+
+display_units: cm         # output units: m, cm or mm (default: coordinate_system.units)
+
+tag_id: 2                 # T2
+set_id: 1                 # Set 1 = anchors A1-A4
+
+# Antenna heights: omit z (and tag_z) when tag and anchors are at the same height.
+# With known heights, add z to each anchor and tag_z; the solver then uses the 3D range model.
+tag_z: 0
+anchors:
+  1: {x: 50, y: 50}
+  2: {x: 150, y: 50}
+  3: {x: 150, y: 150}
+  4: {x: 50, y: 150}
+  # Example with heights and a disabled anchor:
+  # 4: {x: 50, y: 150, z: 30, enabled: false}
+
+processing:
+  range_method: raw       # raw | median | offset | affine | offset+median | affine+median
+  calibration_profile: active   # 'active' = config/calibration/ACTIVE_PROFILE, a path, or null
+  median_max_gap_s: 0.5   # median history resets after a longer gap (tag clock)
+  extrapolation: flag     # outside the fitted distance interval: flag (apply + flag) | raw
+  extrapolation_margin: 10
+
+solver:
+  name: nls               # linear | nls | robust
+  residual_limit: 15      # RMS range residual above this -> DEGRADED + high_residual
+  huber_threshold: 10     # robust solver only (Huber delta)
+  max_iterations: 100
+  min_geometry_ratio: 0.001   # anchor-spread eigenvalue ratio below this -> NO_FIX (collinear)

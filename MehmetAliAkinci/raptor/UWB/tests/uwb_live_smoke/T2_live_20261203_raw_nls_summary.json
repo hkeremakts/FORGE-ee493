@@ -1,0 +1,34 @@
+live: port=/dev/serial/by-id/usb-SEGGER_J-Link_000760231265-if00 {"range": {"method": "raw", "stages": [{"name": "raw"}]}, "solver": "nls", "calibration_profile": null, "config": "config/arena_example.yaml", "config_version": "843b8194ca4a"}
+{
+  "range": {
+    "method": "raw",
+    "stages": [
+      {
+        "name": "raw"
+      }
+    ]
+  },
+  "solver": "nls",
+  "calibration_profile": null,
+  "config": "config/arena_example.yaml",
+  "config_version": "843b8194ca4a",
+  "fixes": {
+    "NO_FIX": 100
+  },
+  "capture": {
+    "lines": 100,
+    "packets": 100,
+    "invalid_lines": 0,
+    "firmware_events": 0,
+    "invalid_reasons": {}
+  },
+  "engine": {
+    "NO_FIX": 100
+  },
+  "median_residual_rms": null,
+  "units": "cm",
+  "port": "/dev/serial/by-id/usb-SEGGER_J-Link_000760231265-if00",
+  "elapsed_s": 20.086,
+  "reconnects": 0,
+  "line_overflow": 0
+}

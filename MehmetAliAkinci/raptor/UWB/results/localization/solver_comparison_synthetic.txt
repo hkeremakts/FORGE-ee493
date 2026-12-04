@@ -1,0 +1,9 @@
+{"grid": 9, "trials": 5, "noise_m": 0.03, "bias_m": 0.5, "seed": 1, "positions": 81, "corrupted_anchor_cases": 4, "central_radius_m": 0.5}
+solver  case       fixes  status                 median_mm  rmse_mm  p95_mm  max_mm  high_residual  identified  identified_central
+------  ---------  -----  ---------------------  ---------  -------  ------  ------  -------------  ----------  ------------------
+linear  clean      405    FIX:405                35.3       43.1     74.9    127.6   0.0            -           -
+linear  corrupted  1620   DEGRADED:1599 FIX:21   444.5      467.4    693.0   900.5   0.987          -           -
+nls     clean      405    FIX:405                25.1       32.4     59.9    99.1    0.0            -           -
+nls     corrupted  1620   DEGRADED:1328 FIX:292  267.0      297.8    460.8   565.7   0.82           -           -
+robust  clean      405    FIX:405                25.1       32.4     59.9    99.1    0.0            -           -
+robust  corrupted  1620   DEGRADED:1471 FIX:149  117.3      240.2    501.5   633.1   0.908          0.817       0.6

@@ -1,0 +1,15 @@
+# RAPTOR UWB range-capture manifest. Edit freely; lines starting with # are ignored.
+# Paths are relative to raptor/UWB. reference + units give the reference distance.
+# reference_type: measured | nominal | unknown. use: los_calibration | robustness | evaluate_only | exclude.
+# Only use=los_calibration with condition=open_view and a measured/nominal reference enters fitting.
+# Write "unknown" for anything that was not recorded at capture time.
+run_id,file,tag_id,anchor_id,reference,units,reference_type,condition,use,setup,antenna_height,orientation,notes
+T2A1_0p5m_initial,tests/uwb_single_distance/2026-12-03_T2_A1_50cm.jsonl,2,1,0.50,m,nominal,unknown,evaluate_only,initial,unknown,unknown,User-set nominal 0.50 m before the sweep procedure existed; height/orientation/environment not recorded (LOG maa-2026-12-03-uwb-ranging-50cm). Move to los_calibration only if open view is confirmed.
+T2A1_1m_sweep,tests/uwb_single_distance/T2_A1_01m_partial_20261203_210638.log,2,1,1.000,m,nominal,open_view,los_calibration,sweep,unknown,unknown,Condition from the documented sweep procedure (README: stationary; same height; line of sight); environment not recorded. File named partial; reason not recorded.
+T2A1_2m_sweep,tests/uwb_single_distance/T2_A1_02m_20261203_213930.log,2,1,2.000,m,nominal,open_view,los_calibration,sweep,unknown,unknown,Condition from the documented sweep procedure; not separately recorded.
+T2A1_3m_sweep,tests/uwb_single_distance/T2_A1_03m_20261203_215505.log,2,1,3.000,m,nominal,open_view,los_calibration,sweep,unknown,unknown,Condition from the documented sweep procedure; not separately recorded. Only positive errors.
+T2A1_2m_los_before,tests/uwb_single_distance/T2_A1_02m_LOS_before_20261203_220527.log,2,1,2.000,m,nominal,open_view,los_calibration,2m-obstruction-sequence,unknown,unknown,Open view before human obstruction (filename label).
+T2A1_2m_person,tests/uwb_single_distance/T2_A1_02m_NLOS_person_20261203_220833.log,2,1,2.000,m,nominal,human_obstruction,robustness,2m-obstruction-sequence,unknown,unknown,Person obstructing the A1-T2 path (filename label). All 300 A1 results are firmware OK. Never used for LOS fitting.
+T2A1_2m_los_after,tests/uwb_single_distance/T2_A1_02m_LOS_after_20261203_221737.log,2,1,2.000,m,nominal,open_view,los_calibration,2m-obstruction-sequence,unknown,unknown,Open view after obstruction (filename label). Whether the boards moved between runs is not recorded.
+T2A1_3m_los_repeat,tests/uwb_single_distance/T2_A1_03m_LOS_repeat_20261203_222145.log,2,1,3.000,m,nominal,open_view,los_calibration,3m-repeat,unknown,unknown,Open-view repeat of 3 m (filename label); re-placement details not recorded.
+T2A1_first_ranging,logs/2026-12-03_T2_A1_first_ranging.jsonl,2,1,,m,unknown,unknown,exclude,first-contact,unknown,unknown,Referenced by LOG maa-2026-12-03-uwb-first-ranging but not present in this workspace; antenna separation never recorded.

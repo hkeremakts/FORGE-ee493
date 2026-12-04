@@ -1,0 +1,116 @@
+{
+  "schema": "raptor-uwb-range-calibration/1",
+  "profile_id": "uwb-range-cal-v001",
+  "version": 1,
+  "created_utc": "2026-12-03T19:54:26Z",
+  "status": "provisional",
+  "units": "m",
+  "parent_profile": null,
+  "manifest": "config/calibration/runs.csv",
+  "fit_settings": {
+    "samples": "firmware status OK only; raw ranges (no median filter)",
+    "run_reduction": "mean of OK raw ranges per run",
+    "offset_combination": "unweighted mean of per-run mean errors (each run counts once)",
+    "affine_method": "ordinary least squares on run points, equal weight per run",
+    "affine_min_distinct_references": 2,
+    "affine_scale_bounds": [
+      0.95,
+      1.05
+    ],
+    "reference_rounding_m": 0.001,
+    "eligible_runs": "use=los_calibration, condition=open_view, reference_type measured or nominal"
+  },
+  "notes": [
+    "Provisional: references in the manifest are nominal unless marked measured; check calib evaluate (held-out results) before selecting a calibrated range method."
+  ],
+  "pairs": [
+    {
+      "tag_id": 2,
+      "anchor_id": 1,
+      "source_runs": [
+        "T2A1_1m_sweep",
+        "T2A1_2m_sweep",
+        "T2A1_3m_sweep",
+        "T2A1_2m_los_before",
+        "T2A1_2m_los_after",
+        "T2A1_3m_los_repeat"
+      ],
+      "reference_types": [
+        "nominal"
+      ],
+      "fitted_interval_m": [
+        1.0,
+        3.0
+      ],
+      "run_points": [
+        {
+          "run_id": "T2A1_1m_sweep",
+          "reference_m": 1.0,
+          "reference_type": "nominal",
+          "n_ok": 298,
+          "mean_raw_m": 1.017067,
+          "mean_error_m": 0.017067
+        },
+        {
+          "run_id": "T2A1_2m_sweep",
+          "reference_m": 2.0,
+          "reference_type": "nominal",
+          "n_ok": 300,
+          "mean_raw_m": 2.021643,
+          "mean_error_m": 0.021643
+        },
+        {
+          "run_id": "T2A1_3m_sweep",
+          "reference_m": 3.0,
+          "reference_type": "nominal",
+          "n_ok": 300,
+          "mean_raw_m": 3.081307,
+          "mean_error_m": 0.081307
+        },
+        {
+          "run_id": "T2A1_2m_los_before",
+          "reference_m": 2.0,
+          "reference_type": "nominal",
+          "n_ok": 300,
+          "mean_raw_m": 2.01984,
+          "mean_error_m": 0.01984
+        },
+        {
+          "run_id": "T2A1_2m_los_after",
+          "reference_m": 2.0,
+          "reference_type": "nominal",
+          "n_ok": 300,
+          "mean_raw_m": 1.980397,
+          "mean_error_m": -0.019603
+        },
+        {
+          "run_id": "T2A1_3m_los_repeat",
+          "reference_m": 3.0,
+          "reference_type": "nominal",
+          "n_ok": 300,
+          "mean_raw_m": 3.080993,
+          "mean_error_m": 0.080993
+        }
+      ],
+      "offset": {
+        "status": "ok",
+        "bias_m": 0.03354118568232667,
+        "n_runs": 6,
+        "between_run_sd_m": 0.03989552307235188,
+        "run_bias_range_m": [
+          -0.019603333333333195,
+          0.08130666666666686
+        ]
+      },
+      "affine": {
+        "n_runs": 6,
+        "n_distinct_references": 3,
+        "residual_dof": 4,
+        "scale": 1.0394206000789579,
+        "offset_m": -0.05187011448874834,
+        "run_residual_rms_m": 0.024342384022608767,
+        "status": "ok"
+      }
+    }
+  ]
+}
