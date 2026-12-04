@@ -19,5 +19,6 @@ An autonomous ground robot that localizes itself indoors using four UWB anchors,
 | [SevvalNidaSagir](SevvalNidaSagir/) | Şevval Nida Sağır | Personal work, README and LOG |
 | [FurkanOnur](FurkanOnur/) | Furkan Onur | Personal work, README and LOG |
 | [shared](shared/) | Whole team | Interfaces and code used by more than one subsystem |
+| [documents](documents/) | Whole team | Report documents (e.g. the Test Document parts) |
 
 Large files (datasets, videos, model weights) are kept in the team Google Drive, not in this repository.

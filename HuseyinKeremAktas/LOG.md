@@ -14,7 +14,8 @@ Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
   - analysis methods: IoU matching, recall/precision, bearing from the box centre, Wilson intervals,
     one-at-a-time slopes and logistic regression for sensitivity; planned plots.
 
-  Files: `test_document/RAPTOR_Test_Document_Object_Detection.docx` / `.pdf`, generator in `test_document/source/`.
+  Files: `documents/RAPTOR_Test_Document_Object_Detection.docx` / `.pdf` in the root folder (new `documents/` folder
+  for report documents); generator in `test_document/source/`.
 - **Decisions:**
   - **Decision:** Test on saved still images from the robot camera, scored against hand-made labels. **Alternatives
     considered:** live-stream test. **Reason:** the critical-subsystem definition allows saved images, and labelled

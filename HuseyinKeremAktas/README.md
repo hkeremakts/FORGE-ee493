@@ -37,7 +37,7 @@ in the camera image, and tracks the target across frames so the robot can follow
   720p frames (about 30 FPS); 20–25 FPS is enough.
   [raptor-detection/results/fps_benchmark.md](raptor-detection/results/fps_benchmark.md).
 - **Test Document (2026-12-04):** object detection part written: procedure, device verification, empty test tables
-  OD-1 to OD-7, analysis methods. See [test_document/](test_document/).
+  OD-1 to OD-7, analysis methods. Document in [../documents/](../documents/); generator in [test_document/](test_document/).
 - **Next:**
   - fill in the expected recall values in the Test Document; measure `h_cam`; write the evaluation script for the
     test images;

@@ -3,7 +3,9 @@
 Our part of the team Test Document, for the critical subsystem **object detection with the camera (human target)**.
 Detection runs on saved images from the robot camera (allowed for the Module Test Demo).
 
-- `RAPTOR_Test_Document_Object_Detection.docx` / `.pdf`: the section, ready to merge into the team document.
+- The section itself is in the root folder: [`documents/RAPTOR_Test_Document_Object_Detection.docx`](../../documents/RAPTOR_Test_Document_Object_Detection.docx)
+  / [`.pdf`](../../documents/RAPTOR_Test_Document_Object_Detection.pdf). It is ready to merge into the team document.
+- This folder only holds the generator.
 - The Actual and Error columns are empty and are filled in on the test day.
 - The expected recall and count-accuracy cells are also left empty, to be decided by the team.
 
@@ -23,7 +25,7 @@ Contents, following the Test Document assessment guidelines:
 `source/` holds the generator.
 
 1. `python figs.py out` draws the two figures.
-2. `node build.js out` writes the .docx into `out/`. It needs the `docx` npm package.
+2. `node build.js out` writes the .docx into `out/`. Copy the result to `documents/`. It needs the `docx` npm package.
 3. LibreOffice converts the .docx to PDF. The PDF needs the `libreoffice-math` package, or the equations are missing.
 
 ## Before the test
