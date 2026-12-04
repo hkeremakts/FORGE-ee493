@@ -36,7 +36,12 @@ in the camera image, and tracks the target across frames so the robot can follow
 - **Speed:** the model is fast enough, but Ultralytics' default BoT-SORT tracker gives only about 19 FPS on 1080p frames. Use
   720p frames (about 30 FPS); 20–25 FPS is enough.
   [raptor-detection/results/fps_benchmark.md](raptor-detection/results/fps_benchmark.md).
+- **Test Document (2026-12-04):** object detection part written: procedure, device verification, empty test tables
+  OD-1 to OD-7, analysis methods. See [test_document/](test_document/).
 - **Next:**
+  - fill in the expected recall values in the Test Document; measure `h_cam`; write the evaluation script for the
+    test images;
+  - run the object detection tests for the Module Test Demo;
   - live detection + tracking demo (step 10) with the round-3 model;
   - round 4 (proposal): more synthetic crops from COCO train2017 and our own Pi-camera recordings, see the rounds table in
     [raptor-detection/PLAN.md](raptor-detection/PLAN.md);

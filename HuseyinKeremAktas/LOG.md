@@ -2,6 +2,38 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-04 – Test Document: object detection part
+- **What I did:** (with Claude) FR4.2. Wrote our part of the Test Document for the critical subsystem "object detection
+  using the camera only, saved images allowed". Target: a person. It follows the Test Document assessment guidelines:
+  - aim and pass criteria; fixed settings (camera, model `raptor_yolo26s_round3.pt` with its SHA-256, thresholds);
+  - parameters with range and step: distance, bearing, illuminance, occlusion, walking speed, number of persons,
+    person-free scenes, platform;
+  - eight measurement devices (V1–V8), each with ground truth, a verification check and an acceptance limit;
+  - test environment with top-view and side-view figures; a step-by-step procedure;
+  - test tables OD-1 to OD-7, a device verification table and a summary table, with Actual and Error left empty;
+  - analysis methods: IoU matching, recall/precision, bearing from the box centre, Wilson intervals,
+    one-at-a-time slopes and logistic regression for sensitivity; planned plots.
+
+  Files: `test_document/RAPTOR_Test_Document_Object_Detection.docx` / `.pdf`, generator in `test_document/source/`.
+- **Decisions:**
+  - **Decision:** Test on saved still images from the robot camera, scored against hand-made labels. **Alternatives
+    considered:** live-stream test. **Reason:** the critical-subsystem definition allows saved images, and labelled
+    stills give exact ground truth for every image. The same model and settings are used live.
+  - **Decision:** Use the floor-mark bearing as physical ground truth, in addition to the label-based bearing.
+    **Alternatives considered:** labels only. **Reason:** this splits the bearing error into a detector part and a
+    camera-geometry part.
+  - **Decision:** Leave the expected recall and count-accuracy values empty for now. **Alternatives considered:** targets
+    taken from the lower-body test. **Reason:** to be agreed in the team. IoU, bearing, false-positive and timing
+    expectations stay.
+- **Results / measurements:** – (procedure only; no test run yet)
+- **Problems / open questions:**
+  - The camera height on the robot is not measured yet; 0.25 m is assumed in Eq. 1 and the expected distance–visibility
+    mapping.
+  - The evaluation script for the test images still has to be written and verified (check V6).
+  - The rubric asks for an expected outcome, so the empty recall cells should be filled in before submission.
+- **Next steps:** fill in the expected recall values; measure `h_cam`; write the evaluation script; run the tests for the
+  Module Test Demo (7–11 December).
+
 ### 2026-12-03 – Round-3 weights pushed to GitHub, setup guide for other computers
 - **What I did:** (with Claude Code) FR4.2.
   - Added the current best model to the repo: `raptor-detection/weights/raptor_yolo26s_round3.pt` (20 MB). It is a copy of
