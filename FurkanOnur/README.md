@@ -18,6 +18,7 @@ The ground station GUI shows the robot position, target track, sensor health, mi
 |---|---|
 | `LOG.md` | Dated work log |
 | `dataset_candidates.md` | Proposed public datasets for Kerem's detection model (obstacles, low camera angle) |
+| `test_document_review/` | Corrected Object Detection test document and patched generator, for handover to Kerem |
 
 ## How to run it
 Not runnable yet.
@@ -25,10 +26,12 @@ Not runnable yet.
 ## Current status
 Early concept stage. Researched UWB communication methods (pros/cons list ready for discussion) and camera options (preliminary recommendation ready, not yet discussed with the team). Ground station platform (web vs. desktop) not decided yet. No code yet.
 Support work for detection: dataset candidates for obstacles and low-angle views listed in `dataset_candidates.md`, to be reviewed by Kerem.
+Support work for detection: reviewed Kerem's Object Detection test document against the rubric; corrected version in `test_document_review/`, to be applied by Kerem.
 
 ## Open problems
 - Platform choice for the ground station GUI (web-based vs. desktop app).
 - Robot–ground station communication method is not defined yet (with Ömer, Communication). Camera choice depends on it, since the link bandwidth limits the video that can be streamed to the ground station. To be agreed with Ömer and Kerem (Target and Obstacle Detection).
+- Video-transfer (capture + Wi-Fi latency) test for the FR4.2 end-to-end time not written yet.
 
 ## Large files (Google Drive links)
 - _Datasets, videos, model weights: link them here, never commit them._
