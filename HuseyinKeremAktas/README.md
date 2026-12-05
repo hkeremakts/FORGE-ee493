@@ -10,19 +10,55 @@ in the camera image, and tracks the target across frames so the robot can follow
 (allowed by the instructor).
 
 ## How to run it
+- **Run the trained model on any computer (detection + tracking):**
+  [raptor-detection/SETUP.md](raptor-detection/SETUP.md). You need only Python, PyTorch and Ultralytics. The model file is
+  in the repo.
 - First detection model: see [raptor-detection/PLAN.md](raptor-detection/PLAN.md). It covers environment setup, dataset
   download, merging, training (YOLO11s / YOLO26s), evaluation and a live tracking demo.
 
 ## Current status
 - First test trainings on a first dataset done; YOLO fine-tuning researched.
-- First 3-class model (person, rc_car, rover): PLAN.md steps 1–6 done on my Windows PC. Merged dataset built
-  (11,784 train / 2,208 val images, see `raptor-detection/results/merge_report.md`), smoke test passed.
-  Next: YOLO11s and YOLO26s baseline trainings (steps 7–8), then evaluation.
+- **Round 1:** first 3-class model (person, rc_car, rover), PLAN.md steps 1–9. YOLO11s and YOLO26s trained and evaluated;
+  YOLO26s chosen (val mAP50-95 0.731 vs 0.717, better for every class). Report:
+  [raptor-detection/results/first_model_report.md](raptor-detection/results/first_model_report.md).
+- **Round 2 (2026-12-01):** YOLO26s with F1TENTH RC cars added (low camera). Same images for both models:
+  - rc_car mAP50-95 0.630 → 0.733 (val), 0.630 → 0.729 (test);
+  - person and rover unchanged; same speed.
+
+  Report: [raptor-detection/results/round2_report.md](raptor-detection/results/round2_report.md).
+- **Round 3 (2026-12-02):** YOLO26s with a second rover type (Jackal), legs seen from a low camera and synthetic lower-body
+  crops added. Same images for both models (mAP50-95, val):
+  - person 0.602 → 0.685, rover 0.766 → 0.840, rc_car unchanged; same speed;
+  - lower-body test: hips + legs 71.4 % → 76.0 %, but legs only just 52.5 % → 54.4 %.
+
+  **Current model: `runs/yolo26s_round3`, in Git as `raptor-detection/weights/raptor_yolo26s_round3.pt`.** Report:
+  [raptor-detection/results/round3_report.md](raptor-detection/results/round3_report.md).
+- **Speed:** the model is fast enough, but Ultralytics' default BoT-SORT tracker gives only about 19 FPS on 1080p frames. Use
+  720p frames (about 30 FPS); 20–25 FPS is enough.
+  [raptor-detection/results/fps_benchmark.md](raptor-detection/results/fps_benchmark.md).
+- **Test Document (2026-12-04):** object detection part written: procedure, device verification, empty test tables
+  OD-1 to OD-7, analysis methods. Document in [../documents/](../documents/); generator in [test_document/](test_document/).
+- **Next:**
+  - fill in the expected recall values in the Test Document; measure `h_cam`; write the evaluation script for the
+    test images;
+  - run the object detection tests for the Module Test Demo;
+  - live detection + tracking demo (step 10) with the round-3 model;
+  - round 4 (proposal): more synthetic crops from COCO train2017 and our own Pi-camera recordings, see the rounds table in
+    [raptor-detection/PLAN.md](raptor-detection/PLAN.md);
+  - tell the team that the current weights are now in Git (exception to RULEBOOK rule 5).
 
 ## Open problems
 - Which target will actually be used (human, rover or RC car)? Ask the instructor.
 - What the obstacles look like is not specified. This decides between a generic `obstacle` class and class-agnostic detection.
-- Public datasets don't match our camera height or the real rover/RC car. Our own arena images are needed.
+- **People seen only from the knees down:** with only the shins and feet visible, the model still finds only about half of
+  the people in unseen scenes (`raptor-detection/scripts/eval_lowerbody.py`). Round 3 helped for hips + legs, hardly for
+  legs only. More varied data is needed (round 4).
+- **Rover variety:** RoboMaster, TurtleBot and Jackal so far. Photos of the real rover are needed.
+- **Datasets vs our setup:** public datasets don't match our camera height or the real rover/RC car, so our own arena images
+  are needed. The current scores are optimistic because val/test come from the same datasets (partly neighbouring video frames).
+- **Roboflow limit:** the free account may download only 20 datasets per week from other workspaces until it is 30 days old.
 
 ## Large files (Google Drive links)
-- _Trained weights: link to be added after the first training._
+- **Current model (round 3) is in Git:** [raptor-detection/weights/raptor_yolo26s_round3.pt](raptor-detection/weights/)
+  (20 MB, exception to RULEBOOK rule 5; see [raptor-detection/weights/README.md](raptor-detection/weights/README.md)).
+- _Older weights (round 1 YOLO11s/YOLO26s, round 2): only on my laptop; Google Drive link to be added here if needed._

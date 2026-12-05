@@ -4,21 +4,27 @@
 - Converts polygon labels to boxes if a dataset was exported with segmentation labels.
 - Keeps each dataset's own train/val/test split; carves 10 % of train as val if missing.
 - Caps training images per dataset with max_train.
-- Writes data/merged/raptor.yaml and results/merge_report.md.
+- Optional per dataset: `crop` (cut fixed borders such as a video-player toolbar off every image)
+  and `box_top_to_edge` (extend every box up to the top image edge, for leg-only labels).
+- Writes <out>/raptor.yaml and results/merge_report.md (results/merge_report_<out folder>.md for --out).
 
 Usage:
     python scripts/merge_datasets.py --dry-run   # only print the class mapping, change nothing
     python scripts/merge_datasets.py             # build data/merged (refuses if it exists)
     python scripts/merge_datasets.py --clean     # delete data/merged first, then rebuild
+    python scripts/merge_datasets.py --out data/merged_v3   # build into another folder
 """
 import argparse
 import random
 import shutil
 from collections import Counter, defaultdict
+from pathlib import Path
 
+import cv2
 import yaml
 
-from common import IMAGE_EXTS, MERGED_DIR, RAW_DIR, RESULTS_DIR, find_split_dirs, load_config, read_names
+from common import (IMAGE_EXTS, MERGED_DIR, RAW_DIR, find_split_dirs, load_config, merge_report_path,
+                    read_names)
 
 KEYWORDS = [  # checked in this order; first match wins
     ("rover", ["turtlebot", "robomaster", "rover", "robot", "agv"]),
@@ -76,7 +82,18 @@ def clip01(v: float) -> float:
     return min(1.0, max(0.0, v))
 
 
-def convert_line(line: str, mapping: dict):
+NO_CROP = {"top": 0.0, "bottom": 0.0, "left": 0.0, "right": 0.0}
+MIN_SIDE = 0.002  # drop boxes thinner than 0.2 % of the image after cropping/clipping
+
+
+def read_crop(ds_cfg: dict) -> dict:
+    crop = {**NO_CROP, **(ds_cfg.get("crop") or {})}
+    if crop["top"] + crop["bottom"] >= 1 or crop["left"] + crop["right"] >= 1:
+        raise ValueError(f"{ds_cfg['name']}: crop removes the whole image: {crop}")
+    return crop
+
+
+def convert_line(line: str, mapping: dict, crop: dict = NO_CROP, top_to_edge: bool = False):
     parts = line.split()
     if len(parts) < 5:
         return None
@@ -90,19 +107,40 @@ def convert_line(line: str, mapping: dict):
     else:  # polygon: x1 y1 x2 y2 ... -> bounding box
         xs, ys = vals[0::2], vals[1::2]
         x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+    # Coordinates relative to the cropped image (no-op without crop).
+    sx, sy = 1 - crop["left"] - crop["right"], 1 - crop["top"] - crop["bottom"]
+    x0, x1 = (x0 - crop["left"]) / sx, (x1 - crop["left"]) / sx
+    y0, y1 = (y0 - crop["top"]) / sy, (y1 - crop["top"]) / sy
     # Clip to the image: Ultralytics rejects the whole image if any coordinate is outside 0..1.
     x0, x1, y0, y1 = clip01(x0), clip01(x1), clip01(y0), clip01(y1)
+    if top_to_edge:  # label covers only the legs, but the person continues above the top edge
+        y0 = 0.0
     x, y, w, h = (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0
-    if w <= 0 or h <= 0:
+    min_side = MIN_SIDE if crop != NO_CROP else 0.0  # without crop: same result as before this option existed
+    if w <= min_side or h <= min_side:
         return None
     return f"{cls} {x:.6f} {y:.6f} {w:.6f} {h:.6f}"
+
+
+def copy_image(src: Path, dst: Path, crop: dict):
+    if crop == NO_CROP:
+        shutil.copy2(src, dst)
+        return
+    img = cv2.imread(str(src))
+    h, w = img.shape[:2]
+    y0, y1 = round(crop["top"] * h), h - round(crop["bottom"] * h)
+    x0, x1 = round(crop["left"] * w), w - round(crop["right"] * w)
+    cv2.imwrite(str(dst), img[y0:y1, x0:x1], [cv2.IMWRITE_JPEG_QUALITY, 95])
 
 
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--clean", action="store_true")
+    p.add_argument("--out", default=str(MERGED_DIR), help="output folder (default data/merged)")
     args = p.parse_args()
+    out_dir = Path(args.out).resolve()
+    report_file = merge_report_path(out_dir)
 
     cfg = load_config()
     classes = cfg["classes"]
@@ -115,13 +153,13 @@ def main():
     datasets += cfg.get("roboflow", [])
 
     if not args.dry_run:
-        if MERGED_DIR.exists():
+        if out_dir.exists():
             if not args.clean:
-                raise SystemExit(f"{MERGED_DIR} already exists. Use --clean to rebuild it.")
-            shutil.rmtree(MERGED_DIR)
+                raise SystemExit(f"{out_dir} already exists. Use --clean to rebuild it.")
+            shutil.rmtree(out_dir)
         for s in ("train", "val", "test"):
-            (MERGED_DIR / "images" / s).mkdir(parents=True, exist_ok=True)
-            (MERGED_DIR / "labels" / s).mkdir(parents=True, exist_ok=True)
+            (out_dir / "images" / s).mkdir(parents=True, exist_ok=True)
+            (out_dir / "labels" / s).mkdir(parents=True, exist_ok=True)
 
     report = ["# Merge report", "", f"Classes: {classes}", ""]
     totals = defaultdict(Counter)   # split -> class counts
@@ -137,6 +175,7 @@ def main():
             continue
         names = read_names(yaml_path)
         mapping, source, unused = build_mapping(ds, names, classes)
+        crop, top_to_edge = read_crop(ds), bool(ds.get("box_top_to_edge", False))
         for k in unused:
             warnings.append(f"{name}: map key '{k}' matches no source class {names} – typo?")
             print(f"  WARNING: map key {k!r} matches no source class – typo?")
@@ -148,6 +187,14 @@ def main():
             report.append(f"| {n} | {t if t else 'dropped'} | {how} |")
             if t is None:
                 warnings.append(f"{name}: class '{n}' is dropped – check this is intended")
+        if crop != NO_CROP or top_to_edge:
+            extra = []
+            if crop != NO_CROP:
+                extra.append("crop " + ", ".join(f"{k} {v:.1%}" for k, v in crop.items() if v))
+            if top_to_edge:
+                extra.append("boxes extended to the top edge")
+            print(f"  options: {'; '.join(extra)}")
+            report += ["", f"Options: {'; '.join(extra)}."]
         report.append("")
 
         splits = find_split_dirs(d)
@@ -172,7 +219,7 @@ def main():
                 lines = []
                 if lbl.exists():
                     for line in lbl.read_text(encoding="utf-8").splitlines():
-                        out = convert_line(line, mapping)
+                        out = convert_line(line, mapping, crop, top_to_edge)
                         if out:
                             lines.append(out)
                             totals[split][classes[int(out.split()[0])]] += 1
@@ -180,8 +227,8 @@ def main():
                 if args.dry_run:
                     continue
                 stem = f"{name}__{img.stem}"
-                shutil.copy2(img, MERGED_DIR / "images" / split / (stem + img.suffix.lower()))
-                (MERGED_DIR / "labels" / split / (stem + ".txt")).write_text("\n".join(lines), encoding="utf-8")
+                copy_image(img, out_dir / "images" / split / (stem + img.suffix.lower()), crop)
+                (out_dir / "labels" / split / (stem + ".txt")).write_text("\n".join(lines), encoding="utf-8")
 
     report += ["## Images per dataset", "", "| Dataset | train | val | test |", "|---|---|---|---|"]
     for name, c in img_totals.items():
@@ -196,15 +243,15 @@ def main():
     print("\n" + "\n".join(report[report.index("## Images per dataset"):]))
 
     if not args.dry_run:
-        data_yaml = {"path": MERGED_DIR.as_posix(), "train": "images/train", "val": "images/val",
+        data_yaml = {"path": out_dir.as_posix(), "train": "images/train", "val": "images/val",
                      "names": {i: c for i, c in enumerate(classes)}}
         if img_totals and any(c["test"] for c in img_totals.values()):
             data_yaml["test"] = "images/test"
-        with open(MERGED_DIR / "raptor.yaml", "w", encoding="utf-8") as f:
+        with open(out_dir / "raptor.yaml", "w", encoding="utf-8") as f:
             yaml.safe_dump(data_yaml, f, sort_keys=False)
-        RESULTS_DIR.mkdir(exist_ok=True)
-        (RESULTS_DIR / "merge_report.md").write_text("\n".join(report) + "\n", encoding="utf-8")
-        print(f"\nWrote {MERGED_DIR / 'raptor.yaml'} and {RESULTS_DIR / 'merge_report.md'}")
+        report_file.parent.mkdir(exist_ok=True)
+        report_file.write_text("\n".join(report) + "\n", encoding="utf-8")
+        print(f"\nWrote {out_dir / 'raptor.yaml'} and {report_file}")
 
 
 if __name__ == "__main__":

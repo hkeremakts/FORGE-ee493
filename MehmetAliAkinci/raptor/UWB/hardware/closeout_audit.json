@@ -1,0 +1,673 @@
+{
+  "audit_date_host": "2026-12-03",
+  "flash": {
+    "size_bytes": 524288,
+    "ff_count": 524288,
+    "non_ff_count": 0,
+    "sha256": "043e238a765f7cfbc62596a50e53c8ffb6b188a99357b0ebede251725d67589f",
+    "address_first": "0x00000000",
+    "address_last_inclusive": "0x0007FFFF"
+  },
+  "ficr": {
+    "sha256": "361e0f7d1a8e3f558c5b91f4ef66993aee5be2f011c18a0876fb74b60337a9ca",
+    "registers": {
+      "0x10000010": "0x1000",
+      "0x10000014": "0x80",
+      "0x10000100": "0x52833",
+      "0x10000104": "0x41414130",
+      "0x10000108": "0x2008",
+      "0x1000010c": "0x80",
+      "0x10000110": "0x200"
+    }
+  },
+  "limitations": [
+    "No direct APPROTECTSTATUS/UICR protection read",
+    "No second independent flash read",
+    "Board marking and DW3110 device ID not inspected",
+    "Windows flash not read"
+  ],
+  "package_checksums": [
+    {
+      "path": "artifacts/RAPTOR-A3.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-A8-bias.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-T5.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-A4-bias.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-T8.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-A7.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-T1-set2.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-T6-set2.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-T4-set2.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-A2-bias.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-T6.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-A7-bias.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-A2.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-T2-set2.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-A5-bias.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-A1-bias.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-A1.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-T3.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-A8.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-T5-set2.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-A6-bias.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-A6.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-T7-set2.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-T1.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-T2.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-A3-bias.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-T3-set2.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-A4.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-T7.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-T8-set2.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-T4.hex",
+      "matches": true
+    },
+    {
+      "path": "artifacts/RAPTOR-A5.hex",
+      "matches": true
+    }
+  ],
+  "firmware": [
+    {
+      "file": "RAPTOR-A1-bias.hex",
+      "sha256": "767de5e820699d50656ffbf259cd2580890aefe66e710e2dc0d67379530c6d0a",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "anchor",
+        "id": 1,
+        "bias_mm": 500,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012116,
+        "diagnostic": false,
+        "set_id": 1
+      }
+    },
+    {
+      "file": "RAPTOR-A1.hex",
+      "sha256": "78e3caaf0170369255c06869545141994d199cd970029a1b010327fa4e723945",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "anchor",
+        "id": 1,
+        "bias_mm": 0,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012116,
+        "diagnostic": false,
+        "set_id": 1
+      }
+    },
+    {
+      "file": "RAPTOR-A2-bias.hex",
+      "sha256": "4aa3c2e08b5d8b5a8a42e2f0d62ef5e530d87c24bbb58200492a6f66c3a83c1f",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "anchor",
+        "id": 2,
+        "bias_mm": 500,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012116,
+        "diagnostic": false,
+        "set_id": 1
+      }
+    },
+    {
+      "file": "RAPTOR-A2.hex",
+      "sha256": "656f0920f8744e8c4ea99247618a94d2dae4ce5827150a4369165285c0f16af0",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "anchor",
+        "id": 2,
+        "bias_mm": 0,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012116,
+        "diagnostic": false,
+        "set_id": 1
+      }
+    },
+    {
+      "file": "RAPTOR-A3-bias.hex",
+      "sha256": "bb4c93029c278d4afd4b71e23a0800c9ac0701f1b8d6bb6f14117bcf7ec38f29",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "anchor",
+        "id": 3,
+        "bias_mm": 500,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012116,
+        "diagnostic": false,
+        "set_id": 1
+      }
+    },
+    {
+      "file": "RAPTOR-A3.hex",
+      "sha256": "17f6ab8aa94dc780cb603ac417d78b783782a79d775c1cef9d45ebeb4d42f565",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "anchor",
+        "id": 3,
+        "bias_mm": 0,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012116,
+        "diagnostic": false,
+        "set_id": 1
+      }
+    },
+    {
+      "file": "RAPTOR-A4-bias.hex",
+      "sha256": "20f1a67a71e1313fac9c5b20d995d24c1032518ff218a5bd1283c4124558fec5",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "anchor",
+        "id": 4,
+        "bias_mm": 500,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012116,
+        "diagnostic": false,
+        "set_id": 1
+      }
+    },
+    {
+      "file": "RAPTOR-A4.hex",
+      "sha256": "d951db94961802b67320c2abef9837ce39da80ef1bf94f24488d0f10eb89a8c9",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "anchor",
+        "id": 4,
+        "bias_mm": 0,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012116,
+        "diagnostic": false,
+        "set_id": 1
+      }
+    },
+    {
+      "file": "RAPTOR-A5-bias.hex",
+      "sha256": "6e8884c1d6ef6cda65840ca82f18a7c6cde7c0c36be0f86a315248c0baa3e59d",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "anchor",
+        "id": 5,
+        "bias_mm": 500,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012117,
+        "diagnostic": false,
+        "set_id": 2
+      }
+    },
+    {
+      "file": "RAPTOR-A5.hex",
+      "sha256": "ee70b12c1a1ec2152dcea1c8477b797f0ae8b6084aa52f1d441e397e0969a35b",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "anchor",
+        "id": 5,
+        "bias_mm": 0,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012117,
+        "diagnostic": false,
+        "set_id": 2
+      }
+    },
+    {
+      "file": "RAPTOR-A6-bias.hex",
+      "sha256": "8ed6e9d84fe00d0bb66263f2a89e7688a89eca4b8c7532262e9fd2a532c0f4c6",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "anchor",
+        "id": 6,
+        "bias_mm": 500,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012117,
+        "diagnostic": false,
+        "set_id": 2
+      }
+    },
+    {
+      "file": "RAPTOR-A6.hex",
+      "sha256": "9cdb3b3b55fee3f62c45398351da281de225a5de2f51f88af82f6bbfce1dad12",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "anchor",
+        "id": 6,
+        "bias_mm": 0,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012117,
+        "diagnostic": false,
+        "set_id": 2
+      }
+    },
+    {
+      "file": "RAPTOR-A7-bias.hex",
+      "sha256": "638efc7cc972e8677a3ceb78b6f0b54545231f65afb640d45b0fb632ff6e9c09",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "anchor",
+        "id": 7,
+        "bias_mm": 500,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012117,
+        "diagnostic": false,
+        "set_id": 2
+      }
+    },
+    {
+      "file": "RAPTOR-A7.hex",
+      "sha256": "30cac330e823b1e27675c1f142ce70455ea9dce1abda6e40038dcd9872955d6f",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "anchor",
+        "id": 7,
+        "bias_mm": 0,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012117,
+        "diagnostic": false,
+        "set_id": 2
+      }
+    },
+    {
+      "file": "RAPTOR-A8-bias.hex",
+      "sha256": "1c141bb0be1d03e0058066741838982bd8fec044e93c628b9f2df78807409345",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "anchor",
+        "id": 8,
+        "bias_mm": 500,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012117,
+        "diagnostic": false,
+        "set_id": 2
+      }
+    },
+    {
+      "file": "RAPTOR-A8.hex",
+      "sha256": "8c002b86bed77b764a63b0ac35887d0aeba08d8b3eafe6fa3b140ffebfb4e0eb",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "anchor",
+        "id": 8,
+        "bias_mm": 0,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012117,
+        "diagnostic": false,
+        "set_id": 2
+      }
+    },
+    {
+      "file": "RAPTOR-T1-set2.hex",
+      "sha256": "3caafedd7a6ed84740ddd6abf45f3d377872fcdb199b00df8f37cfda4fdecf00",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "tag",
+        "id": 1,
+        "bias_mm": 0,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012117,
+        "diagnostic": false,
+        "set_id": 2
+      }
+    },
+    {
+      "file": "RAPTOR-T1.hex",
+      "sha256": "b3d6e15b0848c7c6df29b80cbe5c825be6aab11d7a6aa092b6e307420996e58b",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "tag",
+        "id": 1,
+        "bias_mm": 0,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012116,
+        "diagnostic": false,
+        "set_id": 1
+      }
+    },
+    {
+      "file": "RAPTOR-T2-set2.hex",
+      "sha256": "6e7f98d81859a06032a8ec06683061e1bbaf425c2b1f27f555e4ce89e4985df1",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "tag",
+        "id": 2,
+        "bias_mm": 0,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012117,
+        "diagnostic": false,
+        "set_id": 2
+      }
+    },
+    {
+      "file": "RAPTOR-T2.hex",
+      "sha256": "b431f0e6e7389b74e7680043f616cd79e43f33ccf1e1ae51c9755f3fe0032179",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "tag",
+        "id": 2,
+        "bias_mm": 0,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012116,
+        "diagnostic": false,
+        "set_id": 1
+      }
+    },
+    {
+      "file": "RAPTOR-T3-set2.hex",
+      "sha256": "d694a5b938e876a297d9a35f71b7c18d816c2b1a46bee1b05f1377c4c226c279",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "tag",
+        "id": 3,
+        "bias_mm": 0,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012117,
+        "diagnostic": false,
+        "set_id": 2
+      }
+    },
+    {
+      "file": "RAPTOR-T3.hex",
+      "sha256": "7b5bb6e58dc45f55e0d4fbaf8c08f9d0608e7a8c6f33034a22a1f673c3d44c28",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "tag",
+        "id": 3,
+        "bias_mm": 0,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012116,
+        "diagnostic": false,
+        "set_id": 1
+      }
+    },
+    {
+      "file": "RAPTOR-T4-set2.hex",
+      "sha256": "45aa3305ab9dceaaf945bca907dc42b65e50adb30836729d0defc16ebec36431",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "tag",
+        "id": 4,
+        "bias_mm": 0,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012117,
+        "diagnostic": false,
+        "set_id": 2
+      }
+    },
+    {
+      "file": "RAPTOR-T4.hex",
+      "sha256": "dd459449d2f2a31b976e1164a270deb7e1875dd1a8560d23f6c85649e6ad41e9",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "tag",
+        "id": 4,
+        "bias_mm": 0,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012116,
+        "diagnostic": false,
+        "set_id": 1
+      }
+    },
+    {
+      "file": "RAPTOR-T5-set2.hex",
+      "sha256": "8dccccc9e9c515773924c40b4dd1d706daa5dcb3498aa3d2131668a83fd2c6d8",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "tag",
+        "id": 5,
+        "bias_mm": 0,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012117,
+        "diagnostic": false,
+        "set_id": 2
+      }
+    },
+    {
+      "file": "RAPTOR-T5.hex",
+      "sha256": "1dc4f74e583f9538b6f375824cc9548472cc618336c7261ed33552e36cf2348d",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "tag",
+        "id": 5,
+        "bias_mm": 0,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012116,
+        "diagnostic": false,
+        "set_id": 1
+      }
+    },
+    {
+      "file": "RAPTOR-T6-set2.hex",
+      "sha256": "4149c2f28bb97ff95e4f04df9f5cf9ebe3cc5f466949557d6a79987a142fb28c",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "tag",
+        "id": 6,
+        "bias_mm": 0,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012117,
+        "diagnostic": false,
+        "set_id": 2
+      }
+    },
+    {
+      "file": "RAPTOR-T6.hex",
+      "sha256": "4c4a86ed9d72e9542029e127fce476166fe5e2618a1675adeecf3cf97bdc76bb",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "tag",
+        "id": 6,
+        "bias_mm": 0,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012116,
+        "diagnostic": false,
+        "set_id": 1
+      }
+    },
+    {
+      "file": "RAPTOR-T7-set2.hex",
+      "sha256": "a01e0d18a81d39c7dc9199e0f92981d5ee54937f8ba67c79c271b1c8b9520ed8",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "tag",
+        "id": 7,
+        "bias_mm": 0,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012117,
+        "diagnostic": false,
+        "set_id": 2
+      }
+    },
+    {
+      "file": "RAPTOR-T7.hex",
+      "sha256": "daaf40b1d4dd3e41718bed27a3c493bb840d4bd6df4a93cfe4b982ce85739fa2",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "tag",
+        "id": 7,
+        "bias_mm": 0,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012116,
+        "diagnostic": false,
+        "set_id": 1
+      }
+    },
+    {
+      "file": "RAPTOR-T8-set2.hex",
+      "sha256": "dcb04ea30b0aec7ff68fe7adf430332769d4ad92852aa96065e3b1a939f5fcb8",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "tag",
+        "id": 8,
+        "bias_mm": 0,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012117,
+        "diagnostic": false,
+        "set_id": 2
+      }
+    },
+    {
+      "file": "RAPTOR-T8.hex",
+      "sha256": "2e415ed59e72679b1d3f335c9a29e0e335b7b6858a72055ac546c2644c73e626",
+      "address_min": "0x0",
+      "address_max": "0x7dfff",
+      "config": {
+        "role": "tag",
+        "id": 8,
+        "bias_mm": 0,
+        "tx_delay": 0,
+        "rx_delay": 0,
+        "network_id": 1380012116,
+        "diagnostic": false,
+        "set_id": 1
+      }
+    }
+  ]
+}

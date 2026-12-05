@@ -1,0 +1,15 @@
+{
+  "bytes": 0,
+  "lines": 0,
+  "packets": 0,
+  "valid_ranges": 0,
+  "invalid_lines": 0,
+  "firmware_events": 0,
+  "reconnects": 3,
+  "elapsed_s": 35.10327868200011,
+  "process_cpu_one_core_percent": 0.10993582778861147,
+  "sequence_missing": 0,
+  "sequence_resets": 0,
+  "duplicates": 0,
+  "line_overflow": 0
+}

@@ -1,0 +1,97 @@
+{
+  "settings": {
+    "grid": 9,
+    "trials": 5,
+    "noise_m": 0.03,
+    "bias_m": 0.5,
+    "seed": 1,
+    "positions": 81,
+    "corrupted_anchor_cases": 4,
+    "central_radius_m": 0.5
+  },
+  "summary": [
+    {
+      "solver": "linear",
+      "case": "clean",
+      "fixes": 405,
+      "status": {
+        "FIX": 405
+      },
+      "median_error_m": 0.035310512089178174,
+      "rmse_m": 0.04306079010178659,
+      "p95_error_m": 0.07486582420570818,
+      "max_error_m": 0.1276211777096574,
+      "high_residual_flag_rate": 0.0
+    },
+    {
+      "solver": "linear",
+      "case": "corrupted",
+      "fixes": 1620,
+      "status": {
+        "DEGRADED": 1599,
+        "FIX": 21
+      },
+      "median_error_m": 0.4445287945229195,
+      "rmse_m": 0.4674136093679288,
+      "p95_error_m": 0.6930459457438591,
+      "max_error_m": 0.9005329971283675,
+      "high_residual_flag_rate": 0.987037037037037
+    },
+    {
+      "solver": "nls",
+      "case": "clean",
+      "fixes": 405,
+      "status": {
+        "FIX": 405
+      },
+      "median_error_m": 0.025065866611789025,
+      "rmse_m": 0.03238009272773613,
+      "p95_error_m": 0.059942387047897984,
+      "max_error_m": 0.09907727004717076,
+      "high_residual_flag_rate": 0.0
+    },
+    {
+      "solver": "nls",
+      "case": "corrupted",
+      "fixes": 1620,
+      "status": {
+        "DEGRADED": 1328,
+        "FIX": 292
+      },
+      "median_error_m": 0.26698105151676965,
+      "rmse_m": 0.29784852881645585,
+      "p95_error_m": 0.46077411363595494,
+      "max_error_m": 0.5657306572256803,
+      "high_residual_flag_rate": 0.8197530864197531
+    },
+    {
+      "solver": "robust",
+      "case": "clean",
+      "fixes": 405,
+      "status": {
+        "FIX": 405
+      },
+      "median_error_m": 0.025065866611789025,
+      "rmse_m": 0.03238009272773613,
+      "p95_error_m": 0.059942387047897984,
+      "max_error_m": 0.09907727004717076,
+      "high_residual_flag_rate": 0.0
+    },
+    {
+      "solver": "robust",
+      "case": "corrupted",
+      "fixes": 1620,
+      "status": {
+        "DEGRADED": 1471,
+        "FIX": 149
+      },
+      "median_error_m": 0.11731529871248686,
+      "rmse_m": 0.24022887899183445,
+      "p95_error_m": 0.5015023752775253,
+      "max_error_m": 0.6331024490112165,
+      "high_residual_flag_rate": 0.9080246913580247,
+      "identification_rate": 0.8166666666666667,
+      "central_identification_rate": 0.6
+    }
+  ]
+}

@@ -2,6 +2,257 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-04 – Test Document: object detection part
+- **What I did:** (with Claude) FR4.2. Wrote our part of the Test Document for the critical subsystem "object detection
+  using the camera only, saved images allowed". Target: a person. It follows the Test Document assessment guidelines:
+  - aim and pass criteria; fixed settings (camera, model `raptor_yolo26s_round3.pt` with its SHA-256, thresholds);
+  - parameters with range and step: distance, bearing, illuminance, occlusion, walking speed, number of persons,
+    person-free scenes, platform;
+  - eight measurement devices (V1–V8), each with ground truth, a verification check and an acceptance limit;
+  - test environment with top-view and side-view figures; a step-by-step procedure;
+  - test tables OD-1 to OD-7, a device verification table and a summary table, with Actual and Error left empty;
+  - analysis methods: IoU matching, recall/precision, bearing from the box centre, Wilson intervals,
+    one-at-a-time slopes and logistic regression for sensitivity; planned plots.
+
+  Files: `documents/RAPTOR_Test_Document_Object_Detection.docx` / `.pdf` in the root folder (new `documents/` folder
+  for report documents); generator in `test_document/source/`.
+- **Decisions:**
+  - **Decision:** Test on saved still images from the robot camera, scored against hand-made labels. **Alternatives
+    considered:** live-stream test. **Reason:** the critical-subsystem definition allows saved images, and labelled
+    stills give exact ground truth for every image. The same model and settings are used live.
+  - **Decision:** Use the floor-mark bearing as physical ground truth, in addition to the label-based bearing.
+    **Alternatives considered:** labels only. **Reason:** this splits the bearing error into a detector part and a
+    camera-geometry part.
+  - **Decision:** Leave the expected recall and count-accuracy values empty for now. **Alternatives considered:** targets
+    taken from the lower-body test. **Reason:** to be agreed in the team. IoU, bearing, false-positive and timing
+    expectations stay.
+- **Results / measurements:** – (procedure only; no test run yet)
+- **Problems / open questions:**
+  - The camera height on the robot is not measured yet; 0.25 m is assumed in Eq. 1 and the expected distance–visibility
+    mapping.
+  - The evaluation script for the test images still has to be written and verified (check V6).
+  - The rubric asks for an expected outcome, so the empty recall cells should be filled in before submission.
+- **Next steps:** fill in the expected recall values; measure `h_cam`; write the evaluation script; run the tests for the
+  Module Test Demo (7–11 December).
+
+### 2026-12-03 – Round-3 weights pushed to GitHub, setup guide for other computers
+- **What I did:** (with Claude Code) FR4.2.
+  - Added the current best model to the repo: `raptor-detection/weights/raptor_yolo26s_round3.pt` (20 MB). It is a copy of
+    `runs/yolo26s_round3/weights/best.pt` with the same SHA-256, and it loads with the classes person / rc_car / rover.
+  - Added `raptor-detection/weights/README.md` (model, data, scores, usage, checksum).
+  - Added `raptor-detection/SETUP.md`: how to run the model on another computer (environment, quick test, live demo, own
+    code, problems).
+    - Tested it in a fresh Windows environment with CPU-only PyTorch 2.15.0 and Ultralytics 8.4.220.
+    - The quick test found 4 persons on `bus.jpg`.
+    - Tracking kept the same ID for one person across 5 frames.
+    - The tracker installed `lap` by itself on the first run.
+  - Updated the PLAN.md rules and README.md.
+- **Decisions:**
+  - **Decision:** Keep the current best weights in Git, not only on my laptop. **Alternatives considered:** the team Google
+    Drive (RULEBOOK rule 5); a GitHub Release asset (keeps the file out of the Git history). **Reason:** my decision, so
+    teammates get the model with `git pull`. The file is 20 MB, under the 50 MB limit.
+    - This is an exception to RULEBOOK rule 5, which names model weights.
+    - `*.pt` stays in `.gitignore`; only this one file is force-added.
+    - Older rounds stay out of Git.
+    - A committed file stays in the history for good, so commit only weights the team will really use.
+- **Results / measurements:** none (no training).
+- **Problems / open questions:**
+  - The team has to know about the rule-5 exception.
+  - Every new current model adds about 20 MB to the history. Replace the file only when a new round really is better.
+- **Next steps:**
+  - Tell the team the weights are in `HuseyinKeremAktas/raptor-detection/weights/`.
+  - Step 10 live demo with `weights/raptor_yolo26s_round3.pt`.
+  - Round 4 (proposal): COCO train2017 crops with stricter filters, own Pi-camera recordings.
+
+### 2026-12-02 – Second search for lower-body data, round 3 trained and evaluated
+- **What I did:** (with Claude Code; the dataset search was on 2026-12-01) FR4.2, FR4.3, FR4.4.
+  - **Second search for people seen from a low camera:**
+    - checked about 20 more candidates: Roboflow sets, robot, gait and person-following datasets;
+    - the Roboflow export limit was still active, so each Roboflow candidate was judged on a preview sheet of 16 labelled
+      images fetched through the API;
+    - none is usable. Results: `raptor-detection/results/dataset_search_2026-11-30.md`, section "Second search".
+  - **Round 3:** trained YOLO26s for 65 epochs on `data/merged_v3` (`runs/yolo26s_round3`) in my own PowerShell window.
+  - **Round 3 evaluation:**
+    - compared it with round 2 on the same round-3 val/test images and per source dataset;
+    - reran the lower-body test.
+    - Report: `raptor-detection/results/round3_report.md`.
+- **Decisions:**
+  - **Decision:** Train round 3 with the data as it is. **Alternatives considered:** first adding 2,000–3,000 synthetic crops
+    from COCO train2017 (about 45 min extra). **Reason:** test whether the crops and the legs datasets help at all before
+    scaling them up.
+  - **Decision:** Run long trainings in my own PowerShell window. **Alternatives considered:** starting them from Claude
+    Code; restarting Claude Code with its memory reaper turned off; fewer data loaders (`--workers 2`).
+    **Reason:** training needs about 10 GB of RAM during validation. Claude Code stopped the first start while RAM was low.
+    A separate window is independent of the Claude Code session.
+  - **Decision:** Round 3 replaces round 2 as the current model (provisional until the live demo). **Alternatives
+    considered:** keeping round 2. **Reason:** better person and rover scores on the same images, rc_car equal, nothing
+    lost on the old sources, same speed.
+  - **Decision:** Propose round 4 with more varied lower-body data: COCO train2017 crops weighted towards deep cuts, and own
+    recordings. **Alternatives considered:** more epochs or a bigger model on the same data. **Reason:** the model learns
+    the legs datasets almost perfectly (legs-finder 0.96), but on unseen scenes legs only improved by just 1.9 points. The
+    data has too few rooms and people.
+- **Results / measurements:**
+  - **Training:** 4.8 h, about 266 s per epoch, no sleep pause. Best epoch 55 (val mAP50-95 0.754); within 0.01 of the
+    best by epoch 33.
+  - **Round 3 vs round 2** (mAP50-95, same round-3 images; round 3 / round 2):
+
+    | Split | All | person | rc_car | rover |
+    |---|---|---|---|---|
+    | Val | 0.754 / 0.700 | 0.685 / 0.602 | 0.739 / 0.732 | 0.840 / 0.766 |
+    | Test | 0.772 / 0.709 | 0.758 / 0.657 | 0.725 / 0.728 | 0.834 / 0.741 |
+
+    - New sources (val): Jackal rover 0.180 → 0.955, legs-finder person 0.502 → 0.964, human-lower-limb person
+      0.321 → 0.413, synthetic crops person 0.344 → 0.477.
+    - Old sources: within ±0.03, except Cranfield person −0.058 (41 pseudo-label boxes).
+    - Same speed (69–71 FPS for one image).
+  - **Lower-body test** (217 people, round 3 / round 2): torso + legs 86.2 % / 81.1 %, hips + legs 76.0 % / 71.4 %,
+    legs only 54.4 % / 52.5 %.
+- **Problems / open questions:**
+  - **Legs only still weak:** about half the people seen only from the knees down are missed on unseen scenes.
+  - **Optimistic scores:** legs-finder and Jackal val/test come from the same few recordings, so 0.96 mostly means the model
+    learned those scenes.
+  - **RAM:** training uses about 10 GB of the 16 GB during validation. Close other programs while training.
+  - Still open: is the demo stream 640×480 (Ömer's `camera_stream/start_stream.sh`) or 1080p?
+- **Next steps:**
+  - Step 10 live demo with the round-3 model.
+  - Round 4 (proposal): COCO train2017 crops and own Pi-camera recordings at robot height (person from behind, legs only).
+  - Upload the weights to Google Drive.
+  - Ask the instructor about the target and the obstacles.
+
+### 2026-11-30 – Speed benchmark, dataset search, round 2 (F1TENTH) trained, round 3 data prepared
+- **What I did:** (with Claude Code; round 2 trained during the day and was evaluated overnight on 2026-12-01) FR4.2, FR4.3, FR4.4.
+  - **Speed:** measured the whole live pipeline (letterbox → model → NMS → tracker) on my laptop. Also measured bigger models,
+    larger inputs and CPU only. Results: `raptor-detection/results/fps_benchmark.md`.
+  - **Review of Furkan Onur's `FurkanOnur/dataset_candidates.md`:** checked the candidates with the Roboflow API and sample sheets.
+    - F1TENTH has only about 1,300 unique images, not 3,034; the rest are augmented copies. The viewpoint is good: many
+      floor-level shots of 1:10 cars.
+    - The Duckietown copy contains Duckiebots only, no cones.
+  - **Lower-body test:** wrote `scripts/eval_lowerbody.py`. It cuts away the top of images of large, fully visible people (as
+    our low camera sees a person at 1–2 m) and counts how many are still found.
+  - **Dataset search:** searched for lower-body people and other rover types:
+    `raptor-detection/results/dataset_search_2026-11-30.md`.
+  - **Round 2:** trained YOLO26s with F1TENTH added (65 epochs, `runs/yolo26s_f1tenth_e65`). Compared it with round 1 on the
+    same val/test images, per source dataset and with the lower-body test. Report: `raptor-detection/results/round2_report.md`.
+  - **Round 3 preparation (not trained):**
+    - `merge_datasets.py`: new `--out` (build a round in its own folder) and per-dataset `crop` (removes toolbars and black
+      bars) and `box_top_to_edge` (a legs-only box becomes the whole visible person).
+    - `add_person_labels.py`: new `--data-dir`.
+    - New `make_lowerbody_crops.py` (synthetic lower-body crops).
+    - Config entries for ASL Jackal, legs-finder and human-lower-limb.
+    - Built `data/merged_v3` and checked it on sample sheets.
+- **Decisions:**
+  - **Decision:** For the live demo, stream 720p from the Pi, keep BoT-SORT's camera-motion compensation and use a
+    `track_buffer` of about 90 frames. **Alternatives considered:** 1080p; motion compensation off; ByteTrack.
+    **Reason:**
+    - The model shrinks every frame to 640 px, so 1080p adds only cost: motion compensation on the full frame limits the
+      pipeline to about 19 FPS.
+    - 720p gives about 30 FPS, above the 20–25 FPS I need.
+    - The robot turns while searching and following, and motion compensation keeps the IDs stable through those turns.
+  - **Decision:** Stay with YOLO26s at 640 px for now. **Alternatives considered:** YOLO26m/l, 960 px input.
+    **Reason:** all of them reach 20–25 FPS, but the data is not yet diverse enough to benefit from a bigger model. Larger
+    inputs help small, distant targets, not low light. Try YOLO26m after round 3.
+  - **Decision:** Add F1TENTH version 3 (original images, no cap). **Alternatives considered:** later versions; not adding it.
+    **Reason:** low-camera RC cars match our viewpoint. The later versions are 3–5× augmented copies resized to 416 px.
+  - **Decision:** Train round 2 for 65 epochs. **Alternatives considered:** 100 epochs as in round 1.
+    **Reason:** round 1 was within 0.01 of its best by epoch 48–49. Confirmed: round 2 peaked at epoch 53.
+  - **Decision:** Make synthetic lower-body crops from fully labelled person images (COCO, Liam lab).
+    **Alternatives considered:** labelling our own lower-body dataset by hand now; using only public leg datasets.
+    **Reason:** no labelling cost, and every person in the crop stays labelled. The public leg sets add the real low
+    viewpoint but have few rooms and people. Own Pi-camera recordings remain the most valuable data later.
+  - **Decision:** Map legs-only boxes to `person` by extending them to the top image edge. **Alternatives considered:** a
+    separate `legs` class; keeping the legs box. **Reason:** our `person` box is the whole visible person, which for a low
+    camera runs from the feet to the top edge. A separate class would split the target.
+  - **Decision:** Build each round into its own folder (`data/merged_v3`) and compare models on the same split.
+    **Alternatives considered:** overwriting `data/merged`. **Reason:** earlier models stay comparable and round 2 stays
+    reproducible.
+  - **Decision:** Leave out Bezzo Jackal, JetBot, Husky and the other candidates for now. **Alternatives considered:** adding
+    them with caps. **Reason:** elevated or top-down viewpoints, simulator images or wrong content (see the dataset search file).
+  - **Decision:** In human-lower-limb, also crop the black side bars (19 % on each side). **Alternatives considered:** keeping
+    them. **Reason:** they hold no information and make the legs smaller in the frame. They were found on the round-3 sample
+    sheet and measured on all 2,253 images.
+- **Results / measurements:**
+  - **Speed** (YOLO26s, RTX 3060 Laptop):
+    - detection only: 93–107 FPS;
+    - + ByteTrack: 82–93 FPS;
+    - + BoT-SORT on 1080p frames: 19–20 FPS; on 720p frames: 30 FPS.
+    - YOLO26m/l at 640 px with BoT-SORT at 720p: still 26–28 FPS.
+    - CPU only: 16 FPS at 640 px, 23 FPS at 480 px.
+  - **Round 2 vs round 1** (mAP50-95, same images; round 2 / round 1):
+
+    | Split | All | person | rc_car | rover |
+    |---|---|---|---|---|
+    | Val | 0.741 / 0.704 | 0.666 / 0.657 | 0.733 / 0.630 | 0.825 / 0.825 |
+    | Test | 0.762 / 0.728 | 0.745 / 0.737 | 0.729 / 0.630 | 0.813 / 0.816 |
+
+    - F1TENTH rc_car: 0.339 → 0.814. All other sources change by 0.012 or less, apart from Cranfield person (+0.067, only 41 boxes).
+    - Same speed.
+    - About 3.9 h of real training at 208 s per epoch.
+  - **Lower-body test** (217 people, share found with legs only): round 1 53.9 %, round 2 52.5 %. Whole person: about 90 %.
+  - Round 3 data (`data/merged_v3`, `raptor-detection/results/merge_report_merged_v3.md`), not trained:
+    - Train: 15,869 images (round 2: 12,504) with person 22,382 / rc_car 6,116 / rover 4,854 boxes (round 2: 18,489 / 6,116 / 4,116).
+    - New train images: Jackal 481, legs-finder 1,000, human-lower-limb 800, synthetic lower-body crops 1,084
+      (742 from COCO, 342 from the Liam lab).
+    - Val: 3,412 images; test: 1,404 images.
+    - Pseudo-labels: 4,439 person boxes in 2,960 images.
+- **Problems / open questions:**
+  - **PC sleep:** the PC slept from 10:37 to 22:19 during round-2 training (epoch 10). Training resumed without loss, but
+    Ultralytics reports 15.6 h. On AC power, lid and power button must be set to "Do nothing".
+  - **Roboflow limit:** accounts younger than 30 days may export only 20 datasets per week from other workspaces. The limit was
+    reached on 2026-11-30, so the feet dataset is unchecked.
+  - **Bug found in the round-3 data check:**
+    - The synthetic crops dropped the chosen person's box when more than 75 % of them was cut away (`cut_range` up to 80 % but
+      `min_visible` 25 %). 9 % of the crops had visible legs without a box.
+    - Fixed: the chosen person is now always kept and `min_visible` is 0.15. The data was rebuilt.
+  - **Other data artefacts:**
+    - The human-lower-limb train copies contain Roboflow's box-level rotation artefacts.
+    - Some Jackal frames show another, unlabelled robot; the Liam lab also has unlabelled robots.
+  - **Scores are optimistic:** val/test come from the same public datasets.
+  - **Main gaps:** people seen from the hips down (about half found with legs only) and rover variety.
+- **Next steps:**
+  - Start round-3 training after my OK (65 epochs on `data/merged_v3`). Then compare it with round 2 on the round-3 split and
+    rerun the lower-body test.
+  - Step 10 live demo with the round-2 model at 720p, `track_buffer` about 90.
+  - Upload the weights to Google Drive.
+  - Ask the instructor about the target and the obstacles.
+  - Record our own images with the Pi Camera v2 at robot height.
+
+### 2026-11-30 – First detection model trained and evaluated (PLAN.md steps 7–9)
+- **What I did:** Trained YOLO11s and YOLO26s overnight on the merged 3-class dataset (person, rc_car, rover) with
+  identical settings (100 epochs, patience 20, batch 16, imgsz 640, seed 0, default augmentation) on my RTX 3060 Laptop.
+  Neither run stopped early (YOLO11s 4.6 h, YOLO26s 5.4 h). Evaluated both with `scripts/evaluate.py` on the val split
+  (PLAN default) and on the test split. Wrote the full report `raptor-detection/results/first_model_report.md` with
+  figures in `raptor-detection/results/figures/`. FR4.2, FR4.3, FR4.4.
+- **Decisions:**
+  - **Decision (provisional, to be confirmed in the step 10 live demo):** use YOLO26s. **Alternatives considered:**
+    YOLO11s. **Reason:** higher val mAP50-95 for every class (person 0.655 vs 0.638, rc_car 0.712 vs 0.688, rover
+    0.825 vs 0.823) and ahead in all 100 epochs; on the test split equal or better (0.751 vs 0.747); same speed, both
+    far above 30 FPS. The margin is small, so the real camera test decides.
+  - **Decision:** Also evaluate on the test split. **Alternatives considered:** val only (PLAN default).
+    **Reason:** val was used to choose `best.pt`; the test split was never seen during training and contains no COCO
+    crowds, so it is a second check.
+  - **Decision:** Commit small result figures and per-epoch CSVs (about 1.2 MB) under `results/figures/`.
+    **Alternatives considered:** only the comparison tables. **Reason:** the team can read the curves without `runs/`.
+    Weights and `runs/` stay out of Git.
+- **Results / measurements:**
+  - Val (2,208 images), mAP50-95 / mAP50: YOLO11s 0.717 / 0.931, YOLO26s 0.731 / 0.939.
+    Per class (mAP50-95), YOLO26s: person 0.655, rc_car 0.712, rover 0.825.
+  - Test (899 images), mAP50-95: YOLO11s 0.747, YOLO26s 0.751 (person 0.740, rc_car 0.699, rover 0.816).
+  - Speed: 57–78 FPS single-image incl. image loading (about 3.3 ms pure inference) for both models.
+  - Curves: both models were within 0.01 of their best by epoch 48–49. Val loss flat from about epoch 60, no rise, so
+    no harmful overfitting. Train loss kept falling (growing gap). Mosaic-off (epochs 91–100) dropped the train loss
+    but gave no val gain.
+  - Confusion matrix (YOLO26s, val): classes almost never mixed up. Missed: person 6 %, rc_car 2 %. Most false alarms
+    are `person`, partly real but unlabelled people.
+- **Problems / open questions:**
+  - Scores are optimistic: val/test come from the same datasets, partly neighbouring video frames (rover is 75 %
+    RoboMaster frames, precision ≈ 1.0). No dataset matches our arena or camera height.
+  - Person is the weakest class on val because of COCO crowds and small people. It is 0.74 on test (no COCO).
+  - My earlier per-class check on the CPU during training was stopped (the PC ran out of RAM: 15.7 GB, training used
+    about 12 GB). Training was not affected.
+- **Next steps:** Step 10 live demo with YOLO26s (longer BoT-SORT `track_buffer`, about 90 frames, for FR4.4); upload
+  both `best.pt` to the team Google Drive and link them in README; own arena images as an independent test set;
+  about 60 epochs for future runs.
+
 ### 2026-11-29 – Detection dataset built, smoke test passed (PLAN.md steps 1–6)
 - **What I did:** Ran `raptor-detection/PLAN.md` steps 1–6 on my Windows PC (RTX 3060 Laptop, 6 GB) with Claude Code.
   Fixed three script bugs first: `merge_datasets.py` ignored `map:` keys that YAML reads as numbers (e.g. `0`) and gave no

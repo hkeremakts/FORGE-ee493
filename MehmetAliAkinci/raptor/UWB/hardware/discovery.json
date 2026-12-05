@@ -1,0 +1,16 @@
+{
+  "status": "BLOCKED",
+  "pi_flash_bytes": 524288,
+  "pi_flash_all_ff": true,
+  "pi_flash_sha256": "043e238a765f7cfbc62596a50e53c8ffb6b188a99357b0ebede251725d67589f",
+  "firmware_modified": false,
+  "host_jlink": "FAILED to connect; serial COM3 opens but emits no bytes",
+  "reference_m": 0.8,
+  "host_date": "2026-12-03",
+  "pi_clock": "2026-07-27 (incorrect; preserved)",
+  "sources": [
+    "../../RAPTOR_UWB_GUIDE/RAPTOR_UWB/README.md",
+    "https://www.qorvo.com/products/ek/DWM3001CDK",
+    "https://kb.segger.com/J-Link_Command_Strings"
+  ]
+}

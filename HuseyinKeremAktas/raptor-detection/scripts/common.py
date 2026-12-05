@@ -12,6 +12,14 @@ RESULTS_DIR = ROOT / "results"
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 
 
+def merge_report_path(data_dir: Path) -> Path:
+    """results/merge_report.md for data/merged, results/merge_report_<folder>.md for any other merged folder."""
+    data_dir = Path(data_dir).resolve()
+    if data_dir == MERGED_DIR.resolve():
+        return RESULTS_DIR / "merge_report.md"
+    return RESULTS_DIR / f"merge_report_{data_dir.name}.md"
+
+
 def load_config(path: Path = CONFIG_PATH) -> dict:
     with open(path, "r", encoding="utf-8") as f:
         return yaml.safe_load(f)
