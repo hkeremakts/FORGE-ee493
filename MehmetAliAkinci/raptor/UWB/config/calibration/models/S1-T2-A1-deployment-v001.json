@@ -1,0 +1,109 @@
+{
+  "schema": "raptor-uwb-link-model/1",
+  "model_id": "S1-T2-A1-deployment-v001",
+  "version": 1,
+  "set_id": 1,
+  "tag_id": 2,
+  "anchor_id": 1,
+  "setup": "deployment",
+  "units": "m",
+  "quantity": "antenna-to-antenna slant range",
+  "method": "offset",
+  "formula": "corrected_m = raw_m - bias_m",
+  "coefficients": {
+    "bias_m": 0.04896639000796919
+  },
+  "supported_range_m": [
+    1.1280514172678477,
+    3.1953090617340916
+  ],
+  "created_utc": "2026-12-07T20:03:16Z",
+  "applicable_setup": "static, open view, firmware bias 0 mm; heights and distances in training.geometry",
+  "training": {
+    "fit": "final fit on all runs listed here",
+    "manifest": "config/calibration/field_T2_A1.csv",
+    "stage": "B",
+    "runs": [
+      "B_013",
+      "B_014",
+      "B_015",
+      "B_016",
+      "B_017",
+      "B_018",
+      "B_019",
+      "B_020",
+      "B_021",
+      "B_022",
+      "B_023",
+      "B_024",
+      "B_025",
+      "B_026",
+      "B_027",
+      "B_028",
+      "B_029",
+      "B_030"
+    ],
+    "run_weighting": "equal weight per run",
+    "geometry": {
+      "anchor_height_cm": 110.0,
+      "tag_height_cm": 0.0,
+      "horizontal_cm": [
+        25.0,
+        50.0,
+        100.0,
+        150.0,
+        200.0,
+        300.0
+      ]
+    },
+    "statuses": {
+      "OK": 10715,
+      "TIMEOUT": 68,
+      "SYNC_LOST": 10,
+      "INVALID": 5
+    },
+    "in_sample": {
+      "n_valid": 10715,
+      "n_unavailable": 83,
+      "bias_mm": 0.04,
+      "mae_mm": 26.75,
+      "rmse_mm": 33.44,
+      "p95_abs_mm": 63.27,
+      "max_abs_mm": 217.93
+    }
+  },
+  "held_out": {
+    "scheme": "each round scored by a fit on the other rounds; not the final coefficients",
+    "selection": [
+      "offset vs raw: held-out RMSE 34.49 vs 59.33 mm, lower in 3 of 3 rounds -> accepted",
+      "affine vs offset: held-out RMSE 34.16 vs 34.49 mm, lower in 2 of 3 rounds -> not accepted"
+    ],
+    "raw": {
+      "n_valid": 10715,
+      "n_unavailable": 83,
+      "bias_mm": 49.01,
+      "mae_mm": 50.0,
+      "rmse_mm": 59.33,
+      "p95_abs_mm": 106.95,
+      "max_abs_mm": 266.89
+    },
+    "offset": {
+      "n_valid": 10715,
+      "n_unavailable": 83,
+      "bias_mm": 0.04,
+      "mae_mm": 27.83,
+      "rmse_mm": 34.49,
+      "p95_abs_mm": 64.15,
+      "max_abs_mm": 213.25
+    },
+    "affine": {
+      "n_valid": 10715,
+      "n_unavailable": 83,
+      "bias_mm": 0.05,
+      "mae_mm": 27.58,
+      "rmse_mm": 34.16,
+      "p95_abs_mm": 63.88,
+      "max_abs_mm": 215.63
+    }
+  }
+}

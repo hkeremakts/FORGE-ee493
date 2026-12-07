@@ -1,0 +1,25 @@
+# Four-anchor arena with range calibration on. Copy or edit for the real layout.
+# All lengths are in cm. A1-A4 positions and heights are placeholders until measured on site.
+coordinate_system:
+  units: cm
+  origin: [0, 0]          # lower-left corner of the arena, seen from above
+  width: 200              # arena size along x
+  height: 200             # arena size along y (not a vertical height)
+
+tag_id: 2                 # T2
+set_id: 1                 # Set 1 = A1-A4
+
+# Antenna heights above the floor. The T2-A1 model was trained with A1 at 110 and T2 at 0.
+tag_z: 0
+anchors:
+  1: {x: 50, y: 50, z: 110}
+  2: {x: 150, y: 50, z: 110}
+  3: {x: 150, y: 150, z: 110}
+  4: {x: 50, y: 150, z: 110}
+
+processing:
+  range_method: calibrated      # raw = calibration off
+  calibration_profile: config/calibration/profiles/deployment.yaml   # lists T2-A1 only; A2-A4 stay raw
+
+solver:
+  name: nls

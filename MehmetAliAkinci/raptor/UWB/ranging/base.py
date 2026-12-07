@@ -26,6 +26,9 @@ class RangeMeasurement:
     calibration: Optional[str] = None   # e.g. "offset T2-A1 uwb-range-cal-v001" or "none"
     filter_window: Optional[int] = None  # number of samples in the median window
     flags: List[str] = field(default_factory=list)
+    set_id: Optional[int] = None         # anchor set of the packet; None for legacy packets
+    model_id: Optional[str] = None       # calibration model or profile that changed value_m
+    calibration_status: Optional[str] = None  # set by calibration stages only, see calibrated.py
 
     @property
     def valid(self):
@@ -34,6 +37,10 @@ class RangeMeasurement:
     @property
     def pair(self):
         return self.tag_id, self.anchor_id
+
+    @property
+    def link(self):
+        return f"S{self.set_id or '?'}-T{self.tag_id}-A{self.anchor_id}"
 
     def flag(self, name):
         if name not in self.flags:
@@ -45,7 +52,7 @@ def measurements_from_packet(packet):
     return [RangeMeasurement(tag_id=packet['tag_id'], anchor_id=result['anchor_id'],
                              sequence=packet['sequence'], report_ms=packet['timestamp_ms'],
                              result_ms=result.get('timestamp_ms'), status=result['status'],
-                             raw_mm=result.get('distance_mm'))
+                             raw_mm=result.get('distance_mm'), set_id=packet.get('set_id'))
             for result in packet['ranges']]
 
 

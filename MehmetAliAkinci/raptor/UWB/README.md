@@ -1,6 +1,6 @@
 # RAPTOR UWB research workspace
 
-**Current status:** T2–A1 static captures support offline evaluation of range correction. A Raspberry Pi live smoke capture contains 100 packets and 100 no-fix records with the single-anchor setup. Four-anchor position accuracy has been evaluated on synthetic data and awaits a physical reference-position test.
+**Current status:** The T2–A1 range is calibrated for the deployment mounting; see [range calibration](ranging/README.md) for commands, results and how to add anchors. A Raspberry Pi live smoke capture contains 100 packets and 100 no-fix records with the single-anchor setup. Four-anchor position accuracy has been evaluated on synthetic data and awaits a physical reference-position test.
 
 The earlier [SESSION_REPORT.md](SESSION_REPORT.md) records the historical blocked state and read-only flash inspection; it is not the current software status. [hardware/closeout_audit.json](hardware/closeout_audit.json) contains hashes, captured FICR values and 32 verified package image configurations.
 
@@ -15,7 +15,7 @@ python uwb_cli.py simulate solvers
 python -m unittest discover -s tests
 ```
 
-Physical captures are datasets and are intentionally excluded from Git, including raw logs, packet-bearing JSON reports, and per-packet fix JSONL files. Restore them locally at the paths in `config/calibration/runs.csv` before replay, calibration fitting, or reproducing the stored range evaluation. No verified team Google Drive link is available yet. Eight physical capture-dependent tests explicitly skip if their required files are absent; the full local suite contains 61 tests. Synthetic tests generate temporary inputs and require no physical captures. The published smoke summary is a stderr transcript with a startup line followed by JSON, despite its `.json` suffix.
+Physical captures are datasets and are intentionally excluded from Git, including raw logs, packet-bearing JSON reports, and per-packet fix JSONL files. Restore them locally at the paths in `config/calibration/runs.csv` before replay, calibration fitting, or reproducing the stored range evaluation. No verified team Google Drive link is available yet. Physical capture-dependent tests explicitly skip if their required files are absent; the full suite contains 89 tests. Synthetic tests generate temporary inputs and require no physical captures. The published smoke summary is a stderr transcript with a startup line followed by JSON, despite its `.json` suffix.
 
 Edit `config/arena_example.yaml` to set the arena dimensions and A1–A4 coordinates. The example uses centimetres and assumes equal antenna heights. Choose `linear`, `nls` or `robust` with `--solver`. Three usable anchors yield a degraded fix when geometry permits. A single usable anchor yields no position fix.
 
@@ -27,7 +27,7 @@ python uwb_cli.py calib compare -h
 python uwb_cli.py ranges evaluate -h
 ```
 
-Add new capture metadata to `config/calibration/runs.csv` and document how the reference was measured. Calibration profiles are versioned by tag–anchor pair. Use `--profile` to select a candidate explicitly. The arena example defaults to raw ranges and NLS. The [held-out evaluation](results/calibration/range_evaluation.md) found no tested correction that passed both held-out schemes. Use `--range median`, `offset`, `affine`, `offset+median` or `affine+median` for comparisons. Static smoothing results do not measure motion delay.
+Add new capture metadata to `config/calibration/runs.csv` and document how the reference was measured. Calibration profiles are versioned by tag–anchor pair. Use `--profile` to select a candidate explicitly. The arena example defaults to raw ranges and NLS. The [held-out evaluation](results/calibration/range_evaluation.md) found no tested correction that passed both held-out schemes. That evaluation used the 3 December captures; its profile needs `--profile config/calibration/profiles/profile_v001.json`, because the active profile is now the [T2–A1 link calibration](ranging/README.md) selected with `--range calibrated`. Use `--range median`, `offset`, `affine`, `offset+median` or `affine+median` for comparisons. Static smoothing results do not measure motion delay.
 
 The [synthetic benchmark](results/localization/solver_comparison_synthetic.txt) compares the three solvers on identical inputs. Robust processing reduced median error under the tested single-anchor corruption, with a higher 95th-percentile error than NLS in that scenario.
 

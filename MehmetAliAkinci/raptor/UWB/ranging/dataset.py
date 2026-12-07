@@ -13,6 +13,14 @@ use             los_calibration (eligible for fitting) | robustness (non-LOS, ev
                 | evaluate_only (condition unconfirmed, evaluation only) | exclude
 setup, antenna_height, orientation, notes   free text; write "unknown" when not recorded
 
+Optional columns, used by field manifests (``runs import-field``):
+
+set_id          anchor set; packets of another set are ignored
+stage, round    field-plan stage and repeat number, the unit of held-out evaluation
+horizontal_cm, anchor_height_cm, tag_height_cm
+                tape measurements. The reference is then the slant range computed from them;
+                leave ``reference`` empty, so a corrected height needs editing in one place.
+
 Fitting accepts only rows with use=los_calibration, condition=open_view and a measured or
 nominal reference. Ground truth from this file is used for fitting and scoring only; it never
 enters the live/replay localization path.
@@ -26,11 +34,13 @@ from communication.capture import CaptureStats, read_packets
 from communication.protocol import SequenceTracker
 
 from .base import measurements_from_packet
+from .geometry import slant_m
 
 WORKSPACE = Path(__file__).resolve().parents[1]
 MANIFEST = WORKSPACE / 'config' / 'calibration' / 'runs.csv'
 COLUMNS = ['run_id', 'file', 'tag_id', 'anchor_id', 'reference', 'units', 'reference_type',
            'condition', 'use', 'setup', 'antenna_height', 'orientation', 'notes']
+FIELD_COLUMNS = ['set_id', 'stage', 'round', 'horizontal_cm', 'anchor_height_cm', 'tag_height_cm']
 UNIT_SCALE = {'m': 1.0, 'cm': 0.01, 'mm': 0.001}
 REFERENCE_TYPES = ('measured', 'nominal', 'unknown')
 USES = ('los_calibration', 'robustness', 'evaluate_only', 'exclude')
@@ -52,6 +62,12 @@ class RunSpec:
     notes: str = ''
     reference_text: str = ''
     units: str = 'm'
+    set_id: object = None  # int or None, like the fields below
+    stage: str = ''
+    round: object = None
+    horizontal_cm: object = None
+    anchor_height_cm: object = None
+    tag_height_cm: object = None
 
     @property
     def path(self):
@@ -67,7 +83,13 @@ class RunSpec:
         return dict(run_id=self.run_id, file=self.file, tag_id=self.tag_id, anchor_id=self.anchor_id,
                     reference=self.reference_text, units=self.units, reference_type=self.reference_type,
                     condition=self.condition, use=self.use, setup=self.setup,
-                    antenna_height=self.antenna_height, orientation=self.orientation, notes=self.notes)
+                    antenna_height=self.antenna_height, orientation=self.orientation, notes=self.notes,
+                    **{key: '' if getattr(self, key) is None else getattr(self, key) for key in FIELD_COLUMNS})
+
+
+def _optional(row, key, cast):
+    text = (row.get(key) or '').strip()
+    return cast(text) if text else None
 
 
 def _spec(row, line):
@@ -81,6 +103,14 @@ def _spec(row, line):
             reference_m = float(reference_text) * UNIT_SCALE[units]
             if not math.isfinite(reference_m) or reference_m <= 0:
                 raise ValueError('reference must be positive and finite')
+        geometry = {key: _optional(row, key, float) for key in FIELD_COLUMNS[3:]}
+        if any(value is not None for value in geometry.values()):
+            if reference_text or None in geometry.values():
+                raise ValueError('give horizontal_cm, anchor_height_cm and tag_height_cm together, '
+                                 'and leave reference empty')
+            reference_m = slant_m(**geometry)
+            if reference_m <= 0:
+                raise ValueError('the antennas cannot coincide')
         reference_type = row['reference_type'].strip()
         if reference_type not in REFERENCE_TYPES:
             raise ValueError(f'reference_type must be one of {REFERENCE_TYPES}')
@@ -96,7 +126,9 @@ def _spec(row, line):
                        setup=(row.get('setup') or 'unknown').strip(),
                        antenna_height=(row.get('antenna_height') or 'unknown').strip(),
                        orientation=(row.get('orientation') or 'unknown').strip(),
-                       notes=(row.get('notes') or '').strip(), reference_text=reference_text, units=units)
+                       notes=(row.get('notes') or '').strip(), reference_text=reference_text, units=units,
+                       set_id=_optional(row, 'set_id', int), stage=(row.get('stage') or '').strip(),
+                       round=_optional(row, 'round', int), **geometry)
     except (KeyError, ValueError, AttributeError) as exc:
         raise ValueError(f'manifest line {line}: {exc}') from exc
     if not spec.run_id or not spec.file:
@@ -125,8 +157,10 @@ def append_run(spec, path=MANIFEST):
     if any(run.run_id == spec.run_id for run in runs):
         raise ValueError(f'run_id {spec.run_id!r} already exists')
     _spec(spec.row(), 'new')
+    with Path(path).open(newline='', encoding='utf-8') as source:
+        header = next(csv.reader(line for line in source if not line.lstrip().startswith('#')))
     with Path(path).open('a', newline='', encoding='utf-8') as output:
-        csv.DictWriter(output, fieldnames=COLUMNS, lineterminator='\n').writerow(spec.row())
+        csv.DictWriter(output, fieldnames=header, lineterminator='\n', extrasaction='ignore').writerow(spec.row())
 
 
 class RunData:
@@ -139,7 +173,7 @@ class RunData:
         self.packets = []
         self.other_tag_packets = 0
         for packet in read_packets(spec.path, self.capture):
-            if packet['tag_id'] != spec.tag_id:
+            if packet['tag_id'] != spec.tag_id or spec.set_id not in (None, packet.get('set_id')):
                 self.other_tag_packets += 1
                 continue
             if not self.tracker.update(packet['sequence'], packet['timestamp_ms']):

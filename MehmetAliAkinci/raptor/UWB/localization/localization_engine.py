@@ -21,7 +21,7 @@ import math
 import time
 
 from communication.protocol import SequenceTracker
-from ranging.pipeline import build_pipeline, needs_profile
+from ranging.pipeline import build_pipeline, check_profile, needs_profile
 from ranging.profiles import load_profile, resolve_profile_path
 
 from . import linear_least_squares, nonlinear_least_squares, robust_least_squares
@@ -42,7 +42,7 @@ def resolve_profile(config, range_method, profile_ref=None):
     if path is None:
         raise ValueError(f'range method {range_method!r} needs a calibration profile: pass --profile PATH, '
                          'set processing.calibration_profile, or select one with "calib select"')
-    return load_profile(path)
+    return check_profile(range_method, load_profile(path))
 
 
 class LocalizationEngine:
@@ -64,9 +64,12 @@ class LocalizationEngine:
         self.tracker = SequenceTracker()
 
     def describe(self):
-        return {'range': self.pipeline.describe(), 'solver': self.solver,
-                'calibration_profile': self.profile.profile_id if self.profile else None,
-                'config': self.config.path, 'config_version': self.config.version}
+        described = {'range': self.pipeline.describe(), 'solver': self.solver,
+                     'calibration_profile': self.profile.profile_id if self.profile else None,
+                     'config': self.config.path, 'config_version': self.config.version}
+        if self.profile is not None and self.profile.per_link:
+            described['calibration_warnings'] = self.profile.height_warnings(self.config)
+        return described
 
     def process_packet(self, packet, source='replay', host_time_utc=None):
         config = self.config
@@ -92,6 +95,9 @@ class LocalizationEngine:
                      'filter_window': m.filter_window if m else None,
                      'flags': list(m.flags) if m else [], 'used': False, 'excluded_reason': None,
                      'residual': None, 'weight': None}
+            if self.profile is not None:  # raw output keeps its original fields
+                entry.update(calibration_status=m.calibration_status if m else 'unavailable',
+                             model_id=m.model_id if m else None)
             if anchor is None:
                 reason = 'not_in_config'
             elif not anchor.enabled:

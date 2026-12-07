@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
 """RAPTOR UWB range calibration and 2D localization - single command-line entry point.
 
+  ranges correct    one raw range -> calibrated range, no arena needed
+  ranges replay     recorded capture -> calibrated ranges, no arena needed
+  ranges live       tag serial stream -> calibrated ranges, no arena needed
   ranges evaluate   one capture, every range method, error statistics vs a reference
   runs list|add     inspect / extend the run manifest (config/calibration/runs.csv)
+  runs import-field field captures -> verified manifest for one link
+  calib evaluate-link  held-out raw/offset/affine comparison for one link
+  calib train-link     fit and save a new model version for one link
   calib fit         fit a new versioned calibration profile from the manifest LOS runs
   calib evaluate    run-split evaluation (training / held-out run / held-out distance)
   calib compare     compare two profiles on the manifest runs
@@ -32,12 +38,16 @@ if str(WORKSPACE) not in sys.path:
     sys.path.insert(0, str(WORKSPACE))
 
 from communication.capture import CaptureStats, parse_line, read_packets  # noqa: E402
+from communication.protocol import SequenceTracker  # noqa: E402
 from localization.coordinate_system import SOLVERS, load_config  # noqa: E402
 from localization.localization_engine import LocalizationEngine, resolve_profile  # noqa: E402
 from localization import simulation  # noqa: E402
-from ranging import dataset, evaluation, fitting, profiles  # noqa: E402
-from ranging.pipeline import METHODS, needs_profile  # noqa: E402
+from ranging import dataset, evaluation, field, fitting, link_models, profiles, training  # noqa: E402
+from ranging.geometry import horizontal_m, slant_m  # noqa: E402
+from ranging.pipeline import (FITTED_METHODS, METHODS, build_pipeline, check_profile,  # noqa: E402
+                              needs_link_profile, needs_profile)
 
+DEFAULT_PORT = '/dev/serial/by-id/usb-SEGGER_J-Link_000760231265-if00'
 DEFAULT_CONFIG = WORKSPACE / 'config' / 'arena_example.yaml'
 DEFAULT_RESULTS = WORKSPACE / 'results' / 'calibration'
 
@@ -51,11 +61,11 @@ def _table(rows, columns):
     return '\n'.join(lines)
 
 
-def _methods(text):
-    methods = list(METHODS) if text in (None, 'all') else [m.strip() for m in text.split(',') if m.strip()]
-    unknown = [m for m in methods if m not in METHODS]
+def _methods(text, allowed=METHODS):
+    methods = list(allowed) if text in (None, 'all') else [m.strip() for m in text.split(',') if m.strip()]
+    unknown = [m for m in methods if m not in allowed]
     if unknown:
-        raise SystemExit(f'unknown range method(s) {unknown}; choose from {", ".join(METHODS)}')
+        raise SystemExit(f'unknown range method(s) {unknown}; choose from {", ".join(allowed)}')
     return methods
 
 
@@ -84,15 +94,18 @@ def cmd_ranges_evaluate(args):
     profile = _load_profile_arg(args.profile) if any(needs_profile(m) for m in methods) else None
     training_runs = set()
     if profile is not None:
-        manifest_runs = {run.run_id: run for run in dataset.load_manifest()}
-        for run_id in profile.source_runs(args.tag, args.anchor):
-            run = manifest_runs.get(run_id)
-            if run is not None and run.path.resolve() == capture:
-                training_runs.add(run_id)
+        sources = profile.source_runs(args.tag, args.anchor)
+        for manifest in sorted(dataset.MANIFEST.parent.glob('*.csv')):
+            training_runs.update(run.run_id for run in dataset.load_manifest(manifest) if run.run_id in sources
+                                 and (run.tag_id, run.anchor_id) == (args.tag, args.anchor)
+                                 and run.path.resolve() == capture)
     rows = []
     for method in methods:
         if needs_profile(method) and profile is None:
             print(f'skipping {method}: no calibration profile (use --profile PATH or select one)', file=sys.stderr)
+            continue
+        if needs_link_profile(method) and not profile.per_link:
+            print(f'skipping {method}: {profile.profile_id} is not a link profile', file=sys.stderr)
             continue
         record = evaluation.evaluate_run(data, method, profile if needs_profile(method) else None,
                                          'no-fit', None, args.median_max_gap_s)
@@ -114,6 +127,159 @@ def cmd_ranges_evaluate(args):
         Path(args.json).write_text(json.dumps({'capture': str(capture), 'run': data.summary(), 'results': rows},
                                               indent=2) + '\n', encoding='utf-8')
     return 0
+
+
+def _range_pipeline(args):
+    profile = None
+    if needs_profile(args.range):
+        profile = check_profile(args.range, _load_profile_arg(args.profile))
+    return build_pipeline(args.range, profile)
+
+
+def _range_record(m, pipeline, source, host_time_utc=None):
+    """One range result with everything needed to trace it: link, times, raw, corrected, model."""
+    return {'type': 'uwb_range', 'source': source, 'set_id': m.set_id, 'tag_id': m.tag_id, 'anchor_id': m.anchor_id,
+            'sequence': m.sequence, 'device_timestamp_ms': m.report_ms, 'result_timestamp_ms': m.result_ms,
+            'host_time_utc': host_time_utc, 'status': m.status, 'units': 'm', 'raw_mm': m.raw_mm, 'raw': m.raw_m,
+            'corrected': None if m.value_m is None else round(m.value_m, 6), 'range_method': pipeline.method,
+            'calibration_status': m.calibration_status, 'calibration': m.calibration, 'model_id': m.model_id,
+            'calibration_profile': pipeline.profile.profile_id if pipeline.profile else None, 'flags': list(m.flags)}
+
+
+def _range_text(record):
+    name = link_models.link_name(record['set_id'], record['tag_id'], record['anchor_id'])
+    if record['raw'] is None:
+        return f"{name} {record['status']}"
+    corrected = 'withheld' if record['corrected'] is None else f"{record['corrected']:.3f} m"
+    detail = record['calibration_status'] or f"{record['range_method']}, calibration off"
+    if record['model_id']:
+        detail += f", {record['model_id']}"
+    return f"{name} raw {record['raw']:.3f} m -> {corrected} [{detail}]" + ''.join(
+        f' {flag}' for flag in record['flags'] if flag != 'uncalibrated')
+
+
+def _check_geometry(args):
+    """(anchor height, tag height, reference slant) from the tape-measure options, or None."""
+    values = args.horizontal_cm, args.anchor_height_cm, args.tag_height_cm
+    if values == (None, None, None):
+        return None
+    if None in values or args.anchor is None:
+        raise ValueError('a distance check needs --anchor, --horizontal-cm, --anchor-height-cm and --tag-height-cm')
+    return args.anchor_height_cm, args.tag_height_cm, slant_m(*values)
+
+
+class _RangeRun:
+    """Packets -> range records, for ranges replay and ranges live."""
+
+    def __init__(self, args):
+        self.args, self.check = args, _check_geometry(args)
+        self.pipeline = _range_pipeline(args)
+        self.tracker, self.links, self.values = SequenceTracker(), {}, []
+        self.file = open(args.out, 'x', encoding='utf-8', newline='\n') if args.out else None
+
+    def reset(self):
+        self.pipeline.reset()
+        self.tracker = SequenceTracker()
+
+    def process(self, packet, source, host_time_utc=None):
+        if not self.tracker.update(packet['sequence'], packet['timestamp_ms']):
+            return
+        shown = []
+        for m in self.pipeline.process_packet(packet):
+            if self.args.anchor not in (None, m.anchor_id):
+                continue
+            record = _range_record(m, self.pipeline, source, host_time_utc)
+            link = self.links.setdefault(m.link, dict(packets=0, valid=0, statuses=Counter(), calibration=Counter(),
+                                                      raw=[], corrected=[], model_id=None))
+            link['packets'] += 1
+            link['statuses'][m.status] += 1
+            link['calibration'][m.calibration_status or 'off'] += 1
+            link['model_id'] = m.model_id or link['model_id']
+            if m.valid:
+                link['valid'] += 1
+                link['raw'].append(m.raw_m)
+                link['corrected'].append(m.value_m)
+                self.values.append((m.raw_m, m.value_m))
+            line = json.dumps(record, separators=(',', ':'))
+            if self.file:
+                self.file.write(line + '\n')
+            if self.args.format == 'jsonl':
+                print(line, flush=True)
+            shown.append(_range_text(record))
+        if self.args.format == 'text' and shown:
+            print(f"seq={packet['sequence']} " + ' | '.join(shown), flush=True)
+
+    def close(self):
+        if self.file:
+            self.file.close()
+
+    def finish(self, capture_stats, extra):
+        links = {}
+        for name, link in self.links.items():
+            raw, corrected = link.pop('raw'), link.pop('corrected')
+            links[name] = dict(link, statuses=dict(link['statuses']), calibration=dict(link['calibration']),
+                               mean_raw_m=round(statistics.fmean(raw), 4) if raw else None,
+                               mean_corrected_m=round(statistics.fmean(corrected), 4) if corrected else None)
+        profile = self.pipeline.profile
+        print(json.dumps(dict(range=self.pipeline.describe(), capture=capture_stats.as_dict(), links=links,
+                              calibration_profile=profile.profile_id if profile else None, **extra), indent=2),
+              file=sys.stderr)
+        if self.check and self.values:
+            anchor_cm, tag_cm, reference = self.check
+            print(f'check against reference {reference:.4f} m slant ({self.args.horizontal_cm:g} cm horizontal):',
+                  file=sys.stderr)
+            for name, column in (('raw', 0), ('corrected', 1)):
+                values = [pair[column] for pair in self.values]
+                metrics = evaluation.error_metrics([v - reference for v in values], len(values))
+                mean = statistics.fmean(values)
+                flat = horizontal_m(mean, anchor_cm, tag_cm)
+                flat = 'impossible: shorter than the height difference' if flat is None else f'{flat * 100:.1f} cm horizontal'
+                print(f"  {name:9} mean {mean:.4f} m ({flat}), error {metrics['bias_mm']:+.1f} mm, RMSE "
+                      f"{metrics['rmse_mm']:.1f}, P95 {metrics['p95_abs_mm']:.1f} mm, {len(values)} ranges", file=sys.stderr)
+        return 0 if self.values else 2
+
+
+def cmd_ranges_correct(args):
+    raw_mm = int(round(args.raw * dataset.UNIT_SCALE[args.units] * 1000))
+    if not 0 < raw_mm <= 100000:
+        raise ValueError('raw range must be above 0 and at most 100 m')
+    identity = _identity(args)
+    pipeline = _range_pipeline(args)
+    measurement = pipeline.process_value(raw_mm, *identity)
+    record = _range_record(measurement, pipeline, 'manual')
+    for key in ('sequence', 'device_timestamp_ms', 'result_timestamp_ms', 'host_time_utc'):
+        del record[key]  # a typed-in value has none
+    print(json.dumps(record) if args.format == 'jsonl' else _range_text(record))
+    if args.anchor_height_cm is not None and measurement.valid:
+        flat = horizontal_m(measurement.value_m, args.anchor_height_cm, args.tag_height_cm)
+        print('horizontal: ' + ('impossible, the range is shorter than the height difference' if flat is None
+                                else f'{flat:.3f} m'), file=sys.stderr if args.format == 'jsonl' else sys.stdout)
+    return 0 if measurement.valid else 2
+
+
+def cmd_ranges_replay(args):
+    run, stats = _RangeRun(args), CaptureStats()
+    try:
+        for packet in read_packets(args.capture, stats):
+            run.process(packet, 'replay')
+    finally:
+        run.close()
+    return run.finish(stats, {'capture_file': str(args.capture)})
+
+
+def cmd_ranges_live(args):
+    run, stats = _RangeRun(args), CaptureStats()
+    source = _SerialSource(args, stats, run.reset)
+    print(f'live: port={args.port} {json.dumps(run.pipeline.describe())}', file=sys.stderr, flush=True)
+    try:
+        for packet, now in source.packets():
+            run.process(packet, 'serial', now)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        source.close()
+        run.close()
+    return run.finish(stats, source.summary())
 
 
 # ---------------------------------------------------------------- runs
@@ -172,7 +338,83 @@ def cmd_runs_add(args):
     return 0
 
 
+def _assignments(values, cast=str):
+    result = {}
+    for value in values or []:
+        key, separator, item = value.partition('=')
+        if not separator:
+            raise ValueError(f'{value!r} must look like NAME=VALUE')
+        result[key] = cast(item)
+    return result
+
+
+def cmd_runs_import_field(args):
+    identity = _identity(args)
+    out = Path(args.out or _field_manifest(args))
+    stages = [stage.strip() for stage in args.stages.split(',')]
+    specs, runs = field.import_field(args.sheet, args.captures, stages, *identity, _assignments(args.select),
+                                     _assignments(args.tag_height_cm, float), args.fit_stage)
+    field.write_manifest(specs, out, [
+        f'{link_models.link_name(*identity)} field runs, written by `uwb_cli.py runs import-field`.',
+        'The reference is the slant range computed from the three cm columns. Heights are operator-entered.'])
+    for stage in stages:
+        chosen = [run for run in runs if run.spec.stage == stage]
+        valid = sum(len(run.raw_values_m()) for run in chosen)
+        print(f'stage {stage}: {len(chosen)} runs, {valid} valid ranges, '
+              f'{sum(sum(run.statuses.values()) for run in chosen) - valid} unavailable')
+    for spec in specs:
+        if spec.use == 'exclude':
+            print(f'not used: {spec.run_id}: {spec.notes}')
+    print(f'wrote {out}')
+    return 0
+
+
 # ---------------------------------------------------------------- calib
+
+def _identity(args):
+    return link_models.validate_link({'set_id': args.set, 'tag_id': args.tag, 'anchor_id': args.anchor}, 'link')
+
+
+def _field_manifest(args):
+    return dataset.MANIFEST.parent / f'field_T{args.tag}_A{args.anchor}.csv'
+
+
+def cmd_calib_evaluate_link(args):
+    identity = _identity(args)
+    specs = dataset.load_manifest(args.manifest or _field_manifest(args))
+    runs = training.select_runs(specs, identity, args.stage)
+    other = training.select_runs(specs, identity, args.compare_stage) if args.compare_stage else None
+    report = training.evaluate(runs, identity, other)
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    name = f"{report['link']}-{report['setup']}_evaluation"
+    (out_dir / f'{name}.json').write_text(json.dumps(report, indent=1) + '\n', encoding='utf-8')
+    with (out_dir / f'{name}.md').open('w', encoding='utf-8', newline='\n') as output:
+        output.write(training.render(report, [spec for spec in specs if spec.use == 'exclude']))
+    for step in report['selection']:
+        print(step)
+    print(f"selected: {report['selected']}\nwrote {out_dir / name}.md and .json")
+    return 0
+
+
+def cmd_calib_train_link(args):
+    identity = _identity(args)
+    manifest = Path(args.manifest or _field_manifest(args))
+    runs = training.select_runs(dataset.load_manifest(manifest), identity, args.stage)
+    try:
+        label = manifest.resolve().relative_to(WORKSPACE).as_posix()
+    except ValueError:
+        label = str(manifest)
+    document = training.train(runs, identity, None if args.method == 'auto' else args.method, label, args.model_dir)
+    path = link_models.save_model(document, args.model_dir)
+    for step in document['held_out']['selection']:
+        print(step)
+    values = ', '.join(f'{k}={v:.6f}' for k, v in document['coefficients'].items())
+    print(f"wrote {path}\n{document['model_id']}: {document['method']} {values} from {len(runs)} runs, "
+          f"supported {document['supported_range_m'][0]:.3f}-{document['supported_range_m'][1]:.3f} m")
+    print('Not in use yet: name this file in a link profile (config/calibration/profiles/*.yaml).')
+    return 0
+
 
 def cmd_calib_fit(args):
     runs, data = _load_runs(args.manifest)
@@ -215,7 +457,7 @@ def cmd_calib_fit(args):
 
 def cmd_calib_evaluate(args):
     runs, data = _load_runs(args.manifest)
-    methods = _methods(args.methods)
+    methods = _methods(args.methods, FITTED_METHODS)
     if 'raw' not in methods:
         methods.insert(0, 'raw')
     records = evaluation.cross_validate(data, methods, median_max_gap_s=args.median_max_gap_s)
@@ -430,50 +672,70 @@ def cmd_localize_compare(args):
     return 0
 
 
-def cmd_localize_live(args):
-    import serial  # pyserial; imported here so offline commands do not need it
-    from communication.serial_link import SerialLink
+class _SerialSource:
+    """Packets from a live tag, with reconnects and optional raw recording."""
 
-    engine = _engine(args)
-    emitter = _Emitter(args.format, args.out)
-    stats = CaptureStats()
-    raw = open(args.record_raw, 'xb') if args.record_raw else None
-    link = SerialLink(args.port)
-    reconnects = 0
-    start = time.monotonic()
-    print(f'live: port={args.port} {json.dumps(engine.describe())}', file=sys.stderr, flush=True)
-    try:
-        while args.seconds is None or time.monotonic() - start < args.seconds:
+    def __init__(self, args, stats, on_reconnect):
+        import serial  # pyserial; imported here so offline commands do not need it
+        from communication.serial_link import SerialLink
+
+        self.io_errors = (serial.SerialException, OSError)
+        self.args, self.stats, self.on_reconnect = args, stats, on_reconnect
+        self.raw = open(args.record_raw, 'xb') if args.record_raw else None
+        self.link = SerialLink(args.port)
+        self.reconnects = 0
+        self.start = time.monotonic()
+
+    def packets(self):
+        link = self.link
+        while self.args.seconds is None or time.monotonic() - self.start < self.args.seconds:
             try:  # only serial I/O errors trigger a reconnect; output errors end the run
                 if link.connection is None:
                     link.open()
                 chunk, lines = link.read()
-            except (serial.SerialException, OSError) as exc:
+            except self.io_errors as exc:
                 print(f'serial error: {exc}; reconnecting', file=sys.stderr, flush=True)
                 link.close()
-                engine.reset()
-                reconnects += 1
+                self.on_reconnect()
+                self.reconnects += 1
                 time.sleep(0.5)
                 continue
-            if raw and chunk:
-                raw.write(chunk)
-                raw.flush()
+            if self.raw and chunk:
+                self.raw.write(chunk)
+                self.raw.flush()
             now = datetime.now(timezone.utc).isoformat(timespec='milliseconds')
             for line in lines:
-                packet = parse_line(line, stats)
+                packet = parse_line(line, self.stats)
                 if packet is not None:
-                    record = engine.process_packet(packet, 'serial', host_time_utc=now)
-                    if record is not None:
-                        emitter.emit(record)
+                    yield packet, now
+
+    def close(self):
+        self.link.close()
+        if self.raw:
+            self.raw.close()
+
+    def summary(self):
+        return {'port': self.args.port, 'elapsed_s': round(time.monotonic() - self.start, 3),
+                'reconnects': self.reconnects, 'line_overflow': self.link.overflow}
+
+
+def cmd_localize_live(args):
+    engine = _engine(args)
+    emitter = _Emitter(args.format, args.out)
+    stats = CaptureStats()
+    source = _SerialSource(args, stats, engine.reset)
+    print(f'live: port={args.port} {json.dumps(engine.describe())}', file=sys.stderr, flush=True)
+    try:
+        for packet, now in source.packets():
+            record = engine.process_packet(packet, 'serial', host_time_utc=now)
+            if record is not None:
+                emitter.emit(record)
     except KeyboardInterrupt:
         pass
     finally:
-        link.close()
+        source.close()
         emitter.close()
-        if raw:
-            raw.close()
-    _summary(engine, emitter, stats, {'port': args.port, 'elapsed_s': round(time.monotonic() - start, 3),
-                                      'reconnects': reconnects, 'line_overflow': link.overflow})
+    _summary(engine, emitter, stats, source.summary())
     return 0 if sum(emitter.counts.values()) else 2
 
 
@@ -547,6 +809,44 @@ def build_parser():
     p.add_argument('--json', help='also write the results as JSON')
     p.set_defaults(func=cmd_ranges_evaluate)
 
+    def link_args(p):
+        p.add_argument('--set', type=int, choices=(1, 2), default=1)
+        p.add_argument('--tag', type=int, default=2)
+        p.add_argument('--anchor', type=int, default=1)
+
+    def range_args(p):
+        p.add_argument('--range', choices=METHODS, default='calibrated', help='raw turns calibration off')
+        p.add_argument('--profile', default='active', help="link profile path or 'active'")
+
+    def stream_args(p):
+        range_args(p)
+        p.add_argument('--anchor', type=int, help='show only this anchor (default: all)')
+        p.add_argument('--horizontal-cm', type=float, help='tape-measured horizontal separation: adds an error check')
+        p.add_argument('--anchor-height-cm', type=float)
+        p.add_argument('--tag-height-cm', type=float)
+        p.add_argument('--format', choices=('text', 'jsonl', 'none'), default='text')
+        p.add_argument('--out', help='write JSONL records to this new file')
+
+    p = ranges.add_parser('correct', help='one raw range -> calibrated range')
+    p.add_argument('raw', type=float, help='firmware range in --units')
+    p.add_argument('--units', choices=sorted(dataset.UNIT_SCALE), default='mm')
+    link_args(p)
+    range_args(p)
+    p.add_argument('--anchor-height-cm', type=float, help='also print the horizontal distance')
+    p.add_argument('--tag-height-cm', type=float, default=0.0)
+    p.add_argument('--format', choices=('text', 'jsonl'), default='text')
+    p.set_defaults(func=cmd_ranges_correct)
+    p = ranges.add_parser('replay', help='recorded capture -> calibrated ranges')
+    p.add_argument('capture')
+    stream_args(p)
+    p.set_defaults(func=cmd_ranges_replay)
+    p = ranges.add_parser('live', help='tag serial stream -> calibrated ranges')
+    p.add_argument('--port', default=DEFAULT_PORT)
+    stream_args(p)
+    p.add_argument('--seconds', type=float, help='stop after this many seconds (default: until Ctrl+C)')
+    p.add_argument('--record-raw', help='also save the raw serial bytes (replayable) to this new file')
+    p.set_defaults(func=cmd_ranges_live)
+
     runs = groups.add_parser('runs', help='run manifest').add_subparsers(dest='command', required=True)
     p = runs.add_parser('list', help='manifest rows with recomputed raw statistics')
     p.add_argument('--manifest', default=str(dataset.MANIFEST))
@@ -567,6 +867,16 @@ def build_parser():
     p.add_argument('--notes', default='')
     p.add_argument('--manifest', default=str(dataset.MANIFEST))
     p.set_defaults(func=cmd_runs_add)
+    p = runs.add_parser('import-field', help='field captures -> verified manifest for one link')
+    link_args(p)
+    p.add_argument('--sheet', default=str(WORKSPACE / 'docs' / 'T2_A1_field_runs.csv'))
+    p.add_argument('--captures', default=str(WORKSPACE / 'tests' / 'uwb_single_distance'))
+    p.add_argument('--stages', default='A,B')
+    p.add_argument('--fit-stage', default='B', help='stage that may be fitted; the others are for comparison')
+    p.add_argument('--select', action='append', metavar='RUN=NAME', help='capture to use when a run has several')
+    p.add_argument('--tag-height-cm', action='append', metavar='STAGE=CM', help='revised tag height, e.g. B=3.5')
+    p.add_argument('--out', help='new manifest (default: config/calibration/field_T<tag>_A<anchor>.csv)')
+    p.set_defaults(func=cmd_runs_import_field)
 
     calib = groups.add_parser('calib', help='calibration profiles').add_subparsers(dest='command', required=True)
     p = calib.add_parser('fit', help='fit a new versioned profile from manifest LOS runs')
@@ -594,6 +904,21 @@ def build_parser():
     p = calib.add_parser('show', help="print a profile (path or 'active')")
     p.add_argument('profile', nargs='?', default='active')
     p.set_defaults(func=cmd_calib_show)
+    p = calib.add_parser('evaluate-link', help='held-out raw/offset/affine comparison for one link')
+    link_args(p)
+    p.add_argument('--manifest', help='default: config/calibration/field_T<tag>_A<anchor>.csv')
+    p.add_argument('--stage', default='B')
+    p.add_argument('--compare-stage', help='also score this stage and its transfer to --stage, e.g. A')
+    p.add_argument('--out-dir', default=str(DEFAULT_RESULTS))
+    p.set_defaults(func=cmd_calib_evaluate_link)
+    p = calib.add_parser('train-link', help='fit and save a new model version for one link')
+    link_args(p)
+    p.add_argument('--manifest', help='default: config/calibration/field_T<tag>_A<anchor>.csv')
+    p.add_argument('--stage', default='B')
+    p.add_argument('--method', choices=('auto',) + training.CANDIDATES, default='auto',
+                   help='auto: simplest method supported by the held-out rounds')
+    p.add_argument('--model-dir', default=str(link_models.MODEL_DIR))
+    p.set_defaults(func=cmd_calib_train_link)
 
     localize = groups.add_parser('localize', help='2D localization').add_subparsers(dest='command', required=True)
 
@@ -616,7 +941,7 @@ def build_parser():
     p.add_argument('--truth', help='ground-truth JSONL (sequence, x, y, units) for scoring only')
     p.set_defaults(func=cmd_localize_compare)
     p = localize.add_parser('live', help='tag serial stream -> position records')
-    p.add_argument('--port', default='/dev/serial/by-id/usb-SEGGER_J-Link_000760231265-if00')
+    p.add_argument('--port', default=DEFAULT_PORT)
     common(p)
     p.add_argument('--solver', choices=SOLVERS, help='default: config solver.name')
     p.add_argument('--seconds', type=float, help='stop after this many seconds (default: until Ctrl+C)')

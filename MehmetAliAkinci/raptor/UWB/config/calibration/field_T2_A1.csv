@@ -1,0 +1,39 @@
+# S1-T2-A1 field runs, written by `uwb_cli.py runs import-field`.
+# The reference is the slant range computed from the three cm columns. Heights are operator-entered.
+run_id,file,tag_id,anchor_id,reference,units,reference_type,condition,use,setup,antenna_height,orientation,notes,set_id,stage,round,horizontal_cm,anchor_height_cm,tag_height_cm
+A_001@Stand_20261204_151952_520,tests/uwb_single_distance/Old_tests/T2_A1_A_001_Stand_20261204_151952_520.log,2,1,,m,measured,open_view,exclude,Stand,unknown,unknown,set aside by the operator in Old_tests,1,A,1,50,50,50
+A_001@Stand_20261204_152910_950,tests/uwb_single_distance/T2_A1_A_001_Stand_20261204_152910_950.log,2,1,,m,measured,open_view,exclude,Stand,unknown,unknown,no raw log was saved for this attempt,1,A,1,50,50,50
+A_001,tests/uwb_single_distance/T2_A1_A_001_Stand_20261204_153437_749.log,2,1,,m,measured,open_view,evaluate_only,Stand,unknown,unknown,,1,A,1,50,50,50
+A_002@Stand_20261204_154152_628,tests/uwb_single_distance/T2_A1_A_002_Stand_20261204_154152_628.log,2,1,,m,measured,open_view,exclude,Stand,unknown,unknown,no raw log was saved for this attempt,1,A,1,100,50,50
+A_002,tests/uwb_single_distance/T2_A1_A_002_Stand_20261204_154628_139.log,2,1,,m,measured,open_view,evaluate_only,Stand,unknown,unknown,,1,A,1,100,50,50
+A_003,tests/uwb_single_distance/T2_A1_A_003_Stand_20261204_155918_971.log,2,1,,m,measured,open_view,evaluate_only,Stand,unknown,unknown,,1,A,1,200,50,50
+A_004,tests/uwb_single_distance/T2_A1_A_004_Stand_20261204_160929_405.log,2,1,,m,measured,open_view,evaluate_only,Stand,unknown,unknown,,1,A,1,300,50,50
+A_005,tests/uwb_single_distance/T2_A1_A_005_Stand_20261204_161656_284.log,2,1,,m,measured,open_view,evaluate_only,Stand,unknown,unknown,,1,A,2,300,50,50
+A_006,tests/uwb_single_distance/T2_A1_A_006_Stand_20261204_163636_516.log,2,1,,m,measured,open_view,evaluate_only,Stand,unknown,unknown,,1,A,2,200,50,50
+A_007,tests/uwb_single_distance/T2_A1_A_007_Stand_20261204_170111_206.log,2,1,,m,measured,open_view,evaluate_only,Stand,unknown,unknown,,1,A,2,100,50,50
+A_008,tests/uwb_single_distance/T2_A1_A_008_Stand_20261204_170525_049.log,2,1,,m,measured,open_view,evaluate_only,Stand,unknown,unknown,,1,A,2,50,50,50
+A_009,tests/uwb_single_distance/T2_A1_A_009_Stand_20261204_195224_606.log,2,1,,m,measured,open_view,evaluate_only,Stand,unknown,unknown,,1,A,3,200,50,50
+A_010@Stand_20261207_190136_168,tests/uwb_single_distance/T2_A1_A_010_Stand_20261207_190136_168.log,2,1,,m,measured,open_view,exclude,Stand,unknown,unknown,raw log has no valid range,1,A,3,50,50,50
+A_010,tests/uwb_single_distance/T2_A1_A_010_Stand_20261207_190755_422.log,2,1,,m,measured,open_view,evaluate_only,Stand,unknown,unknown,,1,A,3,50,50,50
+A_011,tests/uwb_single_distance/T2_A1_A_011_Stand_20261207_191755_526.log,2,1,,m,measured,open_view,evaluate_only,Stand,unknown,unknown,,1,A,3,300,50,50
+A_012,tests/uwb_single_distance/T2_A1_A_012_Stand_20261207_192300_714.log,2,1,,m,measured,open_view,evaluate_only,Stand,unknown,unknown,,1,A,3,100,50,50
+B_013,tests/uwb_single_distance/T2_A1_B_013_deployment_20261207_193358_331.log,2,1,,m,measured,open_view,los_calibration,deployment,unknown,unknown,,1,B,1,25,110,0
+B_014,tests/uwb_single_distance/T2_A1_B_014_deployment_20261207_193841_011.log,2,1,,m,measured,open_view,los_calibration,deployment,unknown,unknown,,1,B,1,50,110,0
+B_015,tests/uwb_single_distance/T2_A1_B_015_deployment_20261207_195005_575.log,2,1,,m,measured,open_view,los_calibration,deployment,unknown,unknown,,1,B,1,100,110,0
+B_016,tests/uwb_single_distance/T2_A1_B_016_deployment_20261207_195414_255.log,2,1,,m,measured,open_view,los_calibration,deployment,unknown,unknown,,1,B,1,150,110,0
+B_017,tests/uwb_single_distance/T2_A1_B_017_deployment_20261207_202719_191.log,2,1,,m,measured,open_view,los_calibration,deployment,unknown,unknown,,1,B,1,200,110,0
+B_018,tests/uwb_single_distance/T2_A1_B_018_deployment_20261207_203317_972.log,2,1,,m,measured,open_view,los_calibration,deployment,unknown,unknown,,1,B,1,300,110,0
+B_019,tests/uwb_single_distance/T2_A1_B_019_deployment_20261207_203634_026.log,2,1,,m,measured,open_view,los_calibration,deployment,unknown,unknown,,1,B,2,300,110,0
+B_020@deployment_20261207_204001_482,tests/uwb_single_distance/T2_A1_B_020_deployment_20261207_204001_482.log,2,1,,m,measured,open_view,exclude,deployment,unknown,unknown,no raw log was saved for this attempt,1,B,2,200,110,0
+B_020@deployment_20261207_204317_973,tests/uwb_single_distance/T2_A1_B_020_deployment_20261207_204317_973.log,2,1,,m,measured,open_view,exclude,deployment,unknown,unknown,extra capture; T2_A1_B_020_deployment_20261207_212322_353 is the scheduled one,1,B,2,200,110,0
+B_020,tests/uwb_single_distance/T2_A1_B_020_deployment_20261207_212322_353.log,2,1,,m,measured,open_view,los_calibration,deployment,unknown,unknown,,1,B,2,200,110,0
+B_021,tests/uwb_single_distance/T2_A1_B_021_deployment_20261207_212734_768.log,2,1,,m,measured,open_view,los_calibration,deployment,unknown,unknown,,1,B,2,150,110,0
+B_022,tests/uwb_single_distance/T2_A1_B_022_deployment_20261207_213350_297.log,2,1,,m,measured,open_view,los_calibration,deployment,unknown,unknown,,1,B,2,100,110,0
+B_023,tests/uwb_single_distance/T2_A1_B_023_deployment_20261207_213902_498.log,2,1,,m,measured,open_view,los_calibration,deployment,unknown,unknown,,1,B,2,50,110,0
+B_024,tests/uwb_single_distance/T2_A1_B_024_deployment_20261207_214258_597.log,2,1,,m,measured,open_view,los_calibration,deployment,unknown,unknown,,1,B,2,25,110,0
+B_025,tests/uwb_single_distance/T2_A1_B_025_deployment_20261207_214942_381.log,2,1,,m,measured,open_view,los_calibration,deployment,unknown,unknown,,1,B,3,150,110,0
+B_026,tests/uwb_single_distance/T2_A1_B_026_deployment_20261207_215812_595.log,2,1,,m,measured,open_view,los_calibration,deployment,unknown,unknown,,1,B,3,25,110,0
+B_027,tests/uwb_single_distance/T2_A1_B_027_deployment_20261207_220149_531.log,2,1,,m,measured,open_view,los_calibration,deployment,unknown,unknown,,1,B,3,300,110,0
+B_028,tests/uwb_single_distance/T2_A1_B_028_deployment_20261207_220535_696.log,2,1,,m,measured,open_view,los_calibration,deployment,unknown,unknown,,1,B,3,100,110,0
+B_029,tests/uwb_single_distance/T2_A1_B_029_deployment_20261207_220959_660.log,2,1,,m,measured,open_view,los_calibration,deployment,unknown,unknown,,1,B,3,200,110,0
+B_030,tests/uwb_single_distance/T2_A1_B_030_deployment_20261207_221627_157.log,2,1,,m,measured,open_view,los_calibration,deployment,unknown,unknown,,1,B,3,50,110,0

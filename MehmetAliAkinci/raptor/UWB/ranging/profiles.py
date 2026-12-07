@@ -9,6 +9,10 @@ is *uncalibrated*: calibrated range methods pass its value through unchanged and
 Model definitions (raw = firmware range, ref = true range):
 - offset: corrected = raw - bias_m
 - affine: raw = scale * ref + offset_m, so corrected = (raw - offset_m) / scale
+
+A link profile (YAML, see :mod:`ranging.link_models`) is loaded through the same
+:func:`load_profile`. It names one separately trained model file per set-tag-anchor link and
+is what the ``calibrated`` range method uses.
 """
 import json
 import math
@@ -18,6 +22,7 @@ SCHEMA = 'raptor-uwb-range-calibration/1'
 WORKSPACE = Path(__file__).resolve().parents[1]
 PROFILE_DIR = WORKSPACE / 'config' / 'calibration' / 'profiles'
 ACTIVE_POINTER = WORKSPACE / 'config' / 'calibration' / 'ACTIVE_PROFILE'
+ANY_SET = object()  # lookups that have no packet, such as listing a profile's coefficients
 
 
 def _finite(value):
@@ -25,6 +30,8 @@ def _finite(value):
 
 
 class CalibrationProfile:
+    per_link = False  # True when every entry names the method selected for that link
+
     def __init__(self, document, path=None):
         self.document = document
         self.path = Path(path) if path else None
@@ -38,15 +45,26 @@ class CalibrationProfile:
                 raise ValueError(f'duplicate calibration entry for T{key[0]}-A{key[1]}')
             self.pairs[key] = entry
 
-    def model(self, kind, tag_id, anchor_id):
-        """Return the usable model dict for a pair, or None when not calibrated."""
+    def entry(self, tag_id, anchor_id, set_id=ANY_SET):
+        """The profile entry of a link. An entry without set_id matches any set."""
         entry = self.pairs.get((tag_id, anchor_id))
-        if entry is None:
+        if entry is None or (set_id is not ANY_SET and entry.get('set_id') not in (None, set_id)):
             return None
+        return entry
+
+    def model(self, kind, tag_id, anchor_id, set_id=ANY_SET):
+        """Return the usable model dict for a link, or None when not calibrated.
+
+        kind 'calibrated' means the method selected for that link in a link profile."""
+        entry = self.entry(tag_id, anchor_id, set_id)
+        if entry is None or not entry.get('enabled', True):
+            return None
+        kind = entry.get('method') if kind == 'calibrated' else kind
         model = entry.get(kind)
         if not model or model.get('status') != 'ok':
             return None
-        return dict(model, interval_m=entry.get('fitted_interval_m'))
+        return dict(model, kind=kind, interval_m=entry.get('fitted_interval_m'),
+                    model_id=entry.get('model_id'))
 
     def source_runs(self, tag_id=None, anchor_id=None):
         runs = set()
@@ -90,9 +108,26 @@ def validate(document):
     return document
 
 
-def load_profile(path):
+def read_document(path):
+    """Read a JSON file, or YAML for any other suffix."""
     path = Path(path)
-    return CalibrationProfile(validate(json.loads(path.read_text(encoding='utf-8'))), path)
+    text = path.read_text(encoding='utf-8')
+    if path.suffix.lower() == '.json':
+        return json.loads(text)
+    try:
+        import yaml
+    except ImportError as exc:  # pragma: no cover - depends on host packages
+        raise ValueError(f'{path}: YAML needs PyYAML (python3-yaml)') from exc
+    return yaml.safe_load(text)
+
+
+def load_profile(path):
+    from .link_models import LINK_PROFILE_SCHEMA, LinkProfile
+    path = Path(path)
+    document = read_document(path)
+    if isinstance(document, dict) and document.get('schema') == LINK_PROFILE_SCHEMA:
+        return LinkProfile(document, path)
+    return CalibrationProfile(validate(document), path)
 
 
 def save_profile(document, path):

@@ -1,0 +1,12 @@
+# Range calibration for the deployment mounting: raised anchors, tag at floor level.
+# One entry per calibrated link. A link that is not listed, or has enabled: false, uses its raw range.
+# Model paths are relative to raptor/UWB. See ranging/README.md.
+schema: raptor-uwb-link-profile/1
+profile_id: deployment
+setup: deployment
+links:
+  - set_id: 1
+    tag_id: 2
+    anchor_id: 1
+    enabled: true
+    model: config/calibration/models/S1-T2-A1-deployment-v001.json

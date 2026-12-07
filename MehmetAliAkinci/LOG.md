@@ -2,6 +2,25 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-07 - Add per-link UWB range calibration and connect it to localization
+- **Record ID:** maa-2026-12-07-uwb-link-calibration
+- **Source:** Claude Code; user specification of 2026-12-07; local T2-A1 captures of Stages A and B.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Added a calibration stage that corrects each set-tag-anchor link with its own model, usable alone (`uwb_cli.py ranges correct|replay|live`) and in localization (`range_method: calibrated`). Added field-run import, held-out evaluation and versioned training, trained Set 1 / T2 / A1, and copied the workspace to a new Pi folder, `~/raptor/uwb_cal`. Usage: [raptor/UWB/ranging/README.md](raptor/UWB/ranging/README.md).
+- **Decisions:**
+  - **Decision:** Subtract a constant 48.97 mm for T2-A1. **Alternatives considered:** Raw; affine. **Reason:** Offset had lower held-out RMSE than raw in 3 of 3 rounds; affine beat offset in only 2 of 3, by 0.3 mm overall.
+  - **Decision:** Train on Stage B only. **Alternatives considered:** Stage A, or both. **Reason:** Stage B uses the deployment heights, and a Stage A model raises Stage B RMSE from 59.3 to 157.4 mm.
+  - **Decision:** Give the solver the corrected slant range. **Alternatives considered:** Convert to horizontal range first. **Reason:** The solver already models anchor and tag heights, so converting would count height twice.
+  - **Decision:** Pass the raw range with a status where a link has no model. **Alternatives considered:** Reuse the A1 model; drop the range. **Reason:** Only T2-A1 has been measured, and the solver needs at least three anchors.
+  - **Decision:** Point ACTIVE_PROFILE at `deployment.yaml`. **Alternatives considered:** Keep `profile_v001.json`. **Reason:** One arena setting then enables calibration. The older `--range offset` and `--range affine` comparisons now need `--profile config/calibration/profiles/profile_v001.json`.
+- **Results / measurements:**
+  - **Observed:** Stage A has 12 runs, 7,159 valid and 38 unavailable ranges; Stage B has 18 runs, 10,715 valid and 83 unavailable. Stage B held out by round, raw to offset: bias +49.0 to +0.0 mm, MAE 50.0 to 27.8, RMSE 59.3 to 34.5, P95 107.0 to 64.2, maximum 266.9 to 213.2. Three of 18 runs got worse (B_022, B_023, B_029). A 10 s live check on the Pi corrected 48 of 49 T2-A1 packets and kept one timeout unavailable; live localization reported the A1 distance and NO_FIX. The true live distance was not measured. With calibration off, output matched the previous code on 56,685 replayed records. The suite passed with 89 tests on Windows (6 skipped, because the 3 December captures now sit in Old_tests) and on the Pi (7 skipped).
+  - **Simulation:** Four synthetic anchors through the real solver: A1 corrected once, A2-A4 unchanged, known XY recovered within 2 mm without noise. With 20 mm noise and a 49 mm A1 bias, position RMSE fell from 5.6-5.7 cm to 3.4-3.7 cm over three seeds. With the same bias on all four anchors and only A1 corrected, it fell from 8.9 to 8.0 cm while the maximum error rose from 14.2 to 16.5 cm.
+  - **Theoretical expectations:** At 25 cm horizontal and 110 cm height difference, a 42 mm slant error becomes 148 mm horizontally.
+  - **Unverified imported claims:** The T2 antenna height of 0 cm is operator-entered; each centimetre higher adds about 7 mm to the fitted bias.
+- **Problems / open questions:** Stage B covers one day, one room and no motion. Stage A reads 105 mm short while Stage B reads 49 mm long, and the cause is unknown. Physical four-anchor XY accuracy is unmeasured.
+- **Next steps:** Measure the T2 antenna height; check T2-A1 live at an unused, tape-measured distance; calibrate A2-A4; measure XY error at surveyed points.
+
 ### 2026-12-04 - Review existing UWB work for GitHub publication
 - **Record ID:** maa-2026-12-04-uwb-publication-review
 - **Source:** Codex local review on 2026-12-04 of the existing 2026-12-03 implementation and artifacts; follows maa-2026-12-03-uwb-calibration-localization-handoff.

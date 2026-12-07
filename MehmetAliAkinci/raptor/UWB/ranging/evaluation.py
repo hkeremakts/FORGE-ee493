@@ -77,6 +77,8 @@ def evaluate_run(run_data, method, profile=None, scheme='no-fit', trained_on=Non
     if profile is not None and needs_profile(method):
         kind = method.split('+')[0]
         entry = profile.pairs.get((spec.tag_id, spec.anchor_id))
+        if kind == 'calibrated':
+            kind = (entry or {}).get('method')
         record['model_status'] = (entry or {}).get(kind, {}).get('status', 'no entry for pair')
         record['profile_id'] = profile.profile_id
     return record

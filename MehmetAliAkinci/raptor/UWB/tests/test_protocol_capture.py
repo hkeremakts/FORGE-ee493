@@ -59,6 +59,8 @@ class RecordedCaptureTests(unittest.TestCase):
 
     def test_all_recorded_logs_parse(self):
         for path in sorted(DATA.glob('*.log')):
+            if path.stat().st_size == 0:
+                continue  # an attempt that captured nothing, such as the first A_010, is kept as evidence
             stats = CaptureStats()
             packets = list(read_packets(path, stats))
             self.assertGreaterEqual(len(packets), 299, path.name)
