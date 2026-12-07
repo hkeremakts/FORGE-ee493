@@ -4,6 +4,7 @@ Synthetic positions test the software. They say nothing about physical accuracy.
 """
 import contextlib
 import copy
+import hashlib
 import http.client
 import io
 import json
@@ -19,6 +20,7 @@ from unittest import mock
 from communication.capture import CaptureStats
 from livemap.app import DEMO_CONFIG, LiveMap, prepare
 from livemap.check import check_arena
+from livemap.editor import form_values, marker_of
 from livemap.server import PAGE, MapServer
 from livemap.session import open_session
 from livemap.sources import ReplaySource, SyntheticSource
@@ -51,6 +53,89 @@ def arena(**anchors):
 
 def no_sleep(_):
     pass
+
+
+class SetupFormTests(unittest.TestCase):
+    """The arena values typed on the page."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path = Path(folder.name) / 'arena_live.yaml'
+        self.path.write_text(json.dumps(ARENA), encoding='utf-8')
+        self.original = self.path.read_bytes()
+        self.app = prepare(self.path, 'live')
+
+    def apply(self, form):
+        with contextlib.redirect_stdout(io.StringIO()):
+            return self.app.set_arena(form)
+
+    def test_save_changes_the_file_and_the_position_solver(self):
+        form = self.app.form()
+        self.assertEqual(form['anchors']['1'], {'x': 30, 'y': -86, 'z': 110})
+        form['anchors']['1'] = {'x': -250.5, 'y': -300, 'z': 95}
+        form['tag_z'], form['x_min'] = 12, -350
+        self.assertTrue(self.apply(form)['saved'])
+        saved = load_config(self.path)
+        self.assertEqual(form_values(saved), form)
+        self.assertEqual(saved.calibration_profile, ARENA['processing']['calibration_profile'])
+        pose = self.app.handle(make_packet(saved, -1.0, 2.0, 1, 1000), None)['pose']
+        self.assertLess(math.hypot(pose['x'] + 1.0, pose['y'] - 2.0), 0.005)
+        self.assertEqual(marker_of(self.path).read_text().strip(), hashlib.sha256(self.original).hexdigest())
+        self.apply(form)  # a second save keeps the hash of the PC's version
+        self.assertEqual(marker_of(self.path).read_text().strip(), hashlib.sha256(self.original).hexdigest())
+
+    def test_empty_anchor_is_todo(self):
+        form = self.app.form()
+        form['anchors']['4'] = {'x': None, 'y': None, 'z': None}
+        self.apply(form)
+        self.assertEqual(load_config(self.path).unmeasured, (4,))
+        self.assertIsNone(self.app.form()['anchors']['4'])
+
+    def test_bad_values_change_nothing(self):
+        for change, message in (({'x_max': -400}, 'larger than'), ({'tag_z': 'high'}, 'tag height'),
+                                ({'tag_z': float('nan')}, 'tag height')):
+            with self.assertRaisesRegex(ValueError, message):
+                self.apply(dict(self.app.form(), **change))
+        for anchor, message in (({'x': 1, 'y': None, 'z': 1}, 'all three'), ({'x': 900, 'y': 0, 'z': 100}, 'outside'),
+                                ({'x': 280, 'y': 240, 'z': 100}, 'same place')):
+            form = self.app.form()
+            form['anchors']['1'] = anchor
+            with self.assertRaisesRegex(ValueError, message):
+                self.apply(form)
+        self.assertEqual(self.path.read_bytes(), self.original)
+        self.assertFalse(marker_of(self.path).exists())
+
+    def test_demo_does_not_write(self):
+        before = Path(DEMO_CONFIG).read_bytes()
+        app = prepare(DEMO_CONFIG, 'demo')
+        form = app.form()
+        form['tag_z'] += 1
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertFalse(app.set_arena(form)['saved'])
+        self.assertEqual((Path(DEMO_CONFIG).read_bytes(), app.form()), (before, form))
+
+    def test_over_http(self):
+        server = MapServer(('127.0.0.1', 0), self.app)
+        server.start()
+        self.addCleanup(server.stop)
+
+        def request(method, path, body=None, kind='application/json'):
+            connection = http.client.HTTPConnection('127.0.0.1', server.server_port, timeout=5)
+            self.addCleanup(connection.close)
+            connection.request(method, path, body, {'Content-Type': kind} if body else {})
+            reply = connection.getresponse()
+            return reply.status, json.loads(reply.read())
+
+        client = self.app.hub.subscribe()
+        status, form = request('GET', '/arena-form')
+        self.assertEqual(status, 200)
+        form['tag_z'] = 20
+        self.assertEqual(request('POST', '/arena', json.dumps(form), 'text/plain')[0], 404)
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(request('POST', '/arena', json.dumps(form))[0], 200)
+        self.assertEqual((client.get_nowait()['type'], load_config(self.path).tag_z), ('arena', 0.2))
+        self.assertEqual(request('POST', '/arena', '{}')[0], 400)
 
 
 class ArenaCheckTests(unittest.TestCase):

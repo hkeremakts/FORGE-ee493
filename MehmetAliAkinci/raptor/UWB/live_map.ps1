@@ -31,14 +31,37 @@ function Stop-Map {
     else { Write-Warning 'The map is still running on the Pi.' }
 }
 
-if ($Stop) { Stop-Map; return }
+# Values saved on the map page are on the Pi. Bring them into the PC file, which is the one that gets copied.
+function Sync-Arena([string]$name) {
+    $file = "raptor/uwb_cal/config/$name"
+    $base = ssh @options $target "test ! -f $file.page || cat $file.page"
+    if ($LASTEXITCODE -ne 0) { throw "Cannot reach the Pi at $PiAddress. Is it on, and is Tailscale connected on both?" }
+    if (-not $base) { return }
+    $fetched = Join-Path ([IO.Path]::GetTempPath()) 'uwb_arena_from_pi.yaml'
+    scp -q @options "${target}:$file" $fetched
+    if ($LASTEXITCODE -ne 0) { throw "Could not fetch the arena file saved on the page." }
+    $mine = Join-Path $PSScriptRoot "config/$name"
+    if ((Get-FileHash $mine -Algorithm SHA256).Hash -eq "$base".Trim()) {
+        Copy-Item $fetched $mine -Force
+        Write-Host "config/$name now holds the values saved on the map page."
+    } else {
+        Copy-Item $fetched "$mine.from_pi" -Force
+        Write-Warning "config/$name was changed on the PC and on the page. The PC file is used; the page's version is config/$name.from_pi"
+    }
+    Remove-Item $fetched
+    ssh @options $target "rm -f $file.page"
+}
+
+if ($Stop) { Stop-Map; Sync-Arena (Split-Path -Leaf $Config); return }
 
 Push-Location $PSScriptRoot
 $archive = Join-Path ([IO.Path]::GetTempPath()) 'uwb_live_map.tar'
 $running = $false
+$started = $false
 try {
     $name = Split-Path -Leaf $Config
     if (-not (Test-Path "config/$name")) { throw "There is no config/$name in $PSScriptRoot" }
+    Sync-Arena $name
     python uwb_cli.py map check --config "config/$name"
     if ($LASTEXITCODE -ne 0) { throw "Fix config/$name first." }
 
@@ -54,11 +77,15 @@ try {
         "exec python3 uwb_cli.py map live --host $PiAddress --port $Port --config config/$name"
     if ($Range) { $command += " --range $Range" }
     $running = $true
+    $started = $true
     ssh -t @options $target $command
     # 255 means the connection broke, so the map may still be running. Anything else means it has ended.
     if ($LASTEXITCODE -ne 255) { $running = $false }
 } finally {
     if ($running) { Stop-Map }
+    if ($started) {
+        try { Sync-Arena $name } catch { Write-Warning "$_ Values saved on the page are fetched at the next start." }
+    }
     Remove-Item $archive -ErrorAction SilentlyContinue
     Pop-Location
 }

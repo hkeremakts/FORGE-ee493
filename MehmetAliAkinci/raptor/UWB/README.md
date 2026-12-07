@@ -6,6 +6,8 @@ The earlier [SESSION_REPORT.md](SESSION_REPORT.md) records the historical blocke
 
 ## Live map
 
+**New here? Start with the [live map guide](livemap/README.md):** setup, a demo without hardware, and how it works.
+
 To watch the tag on a map in the browser, edit `config/arena_live.yaml` and run `.\live_map.ps1`. See [livemap/README.md](livemap/README.md).
 
 ## Localization and calibration
@@ -36,6 +38,10 @@ Add new capture metadata to `config/calibration/runs.csv` and document how the r
 The [synthetic benchmark](results/localization/solver_comparison_synthetic.txt) compares the three solvers on identical inputs. Robust processing reduced median error under the tested single-anchor corruption, with a higher 95th-percentile error than NLS in that scenario.
 
 ## Static distance sweep
+
+For stage A on Windows, run `.\record_stage_a.ps1 -RunId A_001` here and enter measured dimensions in centimetres. Repeat with A_002 through A_012 in sheet order. Use `-Setup Floor` for a separately labelled floor comparison. The script records 120 s on the Pi and stores the raw log, report and setup metadata together under tests/uwb_single_distance.
+
+Use the [two-device field protocol](docs/T2_A1_field_plan.md) and its [run sheet](docs/T2_A1_field_runs.csv) for elevated-anchor and low-tag measurements. Record the measured slant separation as the reference.
 
 Keep A1 and T2 stationary, at the same height and in line of sight. Use nominal points of 1 m, 2 m, 3 m and onward as space permits. Measure the actual antenna separation at each point and use that value as the reference. On the Pi, run the following from `~/raptor/uwb` after setting up the 1 m point. The recorder requires pyserial.
 

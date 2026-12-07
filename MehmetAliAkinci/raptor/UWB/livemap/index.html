@@ -63,6 +63,21 @@ button { margin-top: 8px; font: inherit; padding: 6px 14px; border: 1px solid va
 #warnings { margin: 14px 0 0; padding: 0; list-style: none; }
 #warnings li { background: var(--warn-page); border-left: 4px solid var(--warning); padding: 7px 10px; margin-top: 6px; }
 #warnings li::before { content: "\26A0\00A0"; }
+#setup { margin-top: 14px; }
+#setupOpen { width: 100%; font-weight: 600; margin: 0; padding: 9px; }
+#form { border: 1px solid var(--edge); border-radius: 6px; padding: 10px 12px; margin-top: 8px; }
+#form[hidden] { display: none; }
+#form input { width: 100%; font: inherit; color: var(--ink); background: var(--page); border: 1px solid var(--edge); border-radius: 4px; padding: 4px 6px; }
+.grid { display: grid; gap: 6px; align-items: center; margin-bottom: 8px; }
+.limits { grid-template-columns: 64px 1fr 22px 1fr; }
+.places { grid-template-columns: 26px 1fr 1fr 1fr auto; }
+.grid span { color: var(--ink2); font-size: 13px; }
+.places button { margin: 0; padding: 4px 8px; font-size: 13px; }
+.places button.on { background: var(--s2); color: #fff; border-color: transparent; }
+#save { background: var(--s1); color: #fff; border-color: transparent; font-weight: 600; }
+#formNote { white-space: pre-line; margin-top: 8px; font-size: 13px; }
+#formNote.bad { color: var(--critical); }
+#map.placing canvas { cursor: crosshair; }
 #legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
 #legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
 @media (max-width: 860px) {
@@ -81,6 +96,20 @@ button { margin-top: 8px; font: inherit; padding: 6px 14px; border: 1px solid va
 <aside>
   <div id="state" role="status"><b>Connecting</b></div>
   <ul id="warnings"></ul>
+  <div id="setup">
+    <button id="setupOpen" type="button" aria-expanded="false">Arena and anchors</button>
+    <form id="form" hidden novalidate>
+      <div class="grid limits">
+        <span>x from</span><input id="f_x_min" type="number" step="any" aria-label="x from"><span>to</span><input id="f_x_max" type="number" step="any" aria-label="x to">
+        <span>y from</span><input id="f_y_min" type="number" step="any" aria-label="y from"><span>to</span><input id="f_y_max" type="number" step="any" aria-label="y to">
+        <span>Tag z</span><input id="f_tag_z" type="number" step="any" aria-label="tag height">
+      </div>
+      <div class="grid places" id="places"><span></span><span>x</span><span>y</span><span>z (height)</span><span></span></div>
+      <span id="formHint" style="color:var(--ink2);font-size:13px"></span>
+      <div><button id="save" type="submit">Save</button> <button id="cancel" type="button">Close</button></div>
+      <div id="formNote" role="status"></div>
+    </form>
+  </div>
   <div id="xy"><div><span>x (m)</span><b id="x">–</b></div><div><span>y (m)</span><b id="y">–</b></div></div>
   <div id="smoothed"></div>
   <div id="legend"></div>
@@ -321,6 +350,9 @@ function draw(state) {
   g.clearRect(0, 0, w, h);
   g.setLineDash([]);
   if (!arena || !w || !h) return;
+  const plan = draft(), live = arena;
+  { // while the form is open the map shows what has been typed
+  const arena = plan || live;
   const left = 46, right = 24, top = 92, bottom = 34,   // the alarm fits above the map
      dx = arena.x_max - arena.x_min, dy = arena.y_max - arena.y_min;
   const k = Math.min((w - left - right) / (dx * 1.06), (h - top - bottom) / (dy * 1.06));   // one scale for x and y
@@ -365,8 +397,8 @@ function draw(state) {
   g.save();
   g.beginPath(); g.rect(left, top, w - left - right, h - top - bottom); g.clip();
   const uwb = stateOf(sources.uwb);
-  const shown = arena.anchors.filter(a => a.x != null).map(a => [a, anchorState(a, uwb)]);
-  if ($('circles').checked) {
+  const shown = arena.anchors.filter(a => a.x != null).map(a => [a, plan ? {icon: 'stale', text: 'not saved yet', r: null} : anchorState(a, uwb)]);
+  if (!plan && $('circles').checked) {
     g.strokeStyle = ink('--ink2'); g.lineWidth = 1.25; g.setLineDash([6, 5]);
     for (const [a, st] of shown) {
       if (!st.r || st.r.floor_radius == null) continue;
@@ -374,7 +406,7 @@ function draw(state) {
     }
     g.setLineDash([]);
   }
-  for (const s of Object.values(sources)) drawSource(s, stateOf(s));
+  if (!plan) for (const s of Object.values(sources)) drawSource(s, stateOf(s));
   g.restore();
 
   // anchors
@@ -393,7 +425,7 @@ function draw(state) {
   }
 
   // a position beyond the edge of the drawing: point at it, never move it
-  for (const s of Object.values(sources)) {
+  for (const s of plan ? [] : Object.values(sources)) {
     const st = stateOf(s);
     if (!st.fix) continue;
     const {x, y} = s.last.pose, px = X(x), py = Y(y);
@@ -405,6 +437,7 @@ function draw(state) {
     g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -10); g.lineTo(-8, 10); g.fill(); g.restore();
     g.font = '600 13px system-ui, "Segoe UI", sans-serif';
     label('off the map: x ' + number(x, 2) + ', y ' + number(y, 2), ax - 20 * Math.sign(Math.cos(angle)), ay, Math.cos(angle) > 0 ? 'right' : 'left', 'middle');
+  }
   }
 }
 
@@ -469,6 +502,91 @@ function refresh() {
     draw(state);
   });
 }
+
+// ---- setup form: arena limits, tag height and anchor positions, in the units of the arena file
+const LIMITS = ['x_min', 'x_max', 'y_min', 'y_max'], SCALE = {m: 1, cm: 0.01, mm: 0.001};
+let form = null, placing = null;
+const value = id => $(id).value.trim() === '' ? null : Number($(id).value);
+const read = () => ({
+  ...Object.fromEntries([...LIMITS, 'tag_z'].map(k => [k, value('f_' + k)])),
+  anchors: Object.fromEntries(Object.keys(form.anchors).map(i => [i, Object.fromEntries(['x', 'y', 'z'].map(a => [a, value('f_' + i + a)]))]))
+});
+
+function draft() {
+  if (!form) return null;
+  const f = read(), s = SCALE[form.units], ok = v => v != null && Number.isFinite(v);
+  const base = ok(f.x_min) && ok(f.x_max) && ok(f.y_min) && ok(f.y_max) && f.x_max > f.x_min && f.y_max > f.y_min
+    ? {x_min: f.x_min * s, x_max: f.x_max * s, y_min: f.y_min * s, y_max: f.y_max * s} : arena;
+  return {...arena, ...Object.fromEntries(LIMITS.map(k => [k, base[k]])),
+    anchors: Object.entries(f.anchors).filter(([, a]) => ok(a.x) && ok(a.y))
+      .map(([i, a]) => ({id: Number(i), state: 'measured', x: a.x * s, y: a.y * s, z: (a.z || 0) * s}))};
+}
+
+function place(id) {
+  placing = placing === id ? null : id;
+  for (const b of document.querySelectorAll('.places button')) b.classList.toggle('on', b.dataset.id === placing);
+  $('map').classList.toggle('placing', !!placing);
+}
+
+function note(text, bad) { $('formNote').textContent = text; $('formNote').className = bad ? 'bad' : ''; }
+
+function close() {
+  place(null);
+  form = null;
+  $('form').hidden = true;
+  $('setupOpen').setAttribute('aria-expanded', 'false');
+  refresh();
+}
+
+$('setupOpen').onclick = async () => {
+  if (form) return close();
+  let loaded;
+  try { loaded = await (await fetch('/arena-form')).json(); } catch (error) { return alert('The map server did not answer.'); }
+  for (const node of [...$('places').children].slice(5)) node.remove();
+  for (const [i, a] of Object.entries(loaded.anchors)) {
+    const nodes = [Object.assign(document.createElement('span'), {textContent: 'A' + i})];
+    for (const axis of ['x', 'y', 'z']) {
+      nodes.push(Object.assign(document.createElement('input'), {id: 'f_' + i + axis, type: 'number', step: 'any', value: a ? a[axis] : '', ariaLabel: 'A' + i + ' ' + axis}));
+    }
+    const button = Object.assign(document.createElement('button'), {type: 'button', textContent: 'Place', title: 'Then click on the map'});
+    button.dataset.id = i;
+    button.onclick = () => place(i);
+    $('places').append(...nodes, button);
+  }
+  for (const k of [...LIMITS, 'tag_z']) $('f_' + k).value = loaded[k];
+  form = loaded;
+  $('formHint').textContent = 'All in ' + form.units + '. Leave an anchor empty if it is not measured. "Place" then a click on the map gives a rough x, y; type the tape values for accuracy.';
+  note('');
+  $('form').hidden = false;
+  $('setupOpen').setAttribute('aria-expanded', 'true');
+  refresh();
+};
+$('cancel').onclick = close;
+$('form').oninput = () => { note(''); refresh(); };
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  place(null);
+  if ($('form').querySelector('input:invalid') || [...$('form').querySelectorAll('input')].some(i => i.validity.badInput)) return note('A box holds something that is not a number.', true);
+  try {
+    const reply = await fetch('/arena', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(read())});
+    const result = await reply.json();
+    if (!reply.ok) return note(result.error, true);
+    close();
+    $('setupOpen').textContent = result.saved ? 'Arena and anchors (saved)' : 'Arena and anchors (applied, not saved: ' + arena.mode + ')';
+  } catch (error) {
+    note('The map server did not answer.', true);
+  }
+};
+canvas.onclick = e => {
+  if (!form || !placing || !view) return;
+  const box = canvas.getBoundingClientRect(), s = SCALE[form.units];
+  const round = v => Number((v / s).toFixed(form.units === 'm' ? 2 : 0));
+  $('f_' + placing + 'x').value = round(view.x + (e.clientX - box.left - view.cx) / view.k);
+  $('f_' + placing + 'y').value = round(view.y - (e.clientY - box.top - view.cy) / view.k);
+  place(null);
+  note('');
+  refresh();
+};
 
 // ---- controls
 let switching = false;

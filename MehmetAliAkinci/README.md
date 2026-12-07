@@ -6,10 +6,18 @@
 
 ## Responsibilities
 
+The T2-A1 field campaign has completed the 12 Stage A and 18 scheduled Stage B runs. From `raptor/UWB`, start the first height comparison with `.\record_stage_a.ps1 -RunId C_031`. Set both antennas at tag height, 50 cm apart horizontally, and enter the measured separation and antenna heights in cm. The recorder saves the 90-second capture, setup and report under `tests/uwb_single_distance`.
+
 Develop and validate robot pose, velocity, and sensor-state estimation using UWB localization, IMU characterization and calibration, Visual Odometry, Visual-Inertial Odometry, and Wheel Odometry. Investigate EKF and Error-State EKF, multi-sensor fusion, sensor fault detection, and localization simulation and validation. These are assigned work areas, not completed implementations.
 
 ## Current status
 
+- [Test document v3](Ders_Gereklilikleri/RAPTOR_2D_Localization_Test_Document_v3.docx) (test board, hand-pushed wheeled vehicle for the motion test, MPU6050, four tests, no anchor-fault test) is the current submission draft; it supersedes v2.
+- [Test document v2](Ders_Gereklilikleri/RAPTOR_2D_Localization_Test_Document_v2.docx) with native equations and the provisional module-test limits is the current full draft for section-by-section review.
+- A complete draft of the [2D localization test document](Ders_Gereklilikleri/RAPTOR_2D_Localization_Test_Document.docx) (UWB-only and UWB–IMU, T-LOC1 to T-LOC7) awaits review; no physical results yet. It supersedes the pending Sections 5–8 of the earlier working plan.
+- The [updated test-plan copy](Ders_Gereklilikleri/RAPTOR_2D_Localization_Test_Plan_Updated.docx) contains the approved Aim, preliminary arena description and Section 2 development limits. These provisional module-test thresholds are separate from the original proposal targets and are not demonstrated performance.
+- Course deliverables are collected in [Ders_Gereklilikleri](Ders_Gereklilikleri/). The [2D localization test plan](Ders_Gereklilikleri/RAPTOR_2D_Localization_Test_Plan.docx) is an edited working draft with blank setup fields; Sections 5–8 and acceptance limits remain pending. Page rendering was unavailable in the authoring environment.
+- **To try the UWB map on your own computer, follow the [live map guide](raptor/UWB/livemap/README.md).** Anchor positions can be entered on its page.
 - The [live UWB map](raptor/UWB/livemap/README.md) shows the tag on an x-y map in the PC browser. It runs on the Pi with T2 and A1; a real position awaits measured positions for A2-A4.
 - [UWB range calibration](raptor/UWB/ranging/README.md) corrects the T2-A1 range with a 49 mm offset, alone or inside localization. On held-out recorded runs at the deployment heights, RMSE fell from 59.3 to 34.5 mm (one day, one room, static). A2-A4 have no model yet and use raw ranges.
 - The [UWB CLI](raptor/UWB/README.md) provides range calibration, replay/live localization, and synthetic solver evaluation. Raw ranges with nonlinear least squares remain the example baseline. The earlier profile from 3 December, fitted to nominal references, passed only one of its two held-out schemes and is superseded for T2-A1.

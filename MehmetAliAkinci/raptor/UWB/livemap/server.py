@@ -4,6 +4,8 @@ GET /        the page
 GET /events  stream of state messages, see state.py
 GET /state   the latest messages as one JSON document
 POST /range  {"method": "raw" | "calibrated"}
+GET /arena-form   the values of the setup form
+POST /arena       the same shape: use these values (a live map also saves them to its arena file)
 
 There is no login: serve it on an address that only you can reach.
 """
@@ -38,6 +40,18 @@ class Hub:
                     except queue.Empty:
                         pass
                 client.put_nowait(message)
+
+    def restart(self, arena):
+        """A new arena: forget the old poses and tell every browser."""
+        with self.lock:
+            self.latest.clear()
+            for client in self.clients:
+                while not client.empty():
+                    try:
+                        client.get_nowait()
+                    except queue.Empty:
+                        break
+                client.put_nowait(arena)
 
     def subscribe(self):
         client = queue.Queue(maxsize=50)
@@ -114,6 +128,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, 'text/html; charset=utf-8', PAGE.read_bytes())
         elif path == '/state':
             self._json(200, {'arena': app.arena(), 'status': app.status(), 'poses': app.hub.snapshot()})
+        elif path == '/arena-form':
+            self._json(200, app.form())
         elif path == '/events':
             self._stream(app)
         else:
@@ -144,13 +160,16 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         self.close_connection = True
         # Another website cannot send this content type without a preflight, which is never answered.
-        if self.path != '/range' or self.headers.get('Content-Type') != 'application/json':
+        if self.path not in ('/range', '/arena') or self.headers.get('Content-Type') != 'application/json':
             return self._json(404, {'error': 'not found'})
         try:
             length = int(self.headers.get('Content-Length', 0))
-            if not 0 < length <= 200:
+            if not 0 < length <= (200 if self.path == '/range' else 2000):
                 raise ValueError('bad request size')
-            method = json.loads(self.rfile.read(length))['method']
+            request = json.loads(self.rfile.read(length))
+            if self.path == '/arena':
+                return self._json(200, self.server.app.set_arena(request))
+            method = request['method']
             if method not in SWITCHABLE:
                 raise ValueError(f'method must be one of {", ".join(SWITCHABLE)}')
             self.server.app.set_method(method)

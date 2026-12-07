@@ -12,6 +12,7 @@ from communication.serial_source import SerialSource
 from localization.coordinate_system import SOLVERS, load_config
 from ranging.pipeline import METHODS
 from .check import check_arena
+from .editor import build, form_values, save
 from .server import Hub, MapServer
 from .session import Session, open_session
 from .sources import ReplaySource, SyntheticSource
@@ -30,8 +31,10 @@ REPORT_PERIOD_S = 5.0
 class LiveMap:
     """State shared by the data loop (main thread), the web server and the terminal report."""
 
-    def __init__(self, estimator, mode, warnings=()):
+    def __init__(self, estimator, mode, warnings=(), config_path=None):
         self.estimator, self.mode, self.warnings = estimator, mode, list(warnings)
+        self.config_path, self.on_arena = config_path, []
+        self.lock = threading.RLock()  # the page can change the arena while packets arrive
         self.session, self.hub, self.id = None, Hub(), uuid.uuid4().hex[:8]
         self.start, self.cpu_start = time.monotonic(), time.process_time()
         self.link, self.link_text = 'waiting', ''
@@ -72,8 +75,32 @@ class LiveMap:
                 f'Check z of A{k} and tag_z in the arena file.'
                 for k, history in list(self.too_short.items()) if len(history) == 25 and sum(history) >= 20]
 
+    def form(self):
+        return form_values(self.estimator.config)
+
+    def set_arena(self, form):
+        """Use the values of the page from now on. Only a live map writes them to its arena file."""
+        with self.lock:
+            old = self.estimator
+            text, config, warnings = build(old.config, form, self.mode)
+            estimator = UwbEstimator(config, old.method, old.solver)
+            saved = self.mode == 'live' and self.config_path is not None
+            if saved:
+                save(self.config_path, text)
+                if self.session:
+                    self.session.new_arena(self.config_path)
+            self.estimator, self.warnings = estimator, warnings
+            self.id, self.last, self.ignored = uuid.uuid4().hex[:8], None, None
+            self.too_short = {}
+            self.hub.restart(self.arena())  # the page forgets the trail of the old geometry
+            for callback in self.on_arena:
+                callback(config)
+        print(f'arena changed from the page{", saved to " + Path(self.config_path).name if saved else ""}', flush=True)
+        return {'saved': saved, 'warnings': warnings}
+
     def set_method(self, method):
-        self.estimator.set_method(method)
+        with self.lock:
+            self.estimator.set_method(method)
         print(f'ranges are now {method}', flush=True)
 
     def link_down(self, text):
@@ -81,6 +108,10 @@ class LiveMap:
 
     def handle(self, packet, time_utc):
         """One packet: estimate, record, show. Returns the pose message, or None if it was ignored."""
+        with self.lock:
+            return self._handle(packet, time_utc)
+
+    def _handle(self, packet, time_utc):
         t, config = self.now(), self.estimator.config
         self.link, self.link_text = 'up', ''
         record = self.estimator.process(packet, 'serial' if self.mode == 'live' else self.mode, time_utc)
@@ -139,7 +170,7 @@ def prepare(config_path, mode, method=None, solver=None):
     errors, warnings = check_arena(config, mode)
     if errors:
         raise ValueError(f'{Path(config_path).name} needs fixing:\n' + '\n'.join(f'  - {text}' for text in errors))
-    return LiveMap(UwbEstimator(config, method, solver), mode, warnings)
+    return LiveMap(UwbEstimator(config, method, solver), mode, warnings, config_path)
 
 
 def _run(args, app, config_path, make_source, record=False):
@@ -200,7 +231,7 @@ def _run(args, app, config_path, make_source, record=False):
 def cmd_live(args):
     app = prepare(args.config, 'live', args.range, args.solver)
     return _run(args, app, args.config, lambda stats, raw_path: SerialSource(
-        args.serial, stats, app.estimator.reset, args.seconds, raw_path, app.link_down), record=True)
+        args.serial, stats, lambda: app.estimator.reset(), args.seconds, raw_path, app.link_down), record=True)
 
 
 def cmd_replay(args):
@@ -208,13 +239,17 @@ def cmd_replay(args):
     config = args.config or saved_config or LIVE_CONFIG
     app = prepare(config, 'replay', args.range, args.solver)
     return _run(args, app, config, lambda stats, _: ReplaySource(
-        raw, stats, app.estimator.reset, args.speed, args.loop))
+        raw, stats, lambda: app.estimator.reset(), args.speed, args.loop))
 
 
 def cmd_demo(args):
     app = prepare(args.config, 'demo', args.range, args.solver)
-    return _run(args, app, args.config, lambda stats, _: SyntheticSource(
-        app.estimator.config, args.noise_mm / 1000.0, faults=args.faults))
+    def source(stats, _):
+        synthetic = SyntheticSource(app.estimator.config, args.noise_mm / 1000.0, faults=args.faults)
+        app.on_arena.append(synthetic.set_config)
+        return synthetic
+
+    return _run(args, app, args.config, source)
 
 
 def cmd_check(args):

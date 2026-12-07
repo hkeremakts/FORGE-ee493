@@ -27,6 +27,15 @@ class Session:
     def _save(self):
         (self.folder / 'session.json').write_text(json.dumps(self.info, indent=2) + '\n', encoding='utf-8')
 
+    def new_arena(self, config_path):
+        """The arena changed during the session. Replay uses the newest; older ones are kept."""
+        current = self.folder / ('arena' + Path(config_path).suffix)
+        number = self.info.get('arena_changes', 0) + 1
+        current.replace(self.folder / f'arena_before_change_{number}{current.suffix}')
+        shutil.copyfile(config_path, current)
+        self.info['arena_changes'] = number
+        self._save()
+
     def write(self, record):
         self.fixes.write(json.dumps(record, separators=(',', ':')) + '\n')
         self.fixes.flush()

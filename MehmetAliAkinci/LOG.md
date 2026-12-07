@@ -2,6 +2,23 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-08 - Enter arena and anchor positions on the live map page
+- **Record ID:** maa-2026-12-08-uwb-map-setup-form
+- **Source:** Claude; user request of 2026-12-07.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Added a setup form to the map page for arena limits, tag height and A1-A4, with a preview and click-to-place (`livemap/editor.py`, `GET /arena-form`, `POST /arena`). A live map applies and saves the values; `live_map.ps1` copies them back into the PC arena file.
+- **Decisions:**
+  - **Decision:** Keep the PC arena file as the copy that is deployed and fetch page edits into it. **Alternatives considered:** Keep the values only on the Pi. **Reason:** The script overwrites the Pi file at each start.
+  - **Decision:** If both copies changed, use the PC file and keep the page version beside it. **Alternatives considered:** Newest timestamp wins. **Reason:** Neither version is lost silently.
+- **Results / measurements:**
+  - **Observed:** `tests/test_livemap.py` passed, 35 tests, in a Linux workspace. The form was inspected in headless Chromium with synthetic packets: preview, click-to-place, a rejected value, save and the following fix.
+  - **Simulation:** The synthetic position was recovered after saving new anchor positions from the form.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** None.
+- **Documentation:** Rewrote `raptor/UWB/livemap/README.md` as a guide for team members (demo, own computer, Pi, how it works) and linked it from both READMEs. `map demo --seconds 3` and `map check` ran in a fresh virtual environment on Linux.
+- **Problems / open questions:** The `live_map.ps1` change was not executed. The form was not run on the Pi. The full test suite was not run. Not committed or pushed.
+- **Next steps:** Run `live_map.ps1`, save from the page, stop, confirm the PC arena file holds the values, then commit and push.
+
 ### 2026-12-07 - Add a live 2D UWB map in the browser
 - **Record ID:** maa-2026-12-07-uwb-live-map
 - **Source:** Claude Code; user specification of 2026-12-07.
@@ -39,6 +56,496 @@ Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
   - **Unverified imported claims:** The T2 antenna height of 0 cm is operator-entered; each centimetre higher adds about 7 mm to the fitted bias.
 - **Problems / open questions:** Stage B covers one day, one room and no motion. Stage A reads 105 mm short while Stage B reads 49 mm long, and the cause is unknown. Physical four-anchor XY accuracy is unmeasured.
 - **Next steps:** Measure the T2 antenna height; check T2-A1 live at an unused, tape-measured distance; calibrate A2-A4; measure XY error at surveyed points.
+
+### 2026-12-07 - Complete deployment-height runs and enable Stage C
+- **Record ID:** maa-2026-12-07-uwb-stage-c-recorder
+- **Source:** Local field reports and schedule, Codex, 2026-12-07.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Reviewed B_013 through B_030 and extended run selection to the scheduled Stage C height comparisons.
+- **Decisions:**
+  - **Decision:** Count the operator-reported 21:23 B_020 capture once and retain the earlier capture separately. **Alternatives considered:** Pool both captures. **Reason:** The plan specifies three placements per distance.
+- **Results / measurements:**
+  - **Observed:** The 18 selected reports contain 10,715 valid ranges. B_030 returned 594 valid ranges and a +35.10 mm mean error. Offline replay with simulated SSH and transfer verified A_001, B_030 and C_031 setup labels, duration arguments and report references.
+  - **Simulation:** No radio simulation performed.
+  - **Theoretical expectations:** A 50 cm horizontal separation at equal heights gives a 0.50 m slant reference.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** The physical Stage C capture is pending. Git could not write FETCH_HEAD.
+- **Next steps:** Collect C_031 with both antennas at the low tag height.
+
+### 2026-12-07 - Complete the equal-height baseline and enable deployment captures
+- **Record ID:** maa-2026-12-07-uwb-stage-b-recorder
+- **Source:** Local field reports, schedule and Codex verification, 2026-12-07.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Checked all 12 Stage A reports with valid samples and extended the PowerShell recorder to scheduled Stage B runs.
+- **Decisions:**
+  - **Decision:** Reuse the existing recorder and compute the slant reference from three field measurements. **Alternatives considered:** A separate B recorder or fixed antenna heights. **Reason:** Preserve the tested capture path and account for the actual installation.
+- **Results / measurements:**
+  - **Observed:** The 12 successful runs contain 7,159 valid ranges. The earlier empty A_010 attempt is excluded. Offline checks with simulated SSH and file transfer exercised the recorder and report generator for A_012 and B_013. Horizontal separation 25 cm and a 60 cm height difference produced a 0.65 m reference in both setup and report.
+  - **Simulation:** No RF simulation performed.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Physical deployment heights and the first live B capture are pending. Git pull could not write FETCH_HEAD.
+- **Next steps:** Measure A1 and T2 heights and collect B_013 for 120 seconds with an open path.
+
+### 2026-12-05 - Fix table split, symbols and error magnitudes in test document v3
+- **Record ID:** maa-2026-12-05-localization-test-document-v3-symbols-and-magnitudes
+- **Source:** Claude; user request on 2026-12-05 after a Word PDF export of v3.
+- **Requirements:** LOC-1 and LOC-3 limits now apply to the error magnitude; limit values unchanged.
+- **What I did:** Started Section 9 on a new page so Table 19 is not split; replaced plain-text symbols (h_t, sigma_r, d_ref, z_i) with inline Word equations; wrote LOC-1 and LOC-3 as |e_r| and |e_theta| in the requirement, test and analysis text; removed empty paragraphs before forced page breaks.
+- **Decisions:** **Decision:** Judge signed range and heading errors by magnitude. **Alternatives considered:** Leave the wording as signed values. **Reason:** A large negative error would otherwise appear to pass.
+- **Results / measurements:**
+  - **Observed:** 16 pages in LibreOffice with math rendering; equations and Table 19 displayed correctly. No physical test.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Unchanged.
+  - **Unverified imported claims:** New layout not checked in Microsoft Word.
+- **Problems / open questions:** Setup photo or sketch and cover details missing. Guard, commit and push pending.
+- **Next steps:** User checks in Word.
+
+### 2026-12-05 - Remove page gap after Section 8.3 in test document v3
+- **Record ID:** maa-2026-12-05-localization-test-document-v3-gap-after-8-3
+- **Source:** Claude; user request on 2026-12-05.
+- **Requirements:** Unchanged.
+- **What I did:** Removed the forced page break before Section 8.4 and allowed the plot table to flow.
+- **Decisions:** **Decision:** Let Section 8.4 follow 8.3 directly. **Alternatives considered:** Keep the forced break. **Reason:** User saw a large blank area.
+- **Results / measurements:**
+  - **Observed:** 14 pages in LibreOffice.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** None.
+  - **Unverified imported claims:** Layout in Microsoft Word not checked.
+- **Problems / open questions:** Guard, commit and push pending.
+- **Next steps:** User checks in Word.
+
+### 2026-12-05 - Final text and layout review of test document v3
+- **Record ID:** maa-2026-12-05-localization-test-document-v3-final-review
+- **Source:** Claude; user request on 2026-12-05.
+- **Requirements:** Course Test Document Assessment Guidelines; limits unchanged.
+- **What I did:** Reviewed all text and layout of v3; made vehicle wording consistent, reordered fusion and analysis paragraphs, clarified procedures, renamed range table columns, added a stop-along-route plot entry, adjusted page breaks and minus signs; checked equation XML text.
+- **Decisions:** **Decision:** Keep content and limits, edit only consistency and layout. **Alternatives considered:** Further content changes. **Reason:** Submission deadline.
+- **Results / measurements:**
+  - **Observed:** 14 pages in LibreOffice; equations not displayable there. No physical test.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Unchanged.
+  - **Unverified imported claims:** Layout in Microsoft Word not checked.
+- **Problems / open questions:** Environment photo, room name and board sketch missing. Word check, guard, commit and push pending.
+- **Next steps:** User checks the document in Word and submits.
+
+### 2026-12-05 - Label hand-set and system-measured poses in test document v3
+- **Record ID:** maa-2026-12-05-localization-test-document-v3-actual-vs-measured
+- **Source:** Claude; user request on 2026-12-05.
+- **Requirements:** Return position limit 35 cm unchanged; heading recorded.
+- **What I did:** Renamed return table columns to actual start pose set by hand and return pose measured by the system, and updated the related text and equations to errors against the actual start pose.
+- **Decisions:** **Decision:** Use the hand-set start pose as ground truth for the return. **Alternatives considered:** Difference between start and return estimates. **Reason:** User wants the hand and device measurements clearly distinguished.
+- **Results / measurements:**
+  - **Observed:** Document rebuilt; no physical measurement.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Ideal error is zero.
+  - **Unverified imported claims:** Hand placement accuracy of a few centimetres and degrees.
+- **Problems / open questions:** Return position error overlaps with the S6 result. Guard, commit and push pending.
+- **Next steps:** User review.
+
+### 2026-12-05 - Remove push speed levels from test document v3
+- **Record ID:** maa-2026-12-05-localization-test-document-v3-no-speed-levels
+- **Source:** Claude; user request on 2026-12-05.
+- **Requirements:** Limits unchanged.
+- **What I did:** Removed slower and faster conditions and the push speed parameter and plot from v3; the vehicle run is repeated three times as T1-T3; tables updated.
+- **Decisions:** **Decision:** No speed parameter. **Alternatives considered:** Qualitative slower and faster runs. **Reason:** User preference; speed is not controlled by hand.
+- **Results / measurements:**
+  - **Observed:** Document rebuilt, 17 pages in LibreOffice; no physical test.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** None new.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Guard, commit and push pending.
+- **Next steps:** User review.
+
+### 2026-12-05 - Replace pose measurement with return-to-start difference in test document v3
+- **Record ID:** maa-2026-12-05-localization-test-document-v3-return-difference
+- **Source:** Claude; user request on 2026-12-05.
+- **Requirements:** Return stop S6 position limit 35 cm unchanged; heading difference recorded.
+- **What I did:** Removed the front and rear mark method and pose table; the vehicle is placed by hand on floor marks and returned to the start pose; added a table and equations for position and heading differences between return and start estimates.
+- **Decisions:** **Decision:** Use the start pose as the reference for the return. **Alternatives considered:** Front and rear mark measurement. **Reason:** User places the vehicle back in the same pose by hand and wants the estimated difference.
+- **Results / measurements:**
+  - **Observed:** Document rebuilt; no physical measurement.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Ideal difference is zero.
+  - **Unverified imported claims:** Hand placement accuracy of a few centimetres and degrees.
+- **Problems / open questions:** Placement uncertainty not quantified. Guard, commit and push pending.
+- **Next steps:** User review.
+
+### 2026-12-05 - Use one fixed tag height in test document v3
+- **Record ID:** maa-2026-12-05-localization-test-document-v3-fixed-height
+- **Source:** Claude; user request on 2026-12-05.
+- **Requirements:** Limits unchanged.
+- **What I did:** Removed the board height parameter, 0.7 m and 0.5 m cases and related rows and plot; static and range tests use the vehicle with the tag at its fixed measured height; range reference is computed from horizontal distance and antenna heights.
+- **Decisions:** **Decision:** Measure tag height once and keep it fixed. **Alternatives considered:** Vary tag height. **Reason:** Antennas keep a fixed height on the robot.
+- **Results / measurements:**
+  - **Observed:** Document rebuilt; no physical measurement.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Predictions are independent of height.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Fixed tag height value not yet measured. Guard, commit and push pending.
+- **Next steps:** Measure tag and anchor heights.
+
+### 2026-12-05 - Add 0.5 m grid ground truth and return-to-start to test document v3
+- **Record ID:** maa-2026-12-05-localization-test-document-v3-grid-return
+- **Source:** Claude; user request on 2026-12-05.
+- **Requirements:** LOC-4 now includes the return stop S6, limit 35 cm.
+- **What I did:** Defined test points as corners of a 0.5 m floor grid, added chosen-corner and vehicle pose tables, a two-mark pose equation, and a return-to-start stop in v3.
+- **Decisions:** **Decision:** Measure the actual stopped pose from front and rear marks against the grid. **Alternatives considered:** Fixed point coordinates; forcing the vehicle into the exact start pose. **Reason:** Available area is uncertain and the vehicle will not stop exactly aligned.
+- **Results / measurements:**
+  - **Observed:** Document rebuilt; no physical measurement.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Predictions still refer to the suggested corners.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Final area size unknown. Guard, commit and push pending.
+- **Next steps:** Lay the grid and confirm chosen corners.
+
+### 2026-12-05 - Add test point and stop coordinate table to test document v3
+- **Record ID:** maa-2026-12-05-localization-test-document-v3-stop-coordinates
+- **Source:** Claude; user question on 2026-12-05.
+- **Requirements:** Ground truth must be recorded for test points and stops.
+- **What I did:** Added a table with planned coordinates, stop headings and empty measured columns to Section 6 of v3 and its builder.
+- **Decisions:** **Decision:** Use measured coordinates as ground truth. **Alternatives considered:** Planned coordinates only in text. **Reason:** Actual floor marks may differ from plan.
+- **Results / measurements:**
+  - **Observed:** Document rebuilt; no physical measurement.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** None new.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Guard, commit and push pending.
+- **Next steps:** Measure and fill coordinates.
+
+### 2026-12-05 - Change vehicle test to one run with five stops and IMU drift diagnostic
+- **Record ID:** maa-2026-12-05-localization-test-document-v3-five-stops
+- **Source:** Claude; user request on 2026-12-05.
+- **Requirements:** LOC-4 is now position RMSE at each of five stops, limit 35 cm.
+- **What I did:** Replaced routes R1-R3 in v3 with one hand-pushed run G1, P2, P3, G2, P4; removed numeric speed levels and speed estimation; added an IMU-only diagnostic table and drift fit; updated tables, plots, demo and layout.
+- **Decisions:** **Decision:** Report UWB-only and fused results at each stop, plus IMU-only error as a diagnostic without pass limit; runs are only slower or faster. **Alternatives considered:** Single goal per route; set speeds. **Reason:** User request; speed cannot be set by hand, and bounded fused error alone would not show IMU drift.
+- **Results / measurements:**
+  - **Observed:** Document rebuilt in LibreOffice; no physical test.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Stop RMSE 11-13 cm with UWB; IMU-only error grows with time.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** EKF and IMU-only processing not implemented. Word equation check, guard, commit and push pending.
+- **Next steps:** User review; implement logger and processing.
+
+### 2026-12-05 - Change motion test in test document v3 to a hand-pushed vehicle drive
+- **Record ID:** maa-2026-12-05-localization-test-document-v3-vehicle-drive
+- **Source:** Claude; user request on 2026-12-05.
+- **Requirements:** LOC-4 is now position RMSE at the goal after the drive, limit 35 cm.
+- **What I did:** Mounted the board on a hand-pushed wheeled vehicle for T-LOC4, added known-start filter initialization, speed estimate and planned zero-velocity correction, replaced the checkpoint laps with routes R1-R3 from P1, and updated parameters, tables, analysis, demo, layout figure and README.
+- **Decisions:** **Decision:** IMU contributes to position and velocity from a known start, with UWB correction; evaluate after stopping at the goal. **Alternatives considered:** Heading-only IMU use; checkpoint laps. **Reason:** User defined the fused experiment this way; the planned EKF state already includes position and velocity.
+- **Results / measurements:**
+  - **Observed:** Document rebuilt, 16 pages in LibreOffice; no physical test.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Goal RMSE 11-13 cm from nominal HDOP and assumed 10 cm range error; accelerometer bias 0.05 m/s2 gives about 2.5 m after 10 s without correction.
+  - **Unverified imported claims:** A wheeled vehicle will be available.
+- **Problems / open questions:** EKF and zero-velocity correction not implemented. Word equation check, guard, commit and push pending.
+- **Next steps:** User review; implement logger and filter.
+
+### 2026-12-05 - Remove plumb line and phone stopwatch from test document v3
+- **Record ID:** maa-2026-12-05-localization-test-document-v3-no-plumb-phone
+- **Source:** Claude; user request on 2026-12-05.
+- **Requirements:** Course rubric requires verification of measurement devices.
+- **What I did:** Removed the plumb line and phone stopwatch, changed the clock check to Pi network time and timer, changed board alignment to a centred support, renumbered device checks M1-M7.
+- **Decisions:** **Decision:** Use only the Pi for timing and a centred support for alignment. **Alternatives considered:** Plumb line and phone stopwatch. **Reason:** User preference for a simpler procedure.
+- **Results / measurements:**
+  - **Observed:** Document rebuilt; no physical measurement.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** None new.
+  - **Unverified imported claims:** Pi has network access for NTP during tests.
+- **Problems / open questions:** Alignment by support is less accurate than a plumb line. Guard, commit and push pending.
+- **Next steps:** User review.
+
+### 2026-12-05 - Simplify angle and clock checks in test document v3
+- **Record ID:** maa-2026-12-05-localization-test-document-v3-angle-clock-checks
+- **Source:** Claude; user request on 2026-12-05.
+- **Requirements:** Course rubric requires verification of measurement devices.
+- **What I did:** Replaced the 3-4-5 triangle check with a protractor check and the 600 s clock check with a 60 s logged recording timed by phone, in v3 and its builder.
+- **Decisions:** **Decision:** Use protractor and log-based clock check. **Alternatives considered:** 3-4-5 triangle; online clock comparison. **Reason:** Simpler procedure requested by user.
+- **Results / measurements:**
+  - **Observed:** Document rebuilt; no physical measurement.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** 1 degree angle error corresponds to about 5 cm lateral offset at 3 m.
+  - **Unverified imported claims:** Protractor availability assumed.
+- **Problems / open questions:** Protractor axes are less precise than the triangle method. Guard, commit and push pending.
+- **Next steps:** User review.
+
+### 2026-12-05 - Change tape verification reference in test document v3
+- **Record ID:** maa-2026-12-05-localization-test-document-v3-ruler-check
+- **Source:** Claude; user request on 2026-12-05.
+- **Requirements:** Course rubric requires verification of measurement devices.
+- **What I did:** Replaced the A4-sheet check of the tape measure with a two-ruler check in v3 and its builder; updated the verification record rows.
+- **Decisions:** **Decision:** Verify the tape against two separate steel rulers. **Alternatives considered:** A4 sheets; no tape check. **Reason:** User preference while keeping rubric verification.
+- **Results / measurements:**
+  - **Observed:** Document rebuilt; no physical measurement.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** 300 mm per ruler, 600 mm combined.
+  - **Unverified imported claims:** Ruler length of 300 mm is assumed.
+- **Problems / open questions:** Confirm ruler availability and length. Guard, commit and push pending.
+- **Next steps:** User review.
+
+### 2026-12-05 - Revise test document v3 after rubric self-assessment
+- **Record ID:** maa-2026-12-05-localization-test-document-v3-rubric-revision
+- **Source:** Claude; work date 2026-12-05; course Test Document Assessment Guidelines; user approval to apply improvements.
+- **Requirements:** Module limits unchanged.
+- **What I did:** Revised v3 and builder: device verification (A4 chain, online clock, raw UWB check, analysis software cases), HDOP-based predicted values in static and moving tables, 4 m range and 0.7 m height steps, lap speed rows, EKF definitions, offset, wrap, standard deviation, P95, confidence interval and speed equations, per-parameter plot list and a template figure.
+- **Decisions:** **Decision:** Use an assumed 10 cm residual range error for predicted position RMSE while keeping the 35 cm pass limit. **Alternatives considered:** Show only limits in the expected column. **Reason:** Rubric asks for expected performance and error.
+- **Results / measurements:**
+  - **Observed:** Rendered to 16 pages with LibreOffice; equations not displayable there. No physical test.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Predicted RMSE 11-14 cm from nominal HDOP and assumed 10 cm range error.
+  - **Unverified imported claims:** EKF model is a proposed design.
+- **Problems / open questions:** Room name, photo and board sketch missing. Word equation check, guard, commit and push pending.
+- **Next steps:** User review; add environment photo and board sketch.
+
+### 2026-12-05 - Restore v3 layout with mode comparison
+- **Record ID:** maa-2026-12-05-localization-test-document-v3-restore
+- **Source:** Claude; work date 2026-12-05; user request to restore Claude's v3 form including the latest additions and keep working on v3.
+- **Requirements:** No change to limits.
+- **What I did:** Backed up the previous v3 DOCX as RAPTOR_2D_Localization_Test_Document_v3_backup.docx, then regenerated v3 from the updated builder with Section 8.2 (improvement equation and comparison table) and mode-separated demo rows.
+- **Decisions:** **Decision:** Use v3 and its builder as the single working version. **Alternatives considered:** Keep the rewritten v3 variant. **Reason:** User reports a problem with it and requests the earlier form.
+- **Results / measurements:**
+  - **Observed:** Rendered to 14 pages with LibreOffice; added pages inspected; equations not displayable there. No physical test.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Improvement expected near zero for static points; not demonstrated.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Word check, guard, commit and push pending.
+- **Next steps:** Continue section edits on v3.
+
+### 2026-12-05 - Add UWB-only versus fusion comparison to test document v3
+- **Record ID:** maa-2026-12-05-localization-test-document-v3-mode-comparison
+- **Source:** Claude; work date 2026-12-05; user approval of three additions.
+- **Requirements:** No change to limits.
+- **What I did:** Found the v3 DOCX rewritten since the previous Claude edit and edited that current file in place: added Section 9.2 with improvement equation (16) and an empty comparison table (new Table 19, former Table 19 now 20); split the position, checkpoint and output-rate demo summary rows by mode.
+- **Decisions:** **Decision:** Edit the current DOCX directly. **Alternatives considered:** Regenerate with build_localization_test_document_v3.py. **Reason:** The builder no longer matches the current document and would overwrite the rewrite.
+- **Results / measurements:**
+  - **Observed:** Rendered with LibreOffice (17 pages); added pages inspected; equations not displayable there. No physical test.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** build_localization_test_document_v3.py is stale. No log entry for the intervening rewrite was found at the top of LOG.md. Word check, guard, commit and push pending.
+- **Next steps:** User review in Word.
+
+### 2026-12-05 - Remove anchor fault test from localization test document v3
+- **Record ID:** maa-2026-12-05-localization-test-document-v3-no-fault
+- **Source:** Claude; work date 2026-12-05; user instruction with the assigned topic image.
+- **Requirements:** Anchor-fault requirement (FR2.2 comparison) removed from this document's scope.
+- **What I did:** Removed T-LOC5, the faulty-anchor requirement, related parameter, HDOP column, text, plot and demo item from the v3 document and builder; updated the layout legend.
+- **Decisions:** **Decision:** Limit the document to four-anchor 2D localization, UWB-only and UWB-IMU fusion. **Alternatives considered:** Keep blocked or missing anchor tests. **Reason:** User states they are not part of the assigned topic.
+- **Results / measurements:**
+  - **Observed:** Rendered to 13 pages with LibreOffice; text searched for remaining fault content. No physical test.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Word visual check pending. Guard, commit and push not performed.
+- **Next steps:** User review.
+
+### 2026-12-05 - Expand explanatory text in localization test document v3
+- **Record ID:** maa-2026-12-05-localization-test-document-v3-explanations
+- **Source:** Claude; work date 2026-12-05; user request for more detailed and clearer explanatory sections.
+- **Requirements:** No change.
+- **What I did:** Expanded aim, subsystem, requirements, parameters, ground truth, environment, per-test aim, ground truth and expected outcome, analysis and demonstration text in the v3 document and builder.
+- **Decisions:** No engineering decision made.
+- **Results / measurements:**
+  - **Observed:** Rendered to 14 pages with LibreOffice; equations not displayable there.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Expected outcomes reworded; limits unchanged.
+  - **Unverified imported claims:** None new.
+- **Problems / open questions:** Word visual check pending. Guard, commit and push not performed.
+- **Next steps:** User review.
+
+### 2026-12-05 - Reformat localization test document v3
+- **Record ID:** maa-2026-12-05-localization-test-document-v3-layout
+- **Source:** Claude; work date 2026-12-05; user request for a tidier and clearer layout; follows maa-2026-12-05-localization-test-document-v3.
+- **Requirements:** No change.
+- **What I did:** Updated the v3 document and builder: colon labels, centred title and captions, justified body text, shaded table headers, merged repeated row labels, symbol list under the range equation, page breaks per test.
+- **Decisions:** No engineering decision made.
+- **Results / measurements:**
+  - **Observed:** Rendered to 12 pages with LibreOffice and inspected; equations and inline symbols not displayable there.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Word visual check pending. Guard, commit and push not performed.
+- **Next steps:** User review.
+
+### 2026-12-05 - Simplify localization test document for hand-moved board (v3)
+- **Record ID:** maa-2026-12-05-localization-test-document-v3
+- **Source:** Claude; work date 2026-12-05; user-supplied constraints (MPU6050, hand-moved board, not on robot, tape measure only, demo in about two weeks, submission this evening).
+- **Requirements:** Module-test limits from maa-2026-12-05-development-test-limits; proposal targets listed separately; latency not covered.
+- **What I did:** Created Ders_Gereklilikleri/RAPTOR_2D_Localization_Test_Document_v3.docx, its builder and layout_v3.png: nine sections, tests T-LOC1 to T-LOC5, native equations, empty tables with demo column.
+- **Decisions:** **Decision:** Use five simple tests with 5 s stops at checkpoints. **Alternatives considered:** v2 set of seven tests with video synchronization. **Reason:** Available tools and deadline.
+- **Results / measurements:**
+  - **Observed:** Layout rendered with LibreOffice (equations not displayable there). No physical test.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Nominal HDOP only.
+  - **Unverified imported claims:** All four anchors reported working by user; only single-anchor data recorded so far. MPU6050 settings are planned.
+- **Problems / open questions:** EKF and IMU logging not verified as implemented. Equation appearance needs Word check. Worklog guard, commit and push not performed.
+- **Next steps:** Review in Word and submit; then implement IMU logging and fusion, run four-anchor tests.
+
+### 2026-12-05 - Create localization test document v2 with native equations
+- **Record ID:** maa-2026-12-05-localization-test-document-v2
+- **Source:** Claude; work date 2026-12-05; user request for a separate Word file with real equations and IMU fusion; follows maa-2026-12-05-localization-test-document-full-draft and maa-2026-12-05-development-test-limits.
+- **Requirements:** Module-test limits from maa-2026-12-05-development-test-limits; proposal targets FR1.1, FR1.2, FR2.2 listed separately.
+- **What I did:** Created Ders_Gereklilikleri/RAPTOR_2D_Localization_Test_Document_v2.docx and build_localization_test_document_v2.py with 16 native Word equations (range model, least squares, planned EKF, HDOP, metrics) and updated limits. Earlier files unchanged.
+- **Decisions:** **Decision:** Apply the provisional module-test limits in the full document. **Alternatives considered:** Keep proposal targets as pass limits. **Reason:** Stay consistent with the user-requested working plan. **Decision:** Present an EKF with state x, y, vx, vy, heading, gyro bias as proposed. **Alternatives considered:** Omit filter equations. **Reason:** Document the IMU fusion method; implementation is still pending and the design needs review.
+- **Results / measurements:**
+  - **Observed:** Layout rendered with LibreOffice (12 pages); equations did not display there because its math component is unavailable, and equation XML was inspected instead. Visual check in Word pending. No physical test.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Nominal HDOP table unchanged.
+  - **Unverified imported claims:** Preliminary arena dimensions.
+- **Problems / open questions:** Section headings, IMU model, EKF design and demo scope await user answers. Worklog guard, commit and push not performed.
+- **Next steps:** Review section by section with the user.
+
+### 2026-12-05 - Set provisional development-test limits
+- **Record ID:** maa-2026-12-05-development-test-limits
+- **Source:** Codex; user explicitly requested increased error allowances and a Word update; follows maa-2026-12-05-heading-claim-scope.
+- **Requirements:** Original proposal FR1.1, FR1.2 and FR2.2 targets retained separately; no claim of an approved system-requirement change.
+- **What I did:** Updated Section 2 of the working DOCX with subsystem scope and a comparison table; replaced the obsolete pending-target table in Section 4 with interpretation rules. Updated builder and README. Kept Aim and arena text intact.
+- **Decisions:** **Decision:** Use provisional limits of position RMSE <=0.35 m, absolute heading error <=10 degrees at every checkpoint during a 60 s initialized trial, UWB-only output >=4 Hz, fused output >=5 Hz, latency P95 <=250 ms and faulty-anchor position RMSE <=0.60 m. **Alternatives considered:** Keep stricter proposal thresholds as module-test gates or silently overwrite them. **Reason:** User requested more development margin; the selected limits are provisional engineering choices, not statistically justified forecasts or final acceptance limits.
+- **Results / measurements:**
+  - **Observed:** Updated DOCX saved and reopened; three tables and revised Section 2 verified. A scoped update script and synchronized builder preserve repeatability. No physical tests performed; visual rendering remains unavailable in this environment.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** No new quantitative performance prediction made.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Fault bias/duration and reference procedures remain to be specified. Original proposal lacks explicit aggregation definitions for some targets; the module definitions do not resolve final acceptance. Git write restriction persists; no commit/push performed.
+- **Next steps:** Develop measurement-device verification and independent ground truth; set fixed trial conditions before data collection and assess final requirements separately.
+
+### 2026-12-05 - Draft complete 2D localization test document against course rubric
+- **Record ID:** maa-2026-12-05-localization-test-document-full-draft
+- **Source:** Claude; work date 2026-12-05; user request with topic image (four-anchor 2D localization, UWB-only and fused with camera or IMU); course Test Document Assessment Guidelines; earlier working plan and teammates' test documents in Ders_Gereklilikleri.
+- **Requirements:** FR1.1, FR1.2, FR2.2 as recorded in maa-2026-12-05-approved-aim-requirements (30 October 2026 proposal version).
+- **What I did:** Aligned heading tests with maa-2026-12-05-heading-claim-scope (30, 60, 120 s drift). Created Ders_Gereklilikleri/RAPTOR_2D_Localization_Test_Document.docx with its builder build_localization_test_document.py and layout.png: environment, requirements, parameters, devices and verification, T-LOC1 to T-LOC7, demo scenario, empty tables, analysis methods and summary. Earlier plan files left unchanged.
+- **Decisions:**
+  - **Decision:** Use IMU fusion and exclude camera fusion. **Alternatives considered:** Camera fusion. **Reason:** Matches the previously approved Aim text.
+  - **Decision:** Save a new document file. **Alternatives considered:** Overwrite the working plan. **Reason:** Preserve earlier drafts for comparison.
+  - **Decision:** In Aim, refer to Section 4 for acceptance limits instead of Section 2. **Alternatives considered:** Keep the approved wording verbatim. **Reason:** The section reference was wrong. Added one sentence excluding camera fusion.
+- **Results / measurements:**
+  - **Observed:** Document rendered to 11 pages with LibreOffice and visually inspected. No physical test performed.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** HDOP computed for a symmetrised nominal anchor layout (table in the document).
+  - **Unverified imported claims:** Preliminary anchor distances and heights.
+- **Problems / open questions:** IMU model, surveyed anchor coordinates and EKF implementation pending. LOC-6, LOC-7 and other items marked proposed need team approval. No commit or push performed (no shell on the repository computer); worklog guard not run.
+- **Next steps:** Review the draft, fill IMU model, survey anchors, run the guard, commit and push.
+
+### 2026-12-05 - Qualify heading and timing performance claims
+- **Record ID:** maa-2026-12-05-heading-claim-scope
+- **Source:** Codex discussion; VectorNav AHRS primer https://www.vectornav.com/resources/inertial-navigation-primer/theory-of-operation/theory-ahrs; prior local range assessment.
+- **Requirements:** Proposal heading error <5 degrees and FR1.2 remain targets, not demonstrated performance.
+- **What I did:** Prepared realistic claim wording for Section 2 without modifying Word. Distinguished initialized relative heading tracking from autonomous absolute heading determination and project targets from experimental expectations.
+- **Decisions:** **Decision:** Assess heading with a known initial direction, calibrated gyro bias, specified trial duration and independent angle references. **Alternatives considered:** Promise <5 degrees throughout arbitrary operation. **Reason:** No current mounted-IMU heading trial establishes that claim. Suggested 30, 60 and 120 s durations are proposed test conditions, not validated limits.
+- **Results / measurements:**
+  - **Observed:** No new sensor experiment; external primary source explains accelerometer roll/pitch reference, gyro drift and magnetic heading limitations.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Illustrative residual gyro bias 0.05 degrees/s contributes approximately 3 degrees in 60 s and 6 degrees in 120 s; these are hypothetical values, not measured device performance.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Actual mounted IMU model, residual bias, magnetic suitability, heading error statistic and acceptable duration remain unverified. Existing 5 Hz ranging evidence does not verify 10 Hz fused propagation or <100 ms latency. Git write restriction persists; no commit/push.
+- **Next steps:** Use conditional test objectives in Section 2; establish heading drift and rotation results before claiming compliance. Retain approved system requirements without silently replacing them.
+
+### 2026-12-05 - Record preliminary arena geometry and floor references
+- **Record ID:** maa-2026-12-05-arena-reference-plan
+- **Source:** User-reported site measurements in this conversation; work date 2026-12-05.
+- **Requirements:** Supports FR1.1 position-error verification; proposal mapping previously inspected.
+- **What I did:** Updated the working test plan environment paragraphs and builder with preliminary anchor separations, approximate heights, a centre-area origin, measured anchor coordinates and taped static reference positions. Kept anchor coordinate tables blank.
+- **Decisions:** **Decision:** Establish an arbitrary marked origin near the centre with perpendicular signed axes; measure each anchor independently. **Alternatives considered:** Derive a symmetric rectangle from reported separations. **Reason:** Opposite widths differ and the supplied measurements do not establish unique signed coordinates. **Decision:** Align the tag reference point's vertical projection with each measured floor mark. **Alternatives considered:** Use an unspecified robot point. **Reason:** Keep estimated and reference positions consistent.
+- **Results / measurements:**
+  - **Observed:** Revised DOCX saved and reopened; three environment paragraphs verified. No physical measurement or visual render performed.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** An origin near the centre is sufficient; exact geometric centring is unnecessary if anchor and test coordinates share one frame.
+  - **Unverified imported claims:** A2-A3 3.86 m, A4-A1 3.38 m, A4-A3 and A1-A2 each 8.64 m; approximately 0.90 m height for all anchors. Measurement projection/reference details remain to be confirmed.
+- **Problems / open questions:** Exact anchor XYZ coordinates, axis directions, tag height and point spacing remain pending. Prior Git write restriction and missing renderer remain unresolved; no commit/push.
+- **Next steps:** Measure and record anchor coordinates in the marked frame, select reference points, and continue stepwise drafting.
+
+### 2026-12-05 - Assess localization targets against latest range captures
+- **Record ID:** maa-2026-12-05-localization-target-feasibility
+- **Source:** Codex; nine 2026-12-04 A_001-A_009 raw logs, corresponding setup/report JSON files in raptor/UWB/tests/uwb_single_distance; stored 2026-12-03 range evaluation; proposal Requirement Analysis Table 2 read in maa-2026-12-05-approved-aim-requirements.
+- **Requirements:** Inspected proposal FR1.1 specifies position RMS <20 cm; FR1.2 specifies >=10 Hz and <100 ms latency. Neither a 95% within-20-cm criterion nor a maximum-position-error criterion is stated in that table. FR2.2 <40 cm and heading <5 degrees lack an explicit aggregation statistic there.
+- **What I did:** Recomputed A1 valid counts, bias, RMSE, nearest-rank absolute-error P95, maximum error, within-20-cm fraction, availability and cycle rate directly from all nine raw logs. Compared count/RMSE to stored JSON reports; all matched. Reviewed setup records. Left Word targets unchanged pending interpretation.
+- **Decisions:** **Decision:** Distinguish single-link range characterization from 2D position verification and retain the proposal target rather than lowering it to fit data. **Alternatives considered:** Infer position success from earlier short-range captures. **Reason:** Newer data shows large systematic range errors and does not contain four-anchor position ground truth.
+- **Results / measurements:**
+  - **Observed:** A_001-A_009 respectively: references [0.5,1,2,3,3,2,1,0.5,2] m; valid counts [593,592,599,599,600,599,594,595,600]; RMSE [3.47,5.13,12.14,26.05,29.97,11.13,2.94,9.53,13.99] cm; biases [-1.50,4.00,-12.11,-25.99,-29.93,-11.12,-0.81,-9.26,-13.96] cm. P95 absolute errors [7.1,10.0,13.6,28.8,32.6,12.2,5.7,12.4,15.3] cm. Both 3 m runs have zero valid ranges within 20 cm of recorded reference. Availability 98.83-100%; cycle rate 4.98-5.00 Hz. Setup records specify equal 50 cm tag/anchor heights and wooden-chair support; A_001 room A311, remaining paired runs A308. Two setup-only entries were not counted as recorded trials.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Define 2D position RMSE as sqrt(mean(dx^2+dy^2)); it is distinct from the fraction of fixes inside a radius. Persistent bias is not removed merely by averaging. A 5 Hz ranging cycle is not evidence of a 10 Hz estimator with fresh IMU propagation.
+  - **Unverified imported claims:** Physical reference placement and antenna reference points were not independently observed; reported errors are relative to recorded setup distances.
+- **Problems / open questions:** Latest 3 m errors differ substantially from prior day's approximately +8 cm bias; cause remains unresolved. Four-anchor geometry, per-anchor biases, longer ranges, fused heading and end-to-end latency remain untested. Git write restriction persists; no commit/push.
+- **Next steps:** Verify distance reference and repeat setup, characterize each anchor, then test position RMSE and report P95, maximum error, within-20-cm fraction and availability separately. Define aggregation scope and heading/fault error metrics before acceptance testing.
+
+### 2026-12-05 - Save approved objective and identify localization targets
+- **Record ID:** maa-2026-12-05-approved-aim-requirements
+- **Source:** Codex; user-approved objective text; follows maa-2026-12-05-localization-test-aim. Read Requirement Analysis, Table 2 of the saved 30 October 2026 proposal, Library ID libfile_1e4b813fea8c8191b4b4db754750c246.
+- **Requirements:** FR1.1: position RMS <20 cm and heading error <5 degrees; FR1.2: update rate >=10 Hz and latency <100 ms; FR2.2: position error <40 cm with one faulty anchor, as stated in the inspected proposal version.
+- **What I did:** Saved the exact approved Aim text to RAPTOR_2D_Localization_Test_Plan_Updated.docx because the original file remained locked. Synchronized the builder's objective text. Prepared the next section in chat, distinguishing subsystem-stage assessment from full UWB/IMU/camera system verification.
+- **Decisions:** **Decision:** Preserve the open original and save a separate updated copy. **Alternatives considered:** Force-close Word. **Reason:** Preserve possible unsaved user edits. **Decision:** Treat proposal thresholds as system-level comparison targets for this staged test. **Alternatives considered:** Claim UWB-only or UWB/IMU testing fully verifies FR1.1. **Reason:** The proposal includes camera fusion, which is outside the current test scope.
+- **Results / measurements:**
+  - **Observed:** Updated copy reopened; all four approved paragraphs match exactly. Other sections remain unchanged. Proposal targets verified against the named saved version, not asserted to be the latest approved specification.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** A nominal 5 Hz ranging stream is distinct from the required estimator output rate.
+  - **Unverified imported claims:** No new hardware or implementation claims verified.
+- **Problems / open questions:** Original Word file remains locked. Heading-error statistic and faulty-anchor error statistic require operational definitions. Visual rendering remains unavailable. Git write permissions remain unavailable; no commit/push.
+- **Next steps:** Review Section 2 draft, then add it to the working document; continue with measurement references and verification.
+
+### 2026-12-05 - Refine localization test objective
+- **Record ID:** maa-2026-12-05-localization-test-aim
+- **Source:** Codex; user-requested stepwise drafting; reviewed course rubric and peer examples from maa-2026-12-05-test-rubric-peer-review.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Drafted four revised paragraphs for Aim of the Test, defining evaluated modes, reference-based metrics, matched comparisons, disturbance tests and subsystem scope. Attempted a scoped DOCX update, but saving was denied; neither the DOCX nor the builder was changed.
+- **Decisions:** **Decision:** Refer to acceptance limits to be confirmed in Section 2 instead of inventing numerical thresholds. **Alternatives considered:** Copy peer-document limits. **Reason:** Localization requirements must be verified independently; the objective section alone cannot satisfy all rubric categories.
+- **Results / measurements:**
+  - **Observed:** Read the four existing objective paragraphs. Saving the revision raised PermissionError; the existing Word lock file suggests the document is open. Revised prose was delivered in chat. No successful file update or visual verification is claimed.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Not assessed beyond the previously documented reference-measurement limitations.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Acceptance limits and an independent heading reference remain to be specified. Existing Git permission restriction prevents commit/push; neither performed.
+- **Next steps:** Develop Section 2 and confirm requirement mappings and expected performance before proceeding to measurement devices.
+
+### 2026-12-05 - Review test rubric and peer examples
+- **Record ID:** maa-2026-12-05-test-rubric-peer-review
+- **Source:** Codex; work date 2026-12-05; local Test-Document-Assessment-Guidelines-1.pdf (both pages), RAPTOR_Test_Document_Object_Detection.docx and RAPTOR_Test_Document_VM.docx in Ders_Gereklilikleri.
+- **Requirements:** Unverified - Proposal Report mapping pending; requirement codes in peer documents are source claims, not independently verified mappings.
+- **What I did:** Read the rubric and both example documents, including native tables and the camera document's analysis equations. Identified the required content for the localization plan: objective, instruments and reference checks, expected performance, parameter ranges and steps, environment, repeatable procedures, blank results and analysis/presentation methods. Left all Word documents unchanged as requested for stepwise review.
+- **Decisions:**
+  - **Decision:** Use the motion document's compact per-test procedure structure and the camera document's explicit instrument/parameter tables as writing examples. **Alternatives considered:** Copy either example in full. **Reason:** Localization needs its own references, metrics and justified acceptance limits.
+  - **Decision:** Plan trial counts and expected values before testing while leaving measured results blank. **Alternatives considered:** Leave every test-table field empty. **Reason:** The rubric explicitly assesses ranges, steps, trial counts, expected/actual performance and error.
+- **Results / measurements:**
+  - **Observed:** Rubric has four assessment categories. Motion example uses five repeated trials per setting; camera example separates fixed/varied parameters, device verification, seven test groups and result presentation. Some camera expected recall fields are empty; example target values are not automatically authoritative for localization.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Independent repeated placements should be distinguished from consecutive sensor packets; static floor marks alone do not establish a continuous dynamic reference trajectory.
+  - **Unverified imported claims:** Example hardware, reported benchmarks and FR mappings were reviewed as document content, not validated experimentally.
+- **Problems / open questions:** Localization thresholds, actual room geometry and available independent heading reference remain pending. Git write access remains blocked by the previously observed FETCH_HEAD permission error; no commit or push performed.
+- **Next steps:** Develop the localization document one section at a time, beginning with a concise test objective and scope; then specify requirements, references, parameter sweeps and per-test tables. Review peer numerical/statistical assumptions before reuse.
+
+### 2026-12-05 - Prepare course localization test document
+- **Record ID:** maa-2026-12-05-course-2d-test-document
+- **Source:** Codex; work date 2026-12-05; user-confirmed RAPTOR_Test_Document_2D_Localization_Working_Draft(1).docx, Library ID libfile_def83f3499a481919cc3d00f01dfb6ad; all 131 extracted lines read.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Created Ders_Gereklilikleri and an editable English Word test plan with its reproducible builder. Revised the source prose, retained eight sections and four tables, preserved blank measurement fields and the unfinished status of Sections 5–8. Linked the draft in README.
+- **Decisions:**
+  - **Decision:** Use black Times New Roman, 12 pt body text, 1.15 line spacing, A4 pages and native headings/tables. **Alternatives considered:** Preserve the compact original layout. **Reason:** User requested conventional readable Word formatting.
+  - **Decision:** Qualify planned fusion functions and distinguish floor checkpoints from continuous dynamic ground truth. **Alternatives considered:** Retain unqualified source wording. **Reason:** Avoid implying completed implementation or reference measurements that are not available.
+- **Results / measurements:**
+  - **Observed:** DOCX saved and reopened successfully; eight headings, four tables and blank anchor coordinate cells verified. Final rendering was attempted but failed because bundled LibreOffice was unavailable; no visual pagination check is claimed.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Height differences require a slant-range model; a stationary single tag does not independently measure heading.
+  - **Unverified imported claims:** Nominal five-cycle-per-second setup description retained as a target, not a measured four-anchor localization rate.
+- **Problems / open questions:** Earlier startup git pull --ff-only failed with .git/FETCH_HEAD permission denied. The current environment restricts .git to read access; no staging, commit or push performed. Field geometry, approved limits, fusion configuration and Sections 5–8 remain pending. Page layout requires visual verification in Word.
+- **Next steps:** Review the draft in Word, develop test procedures and result tables, then enter measured geometry and verified requirement limits before physical tests. Complete scoped Git publication from an environment with Git write access.
+
+### 2026-12-04 - Prepare stage A capture command
+- **Record ID:** maa-2026-12-04-uwb-stage-a-runner
+- **Source:** Existing two-device field protocol and Pi recorder.
+- **What I did:** Added a Windows runner for a single scheduled 120 s run, measured geometry, SSH acquisition, raw transfer and range reporting.
+- **Decisions:** **Decision:** Label stand and floor conditions explicitly. **Alternatives considered:** Pool all equal-height runs. **Reason:** Floor proximity changes the propagation environment.
+- **Results / measurements:** Offline smoke test with simulated SSH/SCP and an existing raw file produced a report and matching setup metadata. No live measurement performed.
+- **Problems / open questions:** Startup pull blocked by read-only FETCH_HEAD. No commit or push.
+- **Next steps:** Capture A_001 and inspect the target sample count and reference before proceeding.
+
+### 2026-12-04 - Design two-device ranging field campaign
+- **Record ID:** maa-2026-12-04-uwb-two-device-field-plan
+- **Source:** Local T2–A1 recordings, research papers and NIST guidance linked in the UWB field protocol.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Created a field protocol and 76-row run sheet for measured slant-range references, independently repeated placements, mounted orientation, obstruction, drift and held-out validation.
+- **Decisions:** **Decision:** Allocate time to repeated placements and matched geometries. **Alternatives considered:** Extend every static capture in one setup. **Reason:** Serial dependence and run-level bias variation limit the information gained from consecutive packets.
+- **Results / measurements:** Computed adjacent-sample Pearson correlations of 0.41, 0.67 and 0.32 for the 2 m before/person/after recordings. Scheduled static acquisition totals 162 min. No new hardware run or simulation.
+- **Problems / open questions:** Deployment heights and operational error limits are pending. Git pull failed because FETCH_HEAD was not writable. No commit or push performed.
+- **Next steps:** Measure antenna reference features and heights, then execute the equal-height and deployment-height blocks.
 
 ### 2026-12-04 - Review existing UWB work for GitHub publication
 - **Record ID:** maa-2026-12-04-uwb-publication-review

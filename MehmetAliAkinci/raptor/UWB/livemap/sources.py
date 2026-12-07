@@ -54,7 +54,12 @@ class SyntheticSource:
                  sleep=time.sleep):
         self.config, self.noise_m, self.period, self.faults = config, noise_m, 1.0 / rate_hz, faults
         self.count, self.rng, self.sleep, self.truth = count, random.Random(seed), sleep, {}
-        self.path = loop_trajectory(config, round(loop_s * rate_hz))
+        self.points = round(loop_s * rate_hz)
+        self.path = loop_trajectory(config, self.points)
+
+    def set_config(self, config):
+        self.path = loop_trajectory(config, self.points)
+        self.config = config
 
     def packets(self):
         index, last_anchor = 0, 4 * self.config.set_id
