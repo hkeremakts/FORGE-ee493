@@ -4,6 +4,10 @@
 
 The earlier [SESSION_REPORT.md](SESSION_REPORT.md) records the historical blocked state and read-only flash inspection; it is not the current software status. [hardware/closeout_audit.json](hardware/closeout_audit.json) contains hashes, captured FICR values and 32 verified package image configurations.
 
+## Live map
+
+To watch the tag on a map in the browser, edit `config/arena_live.yaml` and run `.\live_map.ps1`. See [livemap/README.md](livemap/README.md).
+
 ## Localization and calibration
 
 Run the following from this directory with Python 3.9 or later. Use `python3` on Linux/Pi. Install dependencies with `python -m pip install -r requirements.txt` (PyYAML for the example config; pyserial for live acquisition and mocked serial tests).
@@ -15,7 +19,7 @@ python uwb_cli.py simulate solvers
 python -m unittest discover -s tests
 ```
 
-Physical captures are datasets and are intentionally excluded from Git, including raw logs, packet-bearing JSON reports, and per-packet fix JSONL files. Restore them locally at the paths in `config/calibration/runs.csv` before replay, calibration fitting, or reproducing the stored range evaluation. No verified team Google Drive link is available yet. Physical capture-dependent tests explicitly skip if their required files are absent; the full suite contains 89 tests. Synthetic tests generate temporary inputs and require no physical captures. The published smoke summary is a stderr transcript with a startup line followed by JSON, despite its `.json` suffix.
+Physical captures are datasets and are intentionally excluded from Git, including raw logs, packet-bearing JSON reports, and per-packet fix JSONL files. Restore them locally at the paths in `config/calibration/runs.csv` before replay, calibration fitting, or reproducing the stored range evaluation. No verified team Google Drive link is available yet. Physical capture-dependent tests explicitly skip if their required files are absent; the full suite contains 119 tests. Synthetic tests generate temporary inputs and require no physical captures. The published smoke summary is a stderr transcript with a startup line followed by JSON, despite its `.json` suffix.
 
 Edit `config/arena_example.yaml` to set the arena dimensions and A1–A4 coordinates. The example uses centimetres and assumes equal antenna heights. Choose `linear`, `nls` or `robust` with `--solver`. Three usable anchors yield a degraded fix when geometry permits. A single usable anchor yields no position fix.
 

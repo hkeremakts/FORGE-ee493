@@ -99,7 +99,7 @@ class LocalizationEngine:
                 entry.update(calibration_status=m.calibration_status if m else 'unavailable',
                              model_id=m.model_id if m else None)
             if anchor is None:
-                reason = 'not_in_config'
+                reason = 'position_not_measured' if anchor_id in config.unmeasured else 'not_in_config'
             elif not anchor.enabled:
                 reason = 'disabled_in_config'
             elif m is None:

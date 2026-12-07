@@ -1,0 +1,26 @@
+# For synthetic data only. A2-A4 are invented, so "map live" refuses this file. Lengths are in cm.
+synthetic_only: true
+
+coordinate_system:
+  units: cm
+  origin: [-300, -400]
+  width: 600
+  height: 900
+
+tag_id: 2
+set_id: 1
+tag_z: 0
+
+anchors:
+  1: {x: 30, y: -86, z: 110}
+  2: {x: 280, y: 240, z: 110}      # invented
+  3: {x: -80, y: 470, z: 110}     # invented
+  4: {x: -280, y: 20, z: 110}    # invented
+
+processing:
+  range_method: raw
+  calibration_profile: config/calibration/profiles/deployment.yaml
+
+solver:
+  name: nls
+  residual_limit: 15

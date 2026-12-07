@@ -17,6 +17,7 @@
   localize replay   recorded capture -> position records
   localize compare  same capture through several solvers (optionally scored with --truth)
   localize live     tag serial stream -> position records
+  map live          tag position on a map in the browser (also: map replay, demo, check)
   simulate capture  synthetic four-anchor capture + separate ground-truth file
   simulate solvers  baseline vs robust solvers on identical synthetic corrupted ranges
 
@@ -39,9 +40,11 @@ if str(WORKSPACE) not in sys.path:
 
 from communication.capture import CaptureStats, parse_line, read_packets  # noqa: E402
 from communication.protocol import SequenceTracker  # noqa: E402
+from communication.serial_source import SerialSource  # noqa: E402
 from localization.coordinate_system import SOLVERS, load_config  # noqa: E402
 from localization.localization_engine import LocalizationEngine, resolve_profile  # noqa: E402
 from localization import simulation  # noqa: E402
+from livemap import app as livemap  # noqa: E402
 from ranging import dataset, evaluation, field, fitting, link_models, profiles, training  # noqa: E402
 from ranging.geometry import horizontal_m, slant_m  # noqa: E402
 from ranging.pipeline import (FITTED_METHODS, METHODS, build_pipeline, check_profile,  # noqa: E402
@@ -269,7 +272,7 @@ def cmd_ranges_replay(args):
 
 def cmd_ranges_live(args):
     run, stats = _RangeRun(args), CaptureStats()
-    source = _SerialSource(args, stats, run.reset)
+    source = SerialSource(args.port, stats, run.reset, args.seconds, args.record_raw)
     print(f'live: port={args.port} {json.dumps(run.pipeline.describe())}', file=sys.stderr, flush=True)
     try:
         for packet, now in source.packets():
@@ -672,58 +675,11 @@ def cmd_localize_compare(args):
     return 0
 
 
-class _SerialSource:
-    """Packets from a live tag, with reconnects and optional raw recording."""
-
-    def __init__(self, args, stats, on_reconnect):
-        import serial  # pyserial; imported here so offline commands do not need it
-        from communication.serial_link import SerialLink
-
-        self.io_errors = (serial.SerialException, OSError)
-        self.args, self.stats, self.on_reconnect = args, stats, on_reconnect
-        self.raw = open(args.record_raw, 'xb') if args.record_raw else None
-        self.link = SerialLink(args.port)
-        self.reconnects = 0
-        self.start = time.monotonic()
-
-    def packets(self):
-        link = self.link
-        while self.args.seconds is None or time.monotonic() - self.start < self.args.seconds:
-            try:  # only serial I/O errors trigger a reconnect; output errors end the run
-                if link.connection is None:
-                    link.open()
-                chunk, lines = link.read()
-            except self.io_errors as exc:
-                print(f'serial error: {exc}; reconnecting', file=sys.stderr, flush=True)
-                link.close()
-                self.on_reconnect()
-                self.reconnects += 1
-                time.sleep(0.5)
-                continue
-            if self.raw and chunk:
-                self.raw.write(chunk)
-                self.raw.flush()
-            now = datetime.now(timezone.utc).isoformat(timespec='milliseconds')
-            for line in lines:
-                packet = parse_line(line, self.stats)
-                if packet is not None:
-                    yield packet, now
-
-    def close(self):
-        self.link.close()
-        if self.raw:
-            self.raw.close()
-
-    def summary(self):
-        return {'port': self.args.port, 'elapsed_s': round(time.monotonic() - self.start, 3),
-                'reconnects': self.reconnects, 'line_overflow': self.link.overflow}
-
-
 def cmd_localize_live(args):
     engine = _engine(args)
     emitter = _Emitter(args.format, args.out)
     stats = CaptureStats()
-    source = _SerialSource(args, stats, engine.reset)
+    source = SerialSource(args.port, stats, engine.reset, args.seconds, args.record_raw)
     print(f'live: port={args.port} {json.dumps(engine.describe())}', file=sys.stderr, flush=True)
     try:
         for packet, now in source.packets():
@@ -949,6 +905,8 @@ def build_parser():
     p.add_argument('--out', help='write JSONL records to this new file')
     p.add_argument('--record-raw', help='also save the raw serial bytes (replayable) to this new file')
     p.set_defaults(func=cmd_localize_live)
+
+    livemap.add_commands(groups, DEFAULT_PORT)
 
     simulate = groups.add_parser('simulate', help='synthetic data').add_subparsers(dest='command', required=True)
     p = simulate.add_parser('capture', help='synthetic capture + ground-truth sidecar')

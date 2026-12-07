@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAPTOR map</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f3f3f1; --surface: #ffffff; --ink: #191919; --ink2: #666666; --grid: #e6e6e3; --edge: #b9b9b4;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894;
+  --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d; --warn-page: #fff5dc;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #111111; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c; --grid: #2a2a2a; --edge: #5a5a5a;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --warn-page: #3a2f12;
+  }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: grid; grid-template-columns: minmax(0, 1fr) 408px; background: var(--page); color: var(--ink);
+       font: 14px/1.4 system-ui, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+#map { position: relative; min-height: 0; overflow: hidden; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#map.old canvas { opacity: .5; }
+#badge { position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 4px; font-weight: 700;
+         letter-spacing: .04em; background: var(--ink); color: var(--surface); }
+#badge:empty, #alarm:empty { display: none; }
+#alarm { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); max-width: calc(100% - 24px);
+         padding: 10px 22px; border-radius: 6px; text-align: center; font-size: 15px; }
+#alarm b { display: block; font-size: 30px; line-height: 1.15; }
+#cursor { position: absolute; right: 12px; bottom: 8px; color: var(--ink2); font-size: 12px; }
+aside { overflow-y: auto; background: var(--surface); border-left: 1px solid var(--grid); padding: 16px; }
+h2 { margin: 20px 0 6px; font-size: 13px; color: var(--ink2); font-weight: 600; }
+#state { border-radius: 6px; padding: 10px 14px; border: 1px solid var(--grid); }
+#state b { display: block; font-size: 22px; line-height: 1.2; }
+.critical { background: var(--critical); color: #fff; border-color: transparent !important; }
+.warning { background: var(--warning); color: #191919; border-color: transparent !important; }
+.ok b::before { content: "\25CF\00A0"; color: var(--good); }
+#xy { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+#xy span { color: var(--ink2); }
+#xy b { display: block; font-size: 34px; line-height: 1.15; font-weight: 600; }
+#smoothed { color: var(--ink2); min-height: 20px; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 16px; margin: 8px 0 0; }
+dt { color: var(--ink2); }
+dd { margin: 0; text-align: right; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { color: var(--ink2); font-weight: 500; text-align: right; padding: 2px 0 4px 8px; }
+td { text-align: right; padding: 5px 0 5px 8px; border-top: 1px solid var(--grid); vertical-align: top; }
+th:nth-child(-n+2), td:nth-child(-n+2) { text-align: left; }
+th:first-child, td:first-child { padding-left: 0; }
+td small { display: block; color: var(--ink2); }
+td:first-child small { white-space: nowrap; }
+svg { width: 11px; height: 11px; margin-right: 5px; vertical-align: -1px; }
+label { display: flex; gap: 8px; align-items: baseline; padding: 4px 0; cursor: pointer; }
+label small, #rangenote { color: var(--ink2); font-size: 13px; }
+#rangenote { margin: 0 0 6px 24px; }
+button { margin-top: 8px; font: inherit; padding: 6px 14px; border: 1px solid var(--edge); border-radius: 5px;
+         background: var(--surface); color: var(--ink); cursor: pointer; }
+#warnings { margin: 14px 0 0; padding: 0; list-style: none; }
+#warnings li { background: var(--warn-page); border-left: 4px solid var(--warning); padding: 7px 10px; margin-top: 6px; }
+#warnings li::before { content: "\26A0\00A0"; }
+#legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
+#legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+@media (max-width: 860px) {
+  body { grid-template-columns: 1fr; grid-template-rows: 62vh auto; height: auto; }
+  aside { border-left: 0; border-top: 1px solid var(--grid); }
+}
+</style>
+</head>
+<body>
+<main id="map">
+  <canvas id="canvas"></canvas>
+  <div id="badge"></div>
+  <div id="alarm"></div>
+  <div id="cursor"></div>
+</main>
+<aside>
+  <div id="state" role="status"><b>Connecting</b></div>
+  <ul id="warnings"></ul>
+  <div id="xy"><div><span>x (m)</span><b id="x">–</b></div><div><span>y (m)</span><b id="y">–</b></div></div>
+  <div id="smoothed"></div>
+  <div id="legend"></div>
+  <dl>
+    <dt>Residual RMS</dt><dd id="rms">–</dd>
+    <dt>Update rate</dt><dd id="rate">–</dd>
+    <dt>Data age</dt><dd id="age">–</dd>
+    <dt>Ranges</dt><dd id="method">–</dd>
+    <dt>Saving to</dt><dd id="saving">–</dd>
+  </dl>
+  <h2>Anchors</h2>
+  <table>
+    <thead><tr><th></th><th>State</th><th>Raw (m)</th><th>Used (m)</th><th>Residual (cm)</th><th title="Share of the last 25 packets">OK rate</th></tr></thead>
+    <tbody id="anchors"></tbody>
+  </table>
+  <h2>Display</h2>
+  <label><input type="checkbox" id="circles"> Range circles on the floor</label>
+  <label><input type="checkbox" id="smooth"> <span>Smooth the marker <small>(it lags a little; numbers and recording stay unsmoothed)</small></span></label>
+  <label><input type="checkbox" id="calibrated"> Calibrated ranges</label>
+  <div id="rangenote"></div>
+  <button id="clear" type="button">Clear trail</button>
+</aside>
+<script>
+'use strict';
+// Draws the state messages described in livemap/state.py. Every pose source gets its own marker.
+const $ = id => document.getElementById(id);
+const TRAIL_S = 30, SMOOTH_S = 0.3, LOST_S = 2.5, COLORS = ['--s1', '--s2', '--s3'];
+let arena = null, status = null, sources = {};
+
+// ---- time: the age of data, without trusting either wall clock
+const now = () => performance.now() / 1000;
+let offset = Infinity, offsetAt = 0, heardAt = -Infinity;
+function hear(t) {
+  // Smallest (receive - send) seen so far = least delayed message. The tiny leak follows clock drift.
+  const n = now();
+  offset = Math.min(offset + 1e-4 * (n - offsetAt), n - t);
+  offsetAt = n;
+}
+const age = t => now() - offset - t;
+
+// ---- messages
+function receive(m) {
+  heardAt = now();
+  if (m.type === 'arena') {
+    if (!arena || arena.session !== m.session) { sources = {}; offset = Infinity; status = null; }
+    arena = m;
+  } else if (m.type === 'status') {
+    hear(m.t);
+    status = m;
+  } else if (m.type === 'pose') {
+    hear(m.t);
+    const s = sources[m.source] ||= {name: m.source, color: COLORS[Object.keys(sources).length % COLORS.length], trail: [], last: null, joined: false};
+    if (s.last && s.last.t === m.t) return;             // sent again after a reconnect
+    const method = s.last && s.last.details.range_method;
+    if (m.details.range_method !== method) s.joined = false;
+    s.last = m;
+    if (m.pose) {
+      const before = s.joined && s.trail[s.trail.length - 1];
+      const p = {x: m.pose.x, y: m.pose.y, sx: m.pose.x, sy: m.pose.y, t: m.t, joined: false, status: m.status};
+      if (before && m.t - before.t < arena.stale_after_s) {
+        const a = 1 - Math.exp(-(m.t - before.t) / SMOOTH_S);
+        p.sx = before.sx + a * (p.x - before.sx);
+        p.sy = before.sy + a * (p.y - before.sy);
+        p.joined = true;
+      }
+      s.trail.push(p);
+      s.joined = true;
+      while (s.trail[0].t < m.t - TRAIL_S) s.trail.shift();
+    } else {
+      s.joined = false;                                 // never draw a line across a gap
+    }
+  }
+}
+
+let stream, openedAt;
+function connect() {
+  if (stream) stream.close();
+  openedAt = now();
+  stream = new EventSource('/events');
+  stream.onmessage = e => { receive(JSON.parse(e.data)); refresh(); };
+}
+connect();
+setInterval(() => { if (now() - Math.max(heardAt, openedAt) > 5) connect(); refresh(); }, 100);
+
+// ---- what can be believed right now
+const primary = () => sources.fused || sources.uwb || Object.values(sources)[0] || null;
+
+function explain(m) {
+  let match = /^fewer_than_3_usable_anchors \((\d)\)/.exec(m.reason || '');
+  if (match) return match[1] + (match[1] === '1' ? ' usable anchor' : ' usable anchors') + ', 3 needed';
+  if (/^degenerate_geometry/.test(m.reason || '')) return 'The usable anchors are on one line';
+  if (/^solver_failure/.test(m.reason || '')) return 'The ranges do not fit any position';
+  return (m.reason || '').replaceAll('_', ' ');
+}
+
+// kind: ok, warning or critical. live: the newest message may be shown as current.
+function stateOf(s) {
+  const seconds = t => age(t).toFixed(1) + ' s';
+  if (now() - heardAt > LOST_S) {
+    return heardAt < 0 ? {kind: 'critical', title: 'CONNECTING', text: 'Waiting for the map server'}
+      : {kind: 'critical', title: 'CONNECTION LOST', text: 'No contact with the map server for ' + Math.round(now() - heardAt) + ' s'};
+  }
+  if (!arena || !status) return {kind: 'critical', title: 'CONNECTING', text: ''};
+  if (status.link === 'down') return {kind: 'critical', title: 'TAG DISCONNECTED', text: status.link_text};
+  if (status.link === 'ended') return {kind: 'warning', title: 'END OF RECORDING', text: ''};
+  if (!s) return {kind: 'critical', title: 'NO DATA YET', text: 'Waiting for the first packet from T' + arena.tag_id};
+  if (age(s.last.t) > arena.stale_after_s) return {kind: 'critical', title: 'STALE', text: 'No data for ' + seconds(s.last.t)};
+  if (s.last.status === 'NO_FIX') return {kind: 'critical', title: 'NO FIX', text: explain(s.last), live: true};
+  const why = [];
+  if (s.last.flags.includes('three_anchors')) why.push('only 3 anchors');
+  if (s.last.flags.includes('high_residual')) why.push('the ranges disagree');
+  const outside = s.last.in_bounds === false;
+  const title = (s.last.status === 'FIX' ? 'FIX' : 'DEGRADED') + (outside ? ', OUTSIDE ARENA' : '');
+  return {kind: s.last.status === 'FIX' && !outside ? 'ok' : 'warning', title, text: why.join(', '), live: true, fix: true, outside};
+}
+
+function anchorState(a, state) {
+  const s = sources.uwb, r = s && s.last.details.anchors && s.last.details.anchors[a.id];
+  if (a.state === 'disabled') return {icon: 'stale', text: 'off', r: null};
+  if (!state.live || !r) return {icon: 'stale', text: 'STALE', r: null};
+  if (r.status !== 'OK') return {icon: 'timeout', text: r.status.replace('_', ' '), r};
+  if (a.state === 'todo') return {icon: 'warn', text: 'OK', note: 'position TODO', r};
+  if (r.excluded) return {icon: 'warn', text: 'OK', note: r.excluded === 'range_shorter_than_height_difference' ? 'shorter than its height' : 'not used', r};
+  return {icon: 'ok', text: 'OK', r};
+}
+
+// ---- panel
+const number = (v, digits) => v == null ? '–' : (v < 0 && Number(v.toFixed(digits)) !== 0 ? '−' : '') + Math.abs(v).toFixed(digits);
+function put(node, text) { if (node.textContent !== text) node.textContent = text; }
+const ICONS = {
+  ok: ['rect', {x: 1, y: 1, width: 9, height: 9}, '--good'], timeout: ['path', {d: 'M1 1 10 10M10 1 1 10'}, '--critical'],
+  stale: ['rect', {x: 1.5, y: 1.5, width: 8, height: 8}, '--edge'], warn: ['path', {d: 'M5.5 1 10.5 10H.5z'}, '--warning']
+};
+function icon(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), [tag, shape, color] = ICONS[name];
+  svg.setAttribute('viewBox', '0 0 11 11');
+  const node = svg.appendChild(document.createElementNS(svg.namespaceURI, tag));
+  for (const key in shape) node.setAttribute(key, shape[key]);
+  const line = name === 'timeout' || name === 'stale';
+  node.style.cssText = line ? `fill:none;stroke:var(${color});stroke-width:2` : `fill:var(${color})`;
+  return svg;
+}
+
+function cell(row, text, note) {
+  const td = row.insertCell();
+  td.append(text);
+  if (note) td.appendChild(document.createElement('small')).textContent = note;
+  return td;
+}
+
+let tableKey = '', warningKey = '', legendKey = '';
+function panel(state) {
+  const s = primary(), m = s && s.last, fresh = state.fix ? m : null;
+  $('state').className = state.kind;
+  const box = $('state').firstElementChild;
+  put(box, state.title);
+  if (!box.nextSibling) box.after('');
+  if (box.nextSibling.data !== state.text) box.nextSibling.data = state.text;
+  document.title = state.title + ' – RAPTOR map';
+  put($('x'), fresh ? number(m.pose.x, 2) : '–');
+  put($('y'), fresh ? number(m.pose.y, 2) : '–');
+  const p = fresh && $('smooth').checked && s.trail[s.trail.length - 1];
+  put($('smoothed'), p ? 'Smoothed marker: x ' + number(p.sx, 2) + ', y ' + number(p.sy, 2) : '');
+  put($('rms'), fresh && m.residual_rms != null ? (m.residual_rms * 100).toFixed(1) + ' cm' : '–');
+  const lost = now() - heardAt > LOST_S, info = !lost && status && s && status.sources[s.name];
+  put($('rate'), info ? info.rate_hz.toFixed(1) + ' Hz' : '–');
+  put($('age'), m ? age(m.t).toFixed(1) + ' s' : '–');
+  put($('method'), status ? status.range_method : '–');
+  put($('saving'), status && status.recording || 'not saved');
+
+  const warnings = status ? status.warnings : [];
+  if (warningKey !== warnings.join('\n')) {
+    warningKey = warnings.join('\n');
+    $('warnings').replaceChildren(...warnings.map(text => Object.assign(document.createElement('li'), {textContent: text})));
+  }
+  const names = Object.values(sources);
+  if (legendKey !== names.map(n => n.name).join()) {
+    legendKey = names.map(n => n.name).join();
+    $('legend').replaceChildren(...(names.length < 2 ? [] : names.map(n => {
+      const span = document.createElement('span');
+      span.appendChild(document.createElement('i')).style.background = `var(${n.color})`;
+      span.append(n.name);
+      return span;
+    })));
+  }
+  if (!arena) return;
+  const rows = arena.anchors.map(a => [a, anchorState(a, stateOf(sources.uwb))]);
+  const key = JSON.stringify(rows);
+  if (key !== tableKey) {
+    tableKey = key;
+    $('anchors').replaceChildren(...rows.map(([a, st]) => {
+      const tr = document.createElement('tr'), r = st.r;
+      cell(tr, 'A' + a.id, a.z == null ? '' : 'z ' + a.z.toFixed(2) + ' m');
+      cell(tr, st.text, st.note).prepend(icon(st.icon));
+      cell(tr, r && r.raw != null ? r.raw.toFixed(2) : '–');
+      cell(tr, r && r.used != null ? r.used.toFixed(2) : '–', r && r.used != null ? (r.calibration === 'applied' ? 'corrected' : 'raw') : '');
+      cell(tr, r && r.residual != null ? number(r.residual * 100, 1) : '–');
+      cell(tr, r && r.ok_fraction != null ? Math.round(r.ok_fraction * 100) + '%' : '–');
+      return tr;
+    }));
+  }
+  if (status) {
+    const on = status.range_method.startsWith('calibrated'), can = status.calibration.available;
+    if (!switching) $('calibrated').checked = on;
+    $('calibrated').disabled = !can || lost;
+    let note = can ? '' : 'Not available: ' + status.calibration.error;
+    if (on) {
+      const list = rows.filter(([, st]) => st.r && st.r.calibration), corrected = list.filter(([, st]) => st.r.calibration === 'applied');
+      const ids = l => l.map(([a]) => 'A' + a.id).join(', ') || 'none';
+      note = (list.length ? 'Corrected now: ' + ids(corrected) + '. Raw: ' + ids(list.filter(e => !corrected.includes(e) && e[1].r.raw != null)) + '. ' : '')
+        + 'Correcting only some anchors can make x and y worse.';
+    }
+    put($('rangenote'), note);
+  }
+}
+
+// ---- map
+const canvas = $('canvas'), g = canvas.getContext('2d');
+let view = null, css = null;
+const ink = name => css.getPropertyValue(name).trim();
+const X = x => view.cx + (x - view.x) * view.k, Y = y => view.cy - (y - view.y) * view.k;
+
+function label(text, x, y, align, baseline, color) {
+  g.save();
+  g.textAlign = align; g.textBaseline = baseline;
+  g.lineWidth = 3; g.lineJoin = 'round'; g.strokeStyle = ink('--surface'); g.strokeText(text, x, y);
+  g.fillStyle = color || ink('--ink'); g.fillText(text, x, y);
+  g.restore();
+}
+
+function draw(state) {
+  const ratio = devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
+    canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio);
+  }
+  css = getComputedStyle(document.documentElement);
+  g.setTransform(ratio, 0, 0, ratio, 0, 0);
+  g.clearRect(0, 0, w, h);
+  g.setLineDash([]);
+  if (!arena || !w || !h) return;
+  const left = 46, right = 24, top = 92, bottom = 34,   // the alarm fits above the map
+     dx = arena.x_max - arena.x_min, dy = arena.y_max - arena.y_min;
+  const k = Math.min((w - left - right) / (dx * 1.06), (h - top - bottom) / (dy * 1.06));   // one scale for x and y
+  view = {k, x: (arena.x_min + arena.x_max) / 2, y: (arena.y_min + arena.y_max) / 2,
+          cx: left + (w - left - right) / 2, cy: top + (h - top - bottom) / 2};
+  g.fillStyle = ink('--surface');
+  g.fillRect(X(arena.x_min), Y(arena.y_max), dx * k, dy * k);
+
+  // grid, labelled in metres
+  const step = [0.1, 0.2, 0.5, 1, 2, 5, 10].find(s => s * k >= 42) || 20, digits = step < 1 ? 1 : 0;
+  g.font = '12px system-ui, "Segoe UI", sans-serif';
+  g.lineWidth = 1;
+  const line = (x0, y0, x1, y1) => { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
+  const x0 = view.x - (view.cx - left) / k, x1 = view.x + (w - right - view.cx) / k;
+  const y0 = view.y - (h - bottom - view.cy) / k, y1 = view.y + (view.cy - top) / k;
+  for (let i = Math.ceil(x0 / step); i * step <= x1; i++) {
+    g.strokeStyle = ink('--grid'); line(X(i * step), top, X(i * step), h - bottom);
+    label(number(i * step, digits), X(i * step), h - bottom + 6, 'center', 'top', ink('--ink2'));
+  }
+  for (let i = Math.ceil(y0 / step); i * step <= y1; i++) {
+    g.strokeStyle = ink('--grid'); line(left, Y(i * step), w - right, Y(i * step));
+    label(number(i * step, digits), left - 8, Y(i * step), 'right', 'middle', ink('--ink2'));
+  }
+  label('x (m)', w - right, h - 4, 'right', 'bottom', ink('--ink2'));
+  label('y (m)', left - 8, top - 8, 'right', 'bottom', ink('--ink2'));
+  g.strokeStyle = ink('--ink2'); g.lineWidth = 1.5;
+  g.strokeRect(X(arena.x_min), Y(arena.y_max), dx * k, dy * k);
+
+  // origin
+  if (x0 <= 0 && x1 >= 0 && y0 <= 0 && y1 >= 0) {
+    g.strokeStyle = g.fillStyle = ink('--ink2');
+    const ox = X(0), oy = Y(0), n = 46;
+    line(ox, oy, ox + n, oy); line(ox, oy, ox, oy - n);
+    g.beginPath(); g.moveTo(ox + n + 7, oy); g.lineTo(ox + n, oy - 4); g.lineTo(ox + n, oy + 4);
+    g.moveTo(ox, oy - n - 7); g.lineTo(ox - 4, oy - n); g.lineTo(ox + 4, oy - n); g.fill();
+    g.beginPath(); g.arc(ox, oy, 3, 0, 7); g.fill();
+    label('+x', ox + n + 10, oy, 'left', 'middle', ink('--ink2'));
+    label('+y', ox, oy - n - 10, 'center', 'bottom', ink('--ink2'));
+    label('(0, 0)', ox - 6, oy + 5, 'right', 'top', ink('--ink2'));
+  }
+
+  g.save();
+  g.beginPath(); g.rect(left, top, w - left - right, h - top - bottom); g.clip();
+  const uwb = stateOf(sources.uwb);
+  const shown = arena.anchors.filter(a => a.x != null).map(a => [a, anchorState(a, uwb)]);
+  if ($('circles').checked) {
+    g.strokeStyle = ink('--ink2'); g.lineWidth = 1.25; g.setLineDash([6, 5]);
+    for (const [a, st] of shown) {
+      if (!st.r || st.r.floor_radius == null) continue;
+      g.beginPath(); g.arc(X(a.x), Y(a.y), st.r.floor_radius * k, 0, 7); g.stroke();
+    }
+    g.setLineDash([]);
+  }
+  for (const s of Object.values(sources)) drawSource(s, stateOf(s));
+  g.restore();
+
+  // anchors
+  for (const [a, st] of shown) {
+    const x = X(a.x), y = Y(a.y), color = ink(ICONS[st.icon][2]), r = 8;
+    g.lineWidth = 2; g.fillStyle = st.icon === 'stale' ? ink('--surface') : color; g.strokeStyle = st.icon === 'stale' ? color : ink('--surface');
+    g.beginPath(); g.rect(x - r, y - r, 2 * r, 2 * r); g.fill(); g.stroke();
+    if (st.icon === 'timeout') {
+      g.strokeStyle = '#fff'; line(x - 4, y - 4, x + 4, y + 4); line(x + 4, y - 4, x - 4, y + 4);
+    }
+    const flip = x > w - right - 110, side = flip ? -1 : 1;
+    g.font = '600 13px system-ui, "Segoe UI", sans-serif';
+    label('A' + a.id + '  z ' + a.z.toFixed(2) + ' m', x + side * 14, y - 7, flip ? 'right' : 'left', 'middle');
+    g.font = '12px system-ui, "Segoe UI", sans-serif';
+    label(st.text + (st.note ? ', ' + st.note : ''), x + side * 14, y + 9, flip ? 'right' : 'left', 'middle', ink('--ink2'));
+  }
+
+  // a position beyond the edge of the drawing: point at it, never move it
+  for (const s of Object.values(sources)) {
+    const st = stateOf(s);
+    if (!st.fix) continue;
+    const {x, y} = s.last.pose, px = X(x), py = Y(y);
+    if (px >= left && px <= w - right && py >= top && py <= h - bottom) continue;
+    const angle = Math.atan2(py - view.cy, px - view.cx);
+    const reach = Math.min((w - left - right) / 2 / Math.abs(Math.cos(angle)), (h - top - bottom) / 2 / Math.abs(Math.sin(angle))) - 16;
+    const ax = view.cx + reach * Math.cos(angle), ay = view.cy + reach * Math.sin(angle);
+    g.save(); g.translate(ax, ay); g.rotate(angle); g.fillStyle = ink(s.color);
+    g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -10); g.lineTo(-8, 10); g.fill(); g.restore();
+    g.font = '600 13px system-ui, "Segoe UI", sans-serif';
+    label('off the map: x ' + number(x, 2) + ', y ' + number(y, 2), ax - 20 * Math.sign(Math.cos(angle)), ay, Math.cos(angle) > 0 ? 'right' : 'left', 'middle');
+  }
+}
+
+function drawSource(s, state) {
+  const color = ink(s.color), smooth = $('smooth').checked, at = p => smooth ? [X(p.sx), Y(p.sy)] : [X(p.x), Y(p.y)];
+  const newest = s.trail[s.trail.length - 1];
+  g.strokeStyle = color; g.lineWidth = 2; g.lineCap = 'round';
+  for (let i = 0; i < s.trail.length; i++) {
+    const p = s.trail[i], fade = 0.12 + 0.6 * (1 - (newest.t - p.t) / TRAIL_S);
+    g.globalAlpha = fade;
+    if (p.joined && i) {
+      g.beginPath(); g.moveTo(...at(s.trail[i - 1])); g.lineTo(...at(p)); g.stroke();
+    }
+    if (smooth || !p.joined) {                          // single unsmoothed fixes stay visible
+      g.fillStyle = color; g.beginPath(); g.arc(X(p.x), Y(p.y), 2, 0, 7); g.fill();
+    }
+  }
+  g.globalAlpha = 1;
+  const name = 'T' + arena.tag_id + (s.name === 'uwb' ? '' : ' ' + s.name);
+  g.font = '600 14px system-ui, "Segoe UI", sans-serif';
+  if (state.fix) {
+    const [x, y] = newest && newest.t === s.last.t ? at(newest) : [X(s.last.pose.x), Y(s.last.pose.y)];
+    if (smooth) {
+      g.strokeStyle = color; g.lineWidth = 2;
+      g.beginPath(); g.arc(X(s.last.pose.x), Y(s.last.pose.y), 5, 0, 7); g.stroke();
+    }
+    if (s.last.pose.heading != null) {
+      g.strokeStyle = color; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y);
+      g.lineTo(x + 24 * Math.cos(s.last.pose.heading), y - 24 * Math.sin(s.last.pose.heading)); g.stroke();
+    }
+    g.fillStyle = color; g.strokeStyle = ink('--surface'); g.lineWidth = 2;
+    g.beginPath(); g.arc(x, y, 10, 0, 7); g.fill(); g.stroke();
+    label(name, x + 15, y, 'left', 'middle');
+  } else if (newest) {                                  // where it was, clearly not where it is
+    const [x, y] = at(newest);
+    g.strokeStyle = ink('--ink2'); g.lineWidth = 2; g.setLineDash([3, 4]);
+    g.beginPath(); g.arc(x, y, 10, 0, 7); g.stroke(); g.setLineDash([]);
+    g.font = '13px system-ui, "Segoe UI", sans-serif';
+    label(name + ' was here ' + Math.round(age(newest.t)) + ' s ago', x + 15, y, 'left', 'middle', ink('--ink2'));
+  }
+}
+
+let queued = false;
+function refresh() {
+  if (queued) return;
+  queued = true;
+  requestAnimationFrame(() => {
+    queued = false;
+    const state = stateOf(primary());
+    put($('badge'), arena ? {live: '', replay: 'REPLAY', demo: 'SYNTHETIC DATA'}[arena.mode] : '');
+    $('map').className = state.live ? '' : 'old';
+    const box = $('alarm'), loud = state.kind === 'critical' || state.title === 'END OF RECORDING' || state.outside;
+    box.className = state.kind;
+    if (loud) {
+      if (!box.firstChild) box.append(document.createElement('b'), '');
+      put(box.firstChild, state.title);
+      if (box.lastChild.data !== state.text) box.lastChild.data = state.text;
+    } else {
+      box.replaceChildren();
+    }
+    panel(state);
+    draw(state);
+  });
+}
+
+// ---- controls
+let switching = false;
+$('calibrated').onchange = async e => {
+  switching = true;
+  try {
+    const reply = await fetch('/range', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({method: e.target.checked ? 'calibrated' : 'raw'})});
+    if (!reply.ok) alert((await reply.json()).error);
+  } catch (error) {
+    alert('The map server did not answer.');
+  }
+  setTimeout(() => { switching = false; }, 700);         // until the next status message says what is used
+};
+$('clear').onclick = () => { for (const s of Object.values(sources)) { s.trail = []; s.joined = false; } refresh(); };
+$('circles').onchange = $('smooth').onchange = refresh;
+addEventListener('resize', refresh);
+canvas.onmousemove = e => {
+  if (!view) return;
+  const box = canvas.getBoundingClientRect();
+  put($('cursor'), 'pointer: x ' + number(view.x + (e.clientX - box.left - view.cx) / view.k, 2)
+    + ', y ' + number(view.y - (e.clientY - box.top - view.cy) / view.k, 2) + ' m');
+};
+canvas.onmouseleave = () => put($('cursor'), '');
+refresh();
+</script>
+</body>
+</html>

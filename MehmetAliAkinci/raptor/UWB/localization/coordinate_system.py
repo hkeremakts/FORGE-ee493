@@ -10,6 +10,9 @@ Antenna heights: the basic model assumes the tag and all anchors have equal ante
 (z omitted -> 0). If heights are known, give anchor ``z`` and ``tag_z``; the solvers then use
 r_i = sqrt((x - x_i)^2 + (y - y_i)^2 + (z_i - tag_z)^2) with the vertical offset known and
 only x, y unknown.
+
+An anchor that is installed but not measured yet is written with ``TODO`` for x, y or z. It is
+listed in ``unmeasured`` and never used for a position.
 """
 from dataclasses import dataclass, field
 import hashlib
@@ -38,10 +41,15 @@ def _length(value, units, name, positive=False, allow_none=False):
     if value is None and allow_none:
         return None
     if not _finite(value):
-        raise ValueError(f'{name} must be a finite number')
+        raise ValueError(f'{name} must be a number, got {value!r}' + (
+            ' (write decimals with a dot)' if isinstance(value, str) and ',' in value else ''))
     if positive and value <= 0:
         raise ValueError(f'{name} must be positive')
     return to_metres(float(value), units)
+
+
+def is_todo(value):
+    return isinstance(value, str) and value.strip().upper() == 'TODO'
 
 
 @dataclass
@@ -77,6 +85,7 @@ class ArenaConfig:
     bounds_margin: float = 0.0
     path: Optional[str] = None
     version: str = ''
+    unmeasured: tuple = ()  # IDs of anchors whose position is still TODO
     source: dict = field(default_factory=dict)
 
     def in_bounds(self, x, y):
@@ -92,6 +101,9 @@ class ArenaConfig:
 def parse_config(document, path=None):
     if not isinstance(document, dict):
         raise ValueError('arena config must be a mapping')
+    for section in ('coordinate_system', 'processing', 'solver'):
+        if not isinstance(document.get(section) or {}, dict):
+            raise ValueError(f'{section} must be a mapping')
     cs = document.get('coordinate_system') or {}
     units = cs.get('units')
     if units not in UNIT_SCALE:
@@ -114,7 +126,7 @@ def parse_config(document, path=None):
     raw_anchors = document.get('anchors')
     if not isinstance(raw_anchors, dict) or not raw_anchors:
         raise ValueError('anchors must map anchor IDs to {x, y[, z, enabled]}')
-    anchors = {}
+    anchors, unmeasured = {}, []
     for key, spec in raw_anchors.items():
         try:
             anchor_id = int(key)
@@ -122,10 +134,17 @@ def parse_config(document, path=None):
             raise ValueError(f'anchor ID {key!r} is not an integer') from None
         if anchor_id not in set_anchors:
             raise ValueError(f'anchor {anchor_id} is not part of set {set_id} ({list(set_anchors)})')
-        if anchor_id in anchors:
+        if anchor_id in anchors or anchor_id in unmeasured:
             raise ValueError(f'duplicate anchor {anchor_id}')
         if not isinstance(spec, dict):
             raise ValueError(f'anchor {anchor_id} must be a mapping with x and y')
+        unknown = sorted(str(k) for k in set(spec) - {'x', 'y', 'z', 'enabled'})
+        if unknown:
+            raise ValueError(f'anchor {anchor_id}: unknown field {", ".join(unknown)} '
+                             '(use x, y, z, enabled; write decimals with a dot)')
+        if any(is_todo(spec.get(axis)) for axis in 'xyz'):
+            unmeasured.append(anchor_id)
+            continue
         enabled = spec.get('enabled', True)
         if type(enabled) is not bool:
             raise ValueError(f'anchor {anchor_id}: enabled must be true or false')
@@ -143,7 +162,7 @@ def parse_config(document, path=None):
         median_max_gap_s=float(processing.get('median_max_gap_s', 0.5)),
         extrapolation=processing.get('extrapolation', 'flag'),
         solver=solver.get('name', 'nls'),
-        path=str(path) if path else None, source=document)
+        path=str(path) if path else None, unmeasured=tuple(sorted(unmeasured)), source=document)
     if 'extrapolation_margin' in processing:
         config.extrapolation_margin = _length(processing['extrapolation_margin'], units, 'extrapolation_margin')
     for key in ('residual_limit', 'huber_threshold'):
@@ -177,5 +196,16 @@ def load_config(path):
             import yaml
         except ImportError as exc:  # pragma: no cover - depends on host packages
             raise ValueError('YAML config needs PyYAML (python3-yaml); or write the same structure as .json') from exc
-        document = yaml.safe_load(text)
+
+        class Loader(yaml.SafeLoader):
+            def construct_mapping(self, node, deep=False):  # plain YAML silently keeps the last duplicate
+                keys = [self.construct_object(key, deep=True) for key, _ in node.value]
+                for key in keys:
+                    if keys.count(key) > 1:
+                        raise ValueError(f'{path.name} line {node.start_mark.line + 1}: {key!r} is given twice')
+                return super().construct_mapping(node, deep)
+        try:
+            document = yaml.load(text, Loader)
+        except yaml.YAMLError as exc:
+            raise ValueError(f'{path.name} is not valid YAML: {exc}') from None
     return parse_config(document, path)

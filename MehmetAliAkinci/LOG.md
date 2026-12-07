@@ -2,6 +2,25 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-07 - Add a live 2D UWB map in the browser
+- **Record ID:** maa-2026-12-07-uwb-live-map
+- **Source:** Claude Code; user specification of 2026-12-07.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Added `uwb_cli.py map live|replay|demo|check` and `live_map.ps1`. The Pi runs the existing LocalizationEngine on the tag's serial stream and serves a self-contained page with the arena, anchors, tag, trail and failure states. Live sessions save the serial log, fixes and arena file. Moved the serial reader from `uwb_cli.py` to `communication/serial_source.py` so the map shares it. Usage: [raptor/UWB/livemap/README.md](raptor/UWB/livemap/README.md).
+- **Decisions:**
+  - **Decision:** Python standard library with Server-Sent Events. **Alternatives considered:** WebSockets or a web framework; polling. **Reason:** The Pi has no pip or internet, and the data flows one way.
+  - **Decision:** Write unmeasured anchors as TODO and never use them. **Alternatives considered:** Numeric placeholder positions with a warning. **Reason:** A placeholder position would produce a fix that looks real.
+  - **Decision:** Serve only on the Pi's Tailscale address. **Alternatives considered:** All interfaces. **Reason:** The page has no login, the Pi is on the campus network and its firewall is off.
+  - **Decision:** Blank the x and y numbers and leave only a dashed ring when there is no current fix. **Alternatives considered:** Keep the last position on screen. **Reason:** An old position must not look current.
+  - **Decision:** Publish a `pose` message that names its source. **Alternatives considered:** Send the UWB engine record to the page. **Reason:** IMU, odometry or fused poses can be added without changing the page.
+- **Results / measurements:**
+  - **Observed:** On the Pi, T2 with A1 powered: A1 answered, A2-A4 timed out, 4.99 packets/s over 64 s, 13.6% of one CPU core (the existing `localize live` uses about 15% including start-up). Updates reached the PC browser every 200 ms on average, 214 ms at most, over 20 s. Every result was NO_FIX, because only A1 has a position. A1 read 0.91-0.94 m although the arena file puts it 1.10 m above the tag, which is impossible, so z or tag_z does not match the current placement. Ctrl+C, `-Stop` and closing the window each stopped the map on the Pi and completed its session files. The suite passed with 119 tests on Windows (6 skipped).
+  - **Simulation:** Noise-free synthetic positions in all four quadrants were recovered within 5 mm. The page was inspected in headless Edge with synthetic data: fix, three anchors, no fix, stale, outside the arena, connection lost, calibrated ranges and a second pose source.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** The A1 position and the arena limits are as given by the user.
+- **Problems / open questions:** No real position has been shown yet. Positions of A2-A4 and the T2 height are not measured.
+- **Next steps:** Measure A1-A4 and the T2 height, replace the TODOs, power all four anchors and compare the map with taped positions.
+
 ### 2026-12-07 - Add per-link UWB range calibration and connect it to localization
 - **Record ID:** maa-2026-12-07-uwb-link-calibration
 - **Source:** Claude Code; user specification of 2026-12-07; local T2-A1 captures of Stages A and B.
