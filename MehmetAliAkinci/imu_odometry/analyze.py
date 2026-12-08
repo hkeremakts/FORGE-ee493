@@ -1,0 +1,258 @@
+"""Recompute recorded IMU odometry tests, with and without ZUPT.
+
+    python analyze.py data/*.csv
+    python analyze.py data/straight_r1_....csv --acc-std 0.012
+
+Plots need matplotlib; --no-plot runs without it. Console output is Turkish, plot text English.
+"""
+import argparse
+import csv
+from dataclasses import fields, replace
+import glob
+import math
+from pathlib import Path
+import sys
+
+from odometry import Params, calibrate, replay
+from recording import TESTS, calibration_warnings, load, make_truth
+
+BLUE, ORANGE, INK, MUTED, GRID = "#2a78d6", "#eb6834", "#0b0b0b", "#52514e", "#e4e3df"
+MODES = ((True, "ZUPT'lu", "with ZUPT", BLUE), (False, "ZUPT'suz", "without ZUPT", ORANGE))
+
+
+def speed(state):
+    return math.hypot(state.vx, state.vy)
+
+
+def evaluate(states, truth):
+    """Errors are None without ground truth."""
+    end = states[-1]
+    return {
+        "x": end.x, "y": end.y, "yaw": end.yaw, "end_speed": speed(end),
+        "max_speed": max(map(speed, states)),
+        "max_distance": max(math.hypot(s.x, s.y) for s in states),
+        "position_error": math.hypot(end.x - truth["x_m"], end.y - truth["y_m"]) if truth else None,
+        "yaw_error": end.yaw - truth["yaw_deg"] if truth else None,
+    }
+
+
+def still_intervals(states, start):
+    spans = []
+    for s in states:
+        if s.still and spans and spans[-1][2]:
+            spans[-1][1] = s.t - start
+        elif s.still:
+            spans.append([s.t - start, s.t - start, True])
+        elif spans:
+            spans[-1][2] = False
+    return [(a, b) for a, b, _ in spans]
+
+
+def check(recording, states, truth):
+    """Reasons to distrust this recording."""
+    meta, samples = recording.meta, recording.samples
+    warnings = calibration_warnings(calibrate(recording.calibration))
+    everything = recording.calibration + samples
+    if any(max(map(abs, s[1:4])) >= 1.9999 or max(map(abs, s[4:])) >= 250 for s in everything):
+        warnings.append("sensör sınırına ulaşılmış (2 g veya 250 derece/s); daha yavaş hareket ettir.")
+    gap = max(b.t - a.t for a, b in zip(everything, everything[1:]))
+    if gap > 0.05:
+        warnings.append(f"veride {gap * 1000:.0f} ms boşluk var.")
+    longest = same = 0
+    for a, b in zip(everything, everything[1:]):
+        same = same + 1 if a[1:] == b[1:] else 0
+        longest = max(longest, same)
+    if longest >= 20:
+        warnings.append("okumalar bir süre hiç değişmemiş; sensör kablosunu kontrol et.")
+    if not states[-1].still:
+        warnings.append("kayıt, IMU durmadan (veya durduğu algılanmadan) bitmiş.")
+    if meta.get("error"):
+        warnings.append("kayıt hatayla bitmiş: " + meta["error"])
+    if meta.get("i2c_errors"):
+        warnings.append(f"{meta['i2c_errors']} I2C okuma hatası.")
+    if not truth:
+        warnings.append("gerçek bitiş konumu yok; --truth X Y YAW ile ver.")
+    elif not {"x_m", "y_m"} <= set(truth.get("measured", ())):
+        warnings.append("bitiş konumu ölçülmemiş; hata planlanan (nominal) konuma göre.")
+    if "live" in meta:
+        live = meta["live"]
+        end = replay(recording.calibration, samples, Params(**live["params"]))[-1]
+        if any(abs(getattr(end, k) - live["state"][k]) > 1e-6 for k in ("x", "y", "yaw")):
+            warnings.append("yeniden hesap canlı sonuçtan farklı; odometry.py değişmiş olabilir.")
+    return warnings
+
+
+def number(value, format_spec):
+    return "-" if value is None else format(value, format_spec)
+
+
+def report(recording, runs, results, warnings, start):
+    meta, samples = recording.meta, recording.samples
+    print(f"\n{recording.path.name}" + ("   [SENTETİK VERİ]" if meta.get("synthetic") else ""))
+    duration = samples[-1].t - start
+    print(f"  süre {duration:.1f} s, {(len(samples) - 1) / duration:.1f} Hz")
+    for warning in warnings:
+        print("  UYARI:", warning)
+    print("  %-30s" % "" + "".join("%12s" % label for _, label, _, _ in MODES))
+    for key, label, format_spec in (
+            ("x", "son x (m)", ".3f"), ("y", "son y (m)", ".3f"), ("yaw", "son yaw (derece)", ".1f"),
+            ("position_error", "konum hatası (m)", ".3f"), ("yaw_error", "yaw hatası (derece)", "+.1f"),
+            ("max_distance", "başlangıçtan en uzak (m)", ".3f"),
+            ("max_speed", "en yüksek hız (m/s)", ".2f"), ("end_speed", "son hız (m/s)", ".2f")):
+        print("  %-30s" % label + "".join("%12s" % number(results[zupt][key], format_spec) for zupt, *_ in MODES))
+    spans = still_intervals(runs[True], start)
+    print("  duruyor algılanan (s): " + (", ".join(f"{a:.1f}-{b:.1f}" for a, b in spans) or "yok"))
+
+
+def markdown(rows):
+    """Results table in the column order of README.md, then the mean of each test."""
+    print("\n| Test | Tekrar | Ölçülen x / y / yaw | Tahmin x / y / yaw | Konum hatası ZUPT'lu (m) "
+          "| Konum hatası ZUPT'suz (m) | Yaw hatası ZUPT'lu (°) | Yaw hatası ZUPT'suz (°) |")
+    print("|---|---|---|---|---|---|---|---|")
+    groups = {}
+    for test, run, truth, results in rows:
+        on, off = results[True], results[False]
+        errors = (on["position_error"], off["position_error"], on["yaw_error"], off["yaw_error"])
+        groups.setdefault(test, []).append(errors)
+        measured = "{x_m:.2f} / {y_m:.2f} / {yaw_deg:.0f}".format(**truth) if truth else "-"
+        print(f"| {test} | {run} | {measured} | {on['x']:.2f} / {on['y']:.2f} / {on['yaw']:.0f} | "
+              + " | ".join(number(e, s) for e, s in zip(errors, (".3f", ".3f", "+.1f", "+.1f"))) + " |")
+    for test, errors in groups.items():
+        errors = [e for e in errors if e[0] is not None]
+        if len(errors) > 1:
+            means = [sum(map(abs, column)) / len(errors) for column in zip(*errors)]
+            print(f"| **{test}** | ort. mutlak, n={len(errors)} | | | "
+                  + " | ".join(f"{m:.3f}" if i < 2 else f"{m:.1f}" for i, m in enumerate(means)) + " |")
+
+
+def plot(recording, runs, results, truth, start, path, plt):
+    plt.rcParams.update({
+        "font.size": 9, "axes.titlesize": 10, "axes.titleweight": "bold", "axes.titlelocation": "left",
+        "axes.edgecolor": MUTED, "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED,
+        "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "grid.color": GRID,
+        "axes.axisbelow": True, "legend.frameon": False, "lines.linewidth": 2})
+    fig = plt.figure(figsize=(11, 7.5), constrained_layout=True)
+    grid = fig.add_gridspec(8, 2, width_ratios=(1, 1.5))
+    top, bottom = fig.add_subplot(grid[:4, 0]), fig.add_subplot(grid[4:, 0])
+    speed_ax = fig.add_subplot(grid[:3, 1])
+    yaw_ax = fig.add_subplot(grid[3:6, 1], sharex=speed_ax)
+    still_ax = fig.add_subplot(grid[6:, 1], sharex=speed_ax)
+
+    for ax, title, modes in ((top, "Path, with ZUPT", MODES[:1]), (bottom, "Path, with and without ZUPT", MODES)):
+        xs, ys = [0.0], [0.0]
+        for zupt, _, _, color in reversed(modes):
+            x, y = [s.x for s in runs[zupt]], [s.y for s in runs[zupt]]
+            ax.plot(x, y, color=color)
+            ax.plot(x[-1], y[-1], "o", color=color, markersize=8, markeredgecolor="white")
+            xs += x
+            ys += y
+        ax.plot(0, 0, "s", color=MUTED, markersize=6, label="start")
+        if truth:
+            ax.plot(truth["x_m"], truth["y_m"], "x", color=INK, markersize=9, markeredgewidth=2, label="true end")
+            xs.append(truth["x_m"])
+            ys.append(truth["y_m"])
+        # Square panel, at least 20 cm wide, so millimetres of noise do not fill it.
+        half = max(0.1, 0.58 * max(max(xs) - min(xs), max(ys) - min(ys)))
+        for limits, values in ((ax.set_xlim, xs), (ax.set_ylim, ys)):
+            middle = (max(values) + min(values)) / 2
+            limits(middle - half, middle + half)
+        ax.set(title=title, xlabel="x, forward (m)", ylabel="y, left (m)", aspect="equal")
+    top.legend(loc="best")
+
+    t = [s.t - start for s in runs[True]]
+    for zupt, _, label, color in reversed(MODES):
+        speed_ax.plot(t, [speed(s) for s in runs[zupt]], color=color, label=label)
+        yaw_ax.plot(t, [s.yaw for s in runs[zupt]], color=color)
+    if truth:
+        yaw_ax.axhline(truth["yaw_deg"], color=INK, linestyle="--", linewidth=1, label="true end")
+        yaw_ax.legend(loc="best")
+    handles, labels = speed_ax.get_legend_handles_labels()
+    speed_ax.legend(handles[::-1], labels[::-1], loc="best")
+    still_ax.fill_between(t, [int(s.still) for s in runs[True]], step="post", color=MUTED, linewidth=0)
+    speed_ax.set(title="Speed (m/s)")
+    yaw_ax.set(title="Yaw (deg)")
+    still_ax.set(title="Stationary flag", ylim=(0, 1.1), yticks=(0, 1), yticklabels=("moving", "still"),
+                 xlabel="Time since start (s)")
+    for ax in (speed_ax, yaw_ax):
+        ax.tick_params(labelbottom=False)
+
+    title = recording.path.stem + ("  -  SYNTHETIC DATA" if recording.meta.get("synthetic") else "")
+    if truth:
+        title += "\nFinal position error: " + ", ".join(
+            f"{results[zupt]['position_error']:.3f} m {label}" for zupt, _, label, _ in MODES)
+    fig.suptitle(title, x=0.01, ha="left", fontsize=11)
+    fig.savefig(path, dpi=150)
+
+
+def analyze(path, params, truth):
+    recording = load(path)
+    runs = {zupt: replay(recording.calibration, recording.samples, replace(params, zupt=zupt)) for zupt, *_ in MODES}
+    truth = truth or recording.meta.get("truth")
+    results = {zupt: evaluate(states, truth) for zupt, states in runs.items()}
+    return recording, runs, results, truth
+
+
+def main(argv=None):
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")     # old Windows code pages
+    parser = argparse.ArgumentParser(description="Kayıtları ZUPT'lu ve ZUPT'suz yeniden hesaplar.")
+    parser.add_argument("files", nargs="+", help="kayıt CSV dosyaları, örneğin data/*.csv")
+    for field in fields(Params):
+        if field.name != "zupt":
+            parser.add_argument("--" + field.name.replace("_", "-"), type=field.type, default=field.default,
+                                help=f"varsayılan {field.default}")
+    parser.add_argument("--truth", type=float, nargs=3, metavar=("X", "Y", "YAW"), help="ölçülen bitiş: m m derece")
+    parser.add_argument("--out", help="grafik klasörü (varsayılan: CSV'nin yanı)")
+    parser.add_argument("--no-plot", action="store_true")
+    parser.add_argument("--show", action="store_true", help="grafikleri ekranda da göster")
+    args = parser.parse_args(argv)
+    # PowerShell does not expand *.csv.
+    files = [f for pattern in args.files for f in (sorted(glob.glob(pattern)) or [pattern])]
+    if args.truth and len(files) > 1:
+        parser.error("--truth yalnız tek dosyayla kullanılır")
+    if args.window < 2:
+        parser.error("--window en az 2 olmalı")
+    params = Params(**{f.name: getattr(args, f.name) for f in fields(Params) if f.name != "zupt"})
+    truth = make_truth(args.truth, ("x_m", "y_m", "yaw_deg")) if args.truth else None
+
+    plt = None
+    if not args.no_plot:
+        try:
+            import matplotlib
+        except ImportError:
+            sys.exit("matplotlib yok: python -m pip install matplotlib   (veya --no-plot kullan)")
+        if not args.show:
+            matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+
+    rows, failed = [], False
+    for file in files:
+        try:
+            recording, runs, results, run_truth = analyze(file, params, truth)
+        except (OSError, ValueError, csv.Error) as error:
+            print(f"\nHATA: {file}: {error}")
+            failed = True
+            continue
+        start = recording.samples[0].t
+        report(recording, runs, results, check(recording, runs[True], run_truth), start)
+        rows.append((recording.meta.get("test", recording.path.stem), recording.meta.get("run", "-"), run_truth, results))
+        if plt:
+            folder = Path(args.out) if args.out else recording.path.parent
+            folder.mkdir(parents=True, exist_ok=True)
+            image = folder / (recording.path.stem + ".png")
+            plot(recording, runs, results, run_truth, start, image, plt)
+            if not args.show:
+                plt.close("all")
+            print("  grafik:", image)
+    if rows:
+        order = list(TESTS)      # the order of the README table
+        rows.sort(key=lambda row: (order.index(row[0]) if row[0] in order else len(order), row[0], str(row[1])))
+        markdown(rows)
+    if plt and args.show:
+        plt.show()
+    return int(failed)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

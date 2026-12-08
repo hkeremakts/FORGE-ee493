@@ -2,6 +2,81 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-08 - Add test tooling for IMU-only 2D odometry
+- **Record ID:** maa-2026-12-08-imu-odometry-tooling
+- **Source:** Claude Code; user specification of 2026-12-08; starting point `imu_odom.py`.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Added `imu_odometry/`: a hardware-independent odometry module, a live runner for the Pi that saves raw MPU6050 data (including the 5 s calibration) with the test name and measured end pose, a replay script with adjustable thresholds and plots, a synthetic data generator, automatic tests, and a Turkish guide with four tests of three runs each. Usage: [imu_odometry/README.md](imu_odometry/README.md).
+- **Decisions:**
+  - **Decision:** Compare the stationary window with the calibration bias. **Alternatives considered:** Compare with the continuously refreshed bias, as in `imu_odom.py`. **Reason:** The refreshed bias follows a slowly starting turn: a synthetic 100 deg turn at 1 deg/s^2 read 0 deg, and 88.6 deg after the change.
+  - **Decision:** Standard library only on the Pi, plots on the PC. **Alternatives considered:** NumPy and matplotlib on the Pi. **Reason:** Earlier records show no NumPy or pip there.
+  - **Decision:** "Without ZUPT" switches off the velocity reset, the yaw hold and the bias refresh together. **Alternatives considered:** Switch off only the velocity reset. **Reason:** It gives the plain integration that the test document uses as the IMU-only diagnostic.
+- **Results / measurements:**
+  - **Observed:** No hardware test was run and the Pi was not accessed. `python -m unittest` in `imu_odometry/` passed, 22 tests on Windows (Python 3.11), using synthetic data and a simulated I2C bus. The plots were inspected visually.
+  - **Simulation:** Assumed sensor errors (`simulate.Errors`), 20 seeds, mean final position error with / without ZUPT: 1 m straight 0.069 / 0.443 m; 1 m, 90 deg, 1 m 0.130 / 1.299 m; 360 deg turn 0.277 / 0.686 m. A vibration-free 1 m push gave 0.035 m when done in 2.5 s but 0.924 m in 4 s, because slow motion is taken for standing still.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** The Pi setup (Ubuntu 26.04, bus 1, address 0x68, python3-smbus, IMU flat with X forward) is as given by the user.
+- **Problems / open questions:** The detector thresholds are the untuned values of `imu_odom.py`. Smooth, slow or constant-speed motion can be mistaken for rest. Tilt is not estimated, so a floor slope appears as acceleration. The sampling rate on the Pi is unmeasured.
+- **Next steps:** Run the 12 tests, tune the thresholds on the recordings with one common set, and fill in the results table.
+
+### 2026-12-08 - Add UWB algorithm explanations and equations to the week 11 report
+- **Record ID:** maa-2026-12-08-report-algorithms
+- **Source:** Claude; user request of 2026-12-08; follows maa-2026-12-08-week11-report.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Added short explanations with 12 native Word equations (two-way ranging, offset correction, position model, linear, nonlinear and Huber least squares, residual RMS) to the Mehmet Ali Akinci section of `Haftalık_rapor/Forge_week11_progress_report_MehmetAli.docx`.
+- **Decisions:** No engineering decision made. Solver equations follow `raptor/UWB/localization/`.
+- **Results / measurements:**
+  - **Observed:** Document validation passed; pages inspected in LibreOffice. No new measurement.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** The ranging equation is the basic single-sided two-way ranging form.
+  - **Unverified imported claims:** The ranging variant used by the supplied firmware (single- or double-sided) is not verified.
+- **Problems / open questions:** Position error results are to be added by the user. No git commit or push.
+- **Next steps:** Check equations in Word; confirm the firmware ranging variant.
+
+### 2026-12-08 - Add UWB activities to the week 11 progress report
+- **Record ID:** maa-2026-12-08-week11-report
+- **Source:** Claude; user request of 2026-12-08; follows maa-2026-12-08-uwb-weekly-activities.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Added a short first-person UWB summary with three figures to the Mehmet Ali Akinci section. The report was open in Word, so the result was saved as `Haftalık_rapor/Forge_week11_progress_report_MehmetAli.docx`; existing text was kept.
+- **Decisions:** No engineering decision made.
+- **Results / measurements:**
+  - **Observed:** Document validation passed; pages inspected in LibreOffice. No new measurement.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Sections 2-4 of the report may be out of date. No git commit or push.
+- **Next steps:** Check the copy in Word and use it as the team report.
+
+### 2026-12-08 - Weekly activity write-up and first four-anchor position record
+- **Record ID:** maa-2026-12-08-uwb-weekly-activities
+- **Source:** Claude; user request and live map screenshot of 2026-12-08; local session `map_20261208_003406`.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Wrote the UWB "activities completed in the last week" section as a Claude doc (https://claude.ai/artifact/GAUHYX7AAe296t6UT974Ax) with the range figures and the map screenshot.
+- **Decisions:** No engineering decision made.
+- **Results / measurements:**
+  - **Observed:** Four anchors, raw/NLS and calibrated toggled, 866 x 420 cm arena, anchors at 110 cm, tag at 0 cm. Of 2,902 packets after the final anchor entry: 1,714 FIX, 1,052 DEGRADED, 136 NO_FIX; 2,708 used four anchors; residual RMS median 10.2 cm, P95 21.9 cm.
+  - **Simulation:** Not performed; the write-up cites the stored solver benchmark.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Position error against surveyed points is unmeasured. No git pull, commit or push; no shell on the PC.
+- **Next steps:** Measure position error at surveyed floor points.
+
+### 2026-12-08 - Report figures for the T2-A1 range error
+- **Record ID:** maa-2026-12-08-uwb-range-figures
+- **Source:** Claude; user request of 2026-12-08; local T2-A1 captures of Stages A and B.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Added three report figures (PNG and PDF), a per-distance error table, suggested captions and the generating script in `raptor/UWB/results/figures/range_T2_A1/`.
+- **Decisions:**
+  - **Decision:** Show calibrated results held out by round. **Alternatives considered:** Apply the final 48.97 mm offset to the runs it was fitted on. **Reason:** The report should not score a model on its training data.
+  - **Decision:** Show Stage A raw only. **Alternatives considered:** Calibrate Stage A too. **Reason:** The active model applies to the deployment setup.
+- **Results / measurements:**
+  - **Observed:** Recomputed from the 30 packet reports. Stage B raw to calibrated: bias +49.0 to +0.0 mm, RMSE 59.3 to 34.5, P95 106.9 to 64.1. Stage A raw: bias -105.1 mm, RMSE 142.4. These agree with the stored evaluation within 0.1 mm. Figures were inspected visually.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** No git pull, guard check, commit or push; no shell was available on the PC.
+- **Next steps:** Insert the figures into the report, then commit and push.
+
 ### 2026-12-08 - Enter arena and anchor positions on the live map page
 - **Record ID:** maa-2026-12-08-uwb-map-setup-form
 - **Source:** Claude; user request of 2026-12-07.

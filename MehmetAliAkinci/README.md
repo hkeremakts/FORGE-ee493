@@ -12,6 +12,7 @@ Develop and validate robot pose, velocity, and sensor-state estimation using UWB
 
 ## Current status
 
+- [IMU-only odometry tests](imu_odometry/README.md) (guide in Turkish): live recording on the Pi, replay, plots and a results table. Checked with synthetic data only; **no hardware test has been run yet**.
 - [Test document v3](Ders_Gereklilikleri/RAPTOR_2D_Localization_Test_Document_v3.docx) (test board, hand-pushed wheeled vehicle for the motion test, MPU6050, four tests, no anchor-fault test) is the current submission draft; it supersedes v2.
 - [Test document v2](Ders_Gereklilikleri/RAPTOR_2D_Localization_Test_Document_v2.docx) with native equations and the provisional module-test limits is the current full draft for section-by-section review.
 - A complete draft of the [2D localization test document](Ders_Gereklilikleri/RAPTOR_2D_Localization_Test_Document.docx) (UWB-only and UWB–IMU, T-LOC1 to T-LOC7) awaits review; no physical results yet. It supersedes the pending Sections 5–8 of the earlier working plan.
@@ -19,6 +20,7 @@ Develop and validate robot pose, velocity, and sensor-state estimation using UWB
 - Course deliverables are collected in [Ders_Gereklilikleri](Ders_Gereklilikleri/). The [2D localization test plan](Ders_Gereklilikleri/RAPTOR_2D_Localization_Test_Plan.docx) is an edited working draft with blank setup fields; Sections 5–8 and acceptance limits remain pending. Page rendering was unavailable in the authoring environment.
 - **To try the UWB map on your own computer, follow the [live map guide](raptor/UWB/livemap/README.md).** Anchor positions can be entered on its page.
 - The [live UWB map](raptor/UWB/livemap/README.md) shows the tag on an x-y map in the PC browser. It runs on the Pi with T2 and A1; a real position awaits measured positions for A2-A4.
+- [T2-A1 range error figures](raptor/UWB/results/figures/range_T2_A1/README.md) for the report: error vs distance, raw vs calibrated, error distribution.
 - [UWB range calibration](raptor/UWB/ranging/README.md) corrects the T2-A1 range with a 49 mm offset, alone or inside localization. On held-out recorded runs at the deployment heights, RMSE fell from 59.3 to 34.5 mm (one day, one room, static). A2-A4 have no model yet and use raw ranges.
 - The [UWB CLI](raptor/UWB/README.md) provides range calibration, replay/live localization, and synthetic solver evaluation. Raw ranges with nonlinear least squares remain the example baseline. The earlier profile from 3 December, fitted to nominal references, passed only one of its two held-out schemes and is superseded for T2-A1.
 - Four-anchor results are synthetic. The stored physical Raspberry Pi smoke test used one anchor and produced 100 NO_FIX records; physical four-anchor accuracy remains pending. The earlier [session report](raptor/UWB/SESSION_REPORT.md) describes the historical blocked state, not the current implementation.
