@@ -3,6 +3,7 @@
     python3 live.py straight 1
     python3 live.py straight 1 --algorithm yaw     # old yaw-only algorithm for the live display
     python3 live.py straight 1 --accel-dlpf off    # leave the MPU6500 accelerometer filter at reset
+    python3 live.py straight 1 --stop-correction both   # stop correction shown next to the causal position
 
 Needs python3-smbus. See README.md (Turkish) for the test procedure.
 """
@@ -16,7 +17,7 @@ import sys
 import threading
 import time
 
-from odometry import ALGORITHMS, Params, Sample, create
+from odometry import ALGORITHMS, STOP_CORRECTIONS, Params, Sample, create
 from recording import (COLUMNS, SENSOR_NAMES, TESTS, calibration_warnings, make_truth, new_path, sensor_name,
                        write_meta)
 
@@ -165,11 +166,19 @@ def record(imu, path, calibration_s, duration, stats, params=Params()):
                     start, shown = s.t, s.t
                     print("BAŞLA." + (f" {duration:g} s sürecek." if duration else " Bitince Ctrl+C."), flush=True)
                 writer.writerow(("run", *s))
+                stops = len(odometry.stop.events)
                 state = odometry.update(s)
+                if len(odometry.stop.events) > stops:
+                    event = odometry.stop.events[-1]
+                    print("%5.1f s | DURDU: düzeltme %+.3f %+.3f m (sessiz aralık %.1f s'de başladı) | "
+                          "düzeltilmiş x %6.2f  y %6.2f m, düzeltmesiz x %6.2f  y %6.2f m" % (
+                              s.t - start, event["dx"], event["dy"], event["quiet_start"] - start,
+                              state.cx, state.cy, state.x, state.y), flush=True)
                 if s.t - shown >= 0.5:
                     shown = s.t
-                    print("%5.1f s | x %6.2f  y %6.2f m | hız %5.2f m/s | yaw %7.1f | eğim %+5.1f %+5.1f | %s" % (
-                        s.t - start, state.x, state.y, math.hypot(state.vx, state.vy), state.yaw,
+                    corrected = "" if params.stop_correction == "off" else " (düz. %6.2f %6.2f)" % (state.cx, state.cy)
+                    print("%5.1f s | x %6.2f  y %6.2f m%s | hız %5.2f m/s | yaw %7.1f | eğim %+5.1f %+5.1f | %s" % (
+                        s.t - start, state.x, state.y, corrected, math.hypot(state.vx, state.vy), state.yaw,
                         state.roll, state.pitch, "DURUYOR" if state.still else "hareket"), flush=True)
                 if duration and s.t - start >= duration:
                     break
@@ -217,6 +226,9 @@ def main(argv=None, imu=None):
     parser.add_argument("--note", default="", help="serbest not")
     parser.add_argument("--algorithm", choices=ALGORITHMS, default=Params().algorithm,
                         help="canlı ekrandaki hesap: tilt (yeni, varsayılan) veya yaw (eski); ham veri aynı kaydedilir")
+    parser.add_argument("--stop-correction", choices=STOP_CORRECTIONS, default=Params().stop_correction,
+                        help="durma düzeltmesi (varsayılan %(default)s): off yok, rewind sessiz aralığın başına geri "
+                             "sar, debias sabit artık ivmeyi çıkar, both ikisi. Düzeltmesiz konum da kaydedilir")
     parser.add_argument("--accel-dlpf", type=accel_dlpf, default=DEFAULT_ACCEL_DLPF, metavar="0-7|off",
                         help="MPU6500 ivmeölçer süzgeci A_DLPF_CFG (varsayılan 3: 41 Hz); off: yazma. "
                              "MPU6050'de 0x1D yazılmaz")
@@ -244,7 +256,7 @@ def main(argv=None, imu=None):
     started = time.strftime("%Y-%m-%dT%H:%M:%S%z")
     try:
         odometry, state = record(imu, path, args.calibration, args.duration or default_duration, stats,
-                                 Params(algorithm=args.algorithm))
+                                 Params(algorithm=args.algorithm, stop_correction=args.stop_correction))
     finally:
         imu.close()
 
@@ -256,7 +268,8 @@ def main(argv=None, imu=None):
     }
     if state is not None:
         meta["calibration_still"] = odometry.calibration.still
-        meta["live"] = {"params": asdict(odometry.params), "state": state._asdict()}
+        # state: x, y causal, cx, cy with the stop correction; stops: every correction jump (t as in the CSV).
+        meta["live"] = {"params": asdict(odometry.params), "state": state._asdict(), "stops": odometry.stop.events}
     write_meta(path, meta)       # before the questions, so nothing is lost if they are interrupted
 
     if "error" in stats:
@@ -268,10 +281,15 @@ def main(argv=None, imu=None):
         write_meta(path, meta)
     print(f"\nKaydedildi: {path}")
     print(f"Tahmin: x {state.x:.3f} m, y {state.y:.3f} m, yaw {state.yaw:.1f} derece")
+    mode = odometry.params.stop_correction
+    if mode != "off":
+        print(f"Durma düzeltmeli ({mode}, {len(odometry.stop.events)} duruş): x {state.cx:.3f} m, y {state.cy:.3f} m")
     truth = meta["truth"]
     if truth:
         print(f"Konum hatası {math.hypot(state.x - truth['x_m'], state.y - truth['y_m']):.3f} m, "
               f"yaw hatası {state.yaw - truth['yaw_deg']:+.1f} derece")
+        if mode != "off":
+            print(f"Konum hatası, durma düzeltmeli: {math.hypot(state.cx - truth['x_m'], state.cy - truth['y_m']):.3f} m")
 
 
 if __name__ == "__main__":

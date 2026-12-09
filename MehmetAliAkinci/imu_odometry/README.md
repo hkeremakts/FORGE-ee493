@@ -7,9 +7,9 @@ IMU'nun (MPU6050 ya da MPU6500 uyumlu; kayıtlardaki sensör `who_am_i` = 0x70, 
 - **Yeni (`tilt`, varsayılan):** üç gyro ekseninden roll, pitch ve yaw (tamamlayıcı süzgeç, *complementary filter*). Yerçekimi dünya çerçevesinde çıkarılır, ivmenin iki kez integrali alınır, durma anında hız sıfırlanır (ZUPT, *zero-velocity update*).
 - **Eski (`yaw`):** 8 Aralık'taki algoritma, karşılaştırma için değiştirilmeden duruyor. Yalnız z gyro'sundan yaw; kalibrasyondaki ivme sensör çerçevesinde çıkarılır. IMU kalibrasyondaki eğimini koruduğu sürece doğrudur.
 
-> **Durum (9 Aralık 2026): Yeni algoritma ve yeni sensör ayarı Pi'de çalıştırılmadı, donanımda test edilmedi.** Yazılım sentetik veriyle ve taklit (sahte) sensörle denendi.
+> **Durum (9 Aralık 2026 akşamı):** 20:31–21:05 arasındaki kayıtlar yeni `live.py` ile yapılmış: JSON dosyalarında `tilt` algoritması ve geri okunan `ACCEL_CONFIG2 0x03` var. Bunu kayıtlar gösteriyor; yazılımın donanımda doğrulandığı anlamına gelmez. **Durma düzeltmesi (bkz. [9](#9-durma-düzeltmesi-9-aralık-2026)) Pi'de hiç çalıştırılmadı.** Bu kayıtlar üzerinde PC'de yeniden hesaplandı; ayrıca sentetik veriyle ve taklit (sahte) sensörle denendi.
 >
-> **Bu değişiklikten önce yapılan kayıtlar yeni kayıtlarla karşılaştırılamaz. 12 testin hepsi yeniden kaydedilmeli**, 9 Aralık'ta kaydedilen static 1–3 ve straight 1 de. Sebep: `live.py` artık MPU6500'ün ivmeölçer süzgecini (`ACCEL_CONFIG2`, 0x1D) 41 Hz'e ayarlıyor. Önceki kayıtlarda bu yazmaç sıfırlama değerindeydi (460 Hz) ve titreşim 100 Hz örneklemeyle karışıyordu (bkz. [8](#8-değişenler-9-aralık-2026)).
+> **İvmeölçer süzgeci ayarından önce yapılan kayıtlar (9 Aralık 17:16–17:27, şimdi `data/eski/`) yeni kayıtlarla karşılaştırılamaz. 12 testin hepsi yeni ayarla kaydedilmeli.** Durma düzeltmesi ham veriyi değiştirmez; akşam kayıtları geçerli kalır. Sebep: `live.py` artık MPU6500'ün ivmeölçer süzgecini (`ACCEL_CONFIG2`, 0x1D) 41 Hz'e ayarlıyor. Önceki kayıtlarda bu yazmaç sıfırlama değerindeydi (460 Hz) ve titreşim 100 Hz örneklemeyle karışıyordu (bkz. [8](#8-değişenler-9-aralık-2026)).
 
 ## 1. Pi'ye kopyala (bir kez)
 
@@ -75,6 +75,18 @@ Bunlar yazıldıktan sonra sensörden geri okunan değerlerdir ve kaydın `.json
 
 Bütün testlerde aynı değeri kullan; farklı ayarla yapılan kayıtlar karşılaştırılamaz.
 
+**Durma düzeltmesi (canlı):** Araç durduktan sonra program, durduğunu ancak bir süre sonra anlar ve o arada konum kaymaya devam eder (bkz. [9](#9-durma-düzeltmesi-9-aralık-2026)). Durma onaylanınca düzeltilmiş konum bir kerede geri sıçrar ve şöyle bir satır çıkar (straight r3 kaydının PC'de `live.py`'ye taklit sensörle oynatılmasından):
+
+```text
+  7.2 s | DURDU: düzeltme -0.096 +0.061 m (sessiz aralık 6.7 s'de başladı) | düzeltilmiş x   1.10  y  -0.03 m, düzeltmesiz x   1.20  y  -0.10 m
+```
+
+Her yarım saniyelik satırda düzeltmesiz `x y` yanında `(düz. x y)` da yazar. Sondaki sonuç ikisini de verir. JSON'da `live.state` altında `x`, `y` düzeltmesiz, `cx`, `cy` düzeltilmiştir; `live.stops` her sıçramayı listeler. Ham veri değişmez, PC'de her düzeltme yeniden hesaplanır.
+
+| Seçenek | Varsayılan | Anlamı |
+|---|---|---|
+| `--stop-correction` | `rewind` | `off`: düzeltme yok (önceki, nedensel davranış). `rewind` (a): sessiz aralığın başına geri sar. `debias` (b): hareket boyunca sabit bir artık ivmeyi çıkar. `both`: (a) ve (b) |
+
 ### a) 60 saniye sabit (sürüklenme)
 
 ```bash
@@ -131,6 +143,8 @@ Her kayıt için yeni ve eski algoritmanın ZUPT'lu ve ZUPT'suz sonucunu (dört 
 - **ZUPT'suz**da durma kararı hiçbir şeyi değiştirmez. Eski algoritmada bu düz integraldir. Yenide ivmeölçerin eğimi düzeltmesi (`--tilt-gain`) yine çalışır.
 - Sensör yazmaçlarını içermeyen (bu değişiklikten önceki) kayıtlar için `UYARI: sensör yazmaçları kayıtta yok ... karşılaştırılamaz` yazar. Kayıtlar farklı sensör ayarlarıyla yapılmışsa en sonda hangi kaydın hangi ayarla yapıldığını listeler.
 - **a testinde** ZUPT'lu hata sıfıra yakın çıkmalı, çünkü program durduğunu bilir. Sensörün gerçek sürüklenmesi **eski** algoritmanın ZUPT'suz sütunudur. Yeninin ZUPT'suz sütunu `--tilt-gain`e bağlıdır (0 / 0,2 / 1,0 ile static 3: 44,9 / 9,5 / 2,1 m); sensörü ölçmez.
+
+- **Durma düzeltmesi:** ZUPT'lu sütunlar için `konum hatası, (a) geri sarma`, `(b) sabit ivme` ve `(a)+(b)` satırları ile her sıçramanın zamanı ve büyüklüğü yazılır. En sonda, bitişi **ölçülmüş** kayıtlar için düzeltmesiz (nedensel) ve üç düzeltmeli hatayı yan yana veren tablo ve ortalaması gelir. Kayıtlar farklı sensör ayarlarıyla yapılmışsa ortalamalar ayrı verilir. Grafikte kesikli mavi çizgi, `--stop-correction` ile seçilen düzeltmedir (varsayılan `rewind`).
 
 **Eşikleri değiştirmek:** aynı kayıt yeni eşiklerle yeniden hesaplanır, testi tekrarlamak gerekmez.
 
@@ -191,6 +205,26 @@ Test tarihi: ______  Yer / zemin: ______  `--accel-dlpf`: ______  Kullanılan e�
 
 `data/` Git'e girmez; kayıtları ekip Drive'ına yükle.
 
+### Durma düzeltmesi: 9 Aralık akşam kayıtları
+
+Bitişi ölçülmüş dört düz kayıt (`ACCEL_CONFIG2 0x03`). Konum hatası ZUPT'lu, metre. Varsayılan eşikler; hiçbir eşik bu kayıtlara göre ayarlanmadı. İki ayrı r1 kaydı var. Hangisinin yukarıdaki tabloya gireceğine sen karar ver; burada ikisi de var.
+
+| Kayıt | Algoritma | Ölçülen x / y | Nedensel (eski davranış) | (a) geri sarma | (b) sabit ivme | (a)+(b) |
+|---|---|---|---|---|---|---|
+| straight_r1_20261209_204436 | yeni | 1.000 / 0.000 | 0.033 | 0.057 | 0.147 | 0.101 |
+| straight_r1_20261209_210252 | yeni | 1.000 / 0.000 | 0.358 | 0.232 | 0.146 | 0.122 |
+| straight_r2_20261209_210559 | yeni | 1.000 / −0.010 | 0.159 | 0.098 | 0.080 | 0.072 |
+| straight_r3_20261209_205853 | yeni | 1.005 / 0.005 | 0.224 | 0.105 | 0.234 | 0.194 |
+| **ortalama, n=4** | yeni | | **0.193** | **0.123** | **0.152** | **0.122** |
+| **ortalama, n=4** | eski (yalnız yaw) | | 0.582 | 0.395 | 0.160 | 0.130 |
+
+**Kanıt zayıf.** Dört kayıt, tek test türü (düz), tek zemin, tek gün. Sıralama kayıttan kayda değişiyor: (a) dört kaydın üçünde, (b) ikisinde, (a)+(b) üçünde düzeltmesizden iyi. En iyi kayıtta (204436) üçü de kötüleştiriyor. (a) ile (a)+(b) arasındaki ortalama fark (1 mm), kayıtlar arasındaki farkın çok altında. Dönüş kaydı yok. Değerlendirmeye girmeyenler:
+
+- `straight_r1_20261209_210212`: bitiş ölçülmemiş, tahmin 0 m (yarıda kalmış).
+- `static_r2_20261209_205234`: sabit test, ama 9,5–14 s arasında 1 m/s'ye varan hareket var ve 28,7 s sürüyor.
+- Diğer sabit testler: bitiş ölçülmemiş (planlanan 0, 0 kullanılır). Düzeltme bunlarda hatayı artırmadı (0 veya 0,049 → 0,017 m).
+- `data/eski/straight_r1_20261209_172746` (ivmeölçer süzgeci ayarlanmadan, karşılaştırılamaz): yeni algoritma 1,165 / 0,920 / 0,180 / 0,175 m.
+
 ### Eski kayıtlar (9 Aralık 2026, ivmeölçer süzgeci ayarlanmadan): karşılaştırılamaz
 
 Pi 4, MPU6500 uyumlu sensör, 100 Hz; `ACCEL_CONFIG2` yazılmamıştı ve geri okunmadı (sıfırlama değeri 460 Hz olmalı). PC'de varsayılan eşiklerle yeniden hesaplandı. Sabit testlerin bitişi ölçülmedi, planlanan (0, 0, 0) kullanıldı; düz testin bitişi ölçüldü. Bu satırlar yalnız iki algoritmayı aynı veri üzerinde karşılaştırmak için duruyor; yukarıdaki tabloya girmez.
@@ -230,12 +264,12 @@ Eski algoritma düz testte ancak `--acc-max 0.05` ve üstüyle durmayı görür;
 
 | Dosya | Görevi |
 |---|---|
-| `odometry.py` | Odometri hesabı (yeni ve eski algoritma); donanım ve ek paket gerektirmez |
+| `odometry.py` | Odometri hesabı (yeni ve eski algoritma, durma düzeltmesi); donanım ve ek paket gerektirmez |
 | `live.py` | Pi'de sensör ayarı (geri okumalı), kalibrasyon, kayıt ve canlı sonuç |
 | `recording.py` | CSV + JSON kayıt biçimi ve test listesi |
 | `analyze.py` | Kayıttan yeniden hesap, grafik, hata, karşılaştırma |
-| `simulate.py` | Sentetik kayıt üretir; hareket sırasında eğim değişimi ve başlangıç eğimi de verilebilir |
-| `test_imu_odometry.py` | Otomatik testler (36 test) |
+| `simulate.py` | Sentetik kayıt üretir; hareket sırasında eğim değişimi, başlangıç eğimi, duruşta sallantı (`shake`) ve gyro'nun görmediği eğim (`tilt_rates=False`) de verilebilir |
+| `test_imu_odometry.py` | Otomatik testler (43 test) |
 
 Donanımsız denemek için:
 
@@ -276,3 +310,20 @@ python -m unittest
 - Kaynaklar (kodda `live.py` başında): MPU-6500 Product Specification PS-MPU-6500A-01 rev 1.3, bölüm 5.1, s. 27 (0x1D'de `ACCEL_FCHOICE_B` ve `A_DLPFCFG[2:0]`; `A_DLPFCFG` = 1 → 184 Hz). Bit konumları ve bant genişliği tablosu: MPU-9255 Register Map RM-000008 rev 1.0, bölüm 4.8, s. 14–15 (aynı yazmaç). MPU6500'ün kendi yazmaç belgesi (RM-MPU-6500A-00 rev 2.1) 9 Aralık'ta TDK sunucu hataları yüzünden indirilemedi; değerler onunla ayrıca karşılaştırılmadı.
 
 `../imu_odom.py` başlangıç kodudur, kullanılmıyor. Ondan farkı: durma kararı, güncellenen bias yerine kalibrasyona göre verilir. Eski hâli, çok yavaş başlayan sentetik 100°'lik bir dönüşü hiç görmüyordu (0°).
+
+## 9. Durma düzeltmesi (9 Aralık 2026)
+
+**Sorun:** Elle itişten sonra yeni algoritma, araç durduktan sonra da bir süre hız biriktiriyor. Bitişi ölçülmüş dört akşam kaydında (yeni algoritma), hız 0,35 m/s'nin altına indikten sonra durma 1,9–2,0 s sonra onaylanıyor. O arada hız 0,02–0,36 m/s ve konum 0,11–0,47 m kayıyor. Bunun ne kadarının aracın gerçekten hâlâ yürümesi olduğu kayıttan anlaşılamaz. Onaydan sonraki 2 s'de eğim tahmini 0,25–0,69° sıçrıyor (roll ve pitch birlikte). Yani tahmin, duruşta gerçek eğimin gerisinde. Bu kadar eğim hatası 0,004–0,012 g'lik sahte yatay ivme verir.
+
+**Kayıtların gösterdiği, beklenenden farklı olan:** Gecikmenin sebebi yatay ivme koşulu ve 1 saniyelik bekleme (`--tilt-wait`) **değil**. Dört kayıtta da durma, ilk düşük titreşimli pencerede onaylandı. Yatay koşul o anda zaten sağlanıyordu, 1 saniyelik yedek hiç kullanılmadı. Gecikme, itişten sonraki sönümlü yaw salınımından geliyor (straight r3'te gz ±10–25 °/s, yaklaşık 1 s periyot, 6,6 s'ye kadar). Bu sırada pencerede titreşim büyük, program aracı hareket ediyor sayıyor. Salınım sırasında pencerenin ortalama dönüş hızı 10 °/s'yi aştığı için eğim tutuluyor (`--turn-rate`); eğim gecikmesi büyük olasılıkla buradan. `--turn-rate 0` ile onay anındaki hız dört kaydın üçünde 0,13–0,29'dan 0,05–0,08 m/s'ye düştü. Bitiş hataları karışık değişti: 0,033 / 0,358 / 0,159 / 0,224 yerine 0,105 / 0,047 / 0,120 / 0,203 m. Bu ayar değiştirilmedi: tek test türü var ve tutma, dönüşler için konmuştu (bkz. [8](#8-değişenler-9-aralık-2026)).
+
+**Yapılanlar:** Durma onaylanınca konum geriye dönük düzeltilir. Hız zaten sıfırlanıyor; geçmiş durumlar yalnız bu iş için tutulur. Düzeltme canlı ekranda bir sıçrama olarak görünür. Düzeltmesiz (nedensel) konum her zaman ayrıca hesaplanır ve kaydedilir.
+
+- **(a) `rewind`, geri sarma:** Konum, sessiz aralığın başındaki değerine döner. Sessiz aralık, onayla biten kesintisiz düşük titreşimli pencereler dizisidir: titreşim `--acc-std` ve `--gyro-std` altında. Başı, bunlardan ilkinin ilk örneğidir. Gerekçe: durma kararı pencerenin tamamı hakkındadır, yalnız son örneği hakkında değil. Son durma anından öteye gidilmez. Bu kayıtlarda sessiz aralık hep onaydan 0,5 s (bir pencere) önce başladı; (a) yalnız bu kadarını geri alabildi. Pencere standart sapması ortalama aldığı için aralık, titreşimin son ~0,1–0,2 s'sine taşabilir.
+- **(b) `debias`, sabit ivme:** Son durmadan onaya kadarki hareket boyunca sabit bir yatay artık ivme (dünya çerçevesinde) varsayılır ve son hızı sıfırlayacak kadarı çıkarılır. Konum −v·T/2 kadar düzelir (v: onaydaki hız, T: hareket süresi). Hata hareketin sonlarında birikmişse fazla düzeltir. Örneğin eğim gecikmesi itişin ortasında başlıyor; 204436'da konum 0,11 m kötüleşti. Dönüşte sensör çerçevesindeki bir sapma dünya çerçevesinde sabit kalmaz; dönüş kaydı olmadığı için denenmedi.
+- **(a)+(b) `both`:** (a), ardından hareketin başından sessiz aralığın başına kadar (b).
+- **Varsayılan `rewind`.** Dedektörün kendi "duruyor" dediği pencerenin dışına çıkmaz ve ek bir varsayım yapmaz. Ortalaması (a)+(b) ile aynı (0,123 / 0,122 m). Kanıt bu ikisi arasında seçim yapmaya yetmiyor. `--stop-correction off` önceki davranıştır.
+
+**Sentetik** (20 tohum, varsayılan `Errors`, ortalama konum hatası m; nedensel / (a) / (b) / (a)+(b)): düz 0,070 / 0,050 / 0,029 / 0,029; lturn 0,129 / 0,093 / 0,045 / 0,042; rotate360 0,280 / 0,252 / 0,189 / 0,163. Titreşimsiz, 4 s'lik yavaş itişte hepsi başarısız: 0,986 / 1,000 / 1,002 / 1,000. Program yavaş hareketi durma sanıyor; düzeltme bunu biraz kötüleştiriyor. Test senaryosu: gyro'nun görmediği 0,4° eğimli 1 m itiş, ardından 1,5 s sallantı. Yalnız titreşimle, 20 tohumda gecikme 0,36–0,38° ve hatalar 0,382 / 0,281 / 0,108 / 0,091. Sentetik hata modeli (sapma kayması) (b)'nin varsayımına uyuyor; bu yüzden sentetik veri (b)'yi gerçek kayıtlardan daha iyi gösteriyor.
+
+**Bilinen sınırlar:** Eşikler değişmedi. Sallantı sırasında biriken kaymayı (salınım 1–1,5 s) yalnız (b) hedefliyor, o da sabit ivme varsayımıyla. Dönüş testleri (lturn, rotate360) kaydedilince karşılaştırma tekrarlanmalı.

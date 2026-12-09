@@ -1,8 +1,10 @@
-"""Recompute recorded IMU odometry tests: new (tilt) and old (yaw only) algorithm, with and without ZUPT.
+"""Recompute recorded IMU odometry tests: new (tilt) and old (yaw only) algorithm, with and without ZUPT,
+and with ZUPT also with each stop correction (see odometry.StopCorrection).
 
     python analyze.py data/*.csv
     python analyze.py data/straight_r1_....csv --acc-std 0.012
     python analyze.py data/*.csv --algorithm tilt
+    python analyze.py data/*.csv --stop-correction both     # the correction drawn in the plots
 
 Plots need matplotlib; --no-plot runs without it. Console output is Turkish, plot text English.
 """
@@ -14,23 +16,31 @@ import math
 from pathlib import Path
 import sys
 
-from odometry import ALGORITHMS, Params, calibrate, replay
+from odometry import ALGORITHMS, STOP_CORRECTIONS, Params, calibrate, replay, stop_corrected
 from recording import TESTS, calibration_warnings, load, make_truth, sensor_name
 
 BLUE, ORANGE, INK, MUTED, GRID = "#2a78d6", "#eb6834", "#0b0b0b", "#52514e", "#e4e3df"
 MODES = ((True, "ZUPT'lu", "with ZUPT", BLUE), (False, "ZUPT'suz", "without ZUPT", ORANGE))
 NAMES = {"tilt": ("yeni", "new (tilt)"), "yaw": ("eski", "old (yaw only)")}   # console, plot
+CORRECTION_NAMES = {"off": ("nedensel", "causal"), "rewind": ("(a) geri sarma", "(a) rewind"),
+                    "debias": ("(b) sabit ivme", "(b) debias"), "both": ("(a)+(b)", "(a)+(b)")}
 
 
 def speed(state):
     return math.hypot(state.vx, state.vy)
 
 
-def evaluate(states, truth, algorithm):
-    """Errors are None without ground truth; roll and pitch are None for the yaw-only algorithm."""
+def evaluate(states, truth, algorithm, corrected=None):
+    """Errors are None without ground truth; roll and pitch are None for the yaw-only algorithm.
+
+    corrected: {stop correction mode: states}, for the ZUPT runs.
+    """
     end = states[-1]
     tilt = algorithm == "tilt"
+    stop = {mode: math.hypot(c[-1].cx - truth["x_m"], c[-1].cy - truth["y_m"]) if truth else None
+            for mode, c in (corrected or {}).items()}
     return {
+        "stop": stop,
         "x": end.x, "y": end.y, "yaw": end.yaw, "end_speed": speed(end),
         "roll": end.roll if tilt else None, "pitch": end.pitch if tilt else None,
         "max_speed": max(map(speed, states)),
@@ -50,6 +60,10 @@ def still_intervals(states, start):
         elif spans:
             spans[-1][2] = False
     return [(a, b) for a, b, _ in spans]
+
+
+def measured(truth):
+    return bool(truth) and {"x_m", "y_m"} <= set(truth.get("measured", ()))
 
 
 def check(recording, states, truth):
@@ -90,7 +104,8 @@ def check(recording, states, truth):
         live = meta["live"]
         # Recordings made before 2026-12-09 have no "algorithm": they used the yaw-only algorithm.
         end = replay(recording.calibration, samples, Params(**{"algorithm": "yaw", **live["params"]}))[-1]
-        if any(abs(getattr(end, k) - live["state"][k]) > 1e-6 for k in ("x", "y", "yaw")):
+        if any(abs(getattr(end, k) - live["state"][k]) > 1e-6 for k in ("x", "y", "yaw", "cx", "cy")
+               if k in live["state"]):
             warnings.append("yeniden hesap canlı sonuçtan farklı; odometry.py değişmiş olabilir.")
     return warnings
 
@@ -111,7 +126,7 @@ def number(value, format_spec):
     return "-" if value is None else format(value, format_spec)
 
 
-def report(recording, runs, results, warnings, start, algorithms):
+def report(recording, runs, results, warnings, start, algorithms, corrected, mode):
     meta, samples = recording.meta, recording.samples
     print(f"\n{recording.path.name}" + ("   [SENTETİK VERİ]" if meta.get("synthetic") else ""))
     duration = samples[-1].t - start
@@ -127,10 +142,21 @@ def report(recording, runs, results, warnings, start, algorithms):
             ("max_distance", "başlangıçtan en uzak (m)", ".3f"),
             ("max_speed", "en yüksek hız (m/s)", ".2f"), ("end_speed", "son hız (m/s)", ".2f")):
         print("  %-26s" % label + "".join("%15s" % number(results[c][key], format_spec) for c in columns))
+    for other in STOP_CORRECTIONS[1:]:
+        print("  %-26s" % f"konum hatası, {CORRECTION_NAMES[other][0]}"
+              + "".join("%15s" % number(results[c]["stop"].get(other), ".3f") for c in columns))
     for algorithm in algorithms:
         spans = still_intervals(runs[algorithm, True], start)
         print(f"  duruyor algılanan, {NAMES[algorithm][0]} (s): "
               + (", ".join(f"{a:.1f}-{b:.1f}" for a, b in spans) or "yok"))
+    for algorithm in algorithms:
+        if mode == "off":
+            break
+        jumps = [e for e in corrected[algorithm, mode][1] if math.hypot(e["dx"], e["dy"]) >= 0.001]
+        print(f"  durma düzeltmesi {CORRECTION_NAMES[mode][0]}, {NAMES[algorithm][0]}: "
+              + (", ".join(f"{e['t'] - start:.1f} s'de {math.hypot(e['dx'], e['dy']):.3f} m "
+                           f"(sessiz aralık {e['quiet_start'] - start:.1f} s'de başladı, hız {e['end_speed']:.2f} m/s)"
+                           for e in jumps) or "1 mm'den büyük sıçrama yok"))
 
 
 def markdown(rows):
@@ -154,7 +180,31 @@ def markdown(rows):
                   + " | ".join(f"{m:.3f}" if i < 2 else f"{m:.1f}" for i, m in enumerate(means)) + " |")
 
 
-def plot(recording, runs, results, truth, start, path, plt, algorithms):
+def stop_table(rows):
+    """Old (causal) against the stop corrections, recordings with a measured end position only."""
+    rows = [row for row in rows if measured(row[1])]
+    if not rows:
+        print("\nDurma düzeltmesi tablosu: ölçülmüş bitiş konumu olan kayıt yok.")
+        return
+    print("\nDurma düzeltmesi, konum hatası ZUPT'lu (m); yalnız bitişi ölçülmüş kayıtlar:\n")
+    print("| Kayıt | Algoritma | Ölçülen x / y | " + " | ".join(CORRECTION_NAMES[m][0] for m in STOP_CORRECTIONS) + " |")
+    print("|---|---|---|" + "---|" * len(STOP_CORRECTIONS))
+    groups = {}
+    for name, truth, algorithm, results, sensor_setup in rows:
+        errors = [results[algorithm, True]["stop"][m] for m in STOP_CORRECTIONS]
+        groups.setdefault((algorithm, sensor_setup), []).append(errors)
+        print(f"| {name} | {NAMES[algorithm][0]} | {truth['x_m']:.3f} / {truth['y_m']:.3f} | "
+              + " | ".join(f"{e:.3f}" for e in errors) + " |")
+    several = len({sensor_setup for _, sensor_setup in groups}) > 1
+    for (algorithm, sensor_setup), errors in groups.items():
+        means = [sum(column) / len(errors) for column in zip(*errors)]
+        label = f"ortalama, n={len(errors)}" + (f", {sensor_setup}" if several else "")
+        print(f"| **{label}** | {NAMES[algorithm][0]} | | " + " | ".join(f"{m:.3f}" for m in means) + " |")
+    if several:
+        print("\nOrtalamalar sensör ayarına göre ayrı: farklı ayarla yapılan kayıtlar karşılaştırılamaz.")
+
+
+def plot(recording, runs, results, truth, start, path, plt, algorithms, corrected, mode):
     """The first algorithm in detail; the others only as errors in the title."""
     plt.rcParams.update({
         "font.size": 9, "axes.titlesize": 10, "axes.titleweight": "bold", "axes.titlelocation": "left",
@@ -174,8 +224,15 @@ def plot(recording, runs, results, truth, start, path, plt, algorithms):
         xs, ys = [0.0], [0.0]
         for zupt, _, _, color in reversed(modes):
             x, y = [s.x for s in runs[shown, zupt]], [s.y for s in runs[shown, zupt]]
-            ax.plot(x, y, color=color)
+            ax.plot(x, y, color=color, label="causal" if ax is top and mode != "off" else None)
             ax.plot(x[-1], y[-1], "o", color=color, markersize=8, markeredgecolor="white")
+            xs += x
+            ys += y
+        if ax is top and mode != "off":
+            # Same run as the blue line; the dashed style marks the stop correction.
+            x, y = [s.cx for s in corrected], [s.cy for s in corrected]
+            ax.plot(x, y, color=BLUE, linestyle="--", linewidth=1.5, label=f"stop correction {CORRECTION_NAMES[mode][1]}")
+            ax.plot(x[-1], y[-1], "o", color=BLUE, markersize=8, markerfacecolor="white")
             xs += x
             ys += y
         ax.plot(0, 0, "s", color=MUTED, markersize=6, label="start")
@@ -226,17 +283,24 @@ def plot(recording, runs, results, truth, start, path, plt, algorithms):
         for algorithm in algorithms:
             title += f"\nFinal position error, {NAMES[algorithm][1]}: " + ", ".join(
                 f"{results[algorithm, zupt]['position_error']:.3f} m {label}" for zupt, _, label, _ in MODES)
+            if mode != "off":
+                title += f", {results[algorithm, True]['stop'][mode]:.3f} m with stop correction {CORRECTION_NAMES[mode][1]}"
     fig.suptitle(title, x=0.01, ha="left", fontsize=11)
     fig.savefig(path, dpi=150)
 
 
 def analyze(path, params, truth, algorithms=ALGORITHMS):
+    """corrected[algorithm, mode]: (states, jumps) of the ZUPT run with each stop correction."""
     recording = load(path)
     runs = {(a, zupt): replay(recording.calibration, recording.samples, replace(params, algorithm=a, zupt=zupt))
             for a in algorithms for zupt, *_ in MODES}
     truth = truth or recording.meta.get("truth")
-    results = {key: evaluate(states, truth, key[0]) for key, states in runs.items()}
-    return recording, runs, results, truth
+    start_t = recording.calibration[-1].t
+    corrected = {(a, m): stop_corrected(runs[a, True], m, params.window, start_t)
+                 for a in algorithms for m in STOP_CORRECTIONS}
+    results = {(a, zupt): evaluate(states, truth, a, {m: corrected[a, m][0] for m in STOP_CORRECTIONS} if zupt else None)
+               for (a, zupt), states in runs.items()}
+    return recording, runs, results, truth, corrected
 
 
 def main(argv=None):
@@ -249,7 +313,11 @@ def main(argv=None):
     parser.add_argument("--algorithm", choices=("both",) + ALGORITHMS, default="both",
                         help="both: ikisi (varsayılan); tilt: yeni; yaw: eski")
     for field in fields(Params):
-        if field.name not in ("zupt", "algorithm"):
+        if field.name == "stop_correction":
+            parser.add_argument("--stop-correction", choices=STOP_CORRECTIONS, default=field.default,
+                                help=f"grafikte ve sıçrama listesinde gösterilen durma düzeltmesi (varsayılan "
+                                     f"{field.default}); tablolarda hepsi var")
+        elif field.name not in ("zupt", "algorithm"):
             parser.add_argument("--" + field.name.replace("_", "-"), type=field.type, default=field.default,
                                 help=f"varsayılan {field.default}")
     parser.add_argument("--truth", type=float, nargs=3, metavar=("X", "Y", "YAW"), help="ölçülen bitiş: m m derece")
@@ -277,24 +345,27 @@ def main(argv=None):
             matplotlib.use("Agg")
         import matplotlib.pyplot as plt
 
-    rows, failed, setups = [], False, {}
+    rows, stop_rows, failed, setups = [], [], False, {}
     for file in files:
         try:
-            recording, runs, results, run_truth = analyze(file, params, truth, algorithms)
+            recording, runs, results, run_truth, corrected = analyze(file, params, truth, algorithms)
         except (OSError, ValueError, csv.Error) as error:
             print(f"\nHATA: {file}: {error}")
             failed = True
             continue
         start = recording.samples[0].t
         setups.setdefault(setup(recording.meta), []).append(recording.path.name)
-        report(recording, runs, results, check(recording, runs[algorithms[0], True], run_truth), start, algorithms)
+        report(recording, runs, results, check(recording, runs[algorithms[0], True], run_truth), start, algorithms,
+               corrected, params.stop_correction)
         rows += [(recording.meta.get("test", recording.path.stem), recording.meta.get("run", "-"), run_truth, a, results)
                  for a in algorithms]
+        stop_rows += [(recording.path.stem, run_truth, a, results, setup(recording.meta)) for a in algorithms]
         if plt:
             folder = Path(args.out) if args.out else recording.path.parent
             folder.mkdir(parents=True, exist_ok=True)
             image = folder / (recording.path.stem + ".png")
-            plot(recording, runs, results, run_truth, start, image, plt, algorithms)
+            plot(recording, runs, results, run_truth, start, image, plt, algorithms,
+                 corrected[algorithms[0], params.stop_correction][0], params.stop_correction)
             if not args.show:
                 plt.close("all")
             print("  grafik:", image)
@@ -307,6 +378,7 @@ def main(argv=None):
         rows.sort(key=lambda row: (order.index(row[0]) if row[0] in order else len(order), row[0],
                                    str(row[1]), ALGORITHMS.index(row[3])))
         markdown(rows)
+        stop_table(stop_rows)
     if plt and args.show:
         plt.show()
     return int(failed)

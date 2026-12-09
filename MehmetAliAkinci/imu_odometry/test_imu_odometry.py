@@ -17,7 +17,10 @@ from unittest import mock
 
 import analyze
 import live
-from odometry import ALGORITHMS, Params, TiltOdometry, calibrate, create, replay
+from dataclasses import replace
+
+from odometry import (ALGORITHMS, STOP_CORRECTIONS, Params, State, StopCorrection, TiltOdometry, calibrate, create,
+                      replay, stop_corrected)
 from recording import TESTS, load
 import simulate
 from simulate import Errors, MOTIONS, PERFECT, generate
@@ -283,6 +286,132 @@ class TiltTest(unittest.TestCase):
                 self.assertGreater(errors["no hold"], errors["tilt"])
 
 
+# A 1 m push in 2.5 s whose 0.4 deg pitch change the gyro does not see, 1.5 s of wobble at the stop
+# (vibration without motion, so the detector still sees motion), then rest. The tilt estimate lags
+# the true tilt by about 0.4 deg until the stop is confirmed and levels it, and in the meantime the
+# causal position keeps moving although the vehicle stands.
+LAG_PUSH = [("wait", 2), ("move", 1, 2.5, 0, 0.4), ("shake", 1.5), ("wait", 3)]
+LAG_PUSH_STOP = 6.0                  # s after the start of the run: end of the wobble
+# The first low-variance window may still hold the last vibrating samples: with 0.0155 g of noise
+# against the 0.008 g limit, about (0.008 / 0.0155)^2 * 50 = 13 of its 50 samples (0.13 s); up to
+# 0.22 s was seen over 20 seeds.
+QUIET_MARGIN = 0.3
+VIBRATION_ONLY = replace(PERFECT, vibration=0.015)
+
+
+def lag_push(seed=1, errors=VIBRATION_ONLY):
+    return generate(LAG_PUSH, errors, seed, tilt_rates=False)
+
+
+def first_stop(states):
+    """Index of the stop confirmation after the fastest moment."""
+    fastest = max(range(len(states)), key=lambda i: math.hypot(states[i].vx, states[i].vy))
+    return next(i for i in range(fastest, len(states)) if states[i].still)
+
+
+def stream_of(dt, moving, calm, x, v):
+    """Hand-made causal states every dt s: moving from moving[0] to moving[1] (sample times, x(t), v(t)),
+    still outside with the position held, calm (low variance) when still or from `calm` on."""
+    states = []
+    for t in (round(i * dt, 6) for i in range(1, 41)):
+        still = t < moving[0] or t > moving[1]
+        held = min(max(t, round(moving[0] - dt, 6)), moving[1])     # the position does not change while still
+        states.append(State(t, x(held), 0.0, 0.0 if still else v(t), 0.0, 0.0, still, calm=still or t >= calm))
+    return states
+
+
+class StopCorrectionTest(unittest.TestCase):
+    def test_push_with_a_tilt_estimate_lag(self):
+        errors = {mode: 0.0 for mode in STOP_CORRECTIONS}
+        seeds = range(1, 6)
+        for seed in seeds:
+            calibration, samples = lag_push(seed)
+            start = samples[0].t
+            states = replay(calibration, samples, Params(stop_correction="off"))
+            stop = first_stop(states)
+            # The scenario is what it says: the stop is confirmed after the wobble, with the tilt
+            # estimate about 0.4 deg behind the level it reaches once ZUPT has levelled it.
+            self.assertGreater(states[stop].t - start, LAG_PUSH_STOP)
+            self.assertAlmostEqual(states[-1].pitch - states[stop - 1].pitch, 0.4, delta=0.06)
+            self.assertGreater(math.hypot(states[stop - 1].vx, states[stop - 1].vy), 0.1)
+            for mode in STOP_CORRECTIONS:
+                corrected, events = stop_corrected(states, mode, Params().window, calibration[-1].t)
+                errors[mode] += math.hypot(corrected[-1].cx - 1.0, corrected[-1].cy) / len(seeds)
+                if mode != "off":
+                    event = max(events, key=lambda e: math.hypot(e["dx"], e["dy"]))
+                    self.assertEqual(event["t"], states[stop].t)
+                    # The quiet interval starts at the end of the wobble.
+                    self.assertGreater(event["quiet_start"] - start, LAG_PUSH_STOP - QUIET_MARGIN)
+        # Mean position error over the seeds (m).
+        self.assertGreater(errors["off"], 0.3)
+        self.assertLess(errors["rewind"], errors["off"] - 0.05)
+        self.assertLess(errors["debias"], errors["rewind"])
+        self.assertLess(errors["both"], errors["rewind"])
+        self.assertLess(errors["both"], 0.15)
+
+    def test_yaw_only_algorithm_gets_the_same_correction(self):
+        calibration, samples = lag_push()
+        states = replay(calibration, samples, Params(algorithm="yaw", stop_correction="both"))
+        self.assertLess(math.hypot(states[-1].cx - 1.0, states[-1].cy), math.hypot(states[-1].x - 1.0, states[-1].y) - 0.1)
+
+    def test_rewind_goes_back_to_the_start_of_the_quiet_interval(self):
+        # dt 0.1 s, window 5: the first calm window ends at 2.8 s and covers 2.4-2.8 s, so the quiet
+        # interval starts after the state of 2.3 s. The stop is confirmed at 3.1 s.
+        states = stream_of(0.1, (1.1, 3.0), 2.8, lambda t: t * t, lambda t: 2 * t)
+        correction = StopCorrection("rewind", 5, 0.0)
+        out = [correction.update(s) for s in states]
+        event, = correction.events
+        self.assertEqual((event["t"], event["quiet_start"], event["segment_start"]), (3.1, 2.3, 1.0))
+        self.assertAlmostEqual(event["dx"], 2.3 ** 2 - 3.0 ** 2)
+        confirmed = next(s for s in out if s.t == 3.1)
+        self.assertAlmostEqual(confirmed.cx, 2.3 ** 2)
+        # Not further back than the last still sample: a short segment is undone completely.
+        short = stream_of(0.1, (1.1, 1.2), 1.2, lambda t: t, lambda t: 1.0)
+        correction = StopCorrection("rewind", 5, 0.0)
+        out = [correction.update(s) for s in short]
+        self.assertEqual(correction.events[0]["quiet_start"], 1.0)
+        self.assertAlmostEqual(out[-1].cx, 1.0)
+
+    def test_constant_residual_acceleration_is_removed_exactly(self):
+        # True motion: 1 m from 1.0 s to 2.0 s (smooth), then standing. The integration carries a constant
+        # residual acceleration b from the last still sample (1.0 s) on, so x and v drift as b t^2 / 2 and b t.
+        b = 0.3
+        def true_x(t):
+            u = min(max(t - 1.0, 0.0), 1.0)
+            return 10 * u ** 3 - 15 * u ** 4 + 6 * u ** 5
+        def true_v(t):
+            u = min(max(t - 1.0, 0.0), 1.0)
+            return 30 * u ** 2 * (1 - u) ** 2
+        states = stream_of(0.1, (1.1, 3.0), 2.8, lambda t: true_x(t) + 0.5 * b * max(t - 1.0, 0.0) ** 2,
+                           lambda t: true_v(t) + b * (t - 1.0))
+        for mode, expected in (("debias", 1.0), ("both", 1.0), ("rewind", true_x(2.3) + 0.5 * b * 1.3 ** 2)):
+            with self.subTest(mode=mode):
+                correction = StopCorrection(mode, 5, 0.0)
+                out = [correction.update(s) for s in states]
+                self.assertAlmostEqual(out[-1].cx, expected, places=9)
+
+    def test_causal_position_is_kept_and_jumps_only_at_a_confirmed_stop(self):
+        calibration, samples = lag_push(errors=Errors())
+        causal = replay(calibration, samples, Params(stop_correction="off"))
+        self.assertTrue(all((s.cx, s.cy) == (s.x, s.y) for s in causal))
+        for mode in STOP_CORRECTIONS:
+            with self.subTest(mode=mode):
+                states = replay(calibration, samples, Params(stop_correction=mode))
+                self.assertEqual([(s.x, s.y, s.still) for s in states], [(s.x, s.y, s.still) for s in causal])
+                offline, _ = stop_corrected(causal, mode, Params().window, calibration[-1].t)
+                self.assertEqual([(s.cx, s.cy) for s in states], [(s.cx, s.cy) for s in offline])
+                previous, before = causal[0], (0.0, 0.0)
+                for s in states:
+                    offset = (s.cx - s.x, s.cy - s.y)
+                    if offset != before:
+                        self.assertTrue(s.still and not previous.still, s.t)
+                    previous, before = s, offset
+        no_zupt = replay(calibration, samples, Params(zupt=False, stop_correction="both"))
+        self.assertTrue(all((s.cx, s.cy) == (s.x, s.y) for s in no_zupt))
+        with self.assertRaises(ValueError):
+            Params(stop_correction="later")
+
+
 class FakeClock:
     """Stands in for the time module: sleeping is instant, so runs are fast and repeatable."""
 
@@ -370,6 +499,20 @@ class ReplayTest(FileTest):
         self.assertIn("HATA", output)
         self.assertIn("n=2", output)
 
+    def test_stop_correction_table_uses_measured_recordings_only(self):
+        path = self.folder / "lag.csv"
+        simulate.write_recording(path, "straight", 1, *lag_push())
+        _, output = self.quiet(analyze.main, [str(path), "--no-plot", "--algorithm", "tilt"])
+        for text in ("konum hatası, (a) geri sarma", "konum hatası, (b) sabit ivme", "konum hatası, (a)+(b)",
+                     "durma düzeltmesi (a) geri sarma, yeni: ", "| lag | yeni | 1.000 / 0.000 |", "ortalama, n=1"):
+            self.assertIn(text, output)
+        meta = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
+        meta["truth"]["measured"] = ["yaw_deg"]
+        path.with_suffix(".json").write_text(json.dumps(meta), encoding="utf-8")
+        _, output = self.quiet(analyze.main, [str(path), "--no-plot", "--stop-correction", "off"])
+        self.assertIn("ölçülmüş bitiş konumu olan kayıt yok", output)
+        self.assertNotIn("durma düzeltmesi (", output)
+
     def test_plot_is_written(self):
         try:
             import matplotlib  # noqa: F401
@@ -378,6 +521,23 @@ class ReplayTest(FileTest):
         path, _, _ = self.make("lturn")
         self.quiet(analyze.main, [str(path), "--out", str(self.folder / "plots")])
         self.assertGreater((self.folder / "plots" / "lturn.png").stat().st_size, 10000)
+
+
+class PlaybackIMU:
+    """Stands in for live.MPU: returns the readings of given samples in order."""
+
+    def __init__(self, samples):
+        self.readings, self.reads, self.closed = [s[1:] for s in samples], 0, False
+
+    def description(self):
+        return {"model": "playback", "who_am_i": "0x70", "readback": {}, "setup_warnings": []}
+
+    def read(self):
+        self.reads += 1
+        return self.readings[min(self.reads, len(self.readings)) - 1]
+
+    def close(self):
+        self.closed = True
 
 
 class LiveTest(FileTest):
@@ -513,6 +673,26 @@ class LiveTest(FileTest):
         self.assertEqual((sensor["model"], sensor["who_am_i"]), ("unknown", "0x12"))
         self.assertNotIn(0x1D, self.written())
         self.assertIn("bilinmeyen sensör", sensor["setup_warnings"][0])
+
+    def test_live_shows_and_logs_the_causal_and_the_corrected_position(self):
+        calibration, samples = lag_push()
+        imu = PlaybackIMU(calibration + samples)
+        with mock.patch.object(live, "time", FakeClock()):
+            _, output = self.quiet(live.main, ["straight", "1", "--duration", "9", "--truth", "1", "0", "0",
+                                               "--stop-correction", "both", "--out", str(self.folder)], imu=imu)
+        recording, meta = self.files()
+        state, stops = meta["live"]["state"], meta["live"]["stops"]
+        self.assertEqual(meta["live"]["params"]["stop_correction"], "both")
+        self.assertLess(math.hypot(state["cx"] - 1, state["cy"]), math.hypot(state["x"] - 1, state["y"]) - 0.1)
+        jump = max(stops, key=lambda e: math.hypot(e["dx"], e["dy"]))
+        self.assertGreater(jump["quiet_start"] - recording.samples[0].t, LAG_PUSH_STOP - QUIET_MARGIN)
+        self.assertIn("DURDU: düzeltme", output)
+        self.assertIn("(düz.", output)
+        self.assertIn("Konum hatası, durma düzeltmeli", output)
+        # The replay gives the same causal and corrected position.
+        end = replay(recording.calibration, recording.samples, Params(**meta["live"]["params"]))[-1]
+        self.assertEqual(end._asdict(), state)
+        self.assertTrue(imu.closed)
 
     def test_analysis_flags_recordings_made_before_the_filter_setting(self):
         self.run_live("--truth", "0", "0", "0", bus=FakeBus(who_am_i=0x70))

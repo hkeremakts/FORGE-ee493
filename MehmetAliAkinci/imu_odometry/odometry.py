@@ -20,6 +20,10 @@ Two algorithms, chosen with Params.algorithm:
 Both take the calibration reading minus 1 g on Z as accelerometer offset, so the start is level
 by definition. The tilt at calibration cannot be told apart from accelerometer offsets with the
 IMU at rest in one position; the "tilt" algorithm follows tilt changes from that start.
+
+State.x and State.y are always the causal integration. State.cx and State.cy add the retrospective
+stop correction chosen with Params.stop_correction (see StopCorrection), as a jump when a stop is
+confirmed. Both algorithms use the same correction.
 """
 from collections import deque
 from dataclasses import dataclass
@@ -28,6 +32,7 @@ from typing import NamedTuple
 
 G = 9.80665
 ALGORITHMS = ("tilt", "yaw")
+STOP_CORRECTIONS = ("off", "rewind", "debias", "both")
 
 
 class Sample(NamedTuple):
@@ -50,6 +55,9 @@ class State(NamedTuple):
     still: bool     # the detector's decision, also when zupt is off
     roll: float = 0.0    # deg, change since calibration; always 0 for "yaw"
     pitch: float = 0.0   # deg, change since calibration; always 0 for "yaw"
+    calm: bool = False   # the window passes the spread checks of the detector (low variance)
+    cx: float = 0.0      # m, x and y with the stop correction (Params.stop_correction); x, y stay causal
+    cy: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -72,10 +80,14 @@ class Params:
     turn_rate: float = 10.0    # deg/s, tilt: hold roll/pitch while the window mean rate about the vertical
                                # is above this (a turn); 0: roll/pitch follow the gyro also in turns
     zupt: bool = True          # False: plain integration, the stationary flag changes nothing
+    stop_correction: str = "rewind"   # State.cx, cy: "off" (causal), "rewind", "debias" or "both"; see
+                                      # StopCorrection. State.x, y are causal whatever this is
 
     def __post_init__(self):
         if self.algorithm not in ALGORITHMS:
             raise ValueError(f"algorithm must be one of {ALGORITHMS}, not {self.algorithm!r}")
+        if self.stop_correction not in STOP_CORRECTIONS:
+            raise ValueError(f"stop_correction must be one of {STOP_CORRECTIONS}, not {self.stop_correction!r}")
 
 
 class Calibration(NamedTuple):
@@ -100,8 +112,81 @@ def calibrate(samples, params=Params()):
     return Calibration(mean, std, still)
 
 
+class StopCorrection:
+    """Retrospective position correction when a stop is confirmed, applied as a jump.
+
+    The detector confirms a stop only when its whole window (Params.window samples) looks stationary.
+    Until then the velocity error left by the motion keeps being integrated. Modes:
+      off     causal: cx, cy = x, y.
+      rewind  (a) Back to the start of the quiet interval: the first sample of the first window in the
+              run of low-variance windows (State.calm) that ends with the confirmation. What was
+              integrated after that point is undone. Never further back than the last still sample.
+      debias  (b) Remove the constant horizontal acceleration (world frame) over the motion segment,
+              from the last still sample to the confirmation, that brings the end velocity v to zero:
+              the position moves by -v T / 2 for a segment of T seconds.
+      both    (a), then (b) over the segment up to the start of the quiet interval.
+    The velocity is not changed: ZUPT sets it to zero at the confirmation. The jump is computed from
+    past states only, so it works live. Without ZUPT nothing is corrected.
+    """
+
+    def __init__(self, mode, window, start_t, zupt=True):
+        if mode not in STOP_CORRECTIONS:
+            raise ValueError(f"mode must be one of {STOP_CORRECTIONS}, not {mode!r}")
+        self.mode = mode if zupt else "off"
+        self.previous = State(start_t, 0.0, 0.0, 0.0, 0.0, 0.0, True, calm=True)
+        self.recent = deque([self.previous], maxlen=window + 1)   # states i - window .. i
+        self.quiet_start = None      # state just before the first sample of the quiet interval
+        self.segment_start = start_t
+        self.dx = self.dy = 0.0
+        self.events = []             # one per confirmed stop with a correction
+
+    def update(self, state):
+        """state: causal; returns it with cx, cy."""
+        self.recent.append(state)
+        if not state.calm:
+            self.quiet_start = None
+        elif self.quiet_start is None:
+            # The window ending here covers recent[1:], so the quiet interval starts after recent[0].
+            self.quiet_start = self.recent[0]
+        if state.still:
+            if not self.previous.still and self.mode != "off":
+                # Both detectors need low variance for "still", so quiet_start is set; the fallback
+                # (no rewind) is for hand-made state streams only.
+                self._correct(state.t, self.previous, self.quiet_start or self.previous)
+            self.recent.clear()
+            self.recent.append(state)
+            self.quiet_start = None
+            self.segment_start = state.t
+        self.previous = state
+        return state._replace(cx=state.x + self.dx, cy=state.y + self.dy)
+
+    def _correct(self, t, end, quiet):
+        """end: the last moving state (position and velocity before the reset); quiet: see update."""
+        if self.mode == "debias":
+            dx, dy = -0.5 * end.vx * (end.t - self.segment_start), -0.5 * end.vy * (end.t - self.segment_start)
+        else:
+            dx, dy = quiet.x - end.x, quiet.y - end.y
+            if self.mode == "both":
+                dx -= 0.5 * quiet.vx * (quiet.t - self.segment_start)
+                dy -= 0.5 * quiet.vy * (quiet.t - self.segment_start)
+        self.dx += dx
+        self.dy += dy
+        self.events.append({"t": t, "segment_start": self.segment_start, "quiet_start": quiet.t,
+                            "end_speed": math.hypot(end.vx, end.vy), "dx": dx, "dy": dy})
+
+
+def stop_corrected(states, mode, window, start_t):
+    """Causal states of a ZUPT replay with cx, cy for another stop correction mode, and its jumps.
+
+    start_t: time of the last calibration sample. Returns (states, StopCorrection.events).
+    """
+    correction = StopCorrection(mode, window, start_t)
+    return [correction.update(s) for s in states], correction.events
+
+
 class YawOdometry:
-    """Gyro yaw + double-integrated acceleration + zero-velocity update (ZUPT). Unchanged since 2026-12-08."""
+    """Gyro yaw + double-integrated acceleration + zero-velocity update (ZUPT). Unchanged since 2026-12-08,
+    except that the state now also carries the low-variance flag and the stop correction."""
 
     def __init__(self, calibration_samples, params=Params(algorithm="yaw")):
         self.params = params
@@ -112,6 +197,7 @@ class YawOdometry:
         self.window = deque(calibration_samples[-params.window:], maxlen=params.window)
         self.t = calibration_samples[-1].t
         self.x = self.y = self.vx = self.vy = self.yaw = 0.0
+        self.stop = StopCorrection(params.stop_correction, params.window, self.t, params.zupt)
 
     def update(self, sample):
         dt = sample.t - self.t
@@ -119,7 +205,7 @@ class YawOdometry:
             raise ValueError(f"time does not advance at t = {sample.t} s")
         self.t = sample.t
         self.window.append(sample)
-        still, mean_ax, mean_ay, mean_gz = self._detect()
+        still, calm, mean_ax, mean_ay, mean_gz = self._detect()
         if still and self.params.zupt:
             gain = self.params.bias_gain
             self.vx = self.vy = 0.0
@@ -136,7 +222,8 @@ class YawOdometry:
             self.y += self.vy * dt + 0.5 * ay * dt * dt
             self.vx += ax * dt
             self.vy += ay * dt
-        return State(sample.t, self.x, self.y, self.vx, self.vy, math.degrees(self.yaw), still)
+        return self.stop.update(State(sample.t, self.x, self.y, self.vx, self.vy, math.degrees(self.yaw), still,
+                                      calm=calm))
 
     def _detect(self):
         p, start = self.params, self.calibration.mean
@@ -146,12 +233,12 @@ class YawOdometry:
         mean_gz, std_gz = mean_std(gz)
         # Means are compared with the calibration, not with the refreshed bias. A refreshed
         # bias follows a slowly starting turn, so the turn would never be detected.
-        still = (max(std_ax, std_ay, mean_std(az)[1]) < p.acc_std
-                 and std_gz < p.gyro_std
+        calm = max(std_ax, std_ay, mean_std(az)[1]) < p.acc_std and std_gz < p.gyro_std
+        still = (calm
                  and abs(mean_ax - start.ax) < p.acc_max
                  and abs(mean_ay - start.ay) < p.acc_max
                  and abs(mean_gz - start.gz) < p.gyro_max)
-        return still, mean_ax, mean_ay, mean_gz
+        return still, calm, mean_ax, mean_ay, mean_gz
 
 
 # Unit quaternions (w, x, y, z) rotate sensor-frame vectors into the world frame.
@@ -217,6 +304,7 @@ class TiltOdometry:
         self.x = self.y = self.vx = self.vy = 0.0
         self.yaw = self.last_yaw = 0.0   # rad; yaw is unwrapped, last_yaw is the wrapped value
         self.quiet_time = 0.0            # s that every check except the horizontal one has passed
+        self.stop = StopCorrection(params.stop_correction, params.window, self.t, params.zupt)
 
     def corrected(self, ax, ay, az):
         ox, oy, oz = self.acc_offset
@@ -229,7 +317,7 @@ class TiltOdometry:
         self.t = sample.t
         p = self.params
         self.window.append(sample)
-        quiet, horizontal, mean_acc, mean_gyro = self._detect()
+        calm, quiet, horizontal, mean_acc, mean_gyro = self._detect()
         self.quiet_time = self.quiet_time + dt if quiet else 0.0
         still = quiet and (horizontal or self.quiet_time >= p.tilt_wait)
         if still and p.zupt:
@@ -264,13 +352,13 @@ class TiltOdometry:
         roll, pitch, yaw = q_euler(self.q)
         self.yaw += (yaw - self.last_yaw + math.pi) % (2 * math.pi) - math.pi
         self.last_yaw = yaw
-        return State(sample.t, self.x, self.y, self.vx, self.vy, math.degrees(self.yaw), still,
-                     math.degrees(roll), math.degrees(pitch))
+        return self.stop.update(State(sample.t, self.x, self.y, self.vx, self.vy, math.degrees(self.yaw), still,
+                                      math.degrees(roll), math.degrees(pitch), calm))
 
     def _detect(self):
-        """(quiet, horizontal, mean acceleration, mean rate) of the window.
+        """(calm, quiet, horizontal, mean acceleration, mean rate) of the window.
 
-        quiet: spreads, the size of the mean acceleration and the mean rate. None of them compares
+        calm: the spreads only (low variance). quiet: spreads, the size of the mean acceleration and the mean rate. None of them compares
         accelerometer axes with the calibration, so a tilt change does not affect them. But |a|
         alone cannot tell a smooth horizontal acceleration from a tilt (it changes |a| only to second
         order: 0.1 g gives 0.005 g). horizontal: the horizontal part in the world frame is small;
@@ -283,11 +371,11 @@ class TiltOdometry:
         east, north, _ = q_rotate(self.q, acc)
         # The mean rate is compared with the calibration, not with the refreshed bias, so that a
         # slowly starting turn is not absorbed into the bias (see YawOdometry._detect).
-        quiet = (max(spreads[:3]) < p.acc_std
-                 and max(spreads[3:]) < p.gyro_std
+        calm = max(spreads[:3]) < p.acc_std and max(spreads[3:]) < p.gyro_std
+        quiet = (calm
                  and abs(math.sqrt(sum(a * a for a in acc)) - 1.0) < p.acc_max
                  and math.sqrt(sum((m - c) ** 2 for m, c in zip(gyro, start[4:]))) < p.gyro_max)
-        return quiet, math.hypot(east, north) < p.acc_horizontal_max, acc, gyro
+        return calm, quiet, math.hypot(east, north) < p.acc_horizontal_max, acc, gyro
 
 
 def create(calibration_samples, params=Params()):

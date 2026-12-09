@@ -2,6 +2,67 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-09 - Add a retrospective stop correction to the IMU odometry
+- **Record ID:** maa-2026-12-09-imu-stop-correction
+- **Source:** Claude Code; user specification of 2026-12-09; local recordings `imu_odometry/data/` of 2026-12-09 20:31-21:05, made by the user with the new `live.py`; follows maa-2026-12-09-imu-tilt-orientation and maa-2026-12-09-imu-accel-dlpf.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:**
+  - `imu_odometry/odometry.py`: new `StopCorrection` with modes off, rewind (a), debias (b) and both, set by `Params.stop_correction` (default rewind). `State` gains `calm` (low-variance window), `cx` and `cy`; `x` and `y` stay causal. Both algorithms use it. `stop_corrected()` recomputes another mode from a replay.
+  - `live.py`: `--stop-correction`. Prints the jump at each confirmed stop and the corrected position next to the causal one. The JSON holds both in `live.state` and every jump in `live.stops`.
+  - `analyze.py`: per-mode errors and jump list; a table of causal against corrected errors for recordings with a measured end, with means per sensor set-up; the corrected path in the plot; the live-consistency check also covers `cx` and `cy`.
+  - `simulate.py`: `shake` segment and `tilt_rates=False`.
+  - Tests: 43 (7 new). README (Turkish): sections 3, 4, 5, 7, the new section 9, and the status note.
+- **Decisions:**
+  - **Decision:** The quiet interval starts at the first sample of the first window in the unbroken run of low-variance windows (acceleration and gyro spreads below `acc_std` and `gyro_std`) that ends with the confirmation. It never starts before the last still sample. **Alternatives considered:** The end of the first quiet window; the run of the tilt detector's `quiet` flag, which also checks |a| and the mean rate. **Reason:** The stationary decision is about the whole window; the user specified the low-variance interval; the spreads exist in both algorithms.
+  - **Decision:** Keep `x` and `y` causal and add `cx` and `cy`. The correction is an offset applied at confirmation and does not feed back into the integration. **Alternatives considered:** Overwrite `x` and `y`. **Reason:** The user asked to keep the causal behaviour selectable and to log raw and corrected. Velocity is zero after a confirmed stop either way, so feedback would only move the same offset.
+  - **Decision:** (b) works in the world frame, over the segment from the last still sample; for (a)+(b) the segment ends at the quiet start. **Alternatives considered:** A constant bias in the sensor frame; starting the segment at the first large motion. **Reason:** User specification; the last still sample is the only segment start the detector defines.
+  - **Decision:** Default rewind. **Alternatives considered:** off; both (same mean on the real runs); debias. **Reason:** Rewind makes the fewest assumptions: it only undoes integration inside windows the detector itself judged stationary. The mean is 0.123 m against 0.122 m for both, which the evidence cannot separate. (b) assumes a constant residual, which the observed tilt lag (starting mid-push) does not satisfy.
+  - **Decision:** No threshold changed, `turn_rate` included. **Alternatives considered:** `turn_rate` 0, which removed most of the tilt lag in three of four runs. **Reason:** The user said not to tune to a few recordings. The effect on end error was mixed. The turn hold exists for turns, and there are no turn recordings.
+- **Results / measurements:**
+  - **Observed:**
+    - No hardware test was run in this work; the Pi was not accessed. The user's recordings were replayed on Windows (Python 3.11) with default thresholds.
+    - Measured-end runs with the new set-up, new algorithm, error with ZUPT, causal / (a) / (b) / (a)+(b), in m:
+
+      | Run | Causal | (a) | (b) | (a)+(b) |
+      |---|---|---|---|---|
+      | straight_r1_20261209_204436 | 0.033 | 0.057 | 0.147 | 0.101 |
+      | straight_r1_20261209_210252 | 0.358 | 0.232 | 0.146 | 0.122 |
+      | straight_r2_20261209_210559 | 0.159 | 0.098 | 0.080 | 0.072 |
+      | straight_r3_20261209_205853 | 0.224 | 0.105 | 0.234 | 0.194 |
+      | Mean, new algorithm | 0.193 | 0.123 | 0.152 | 0.122 |
+      | Mean, yaw-only algorithm | 0.582 | 0.395 | 0.160 | 0.130 |
+
+    - `data/eski/straight_r1_20261209_172746` (old set-up, not comparable): 1.165 / 0.920 / 0.180 / 0.175 m.
+    - The user's evidence, checked:
+      - Confirmed: from the moment speed fell below 0.35 m/s to the confirmed stop took 1.9-2.0 s, at 0.02-0.36 m/s, and the causal position moved 0.11-0.47 m.
+      - Partly confirmed: the tilt estimate changed by 0.25-0.69 deg (roll and pitch combined) in the 2 s after confirmation.
+      - Not confirmed: in all four runs the stop was confirmed at the first low-variance window. The horizontal check passed (`quiet_time` 0.01 s), and the `tilt_wait` fallback was never used. The delay is a decaying yaw oscillation after the push: in r3, gz reached +-10-25 deg/s with a period of about 1 s, until 6.6 s. The window spread is high during it, so (a) can only undo the last 0.5 s.
+    - With `turn_rate` 0, the speed at confirmation fell from 0.13-0.29 to 0.05-0.08 m/s in three of four runs. End errors were 0.105 / 0.047 / 0.120 / 0.203 m.
+    - Static runs with a nominal end: rewind changed static_r3_20261209_205513 from 0.049 to 0.017 m; all others stayed at 0.
+    - Excluded: straight_r1_20261209_210212 (end not measured, estimate about 0 m); static_r2_20261209_205234 (moved at up to 1 m/s between 9.5 and 14 s, 28.7 s long); static_r3_20261209_205655.csv (empty file; `analyze.py` reports it as unreadable).
+    - `python -m unittest`: 43 passed.
+    - Playing straight r3 through `live.main` with a simulated sensor gave the jump (-0.096, +0.061 m) at 7.2 s.
+  - **Simulation:** 20 seeds, default `Errors`, causal / (a) / (b) / (a)+(b), in m:
+    - straight 0.070 / 0.050 / 0.029 / 0.029
+    - lturn 0.129 / 0.093 / 0.045 / 0.042
+    - rotate360 0.280 / 0.252 / 0.189 / 0.163
+    - rotate360 with a 1 deg tilt 0.370 / 0.324 / 0.240 / 0.203
+    - vibration-free 4 s push 0.986 / 1.000 / 1.002 / 1.000 (the known slow-motion failure)
+    - Test scenario (1 m push, 0.4 deg pitch the gyro does not see, 1.5 s of shaking, vibration only): lag 0.365-0.381 deg; 0.382 / 0.281 / 0.108 / 0.091.
+  - **Theoretical expectations:** A tilt error e appears as e g of horizontal acceleration: 0.004-0.012 g for 0.25-0.69 deg. (b) is exact when the residual is constant from the last still sample. The synthetic bias drift satisfies this; the observed tilt lag does not.
+  - **Unverified imported claims:** The user's description: 0.15-0.35 m/s for 1.5-3.5 s, 0.2-0.9 m, a 0.3-0.4 deg lag, and late confirmation caused by the horizontal check and its 1 s fallback. The cause of the late confirmation was not reproduced. Whether the vehicle was still rolling during the oscillation cannot be told from the data.
+- **Problems / open questions:**
+  - Thin evidence: four runs, one test type, one floor, one day. The ranking changes from run to run, and (a) cannot be told apart from (a)+(b).
+  - (b) is untested in turns.
+  - Window-spread averaging lets the rewind reach about 0.1-0.2 s into the end of the vibration.
+  - The tilt lag most likely comes from the turn hold during the yaw oscillation after the push; this is not changed.
+  - There are two straight r1 recordings; the user decides which one goes into the README table.
+- **Next steps:**
+  - Copy `odometry.py`, `live.py` and `recording.py` to the Pi.
+  - With a rigid mount, record lturn r1-r3 and rotate360 r1-r3.
+  - Repeat the comparison on all 12 runs before choosing the default correction and `turn_rate`.
+  - Check whether the yaw oscillation after the push comes from the vehicle or from the IMU mount.
+
 ### 2026-12-09 - Set the MPU6500 accelerometer filter and record the sensor registers
 - **Record ID:** maa-2026-12-09-imu-accel-dlpf
 - **Source:** Claude Code; user specification of 2026-12-09; follows the open problem in maa-2026-12-09-imu-tilt-orientation.

@@ -30,8 +30,9 @@ class Errors:
 
 PERFECT = Errors(0, 0, 0, 0, 0, 0, 0, 0)
 
-# ("wait", s), ("move", m, s), ("turn", deg, s). Every motion starts and ends at rest.
+# ("wait", s), ("move", m, s), ("turn", deg, s), ("shake", s). Every motion starts and ends at rest.
 # "move" and "turn" may end with a tilt change (roll deg, pitch deg) made during the segment.
+# "shake": standing still but vibrating, like the wobble after a hand push; the detector sees motion.
 MOTIONS = {
     "static": [("wait", 60)],
     "straight": [("wait", 2), ("move", 1, 2.5), ("wait", 3)],
@@ -51,7 +52,7 @@ class Motion(NamedTuple):
 
 
 def duration_of(segment):
-    return segment[1] if segment[0] == "wait" else segment[2]
+    return segment[1] if segment[0] in ("wait", "shake") else segment[2]
 
 
 def motion_at(segments, t, start_tilt=(0.0, 0.0)):
@@ -59,10 +60,10 @@ def motion_at(segments, t, start_tilt=(0.0, 0.0)):
     roll, pitch = start_tilt
     for kind, *rest in segments:
         duration = duration_of((kind, *rest))
-        tilt = (0.0, 0.0) if kind == "wait" else (tuple(rest[2:]) + (0.0, 0.0))[:2]
+        tilt = (0.0, 0.0) if kind in ("wait", "shake") else (tuple(rest[2:]) + (0.0, 0.0))[:2]
         if t < duration:
-            if kind == "wait":
-                return Motion(0.0, roll, pitch, 0.0, 0.0, 0.0, False)
+            if kind in ("wait", "shake"):
+                return Motion(0.0, roll, pitch, 0.0, 0.0, 0.0, kind == "shake")
             size = rest[0]
             u = t / duration     # minimum-jerk profile: 10u^3 - 15u^4 + 6u^5
             share, rate = 10 * u ** 3 - 15 * u ** 4 + 6 * u ** 5, 30 * u ** 2 * (1 - u) ** 2 / duration
@@ -89,8 +90,12 @@ def sensor_frame(motion):
     return acc, gyro
 
 
-def generate(segments, errors=Errors(), seed=0, calibration_s=5.0, start_tilt=(0.0, 0.0)):
-    """Returns (calibration samples, run samples). start_tilt: (roll, pitch) in deg from the beginning."""
+def generate(segments, errors=Errors(), seed=0, calibration_s=5.0, start_tilt=(0.0, 0.0), tilt_rates=True):
+    """Returns (calibration samples, run samples). start_tilt: (roll, pitch) in deg from the beginning.
+
+    tilt_rates=False: the gyro does not see the tilt changes, only the accelerometer does. The tilt
+    estimate then lags the true tilt by the whole change until a stop levels it.
+    """
     rng = random.Random(seed)
     total = sum(duration_of(s) for s in segments)
     still = Motion(0.0, *start_tilt, 0.0, 0.0, 0.0, False)
@@ -100,6 +105,8 @@ def generate(segments, errors=Errors(), seed=0, calibration_s=5.0, start_tilt=(0
         run_t = t - calibration_s
         motion = motion_at(segments, run_t, start_tilt) if run_t >= 0 else still
         (fx, fy, fz), (wx, wy, wz) = sensor_frame(motion)
+        if not tilt_rates:
+            _, (wx, wy, wz) = sensor_frame(motion._replace(roll_rate=0.0, pitch_rate=0.0))
         late = max(run_t, 0.0) / total
         acc_noise = math.hypot(errors.acc_noise, errors.vibration if motion.moving else 0.0)
         acc_bias = errors.acc_bias + late * errors.acc_shift
