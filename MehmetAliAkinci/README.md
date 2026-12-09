@@ -12,7 +12,7 @@ Develop and validate robot pose, velocity, and sensor-state estimation using UWB
 
 ## Current status
 
-- [IMU-only odometry tests](imu_odometry/README.md) (guide in Turkish): live recording on the Pi, replay, plots and a results table. Checked with synthetic data only; **no hardware test has been run yet**.
+- [IMU-only odometry tests](imu_odometry/README.md) (guide in Turkish): live recording on the Pi, replay, plots and a results table. The default algorithm now estimates roll, pitch and yaw and removes gravity in the world frame; the yaw-only algorithm stays selectable. Replaying the first real straight push offline cut its position error from 148.8 m to 1.17 m, which is still large. The new algorithm has **not been run or tested on the hardware**; lturn and rotate360 recordings are still missing.
 - [Test document v3](Ders_Gereklilikleri/RAPTOR_2D_Localization_Test_Document_v3.docx) (test board, hand-pushed wheeled vehicle for the motion test, MPU6050, four tests, no anchor-fault test) is the current submission draft; it supersedes v2.
 - [Test document v2](Ders_Gereklilikleri/RAPTOR_2D_Localization_Test_Document_v2.docx) with native equations and the provisional module-test limits is the current full draft for section-by-section review.
 - A complete draft of the [2D localization test document](Ders_Gereklilikleri/RAPTOR_2D_Localization_Test_Document.docx) (UWB-only and UWB–IMU, T-LOC1 to T-LOC7) awaits review; no physical results yet. It supersedes the pending Sections 5–8 of the earlier working plan.

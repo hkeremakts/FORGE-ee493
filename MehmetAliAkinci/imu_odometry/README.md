@@ -1,8 +1,13 @@
 # IMU ile 2B odometri testleri
 
-MPU6050'nin tek başına konumu ne kadar doğru hesapladığını ölçer. Yöntem: gyro'dan yaw, ivmenin iki kez integrali ve durma anında hızı sıfırlama (ZUPT, *zero-velocity update*).
+IMU'nun (MPU6050 ya da MPU6500 uyumlu; kayıtlardaki sensör `who_am_i` = 0x70, yani MPU6500) tek başına konumu ne kadar doğru hesapladığını ölçer.
 
-> **Durum (8 Aralık 2026): Donanımda hiçbir şey test edilmedi.** Yazılım yalnız sentetik veri ve taklit (sahte) sensörle denendi.
+İki algoritma var:
+
+- **Yeni (`tilt`, varsayılan):** üç gyro ekseninden roll, pitch ve yaw (tamamlayıcı süzgeç, *complementary filter*). Yerçekimi dünya çerçevesinde çıkarılır, ivmenin iki kez integrali alınır, durma anında hız sıfırlanır (ZUPT, *zero-velocity update*).
+- **Eski (`yaw`):** 8 Aralık'taki algoritma, karşılaştırma için değiştirilmeden duruyor. Yalnız z gyro'sundan yaw; kalibrasyondaki ivme sensör çerçevesinde çıkarılır. IMU kalibrasyondaki eğimini koruduğu sürece doğrudur.
+
+> **Durum (9 Aralık 2026): Yeni algoritma Pi'de canlı çalıştırılmadı, donanımda test edilmedi.** 9 Aralık'ta kaydedilen dört gerçek kayıt PC'de iki algoritmayla yeniden hesaplandı (bkz. [5](#5-sonuç-tablosu)); ayrıca sentetik veriyle ve taklit (sahte) sensörle denendi.
 
 ## 1. Pi'ye kopyala (bir kez)
 
@@ -29,7 +34,7 @@ python3 -c "from smbus import SMBus; print(hex(SMBus(1).read_byte_data(0x68, 0x7
 
 ## 2. Hazırlık
 
-- IMU'yu araca sıkıca bağla: düz, yüzü yukarı, X ekseni ileri.
+- **IMU araca rijit bağlanmalı:** vidayla ya da kelepçeyle, oynamayacak şekilde; bant, lastik veya kabloların taşıdığı bir kart yetmez. Düz, yüzü yukarı, X ekseni ileri. İtişte veya iki test arasında oynayan bir IMU eğim değiştirir: 9 Aralık kayıtlarında eğim itiş sırasında 2,6°, sabit testlerle düz test arasında da yaklaşık 2° değişti. Yeni algoritma gyro'nun gördüğü eğim değişimini düzeltir, ama sensörün araca göre oynaması dönüşlerde ve titreşimde yine hata verir.
 - Pi açıldıktan sonra yaklaşık 5 dakika bekle; sensör ısınırken değerleri kayar.
 - Zemine bir başlangıç noktası ve iki çizgi bantla: **x ileri, y sola**.
 - Aracı, **IMU başlangıç noktasının tam üstünde** ve oku x yönünde olacak şekilde koy. Bitişte de IMU'nun yerini ölç, aracın köşesini değil.
@@ -37,7 +42,7 @@ python3 -c "from smbus import SMBus; print(hex(SMBus(1).read_byte_data(0x68, 0x7
 
 **Hareket kuralları**
 
-- 1 m'yi tek seferde, **yaklaşık 2–2,5 saniyede** it. Yavaş itersen program aracı duruyor sanır: sentetik veride, titreşimsiz 1 m itişin hatası 2,5 saniyede ortalama 4 cm, 4 saniyede 92 cm çıktı.
+- 1 m'yi tek seferde, **yaklaşık 2–2,5 saniyede** it. Yavaş itersen program aracı duruyor sanır: sentetik veride, titreşimsiz 1 m itişin hatası 2,5 saniyede ortalama 4 cm, 4 saniyede eski algoritmayla 92 cm, yeni algoritmayla 99 cm çıktı.
 - 360° dönüşü yaklaşık 8 saniyede yap. Sensör saniyede 250°'den hızlısını ölçemez.
 - Zemin düz olsun; aracı kaldırma, eğme.
 
@@ -51,6 +56,8 @@ Her komut aynı sırayla ilerler:
 4. Ölçtüğün x, y (metre) ve yaw (derece) değerlerini yaz. Sola dönüş artıdır. Enter, köşeli parantezdeki planlanan değeri kullanır ve "ölçülmedi" diye işaretler.
 
 Komutlar Pi'de, `~/raptor/imu_odometry` içinde. Sondaki sayı tekrar numarasıdır. Bozulan bir denemeyi aynı numarayla tekrarla; eski dosyanın üstüne yazılmaz, onu kendin sil.
+
+Canlı ekran yeni algoritmayı kullanır ve `eğim` sütununda roll ile pitch değişimini (derece) gösterir. Eski algoritmayı görmek için komutun sonuna `--algorithm yaw` ekle. Ham veri her iki durumda aynı kaydedilir; PC'de iki algoritma da yeniden hesaplanır.
 
 ### a) 60 saniye sabit (sürüklenme)
 
@@ -103,10 +110,10 @@ scp -i $HOME\.ssh\raptor_logger "raptor@100.67.246.121:raptor/imu_odometry/data/
 python analyze.py data/*.csv
 ```
 
-Her kayıt için ZUPT'lu ve ZUPT'suz sonucu ve uyarıları yazar, CSV'nin yanına bir grafik (PNG: x-y yolu, hız, yaw, durma bayrağı) koyar. En sonda aşağıdaki tablonun satırlarını basar; kopyalayıp yapıştırabilirsin.
+Her kayıt için yeni ve eski algoritmanın ZUPT'lu ve ZUPT'suz sonucunu (dört sütun) ve uyarıları yazar, CSV'nin yanına bir grafik (PNG: x-y yolu, hız, yaw, eğim değişimi, durma bayrağı) koyar. Grafik yeni algoritmayı gösterir; eski algoritmanın hatası başlıktadır. En sonda aşağıdaki tablonun satırlarını basar; kopyalayıp yapıştırabilirsin. Yalnız birini hesaplamak için `--algorithm tilt` veya `--algorithm yaw`.
 
-- **ZUPT'suz** düz integraldir; durma anında hiçbir düzeltme yapmaz.
-- **a testinde** ZUPT'lu hata sıfıra yakın çıkmalı, çünkü program durduğunu bilir. Sensörün gerçek sürüklenmesi ZUPT'suz sütundur.
+- **ZUPT'suz**da durma kararı hiçbir şeyi değiştirmez. Eski algoritmada bu düz integraldir. Yenide ivmeölçerin eğimi düzeltmesi (`--tilt-gain`) yine çalışır.
+- **a testinde** ZUPT'lu hata sıfıra yakın çıkmalı, çünkü program durduğunu bilir. Sensörün gerçek sürüklenmesi **eski** algoritmanın ZUPT'suz sütunudur. Yeninin ZUPT'suz sütunu `--tilt-gain`e bağlıdır (0 / 0,2 / 1,0 ile static 3: 44,9 / 9,5 / 2,1 m); sensörü ölçmez.
 
 **Eşikleri değiştirmek:** aynı kayıt yeni eşiklerle yeniden hesaplanır, testi tekrarlamak gerekmez.
 
@@ -114,43 +121,65 @@ Her kayıt için ZUPT'lu ve ZUPT'suz sonucu ve uyarıları yazar, CSV'nin yanın
 python analyze.py data/*.csv --acc-std 0.012 --gyro-std 0.5
 ```
 
+Durma kararı (iki algoritmada ortak seçenekler; anlamları biraz farklı):
+
+| Seçenek | Varsayılan | Yeni (`tilt`) | Eski (`yaw`) |
+|---|---|---|---|
+| `--window` | 50 | Karar penceresi, örnek (50 = 0,5 s) | aynı |
+| `--acc-std` | 0.008 g | Pencerede x, y, z ivme titreşiminin en büyüğü | aynı |
+| `--gyro-std` | 0.3 °/s | x, y, z dönüş titreşiminin en büyüğü | yalnız z |
+| `--acc-max` | 0.03 g | Ortalama ivme büyüklüğünün 1 g'den farkı, \|\|a\| − 1 g\| | Ortalama ax ve ay'nin kalibrasyondan farkı |
+| `--gyro-max` | 1.0 °/s | Ortalama dönüş hızının kalibrasyondan farkı (x, y, z vektörü) | yalnız z |
+| `--bias-gain` | 0.02 | Dururken gyro sapmasını (bias) ve eğimi yerçekimine göre düzeltme hızı | Dururken ivme ve gyro sapmasını güncelleme hızı |
+
+Yalnız yeni algoritmada:
+
 | Seçenek | Varsayılan | Anlamı |
 |---|---|---|
-| `--acc-std` | 0.008 g | Durma sayılacak en büyük ivme titreşimi |
-| `--gyro-std` | 0.3 °/s | Durma sayılacak en büyük dönüş titreşimi |
-| `--acc-max` | 0.03 g | Ortalama ivmenin kalibrasyondan en büyük farkı |
-| `--gyro-max` | 1.0 °/s | Ortalama dönüş hızının kalibrasyondan en büyük farkı |
-| `--window` | 50 | Karar penceresi, örnek (50 = 0,5 s) |
-| `--bias-gain` | 0.02 | Dururken sapmayı (bias) güncelleme hızı |
+| `--acc-horizontal-max` | 0.03 g | Durma için ortalama ivmenin yatay kısmı (gyro'nun eğimiyle, dünya çerçevesinde) bundan küçük olmalı |
+| `--tilt-wait` | 1.0 s | Diğer durma koşulları bu kadar süre sağlanırsa yatay koşul aranmaz (gyro'nun kaçırdığı eğim ZUPT'u kilitlemesin) |
+| `--tilt-gain` | 0.2 1/s | Hareket hâlinde ivmeölçerle eğim düzeltme hızı (0: yalnız gyro) |
+| `--tilt-acc-gate` | 0.01 g | Hareket hâlinde düzeltme yalnız ivme beklenen yerçekiminden bu kadar az farklıysa |
+| `--tilt-gyro-gate` | 2.0 °/s | Hareket hâlinde düzeltme yalnız dönüş hızı bundan küçükse |
+| `--turn-rate` | 10 °/s | Ortalama dönüş hızı bunun üstündeyken (dönüş) eğim gyro ile değiştirilmez (0: kapalı) |
 
-Dururken bayrak `moving` ise `--acc-std` veya `--gyro-std` büyüt; hareket ederken `still` ise küçült. Seçtiğin değerleri **12 kaydın hepsine** uygula, sonra `odometry.py` içindeki `Params`'a yaz ve Pi'ye yeniden kopyala.
+Dururken bayrak `moving` ise `--acc-std` veya `--gyro-std` büyüt; hareket ederken `still` ise küçült. Seçtiğin değerleri **12 kaydın hepsine** uygula, tek bir kayda göre ayarlama. Sonra `odometry.py` içindeki `Params`'a yaz ve Pi'ye yeniden kopyala.
 
 Gerçek bitiş konumu yanlış girildiyse: `python analyze.py data/<dosya>.csv --truth 0.98 0.02 0` (kalıcı olması için `.json` dosyasını düzelt).
 
 ## 5. Sonuç tablosu
 
-Konumlar metre, yaw derece. Tahmin sütunu ZUPT'lu sonuçtur.
+Konumlar metre, yaw derece. Tahmin sütunu ZUPT'lu sonuçtur. Algoritma: yeni (`tilt`) veya eski (`yaw`).
 
-| Test | Tekrar | Ölçülen x / y / yaw | Tahmin x / y / yaw | Konum hatası ZUPT'lu (m) | Konum hatası ZUPT'suz (m) | Yaw hatası ZUPT'lu (°) | Yaw hatası ZUPT'suz (°) |
-|---|---|---|---|---|---|---|---|
-| static | 1 | | | | | | |
-| static | 2 | | | | | | |
-| static | 3 | | | | | | |
-| straight | 1 | | | | | | |
-| straight | 2 | | | | | | |
-| straight | 3 | | | | | | |
-| lturn | 1 | | | | | | |
-| lturn | 2 | | | | | | |
-| lturn | 3 | | | | | | |
-| rotate360 | 1 | | | | | | |
-| rotate360 | 2 | | | | | | |
-| rotate360 | 3 | | | | | | |
-| **static** | ort. mutlak | | | | | | |
-| **straight** | ort. mutlak | | | | | | |
-| **lturn** | ort. mutlak | | | | | | |
-| **rotate360** | ort. mutlak | | | | | | |
+İlk dört kayıt (9 Aralık 2026, Pi 4, MPU6500 uyumlu, 100 Hz) PC'de varsayılan eşiklerle yeniden hesaplandı. Sabit testlerin bitişi ölçülmedi, planlanan (0, 0, 0) kullanıldı; düz testin bitişi ölçüldü.
 
-Test tarihi: ______  Yer / zemin: ______  Kullanılan eşikler: ______
+| Test | Tekrar | Algoritma | Ölçülen x / y / yaw | Tahmin x / y / yaw | Konum hatası ZUPT'lu (m) | Konum hatası ZUPT'suz (m) | Yaw hatası ZUPT'lu (°) | Yaw hatası ZUPT'suz (°) |
+|---|---|---|---|---|---|---|---|---|
+| static | 1 | yeni | 0.00 / 0.00 / 0 | 0.00 / 0.00 / 0 | 0.000 | 2.258 | -0.0 | -0.2 |
+| static | 1 | eski | 0.00 / 0.00 / 0 | 0.00 / 0.00 / 0 | 0.000 | 3.389 | +0.0 | -0.2 |
+| static | 2 | yeni | 0.00 / 0.00 / 0 | 0.00 / 0.00 / 0 | 0.000 | 4.552 | +0.0 | +0.6 |
+| static | 2 | eski | 0.00 / 0.00 / 0 | 0.00 / 0.00 / 0 | 0.000 | 6.589 | +0.0 | +0.6 |
+| static | 3 | yeni | 0.00 / 0.00 / 0 | 0.00 / 0.00 / 0 | 0.000 | 9.544 | -0.0 | -0.4 |
+| static | 3 | eski | 0.00 / 0.00 / 0 | 0.00 / 0.00 / 0 | 0.000 | 2.262 | +0.0 | -0.4 |
+| straight | 1 | yeni | 1.00 / 0.00 / 0 | 1.14 / 1.16 / -4 | 1.165 | 10.952 | -4.5 | -6.4 |
+| straight | 1 | eski | 1.00 / 0.00 / 0 | -128.66 / 73.08 / -7 | 148.837 | 148.220 | -6.5 | -6.4 |
+| straight | 2 | | | | | | | |
+| straight | 3 | | | | | | | |
+| lturn | 1 | | | | | | | |
+| lturn | 2 | | | | | | | |
+| lturn | 3 | | | | | | | |
+| rotate360 | 1 | | | | | | | |
+| rotate360 | 2 | | | | | | | |
+| rotate360 | 3 | | | | | | | |
+| **static** | ort. mutlak, n=3 | yeni | | | 0.000 | 5.451 | 0.0 | 0.4 |
+| **static** | ort. mutlak, n=3 | eski | | | 0.000 | 4.080 | 0.0 | 0.4 |
+| **straight** | ort. mutlak | | | | | | | |
+| **lturn** | ort. mutlak | | | | | | | |
+| **rotate360** | ort. mutlak | | | | | | | |
+
+Test tarihi: 9 Aralık 2026 (ilk dört kayıt)  Yer / zemin: ______  Kullanılan eşikler: varsayılan (`Params`, 9 Aralık 2026)
+
+Not: Eski algoritma düz testte ancak `--acc-max 0.05` ve üstüyle durmayı görür; o zaman hata 3,715 m olur.
 
 `data/` Git'e girmez; kayıtları ekip Drive'ına yükle.
 
@@ -171,12 +200,12 @@ Test tarihi: ______  Yer / zemin: ______  Kullanılan eşikler: ______
 
 | Dosya | Görevi |
 |---|---|
-| `odometry.py` | Odometri hesabı; donanım ve ek paket gerektirmez |
+| `odometry.py` | Odometri hesabı (yeni ve eski algoritma); donanım ve ek paket gerektirmez |
 | `live.py` | Pi'de kalibrasyon, kayıt ve canlı sonuç |
 | `recording.py` | CSV + JSON kayıt biçimi ve test listesi |
 | `analyze.py` | Kayıttan yeniden hesap, grafik, hata, karşılaştırma |
-| `simulate.py` | Sentetik kayıt üretir |
-| `test_imu_odometry.py` | Otomatik testler |
+| `simulate.py` | Sentetik kayıt üretir; hareket sırasında eğim değişimi ve başlangıç eğimi de verilebilir |
+| `test_imu_odometry.py` | Otomatik testler (30 test) |
 
 Donanımsız denemek için:
 
@@ -185,5 +214,28 @@ python simulate.py
 python analyze.py data/synthetic/*.csv
 python -m unittest
 ```
+
+## 8. Değişenler (9 Aralık 2026)
+
+**Sorun:** 9 Aralık düz itiş kaydında IMU itiş sırasında 2,6° eğildi (ax −0,043 g, ay +0,015 g değişti). Eski algoritma yalnız yaw hesapladığı için bu, sabit 0,046 g ivme gibi görüldü: konum hatası ZUPT'lu 148,8 m. Durma algılaması da hiç çalışmadı, çünkü ortalama ax ve ay kalibrasyondan 0,03 g'den fazla uzaklaşmıştı. Gyro bu eğimi görmüş: x ve y gyro'su 2,37° ve 1,1° gösterdi, ivmeölçer 2,36° ve 0,79°.
+
+**Yapılanlar:**
+
+- Yeni algoritma: üç gyro ekseninden roll, pitch, yaw (kuaterniyon). Yerçekimi dünya çerçevesinde çıkarılır. Başlangıç tanım gereği düzdür: kalibrasyondaki okuma eksi Z'de 1 g, ivmeölçer sapması sayılır (eski algoritmanın da varsayımı). Sensör tek konumda dururken eğim ile sapma birbirinden ayrılamaz; kayıtlardaki sensör dururken Z'de 1,057 g okuyor, yani onlarca mg sapma gerçekten var.
+- Eğim ivmeölçerle düzeltilir: **dururken** yerçekimi vektörüne göre; **hareket hâlinde** yalnız ivme 1 g'ye ve beklenen yerçekimi yönüne 0,01 g'den yakın ve gyro 2 °/s'den sakinken, yavaşça (0,2 1/s).
+- Dönüşte (pencere ortalaması 10 °/s'nin üstünde) eğim tutulur. Tutulmazsa, kalibrasyonda 1° eğik bir IMU ile sentetik 360° dönüşün hatası 0,28 m yerine 3,73 m çıktı; tutunca 0,37 m.
+- Durma kararı eğimden etkilenmez: pencerede ivme ve gyro titreşimi, \|\|a\| − 1 g\|, ortalama gyro hızının kalibrasyondan farkı. Ek olarak ortalama ivmenin dünya çerçevesindeki yatay kısmı 0,03 g'nin altında olmalı. Yalnız \|a\| ile, titreşimsiz bir itiş durma sanıldı (sentetik, 2,5 s'de 1 m: 1,076 m hata; yatay koşulla 0,035 m). Gyro'nun görmediği bir eğim bu koşulu bozarsa, diğer koşullar 1 s sağlanınca yine durma sayılır.
+- Dururken gyro sapması (x, y, z) ve eğim yeniden tahmin edilir; tutum (yaw dahil) sabit tutulur.
+- Eski algoritma `--algorithm yaw` ile seçilir. Sonuçları 8 Aralık koduyla birebir aynı (otomatik test ve dört gerçek kaydın canlı sonucu).
+
+**Sentetik karşılaştırma** (varsayılan `Errors`, 20 tohum, ortalama konum hatası m; eski ZUPT'lu / yeni ZUPT'lu): düz 0,069 / 0,070; lturn 0,130 / 0,129; rotate360 0,277 / 0,280; itişte 3° pitch 4,55 / 0,071; itişte 3° roll 4,86 / 0,068; ilk itişte 2° roll ve −2° pitch ile lturn 23,8 / 0,129. Kalibrasyonda 1° eğik IMU: lturn 0,130 / 0,151, rotate360 0,277 / 0,370 (yeni biraz kötü).
+
+**Gerçek kayıtlar** (PC'de yeniden hesap, bkz. [5](#5-sonuç-tablosu)): Düz testte hata 148,8 m'den 1,17 m'ye indi, ama 1,17 m hâlâ büyük. Hatanın çoğu yanlamasına (y 1,16 m). İtişin en sarsıntılı 0,5 saniyesinde (\|gz\| 114 °/s'ye, az 1,8 g'ye çıktı) ~0,5 m/s yan hız birikiyor; eski algoritmada da aynı anda var. Titreşim yüzünden durma ancak 5,8 s'de algılanıyor. Sabit testlerde ZUPT'lu hata ikisinde de 0. ZUPT'suzda yeni ikisinde iyi, birinde kötü (ortalama 5,45 m, eski 4,08 m). Tek bir düz kayıt var; yeni algoritmanın genel olarak daha iyi olduğu henüz gösterilmedi.
+
+**Bilinen sınırlar:**
+
+- Kalibrasyonda eğik duran bir IMU veya eğimli zemin, dönüşlerde eski algoritmadan biraz fazla hata verir (yukarıdaki 1° satırı).
+- Titreşimsiz ve dönmeden, 1,5 saniyeden (`tilt_wait` + pencere) uzun süren düzgün bir ivme eğim sanılır. El ile itişte titreşim çok büyük (0,17–0,35 g), bu yüzden beklenmez.
+- Kayıtlardaki sensör MPU6500 (`who_am_i` 0x70). `live.py` yalnız `0x1A`'ya yazıyor; MPU6500'de bu yalnız gyro süzgecini ayarlar, ivmeölçer süzgeci ayrı bir yazmaçtadır (`0x1D`, ACCEL_CONFIG2) ve ayarlanmıyor. İvmeölçer büyük olasılıkla 100 Hz'den çok daha geniş bantta okunuyor ve titreşim örnekleme ile karışıyor (*aliasing*). Bu doğrulanmadı ve değiştirilmedi; veri sayfasıyla kontrol et.
 
 `../imu_odom.py` başlangıç kodudur, kullanılmıyor. Ondan farkı: durma kararı, güncellenen bias yerine kalibrasyona göre verilir. Eski hâli, çok yavaş başlayan sentetik 100°'lik bir dönüşü hiç görmüyordu (0°).

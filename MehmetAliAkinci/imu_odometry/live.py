@@ -1,6 +1,7 @@
 """Run one IMU odometry test on the Raspberry Pi and save its raw data.
 
     python3 live.py straight 1
+    python3 live.py straight 1 --algorithm yaw     # old yaw-only algorithm for the live display
 
 Needs python3-smbus. See README.md (Turkish) for the test procedure.
 """
@@ -14,7 +15,7 @@ import sys
 import threading
 import time
 
-from odometry import Odometry, Params, Sample
+from odometry import ALGORITHMS, Params, Sample, create
 from recording import COLUMNS, TESTS, calibration_warnings, make_truth, new_path, write_meta
 
 DT = 0.01
@@ -71,7 +72,7 @@ def stream(imu, stop, stats):
             due = time.monotonic()   # late: carry on from here instead of catching up
 
 
-def record(imu, path, calibration_s, duration, stats):
+def record(imu, path, calibration_s, duration, stats, params=Params()):
     """Calibrate, run and write the CSV. Returns (odometry, last state); None if not reached."""
     stop = threading.Event()
     calibration, odometry, state = [], None, None
@@ -90,7 +91,7 @@ def record(imu, path, calibration_s, duration, stats):
                     writer.writerow(("cal", *s))
                     continue
                 if odometry is None:
-                    odometry = Odometry(calibration, Params())
+                    odometry = create(calibration, params)
                     for warning in calibration_warnings(odometry.calibration):
                         print("UYARI:", warning)
                     start, shown = s.t, s.t
@@ -99,9 +100,9 @@ def record(imu, path, calibration_s, duration, stats):
                 state = odometry.update(s)
                 if s.t - shown >= 0.5:
                     shown = s.t
-                    print("%5.1f s | x %6.2f  y %6.2f m | hız %5.2f m/s | yaw %7.1f | %s" % (
+                    print("%5.1f s | x %6.2f  y %6.2f m | hız %5.2f m/s | yaw %7.1f | eğim %+5.1f %+5.1f | %s" % (
                         s.t - start, state.x, state.y, math.hypot(state.vx, state.vy), state.yaw,
-                        "DURUYOR" if state.still else "hareket"), flush=True)
+                        state.roll, state.pitch, "DURUYOR" if state.still else "hareket"), flush=True)
                 if duration and s.t - start >= duration:
                     break
         except (RuntimeError, ValueError, OSError) as error:   # IMU, calibration, terminal or disk
@@ -146,6 +147,8 @@ def main(argv=None, imu=None):
     parser.add_argument("--calibration", type=float, default=5.0, help="kalibrasyon süresi, s")
     parser.add_argument("--truth", type=float, nargs=3, metavar=("X", "Y", "YAW"), help="ölçülen bitiş: m m derece")
     parser.add_argument("--note", default="", help="serbest not")
+    parser.add_argument("--algorithm", choices=ALGORITHMS, default=Params().algorithm,
+                        help="canlı ekrandaki hesap: tilt (yeni, varsayılan) veya yaw (eski); ham veri aynı kaydedilir")
     parser.add_argument("--out", default="data", help="kayıt klasörü")
     args = parser.parse_args(argv)
     if not args.test.replace("_", "").replace("-", "").isalnum():
@@ -164,7 +167,8 @@ def main(argv=None, imu=None):
     stats = {"i2c_errors": 0}
     started = time.strftime("%Y-%m-%dT%H:%M:%S%z")
     try:
-        odometry, state = record(imu, path, args.calibration, args.duration or default_duration, stats)
+        odometry, state = record(imu, path, args.calibration, args.duration or default_duration, stats,
+                                 Params(algorithm=args.algorithm))
     finally:
         imu.close()
 

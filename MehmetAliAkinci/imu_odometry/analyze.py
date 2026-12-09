@@ -1,7 +1,8 @@
-"""Recompute recorded IMU odometry tests, with and without ZUPT.
+"""Recompute recorded IMU odometry tests: new (tilt) and old (yaw only) algorithm, with and without ZUPT.
 
     python analyze.py data/*.csv
     python analyze.py data/straight_r1_....csv --acc-std 0.012
+    python analyze.py data/*.csv --algorithm tilt
 
 Plots need matplotlib; --no-plot runs without it. Console output is Turkish, plot text English.
 """
@@ -13,22 +14,25 @@ import math
 from pathlib import Path
 import sys
 
-from odometry import Params, calibrate, replay
+from odometry import ALGORITHMS, Params, calibrate, replay
 from recording import TESTS, calibration_warnings, load, make_truth
 
 BLUE, ORANGE, INK, MUTED, GRID = "#2a78d6", "#eb6834", "#0b0b0b", "#52514e", "#e4e3df"
 MODES = ((True, "ZUPT'lu", "with ZUPT", BLUE), (False, "ZUPT'suz", "without ZUPT", ORANGE))
+NAMES = {"tilt": ("yeni", "new (tilt)"), "yaw": ("eski", "old (yaw only)")}   # console, plot
 
 
 def speed(state):
     return math.hypot(state.vx, state.vy)
 
 
-def evaluate(states, truth):
-    """Errors are None without ground truth."""
+def evaluate(states, truth, algorithm):
+    """Errors are None without ground truth; roll and pitch are None for the yaw-only algorithm."""
     end = states[-1]
+    tilt = algorithm == "tilt"
     return {
         "x": end.x, "y": end.y, "yaw": end.yaw, "end_speed": speed(end),
+        "roll": end.roll if tilt else None, "pitch": end.pitch if tilt else None,
         "max_speed": max(map(speed, states)),
         "max_distance": max(math.hypot(s.x, s.y) for s in states),
         "position_error": math.hypot(end.x - truth["x_m"], end.y - truth["y_m"]) if truth else None,
@@ -76,7 +80,8 @@ def check(recording, states, truth):
         warnings.append("bitiş konumu ölçülmemiş; hata planlanan (nominal) konuma göre.")
     if "live" in meta:
         live = meta["live"]
-        end = replay(recording.calibration, samples, Params(**live["params"]))[-1]
+        # Recordings made before 2026-12-09 have no "algorithm": they used the yaw-only algorithm.
+        end = replay(recording.calibration, samples, Params(**{"algorithm": "yaw", **live["params"]}))[-1]
         if any(abs(getattr(end, k) - live["state"][k]) > 1e-6 for k in ("x", "y", "yaw")):
             warnings.append("yeniden hesap canlı sonuçtan farklı; odometry.py değişmiş olabilir.")
     return warnings
@@ -86,62 +91,69 @@ def number(value, format_spec):
     return "-" if value is None else format(value, format_spec)
 
 
-def report(recording, runs, results, warnings, start):
+def report(recording, runs, results, warnings, start, algorithms):
     meta, samples = recording.meta, recording.samples
     print(f"\n{recording.path.name}" + ("   [SENTETİK VERİ]" if meta.get("synthetic") else ""))
     duration = samples[-1].t - start
     print(f"  süre {duration:.1f} s, {(len(samples) - 1) / duration:.1f} Hz")
     for warning in warnings:
         print("  UYARI:", warning)
-    print("  %-30s" % "" + "".join("%12s" % label for _, label, _, _ in MODES))
+    columns = [(algorithm, zupt) for algorithm in algorithms for zupt, *_ in MODES]
+    print("  %-26s" % "" + "".join("%15s" % f"{NAMES[a][0]} {label}" for a in algorithms for _, label, _, _ in MODES))
     for key, label, format_spec in (
             ("x", "son x (m)", ".3f"), ("y", "son y (m)", ".3f"), ("yaw", "son yaw (derece)", ".1f"),
             ("position_error", "konum hatası (m)", ".3f"), ("yaw_error", "yaw hatası (derece)", "+.1f"),
+            ("roll", "roll değişimi (derece)", "+.2f"), ("pitch", "pitch değişimi (derece)", "+.2f"),
             ("max_distance", "başlangıçtan en uzak (m)", ".3f"),
             ("max_speed", "en yüksek hız (m/s)", ".2f"), ("end_speed", "son hız (m/s)", ".2f")):
-        print("  %-30s" % label + "".join("%12s" % number(results[zupt][key], format_spec) for zupt, *_ in MODES))
-    spans = still_intervals(runs[True], start)
-    print("  duruyor algılanan (s): " + (", ".join(f"{a:.1f}-{b:.1f}" for a, b in spans) or "yok"))
+        print("  %-26s" % label + "".join("%15s" % number(results[c][key], format_spec) for c in columns))
+    for algorithm in algorithms:
+        spans = still_intervals(runs[algorithm, True], start)
+        print(f"  duruyor algılanan, {NAMES[algorithm][0]} (s): "
+              + (", ".join(f"{a:.1f}-{b:.1f}" for a, b in spans) or "yok"))
 
 
 def markdown(rows):
-    """Results table in the column order of README.md, then the mean of each test."""
-    print("\n| Test | Tekrar | Ölçülen x / y / yaw | Tahmin x / y / yaw | Konum hatası ZUPT'lu (m) "
+    """Results table in the column order of README.md, then the mean of each test and algorithm."""
+    print("\n| Test | Tekrar | Algoritma | Ölçülen x / y / yaw | Tahmin x / y / yaw | Konum hatası ZUPT'lu (m) "
           "| Konum hatası ZUPT'suz (m) | Yaw hatası ZUPT'lu (°) | Yaw hatası ZUPT'suz (°) |")
-    print("|---|---|---|---|---|---|---|---|")
+    print("|---|---|---|---|---|---|---|---|---|")
     groups = {}
-    for test, run, truth, results in rows:
-        on, off = results[True], results[False]
+    for test, run, truth, algorithm, results in rows:
+        on, off = results[algorithm, True], results[algorithm, False]
         errors = (on["position_error"], off["position_error"], on["yaw_error"], off["yaw_error"])
-        groups.setdefault(test, []).append(errors)
+        groups.setdefault((test, algorithm), []).append(errors)
         measured = "{x_m:.2f} / {y_m:.2f} / {yaw_deg:.0f}".format(**truth) if truth else "-"
-        print(f"| {test} | {run} | {measured} | {on['x']:.2f} / {on['y']:.2f} / {on['yaw']:.0f} | "
+        print(f"| {test} | {run} | {NAMES[algorithm][0]} | {measured} | {on['x']:.2f} / {on['y']:.2f} / {on['yaw']:.0f} | "
               + " | ".join(number(e, s) for e, s in zip(errors, (".3f", ".3f", "+.1f", "+.1f"))) + " |")
-    for test, errors in groups.items():
+    for (test, algorithm), errors in groups.items():
         errors = [e for e in errors if e[0] is not None]
         if len(errors) > 1:
             means = [sum(map(abs, column)) / len(errors) for column in zip(*errors)]
-            print(f"| **{test}** | ort. mutlak, n={len(errors)} | | | "
+            print(f"| **{test}** | ort. mutlak, n={len(errors)} | {NAMES[algorithm][0]} | | | "
                   + " | ".join(f"{m:.3f}" if i < 2 else f"{m:.1f}" for i, m in enumerate(means)) + " |")
 
 
-def plot(recording, runs, results, truth, start, path, plt):
+def plot(recording, runs, results, truth, start, path, plt, algorithms):
+    """The first algorithm in detail; the others only as errors in the title."""
     plt.rcParams.update({
         "font.size": 9, "axes.titlesize": 10, "axes.titleweight": "bold", "axes.titlelocation": "left",
         "axes.edgecolor": MUTED, "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED,
         "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "grid.color": GRID,
         "axes.axisbelow": True, "legend.frameon": False, "lines.linewidth": 2})
-    fig = plt.figure(figsize=(11, 7.5), constrained_layout=True)
-    grid = fig.add_gridspec(8, 2, width_ratios=(1, 1.5))
-    top, bottom = fig.add_subplot(grid[:4, 0]), fig.add_subplot(grid[4:, 0])
+    shown = algorithms[0]
+    fig = plt.figure(figsize=(11, 9), constrained_layout=True)
+    grid = fig.add_gridspec(11, 2, width_ratios=(1, 1.5))
+    top, bottom = fig.add_subplot(grid[:6, 0]), fig.add_subplot(grid[6:, 0])
     speed_ax = fig.add_subplot(grid[:3, 1])
     yaw_ax = fig.add_subplot(grid[3:6, 1], sharex=speed_ax)
-    still_ax = fig.add_subplot(grid[6:, 1], sharex=speed_ax)
+    tilt_ax = fig.add_subplot(grid[6:9, 1], sharex=speed_ax)
+    still_ax = fig.add_subplot(grid[9:, 1], sharex=speed_ax)
 
     for ax, title, modes in ((top, "Path, with ZUPT", MODES[:1]), (bottom, "Path, with and without ZUPT", MODES)):
         xs, ys = [0.0], [0.0]
         for zupt, _, _, color in reversed(modes):
-            x, y = [s.x for s in runs[zupt]], [s.y for s in runs[zupt]]
+            x, y = [s.x for s in runs[shown, zupt]], [s.y for s in runs[shown, zupt]]
             ax.plot(x, y, color=color)
             ax.plot(x[-1], y[-1], "o", color=color, markersize=8, markeredgecolor="white")
             xs += x
@@ -159,36 +171,51 @@ def plot(recording, runs, results, truth, start, path, plt):
         ax.set(title=title, xlabel="x, forward (m)", ylabel="y, left (m)", aspect="equal")
     top.legend(loc="best")
 
-    t = [s.t - start for s in runs[True]]
+    t = [s.t - start for s in runs[shown, True]]
     for zupt, _, label, color in reversed(MODES):
-        speed_ax.plot(t, [speed(s) for s in runs[zupt]], color=color, label=label)
-        yaw_ax.plot(t, [s.yaw for s in runs[zupt]], color=color)
+        speed_ax.plot(t, [speed(s) for s in runs[shown, zupt]], color=color, label=label)
+        yaw_ax.plot(t, [s.yaw for s in runs[shown, zupt]], color=color)
     if truth:
         yaw_ax.axhline(truth["yaw_deg"], color=INK, linestyle="--", linewidth=1, label="true end")
         yaw_ax.legend(loc="best")
     handles, labels = speed_ax.get_legend_handles_labels()
     speed_ax.legend(handles[::-1], labels[::-1], loc="best")
-    still_ax.fill_between(t, [int(s.still) for s in runs[True]], step="post", color=MUTED, linewidth=0)
+    if shown == "tilt":
+        # Same run as the blue lines, so the same color; line style and end labels tell roll from pitch.
+        for key, style in (("roll", "-"), ("pitch", "--")):
+            values = [getattr(s, key) for s in runs[shown, True]]
+            tilt_ax.plot(t, values, color=BLUE, linestyle=style)
+            tilt_ax.annotate(key, (t[-1], values[-1]), xytext=(4, 0), textcoords="offset points",
+                             va="center", color=INK)
+        tilt_ax.set(title="Tilt change since calibration, with ZUPT (deg)")
+    else:
+        tilt_ax.text(0.5, 0.5, "the yaw-only algorithm does not estimate tilt", transform=tilt_ax.transAxes,
+                     ha="center", va="center", color=MUTED)
+        tilt_ax.set(title="Tilt change (deg)", yticks=())
+    still_ax.fill_between(t, [int(s.still) for s in runs[shown, True]], step="post", color=MUTED, linewidth=0)
     speed_ax.set(title="Speed (m/s)")
     yaw_ax.set(title="Yaw (deg)")
     still_ax.set(title="Stationary flag", ylim=(0, 1.1), yticks=(0, 1), yticklabels=("moving", "still"),
                  xlabel="Time since start (s)")
-    for ax in (speed_ax, yaw_ax):
+    for ax in (speed_ax, yaw_ax, tilt_ax):
         ax.tick_params(labelbottom=False)
 
-    title = recording.path.stem + ("  -  SYNTHETIC DATA" if recording.meta.get("synthetic") else "")
+    title = f"{recording.path.stem}: {NAMES[shown][1]} algorithm"
+    title += "  -  SYNTHETIC DATA" if recording.meta.get("synthetic") else ""
     if truth:
-        title += "\nFinal position error: " + ", ".join(
-            f"{results[zupt]['position_error']:.3f} m {label}" for zupt, _, label, _ in MODES)
+        for algorithm in algorithms:
+            title += f"\nFinal position error, {NAMES[algorithm][1]}: " + ", ".join(
+                f"{results[algorithm, zupt]['position_error']:.3f} m {label}" for zupt, _, label, _ in MODES)
     fig.suptitle(title, x=0.01, ha="left", fontsize=11)
     fig.savefig(path, dpi=150)
 
 
-def analyze(path, params, truth):
+def analyze(path, params, truth, algorithms=ALGORITHMS):
     recording = load(path)
-    runs = {zupt: replay(recording.calibration, recording.samples, replace(params, zupt=zupt)) for zupt, *_ in MODES}
+    runs = {(a, zupt): replay(recording.calibration, recording.samples, replace(params, algorithm=a, zupt=zupt))
+            for a in algorithms for zupt, *_ in MODES}
     truth = truth or recording.meta.get("truth")
-    results = {zupt: evaluate(states, truth) for zupt, states in runs.items()}
+    results = {key: evaluate(states, truth, key[0]) for key, states in runs.items()}
     return recording, runs, results, truth
 
 
@@ -196,10 +223,13 @@ def main(argv=None):
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")     # old Windows code pages
-    parser = argparse.ArgumentParser(description="Kayıtları ZUPT'lu ve ZUPT'suz yeniden hesaplar.")
+    parser = argparse.ArgumentParser(
+        description="Kayıtları yeni (eğimli) ve eski (yalnız yaw) algoritmayla, ZUPT'lu ve ZUPT'suz yeniden hesaplar.")
     parser.add_argument("files", nargs="+", help="kayıt CSV dosyaları, örneğin data/*.csv")
+    parser.add_argument("--algorithm", choices=("both",) + ALGORITHMS, default="both",
+                        help="both: ikisi (varsayılan); tilt: yeni; yaw: eski")
     for field in fields(Params):
-        if field.name != "zupt":
+        if field.name not in ("zupt", "algorithm"):
             parser.add_argument("--" + field.name.replace("_", "-"), type=field.type, default=field.default,
                                 help=f"varsayılan {field.default}")
     parser.add_argument("--truth", type=float, nargs=3, metavar=("X", "Y", "YAW"), help="ölçülen bitiş: m m derece")
@@ -213,7 +243,8 @@ def main(argv=None):
         parser.error("--truth yalnız tek dosyayla kullanılır")
     if args.window < 2:
         parser.error("--window en az 2 olmalı")
-    params = Params(**{f.name: getattr(args, f.name) for f in fields(Params) if f.name != "zupt"})
+    params = Params(**{f.name: getattr(args, f.name) for f in fields(Params) if f.name not in ("zupt", "algorithm")})
+    algorithms = ALGORITHMS if args.algorithm == "both" else (args.algorithm,)
     truth = make_truth(args.truth, ("x_m", "y_m", "yaw_deg")) if args.truth else None
 
     plt = None
@@ -229,25 +260,27 @@ def main(argv=None):
     rows, failed = [], False
     for file in files:
         try:
-            recording, runs, results, run_truth = analyze(file, params, truth)
+            recording, runs, results, run_truth = analyze(file, params, truth, algorithms)
         except (OSError, ValueError, csv.Error) as error:
             print(f"\nHATA: {file}: {error}")
             failed = True
             continue
         start = recording.samples[0].t
-        report(recording, runs, results, check(recording, runs[True], run_truth), start)
-        rows.append((recording.meta.get("test", recording.path.stem), recording.meta.get("run", "-"), run_truth, results))
+        report(recording, runs, results, check(recording, runs[algorithms[0], True], run_truth), start, algorithms)
+        rows += [(recording.meta.get("test", recording.path.stem), recording.meta.get("run", "-"), run_truth, a, results)
+                 for a in algorithms]
         if plt:
             folder = Path(args.out) if args.out else recording.path.parent
             folder.mkdir(parents=True, exist_ok=True)
             image = folder / (recording.path.stem + ".png")
-            plot(recording, runs, results, run_truth, start, image, plt)
+            plot(recording, runs, results, run_truth, start, image, plt, algorithms)
             if not args.show:
                 plt.close("all")
             print("  grafik:", image)
     if rows:
         order = list(TESTS)      # the order of the README table
-        rows.sort(key=lambda row: (order.index(row[0]) if row[0] in order else len(order), row[0], str(row[1])))
+        rows.sort(key=lambda row: (order.index(row[0]) if row[0] in order else len(order), row[0],
+                                   str(row[1]), ALGORITHMS.index(row[3])))
         markdown(rows)
     if plt and args.show:
         plt.show()

@@ -17,14 +17,14 @@ from unittest import mock
 
 import analyze
 import live
-from odometry import Odometry, Params, calibrate, replay
+from odometry import ALGORITHMS, Params, TiltOdometry, calibrate, create, replay
 from recording import TESTS, load
 import simulate
 from simulate import Errors, MOTIONS, PERFECT, generate
 
 
-def end_of(segments, errors=PERFECT, seed=1, **params):
-    return replay(*generate(segments, errors, seed), Params(**params))[-1]
+def end_of(segments, errors=PERFECT, seed=1, start_tilt=(0.0, 0.0), **params):
+    return replay(*generate(segments, errors, seed, start_tilt=start_tilt), Params(**params))[-1]
 
 
 def errors_of(state, truth):
@@ -59,44 +59,55 @@ class FakeBus:
 
 
 class OdometryTest(unittest.TestCase):
+    """Behaviour that both algorithms must have."""
+
     def test_error_free_motion_is_recovered(self):
-        for test, segments in MOTIONS.items():
-            for zupt in (True, False):
-                with self.subTest(test=test, zupt=zupt):
-                    position, yaw = errors_of(end_of(segments, zupt=zupt), TESTS[test][0])
-                    # ZUPT discards the slowest part of each start and stop.
-                    self.assertLess(position, 0.10 if zupt else 0.01)
-                    self.assertLess(yaw, 0.5)
+        for algorithm in ALGORITHMS:
+            for test, segments in MOTIONS.items():
+                for zupt in (True, False):
+                    with self.subTest(algorithm=algorithm, test=test, zupt=zupt):
+                        state = end_of(segments, algorithm=algorithm, zupt=zupt)
+                        position, yaw = errors_of(state, TESTS[test][0])
+                        # ZUPT discards the slowest part of each start and stop.
+                        self.assertLess(position, 0.10 if zupt else 0.01)
+                        self.assertLess(yaw, 0.5)
 
     def test_right_turn_and_reverse_have_the_opposite_sign(self):
         right = [("wait", 2), ("move", 1, 2.5), ("wait", 1), ("turn", -90, 2.5), ("wait", 1), ("move", 1, 2.5), ("wait", 2)]
-        position, yaw = errors_of(end_of(right, zupt=False), (1, -1, -90))
-        self.assertLess(position, 0.01)
-        self.assertLess(yaw, 0.5)
-        reverse = end_of([("wait", 2), ("move", -1, 2.5), ("wait", 2)], zupt=False)
-        self.assertAlmostEqual(reverse.x, -1, delta=0.01)
+        for algorithm in ALGORITHMS:
+            with self.subTest(algorithm=algorithm):
+                position, yaw = errors_of(end_of(right, algorithm=algorithm, zupt=False), (1, -1, -90))
+                self.assertLess(position, 0.01)
+                self.assertLess(yaw, 0.5)
+                reverse = end_of([("wait", 2), ("move", -1, 2.5), ("wait", 2)], algorithm=algorithm, zupt=False)
+                self.assertAlmostEqual(reverse.x, -1, delta=0.01)
 
     def test_left_acceleration_moves_left(self):
         calibration, samples = generate([("wait", 1)], PERFECT)
         samples = [s._replace(ay=s.ay + 0.1) for s in samples]
-        end = replay(calibration, samples, Params(zupt=False))[-1]
-        self.assertAlmostEqual(end.y, 0.5 * 0.1 * 9.80665, delta=0.02)
-        self.assertAlmostEqual(end.x, 0, delta=1e-3)
+        for algorithm in ALGORITHMS:
+            with self.subTest(algorithm=algorithm):
+                end = replay(calibration, samples, Params(algorithm=algorithm, zupt=False))[-1]
+                self.assertAlmostEqual(end.y, 0.5 * 0.1 * 9.80665, delta=0.02)
+                self.assertAlmostEqual(end.x, 0, delta=1e-3)
 
     def test_zupt_removes_static_drift_and_never_changes_the_flag(self):
         calibration, samples = generate(MOTIONS["static"], Errors(), seed=3)
-        on, off = (replay(calibration, samples, Params(zupt=z)) for z in (True, False))
-        self.assertLess(math.hypot(on[-1].x, on[-1].y), 0.01)
-        self.assertGreater(math.hypot(off[-1].x, off[-1].y), 1)
-        self.assertEqual([s.still for s in on], [s.still for s in off])
+        for algorithm in ALGORITHMS:
+            with self.subTest(algorithm=algorithm):
+                on, off = (replay(calibration, samples, Params(algorithm=algorithm, zupt=z)) for z in (True, False))
+                self.assertLess(math.hypot(on[-1].x, on[-1].y), 0.01)
+                self.assertGreater(math.hypot(off[-1].x, off[-1].y), 1)
+                self.assertEqual([s.still for s in on], [s.still for s in off])
 
     def test_zupt_helps_with_sensor_errors(self):
-        for test in ("straight", "lturn"):
-            with self.subTest(test=test):
-                errors = {zupt: sum(errors_of(end_of(MOTIONS[test], Errors(), seed, zupt=zupt), TESTS[test][0])[0]
-                                    for seed in range(5)) / 5 for zupt in (True, False)}
-                self.assertLess(errors[True], 0.3)
-                self.assertLess(errors[True], errors[False])
+        for algorithm in ALGORITHMS:
+            for test in ("straight", "lturn"):
+                with self.subTest(algorithm=algorithm, test=test):
+                    errors = {zupt: sum(errors_of(end_of(MOTIONS[test], Errors(), seed, algorithm=algorithm, zupt=zupt),
+                                                  TESTS[test][0])[0] for seed in range(5)) / 5 for zupt in (True, False)}
+                    self.assertLess(errors[True], 0.3)
+                    self.assertLess(errors[True], errors[False])
 
     def test_slowly_starting_turn_is_not_absorbed_as_bias(self):
         # 1 deg/s^2 up to 10 deg/s and back: 100 deg. With the comparison of imu_odom.py
@@ -108,9 +119,11 @@ class OdometryTest(unittest.TestCase):
             t -= start + 1
             return max(0.0, min(t, 10.0, 20.0 - t))
 
-        end = replay(calibration, [s._replace(gz=rate(s.t)) for s in samples])[-1]
-        self.assertGreater(end.yaw, 85)
-        self.assertLess(end.yaw, 101)
+        for algorithm in ALGORITHMS:
+            with self.subTest(algorithm=algorithm):
+                end = replay(calibration, [s._replace(gz=rate(s.t)) for s in samples], Params(algorithm=algorithm))[-1]
+                self.assertGreater(end.yaw, 85)
+                self.assertLess(end.yaw, 101)
 
     def test_calibration_reports_motion(self):
         self.assertTrue(calibrate(generate(MOTIONS["straight"], Errors())[0]).still)
@@ -119,11 +132,147 @@ class OdometryTest(unittest.TestCase):
     def test_bad_input_is_refused(self):
         calibration, samples = generate([("wait", 1)], PERFECT)
         with self.assertRaises(ValueError):
-            Odometry(calibration[:10])
-        odometry = Odometry(calibration)
-        odometry.update(samples[0])
-        with self.assertRaises(ValueError):
-            odometry.update(samples[0])
+            Params(algorithm="madgwick")
+        for algorithm in ALGORITHMS:
+            with self.subTest(algorithm=algorithm):
+                with self.assertRaises(ValueError):
+                    create(calibration[:10], Params(algorithm=algorithm))
+                odometry = create(calibration, Params(algorithm=algorithm))
+                odometry.update(samples[0])
+                with self.assertRaises(ValueError):
+                    odometry.update(samples[0])
+
+
+class YawOnlyTest(unittest.TestCase):
+    def test_yaw_only_algorithm_is_unchanged(self):
+        # End state and number of stationary samples of the code committed on 2026-12-08 (b615f2e).
+        expected = {
+            ("lturn", 1, True): (0.8241748441923402, 0.972346679090031, 90.09005639077259, 584),
+            ("lturn", 1, False): (0.3319620442522211, 1.9684769656530317, 90.37368405618334, 584),
+            ("rotate360", 2, True): (0.16243070382013564, -0.18030178973883693, 360.17900313622096, 461),
+            ("rotate360", 2, False): (0.5343760567271226, 0.307786091489917, 360.3247731613736, 461),
+            ("static", 3, True): (0.0, 0.0, 0.0, 6000),
+            ("static", 3, False): (15.945673390601666, 17.122082364295512, 1.2608017437861405, 6000),
+        }
+        for (test, seed, zupt), (x, y, yaw, still) in expected.items():
+            with self.subTest(test=test, zupt=zupt):
+                states = replay(*generate(MOTIONS[test], Errors(), seed), Params(algorithm="yaw", zupt=zupt))
+                self.assertAlmostEqual(states[-1].x, x, places=9)
+                self.assertAlmostEqual(states[-1].y, y, places=9)
+                self.assertAlmostEqual(states[-1].yaw, yaw, places=9)
+                self.assertEqual(sum(s.still for s in states), still)
+                self.assertEqual((states[-1].roll, states[-1].pitch), (0.0, 0.0))
+
+    def test_level_motion_gives_the_yaw_only_result(self):
+        # Error-free and level: the same stationary flags and practically the same path.
+        for test, segments in MOTIONS.items():
+            for zupt in (True, False):
+                with self.subTest(test=test, zupt=zupt):
+                    calibration, samples = generate(segments, PERFECT, seed=1)
+                    new, old = (replay(calibration, samples, Params(algorithm=a, zupt=zupt)) for a in ("tilt", "yaw"))
+                    self.assertEqual([s.still for s in new], [s.still for s in old])
+                    for a, b in zip(new, old):
+                        self.assertLess(math.hypot(a.x - b.x, a.y - b.y), 0.01)
+                        self.assertAlmostEqual(a.yaw, b.yaw, delta=1e-6)
+        # With sensor errors and level: the end points stay close.
+        for test, segments in MOTIONS.items():
+            with self.subTest(test=test, errors=True):
+                calibration, samples = generate(segments, Errors(), seed=2)
+                new, old = (replay(calibration, samples, Params(algorithm=a))[-1] for a in ("tilt", "yaw"))
+                self.assertLess(math.hypot(new.x - old.x, new.y - old.y), 0.05)
+                self.assertAlmostEqual(new.yaw, old.yaw, delta=0.01)
+
+
+TILTED_PUSH = [("wait", 2), ("move", 1, 2.5), ("wait", 10)]   # the tilt change is added in each test
+
+
+def tilted(roll, pitch):
+    return [TILTED_PUSH[0], TILTED_PUSH[1] + (roll, pitch), TILTED_PUSH[2]]
+
+
+class TiltTest(unittest.TestCase):
+    def test_tilt_change_in_a_push_causes_no_drift(self):
+        for roll, pitch in ((0, 3), (3, 0), (-2, 2.2)):
+            for errors in (PERFECT, Errors()):
+                with self.subTest(roll=roll, pitch=pitch, perfect=errors is PERFECT):
+                    calibration, samples = generate(tilted(roll, pitch), errors, seed=4)
+                    states = replay(calibration, samples)
+                    stopped = calibration[-1].t + 4.5          # end of the push
+                    first_still = next(s for s in states if s.t > stopped and s.still)
+                    self.assertLess(first_still.t - stopped, 1.0)
+                    self.assertTrue(all(s.still for s in states if s.t > first_still.t))
+                    end = states[-1]
+                    self.assertLess(math.hypot(end.x - 1, end.y), 0.1)
+                    self.assertEqual((end.x, end.y), (first_still.x, first_still.y))
+                    self.assertAlmostEqual(end.roll, roll, delta=0.3)
+                    self.assertAlmostEqual(end.pitch, pitch, delta=0.3)
+                    # Without ZUPT the tilt adds no drift of its own: the same error as the level push.
+                    level = replay(*generate(TILTED_PUSH, errors, seed=4), Params(zupt=False))[-1]
+                    plain = replay(calibration, samples, Params(zupt=False))[-1]
+                    self.assertLess(abs(math.hypot(plain.x - 1, plain.y) - math.hypot(level.x - 1, level.y)), 0.1)
+
+    def test_yaw_only_drifts_after_a_tilt_change(self):
+        # The problem of the 2026-12-09 straight recording, reproduced: 3 deg is 0.05 g, above acc_max.
+        states = replay(*generate(tilted(0, 3), PERFECT, seed=4), Params(algorithm="yaw"))
+        self.assertFalse(states[-1].still)
+        self.assertGreater(math.hypot(states[-1].x - 1, states[-1].y), 10)
+
+    def test_tilt_the_gyro_missed_is_levelled_while_still(self):
+        # The readings change by 3 deg of tilt and the gyro sees nothing (as if the gyro had missed
+        # it). The horizontal check fails, but after tilt_wait the detector says stationary anyway,
+        # roll/pitch follow gravity and the position stops changing.
+        calibration, _ = generate([("wait", 1)], PERFECT)
+        _, samples = generate([("wait", 20)], PERFECT, start_tilt=(1.0, 3.0))
+        states = replay(calibration, samples)
+        start = samples[0].t
+        # Skip the first samples: the window still holds calibration samples there.
+        first_still = next(s for s in states if s.t > start + 0.5 and s.still)
+        self.assertLess(first_still.t - start, Params().tilt_wait + 0.6)
+        self.assertTrue(all(s.still for s in states if s.t >= first_still.t))
+        self.assertEqual((states[-1].x, states[-1].y), (first_still.x, first_still.y))
+        self.assertLess(math.hypot(states[-1].x, states[-1].y), 1.0)
+        self.assertAlmostEqual(states[-1].roll, 1.0, delta=0.05)
+        self.assertAlmostEqual(states[-1].pitch, 3.0, delta=0.05)
+        old = replay(calibration, samples, Params(algorithm="yaw"))[-1]
+        self.assertGreater(math.hypot(old.x, old.y), 50)
+
+    def test_gyro_bias_is_reestimated_while_still(self):
+        calibration, samples = generate([("wait", 20)], Errors(gyro_shift=0.0, acc_shift=0.0), seed=5)
+        step = (0.4, -0.3, 0.2)
+        samples = [s._replace(gx=s.gx + step[0], gy=s.gy + step[1], gz=s.gz + step[2]) for s in samples]
+        odometry = TiltOdometry(calibration)
+        for s in samples:
+            state = odometry.update(s)
+        for estimate, start, change in zip(odometry.gyro_bias, odometry.calibration.mean[4:], step):
+            self.assertAlmostEqual(estimate - start, change, delta=0.02)
+        self.assertLess(max(abs(state.roll), abs(state.pitch), abs(state.yaw)), 0.05)
+
+    def test_smooth_acceleration_is_not_taken_for_tilt(self):
+        # 0.05 g forward for 1 s, no vibration, no rotation. |a| changes by 0.001 g only, so the
+        # accelerometer alone could call it tilt; the gates must keep it as acceleration.
+        # (Lasting longer than tilt_wait plus the window, it would be taken for tilt.)
+        calibration, samples = generate([("wait", 3)], PERFECT)
+        start = samples[0].t
+        samples = [s._replace(ax=s.ax + (0.05 if start + 1 <= s.t < start + 2 else 0.0)) for s in samples]
+        for zupt in (True, False):
+            with self.subTest(zupt=zupt):
+                states = replay(calibration, samples, Params(zupt=zupt))
+                moving = [s for s in states if start + 1.6 <= s.t < start + 2]
+                self.assertFalse(any(s.still for s in moving))
+                self.assertLess(max(abs(s.pitch) + abs(s.roll) for s in moving), 0.01)
+                self.assertAlmostEqual(moving[-1].vx, 0.05 * 9.80665 * 1, delta=0.02)
+
+    def test_turn_with_a_tilted_imu(self):
+        # The start is level by definition, so a sensor tilted at calibration has a wrong vertical.
+        # Holding roll/pitch during the turn keeps the error near the yaw-only result.
+        for test in ("lturn", "rotate360"):
+            with self.subTest(test=test):
+                errors = {}
+                for name, params in (("yaw", Params(algorithm="yaw")), ("tilt", Params()), ("no hold", Params(turn_rate=0))):
+                    errors[name] = sum(errors_of(end_of(MOTIONS[test], Errors(), seed, start_tilt=(1.0, 0.0), **params.__dict__),
+                                                 TESTS[test][0])[0] for seed in range(3)) / 3
+                self.assertLess(errors["tilt"], errors["yaw"] + 0.15)
+                self.assertGreater(errors["no hold"], errors["tilt"])
 
 
 class FakeClock:

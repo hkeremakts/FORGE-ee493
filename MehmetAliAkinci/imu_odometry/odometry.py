@@ -4,8 +4,22 @@ live.py (on the Pi) and analyze.py (CSV replay) both use this module, so the sam
 samples and the same Params always give the same result.
 
 Frame: origin and heading are those of the IMU at the end of calibration.
-x forward, y left, yaw counter-clockwise (the IMU lies flat, X forward, Z up).
+x forward, y left, z up, yaw counter-clockwise (the IMU lies flat, X forward, Z up).
 Units: s, g, deg/s in; m, m/s, deg out.
+
+Two algorithms, chosen with Params.algorithm:
+  "tilt"  Roll, pitch and yaw from all three gyro axes. The accelerometer corrects roll and
+          pitch from gravity while standing still, and while moving only when the reading is
+          close to 1 g and to the expected gravity direction and the gyro is quiet. Gravity is
+          removed in the world frame, so a tilt change is not taken for acceleration. During a
+          turn (see Params.turn_rate) only the rotation about the vertical is applied: a small
+          error in the assumed vertical would otherwise make the gravity estimate wobble.
+  "yaw"   The algorithm up to 2026-12-08: yaw from gz only; the calibration means of ax and ay
+          are subtracted in the sensor frame. Right only while the IMU keeps its calibration tilt.
+
+Both take the calibration reading minus 1 g on Z as accelerometer offset, so the start is level
+by definition. The tilt at calibration cannot be told apart from accelerometer offsets with the
+IMU at rest in one position; the "tilt" algorithm follows tilt changes from that start.
 """
 from collections import deque
 from dataclasses import dataclass
@@ -13,6 +27,7 @@ import math
 from typing import NamedTuple
 
 G = 9.80665
+ALGORITHMS = ("tilt", "yaw")
 
 
 class Sample(NamedTuple):
@@ -33,18 +48,34 @@ class State(NamedTuple):
     vy: float
     yaw: float      # deg, not wrapped: a full left turn reads 360
     still: bool     # the detector's decision, also when zupt is off
+    roll: float = 0.0    # deg, change since calibration; always 0 for "yaw"
+    pitch: float = 0.0   # deg, change since calibration; always 0 for "yaw"
 
 
 @dataclass(frozen=True)
 class Params:
-    """Stationary detector. Initial values from imu_odom.py, not yet tuned on hardware."""
+    """Initial detector values from imu_odom.py; tilt values from reasoning, none tuned on hardware."""
+    algorithm: str = "tilt"    # "tilt" or "yaw", see the module text
     window: int = 50           # samples (0.5 s at 100 Hz)
-    acc_std: float = 0.008     # g, spread within the window
-    gyro_std: float = 0.3      # deg/s
-    acc_max: float = 0.03      # g, window mean relative to calibration
-    gyro_max: float = 1.0      # deg/s
-    bias_gain: float = 0.02    # per sample while stationary; 0 keeps the calibration biases
+    acc_std: float = 0.008     # g, spread within the window (tilt: largest of x, y, z)
+    gyro_std: float = 0.3      # deg/s (tilt: largest of x, y, z; yaw: z only)
+    acc_max: float = 0.03      # g, tilt: | |mean a| - 1 g |; yaw: mean ax and ay against calibration
+    acc_horizontal_max: float = 0.03  # g, tilt: horizontal part of the mean acceleration in the world
+                                      # frame, with the gyro attitude; catches smooth acceleration
+    tilt_wait: float = 1.0     # s, tilt: after this long with every other check passed, the horizontal
+                               # check is skipped (a tilt the gyro missed must not block ZUPT for good)
+    gyro_max: float = 1.0      # deg/s, tilt: |mean rate - calibration| over x, y, z; yaw: z only
+    bias_gain: float = 0.02    # per sample while stationary; tilt: also levels roll and pitch
+    tilt_gain: float = 0.2     # 1/s, roll/pitch correction while moving (tilt only; 0: gyro only)
+    tilt_acc_gate: float = 0.01   # g, moving: correct only if |a - expected gravity| is below this
+    tilt_gyro_gate: float = 2.0   # deg/s, moving: correct only if |rate| is below this
+    turn_rate: float = 10.0    # deg/s, tilt: hold roll/pitch while the window mean rate about the vertical
+                               # is above this (a turn); 0: roll/pitch follow the gyro also in turns
     zupt: bool = True          # False: plain integration, the stationary flag changes nothing
+
+    def __post_init__(self):
+        if self.algorithm not in ALGORITHMS:
+            raise ValueError(f"algorithm must be one of {ALGORITHMS}, not {self.algorithm!r}")
 
 
 class Calibration(NamedTuple):
@@ -69,10 +100,10 @@ def calibrate(samples, params=Params()):
     return Calibration(mean, std, still)
 
 
-class Odometry:
-    """Gyro yaw + double-integrated acceleration + zero-velocity update (ZUPT)."""
+class YawOdometry:
+    """Gyro yaw + double-integrated acceleration + zero-velocity update (ZUPT). Unchanged since 2026-12-08."""
 
-    def __init__(self, calibration_samples, params=Params()):
+    def __init__(self, calibration_samples, params=Params(algorithm="yaw")):
         self.params = params
         self.calibration = calibrate(calibration_samples, params)
         mean = self.calibration.mean
@@ -123,7 +154,149 @@ class Odometry:
         return still, mean_ax, mean_ay, mean_gz
 
 
+# Unit quaternions (w, x, y, z) rotate sensor-frame vectors into the world frame.
+
+def q_multiply(a, b):
+    aw, ax, ay, az = a
+    bw, bx, by, bz = b
+    return (aw * bw - ax * bx - ay * by - az * bz,
+            aw * bx + ax * bw + ay * bz - az * by,
+            aw * by - ax * bz + ay * bw + az * bx,
+            aw * bz + ax * by - ay * bx + az * bw)
+
+
+def q_from_rotation(rx, ry, rz):
+    """Quaternion of a rotation vector (rad): axis times angle."""
+    angle = math.sqrt(rx * rx + ry * ry + rz * rz)
+    if angle < 1e-12:
+        return 1.0, 0.5 * rx, 0.5 * ry, 0.5 * rz
+    s = math.sin(0.5 * angle) / angle
+    return math.cos(0.5 * angle), rx * s, ry * s, rz * s
+
+
+def q_normalize(q):
+    n = math.sqrt(sum(c * c for c in q))
+    return tuple(c / n for c in q)
+
+
+def q_rotate(q, v):
+    w, x, y, z = q
+    vx, vy, vz = v
+    tx, ty, tz = 2 * (y * vz - z * vy), 2 * (z * vx - x * vz), 2 * (x * vy - y * vx)
+    return vx + w * tx + y * tz - z * ty, vy + w * ty + z * tx - x * tz, vz + w * tz + x * ty - y * tx
+
+
+def q_euler(q):
+    """Roll, pitch, yaw in rad (rotation order z, y, x; pitch is positive nose down)."""
+    w, x, y, z = q
+    roll = math.atan2(2 * (w * x + y * z), 1 - 2 * (x * x + y * y))
+    pitch = math.asin(max(-1.0, min(1.0, 2 * (w * y - z * x))))
+    yaw = math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z))
+    return roll, pitch, yaw
+
+
+def level_error(q, acc):
+    """World-frame rotation vector (sine of the angle) that turns the measured gravity towards up."""
+    ux, uy, uz = q_rotate(q, acc)
+    n = math.sqrt(ux * ux + uy * uy + uz * uz)
+    return uy / n, -ux / n, 0.0       # (u / |u|) x (0, 0, 1)
+
+
+class TiltOdometry:
+    """Gyro attitude (roll, pitch, yaw) with gated accelerometer correction, world-frame gravity removal and ZUPT."""
+
+    def __init__(self, calibration_samples, params=Params()):
+        self.params = params
+        self.calibration = calibrate(calibration_samples, params)
+        mean = self.calibration.mean
+        self.acc_offset = (mean.ax, mean.ay, mean.az - 1.0)
+        self.gyro_bias = [mean.gx, mean.gy, mean.gz]
+        self.q = (1.0, 0.0, 0.0, 0.0)
+        self.window = deque(calibration_samples[-params.window:], maxlen=params.window)
+        self.t = calibration_samples[-1].t
+        self.x = self.y = self.vx = self.vy = 0.0
+        self.yaw = self.last_yaw = 0.0   # rad; yaw is unwrapped, last_yaw is the wrapped value
+        self.quiet_time = 0.0            # s that every check except the horizontal one has passed
+
+    def corrected(self, ax, ay, az):
+        ox, oy, oz = self.acc_offset
+        return ax - ox, ay - oy, az - oz
+
+    def update(self, sample):
+        dt = sample.t - self.t
+        if dt <= 0:
+            raise ValueError(f"time does not advance at t = {sample.t} s")
+        self.t = sample.t
+        p = self.params
+        self.window.append(sample)
+        quiet, horizontal, mean_acc, mean_gyro = self._detect()
+        self.quiet_time = self.quiet_time + dt if quiet else 0.0
+        still = quiet and (horizontal or self.quiet_time >= p.tilt_wait)
+        if still and p.zupt:
+            # Hold the attitude, refresh the gyro bias and level roll/pitch from the gravity vector.
+            self.vx = self.vy = 0.0
+            self.gyro_bias = [b + p.bias_gain * (m - b) for b, m in zip(self.gyro_bias, mean_gyro)]
+            ex, ey, _ = level_error(self.q, mean_acc)
+            self.q = q_normalize(q_multiply(q_from_rotation(p.bias_gain * ex, p.bias_gain * ey, 0.0), self.q))
+        else:
+            rate = [math.radians(r - b) for r, b in zip(sample[4:], self.gyro_bias)]
+            if p.turn_rate > 0:
+                up = q_rotate((self.q[0], -self.q[1], -self.q[2], -self.q[3]), (0.0, 0.0, 1.0))
+                turning = sum((m - b) * u for m, b, u in zip(mean_gyro, self.gyro_bias, up))
+                if abs(turning) > p.turn_rate:
+                    about_up = sum(r * u for r, u in zip(rate, up))
+                    rate = [about_up * u for u in up]
+            self.q = q_normalize(q_multiply(self.q, q_from_rotation(*(r * dt for r in rate))))
+            acc = self.corrected(*sample[1:4])
+            if p.tilt_gain > 0 and math.degrees(math.sqrt(sum(r * r for r in rate))) < p.tilt_gyro_gate:
+                ux, uy, uz = q_rotate(self.q, acc)
+                # |a - expected gravity| < gate also keeps |a| within the gate of 1 g.
+                if math.sqrt(ux * ux + uy * uy + (uz - 1) ** 2) < p.tilt_acc_gate:
+                    ex, ey, _ = level_error(self.q, acc)
+                    k = p.tilt_gain * dt
+                    self.q = q_normalize(q_multiply(q_from_rotation(k * ex, k * ey, 0.0), self.q))
+            fx, fy, _ = q_rotate(self.q, acc)        # world frame; gravity is only on z
+            ax, ay = fx * G, fy * G
+            self.x += self.vx * dt + 0.5 * ax * dt * dt
+            self.y += self.vy * dt + 0.5 * ay * dt * dt
+            self.vx += ax * dt
+            self.vy += ay * dt
+        roll, pitch, yaw = q_euler(self.q)
+        self.yaw += (yaw - self.last_yaw + math.pi) % (2 * math.pi) - math.pi
+        self.last_yaw = yaw
+        return State(sample.t, self.x, self.y, self.vx, self.vy, math.degrees(self.yaw), still,
+                     math.degrees(roll), math.degrees(pitch))
+
+    def _detect(self):
+        """(quiet, horizontal, mean acceleration, mean rate) of the window.
+
+        quiet: spreads, the size of the mean acceleration and the mean rate. None of them compares
+        accelerometer axes with the calibration, so a tilt change does not affect them. But |a|
+        alone cannot tell a smooth horizontal acceleration from a tilt (it changes |a| only to second
+        order: 0.1 g gives 0.005 g). horizontal: the horizontal part in the world frame is small;
+        this can tell them apart as far as the gyro has followed the tilt (see Params.tilt_wait).
+        """
+        p, start = self.params, self.calibration.mean
+        means, spreads = zip(*(mean_std(axis) for axis in list(zip(*self.window))[1:]))
+        acc = self.corrected(*means[:3])
+        gyro = means[3:]
+        east, north, _ = q_rotate(self.q, acc)
+        # The mean rate is compared with the calibration, not with the refreshed bias, so that a
+        # slowly starting turn is not absorbed into the bias (see YawOdometry._detect).
+        quiet = (max(spreads[:3]) < p.acc_std
+                 and max(spreads[3:]) < p.gyro_std
+                 and abs(math.sqrt(sum(a * a for a in acc)) - 1.0) < p.acc_max
+                 and math.sqrt(sum((m - c) ** 2 for m, c in zip(gyro, start[4:]))) < p.gyro_max)
+        return quiet, math.hypot(east, north) < p.acc_horizontal_max, acc, gyro
+
+
+def create(calibration_samples, params=Params()):
+    """The odometry chosen by params.algorithm."""
+    kind = TiltOdometry if params.algorithm == "tilt" else YawOdometry
+    return kind(calibration_samples, params)
+
+
 def replay(calibration_samples, samples, params=Params()):
     """States for a whole recording."""
-    odometry = Odometry(calibration_samples, params)
+    odometry = create(calibration_samples, params)
     return [odometry.update(s) for s in samples]
