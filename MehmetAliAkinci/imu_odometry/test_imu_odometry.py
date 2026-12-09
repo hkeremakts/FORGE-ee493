@@ -32,17 +32,25 @@ def errors_of(state, truth):
 
 
 class FakeBus:
-    """Simulated MPU6050 registers: at rest, 1 g on Z, with bias and noise."""
+    """Simulated MPU6050 / MPU6500 registers: at rest, 1 g on Z, with bias and noise."""
 
-    def __init__(self):
+    def __init__(self, who_am_i=0x68, ignored=()):
         self.number, self.writes, self.reads, self.closed, self.fail = None, [], 0, False, set()
         self.interrupt_at = None
+        self.who_am_i, self.ignored = who_am_i, set(ignored)   # ignored: registers that keep 0x00
+        self.registers, self.log = {}, []
 
     def write_byte_data(self, address, register, value):
+        assert address == 0x68
         self.writes.append((address, register, value))
+        self.log.append(("write", register))
+        if register not in self.ignored:
+            self.registers[register] = value
 
     def read_byte_data(self, address, register):
-        return 0x68 if (address, register) == (0x68, 0x75) else 0
+        assert address == 0x68
+        self.log.append(("read", register))
+        return self.who_am_i if register == 0x75 else self.registers.get(register, 0)
 
     def read_i2c_block_data(self, address, register, length):
         assert (address, register, length) == (0x68, 0x3B, 14)
@@ -442,6 +450,86 @@ class LiveTest(FileTest):
         with self.assertRaises(SystemExit) as raised:
             self.run_live(bus=bus)
         self.assertIn("kullanılamaz", str(raised.exception))
+
+
+    def clean(self):
+        for path in self.folder.glob("*"):
+            path.unlink()
+
+    def written(self):
+        return {register: value for _, register, value in self.bus.writes}
+
+    def test_mpu6500_accelerometer_filter_is_set_and_read_back(self):
+        output = self.run_live("--truth", "0", "0", "0", bus=FakeBus(who_am_i=0x70))
+        sensor = self.files()[1]["sensor"]
+        self.assertEqual((sensor["model"], sensor["who_am_i"], sensor["accel_dlpf"]), ("MPU6500", "0x70", 3))
+        expected = {"CONFIG": "0x03", "GYRO_CONFIG": "0x00", "ACCEL_CONFIG": "0x00", "ACCEL_CONFIG2": "0x03"}
+        self.assertEqual(sensor["written"], expected)
+        self.assertEqual(sensor["readback"], expected)
+        self.assertEqual(sensor["setup_warnings"], [])
+        self.assertEqual(self.written(), {0x6B: 0x01, 0x1A: 0x03, 0x1B: 0x00, 0x1C: 0x00, 0x1D: 0x03})
+        # WHO_AM_I is read before any configuration is written; each register is read back after all writes.
+        log = self.bus.log
+        self.assertEqual(log[:2], [("write", 0x6B), ("read", 0x75)])
+        last_write = max(i for i, (kind, _) in enumerate(log) if kind == "write")
+        for register in (0x1A, 0x1B, 0x1C, 0x1D):
+            self.assertGreater(log.index(("read", register)), last_write)
+        self.assertIn("Sensör: MPU6500 (WHO_AM_I 0x70)", output)
+        self.assertIn("ACCEL_CONFIG2 0x03", output)
+
+    def test_mpu6050_register_0x1d_is_never_written(self):
+        for option in ([], ["--accel-dlpf", "5"]):
+            with self.subTest(option=option):
+                self.clean()
+                self.run_live("--truth", "0", "0", "0", *option)
+                sensor = self.files()[1]["sensor"]
+                self.assertNotIn(0x1D, self.written())
+                self.assertEqual(sensor["model"], "MPU6050")
+                self.assertNotIn("ACCEL_CONFIG2", sensor["written"])
+                self.assertEqual(set(sensor["readback"]), {"CONFIG", "GYRO_CONFIG", "ACCEL_CONFIG", "ACCEL_CONFIG2"})
+                self.assertEqual(sensor["setup_warnings"], [])
+
+    def test_accelerometer_filter_option(self):
+        for option, expected in (("0", 0x00), ("5", 0x05), ("7", 0x07), ("off", None)):
+            with self.subTest(option=option):
+                self.clean()
+                self.run_live("--truth", "0", "0", "0", "--accel-dlpf", option, bus=FakeBus(who_am_i=0x70))
+                self.assertEqual(self.written().get(0x1D), expected)
+                self.assertEqual(self.files()[1]["sensor"]["accel_dlpf"], "off" if expected is None else expected)
+        for bad in ("8", "-1", "3.0", "x", "03"):
+            with self.subTest(bad=bad), self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+                live.main(["static", "1", "--accel-dlpf", bad])
+
+    def test_register_that_does_not_keep_its_value_is_reported(self):
+        output = self.run_live("--truth", "0", "0", "0", bus=FakeBus(who_am_i=0x70, ignored={0x1D}))
+        sensor = self.files()[1]["sensor"]
+        self.assertEqual(sensor["readback"]["ACCEL_CONFIG2"], "0x00")
+        self.assertEqual(sensor["setup_warnings"], ["ACCEL_CONFIG2 yazılan 0x03, okunan 0x00"])
+        self.assertIn("UYARI: ACCEL_CONFIG2", output)
+
+    def test_unknown_sensor_gets_no_accelerometer_filter_write(self):
+        self.run_live("--truth", "0", "0", "0", bus=FakeBus(who_am_i=0x12))
+        sensor = self.files()[1]["sensor"]
+        self.assertEqual((sensor["model"], sensor["who_am_i"]), ("unknown", "0x12"))
+        self.assertNotIn(0x1D, self.written())
+        self.assertIn("bilinmeyen sensör", sensor["setup_warnings"][0])
+
+    def test_analysis_flags_recordings_made_before_the_filter_setting(self):
+        self.run_live("--truth", "0", "0", "0", bus=FakeBus(who_am_i=0x70))
+        new, = self.folder.glob("*.csv")
+        # The same data with the JSON of 2026-12-09: no register readback, hard-coded model name.
+        old = self.folder / "old.csv"
+        old.write_bytes(new.read_bytes())
+        meta = json.loads(new.with_suffix(".json").read_text(encoding="utf-8"))
+        meta["sensor"] = {"model": "MPU6050", "bus": 1, "address": "0x68", "who_am_i": "0x70"}
+        old.with_suffix(".json").write_text(json.dumps(meta), encoding="utf-8")
+        _, output = self.quiet(analyze.main, [str(new), "--no-plot"])
+        self.assertIn("MPU6500 (WHO_AM_I 0x70), CONFIG 0x03", output)
+        for text in ("karşılaştırılamaz", "farklı sensör ayarlarıyla", "sensör adı"):
+            self.assertNotIn(text, output)
+        _, output = self.quiet(analyze.main, [str(old), str(new), "--no-plot"])
+        for text in ("karşılaştırılamaz", "WHO_AM_I 0x70: MPU6500", "farklı sensör ayarlarıyla"):
+            self.assertIn(text, output)
 
 
 if __name__ == "__main__":

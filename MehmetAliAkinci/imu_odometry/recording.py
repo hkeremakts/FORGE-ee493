@@ -13,6 +13,18 @@ from odometry import Sample
 
 COLUMNS = ("phase", "t_s", "ax_g", "ay_g", "az_g", "gx_dps", "gy_dps", "gz_dps")
 
+# WHO_AM_I values: 0x68 as given for the MPU6050 set-up, 0x70 read from the MPU6500 in the
+# 2026-12-09 recordings, 0x73 the reset value in the MPU-9255 register map (RM-000008 rev 1.0, sec. 3).
+SENSOR_NAMES = {0x68: "MPU6050", 0x70: "MPU6500", 0x73: "MPU9255"}
+
+
+def sensor_name(who_am_i):
+    """who_am_i: int or a hex string such as "0x70"."""
+    if isinstance(who_am_i, str):
+        who_am_i = int(who_am_i, 16)
+    return SENSOR_NAMES.get(who_am_i, "unknown")
+
+
 # Nominal end pose (x m, y m, yaw deg) and default duration (s, None: until Ctrl+C).
 TESTS = {
     "static": ((0.0, 0.0, 0.0), 60.0),

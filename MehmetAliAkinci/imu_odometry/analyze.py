@@ -15,7 +15,7 @@ from pathlib import Path
 import sys
 
 from odometry import ALGORITHMS, Params, calibrate, replay
-from recording import TESTS, calibration_warnings, load, make_truth
+from recording import TESTS, calibration_warnings, load, make_truth, sensor_name
 
 BLUE, ORANGE, INK, MUTED, GRID = "#2a78d6", "#eb6834", "#0b0b0b", "#52514e", "#e4e3df"
 MODES = ((True, "ZUPT'lu", "with ZUPT", BLUE), (False, "ZUPT'suz", "without ZUPT", ORANGE))
@@ -70,6 +70,14 @@ def check(recording, states, truth):
         warnings.append("okumalar bir süre hiç değişmemiş; sensör kablosunu kontrol et.")
     if not states[-1].still:
         warnings.append("kayıt, IMU durmadan (veya durduğu algılanmadan) bitmiş.")
+    sensor = meta.get("sensor", {})
+    if not meta.get("synthetic") and "readback" not in sensor:
+        warnings.append("sensör yazmaçları kayıtta yok: ivmeölçer süzgeci ayarlanmadan (9 Aralık 2026 öncesi "
+                        "düzenle) yapılmış; yeni kayıtlarla karşılaştırılamaz.")
+    warnings += ["sensör ayarı: " + warning for warning in sensor.get("setup_warnings", [])]
+    if "who_am_i" in sensor and sensor.get("model") != sensor_name(sensor["who_am_i"]):
+        warnings.append(f"JSON'daki sensör adı {sensor.get('model')} ama WHO_AM_I {sensor['who_am_i']}: "
+                        f"{sensor_name(sensor['who_am_i'])}.")
     if meta.get("error"):
         warnings.append("kayıt hatayla bitmiş: " + meta["error"])
     if meta.get("i2c_errors"):
@@ -87,6 +95,18 @@ def check(recording, states, truth):
     return warnings
 
 
+def setup(meta):
+    """The sensor set-up of a recording, for the report and for telling set-ups apart."""
+    if meta.get("synthetic"):
+        return "sentetik"
+    sensor = meta.get("sensor", {})
+    if "readback" not in sensor:
+        name = sensor_name(sensor["who_am_i"]) if "who_am_i" in sensor else "?"
+        return f"{name} (WHO_AM_I {sensor.get('who_am_i', '?')}), yazmaçlar kaydedilmemiş"
+    return (f"{sensor['model']} (WHO_AM_I {sensor['who_am_i']}), "
+            + ", ".join(f"{name} {value}" for name, value in sensor["readback"].items()))
+
+
 def number(value, format_spec):
     return "-" if value is None else format(value, format_spec)
 
@@ -95,7 +115,7 @@ def report(recording, runs, results, warnings, start, algorithms):
     meta, samples = recording.meta, recording.samples
     print(f"\n{recording.path.name}" + ("   [SENTETİK VERİ]" if meta.get("synthetic") else ""))
     duration = samples[-1].t - start
-    print(f"  süre {duration:.1f} s, {(len(samples) - 1) / duration:.1f} Hz")
+    print(f"  süre {duration:.1f} s, {(len(samples) - 1) / duration:.1f} Hz" + (f", {setup(meta)}" if "sensor" in meta else ""))
     for warning in warnings:
         print("  UYARI:", warning)
     columns = [(algorithm, zupt) for algorithm in algorithms for zupt, *_ in MODES]
@@ -257,7 +277,7 @@ def main(argv=None):
             matplotlib.use("Agg")
         import matplotlib.pyplot as plt
 
-    rows, failed = [], False
+    rows, failed, setups = [], False, {}
     for file in files:
         try:
             recording, runs, results, run_truth = analyze(file, params, truth, algorithms)
@@ -266,6 +286,7 @@ def main(argv=None):
             failed = True
             continue
         start = recording.samples[0].t
+        setups.setdefault(setup(recording.meta), []).append(recording.path.name)
         report(recording, runs, results, check(recording, runs[algorithms[0], True], run_truth), start, algorithms)
         rows += [(recording.meta.get("test", recording.path.stem), recording.meta.get("run", "-"), run_truth, a, results)
                  for a in algorithms]
@@ -277,6 +298,10 @@ def main(argv=None):
             if not args.show:
                 plt.close("all")
             print("  grafik:", image)
+    if len(setups) > 1:
+        print("\nUYARI: kayıtlar farklı sensör ayarlarıyla yapılmış; sonuçları birlikte karşılaştırma:")
+        for description, names in setups.items():
+            print(f"  {description}: {', '.join(names)}")
     if rows:
         order = list(TESTS)      # the order of the README table
         rows.sort(key=lambda row: (order.index(row[0]) if row[0] in order else len(order), row[0],

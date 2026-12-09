@@ -2,6 +2,7 @@
 
     python3 live.py straight 1
     python3 live.py straight 1 --algorithm yaw     # old yaw-only algorithm for the live display
+    python3 live.py straight 1 --accel-dlpf off    # leave the MPU6500 accelerometer filter at reset
 
 Needs python3-smbus. See README.md (Turkish) for the test procedure.
 """
@@ -16,27 +17,94 @@ import threading
 import time
 
 from odometry import ALGORITHMS, Params, Sample, create
-from recording import COLUMNS, TESTS, calibration_warnings, make_truth, new_path, write_meta
+from recording import (COLUMNS, SENSOR_NAMES, TESTS, calibration_warnings, make_truth, new_path, sensor_name,
+                       write_meta)
 
 DT = 0.01
 MAX_FAILURES = 20        # consecutive failed I2C reads (0.2 s) before giving up
 
 
-class MPU6050:
+# Registers (decimal 26-29, 107, 117).
+CONFIG, GYRO_CONFIG, ACCEL_CONFIG, ACCEL_CONFIG2 = 0x1A, 0x1B, 0x1C, 0x1D
+PWR_MGMT_1, WHO_AM_I = 0x6B, 0x75
+REGISTER_NAMES = {CONFIG: "CONFIG", GYRO_CONFIG: "GYRO_CONFIG", ACCEL_CONFIG: "ACCEL_CONFIG",
+                  ACCEL_CONFIG2: "ACCEL_CONFIG2"}
+# Bit values, MPU-9255 Register Map and Descriptions, RM-000008 rev 1.0, sec. 4.8 "Register 29 -
+# Accelerometer Configuration 2" (pages 14-15): [7:4] reserved, [3] accel_fchoice_b, [2:0]
+# A_DLPFCFG; reset value 0x00. Table "Accelerometer Data Rates and Bandwidths (Normal Mode)",
+# ACCEL_FCHOICE = 1 (accel_fchoice_b = 0):
+#   A_DLPF_CFG   0     1     2     3      4      5      6      7
+#   bandwidth    460   184   92    41     20     10     5      460   Hz (3 dB)
+#   delay        1.94  5.80  7.80  11.80  19.80  35.70  66.96  1.94  ms, rate 1 kHz
+# ACCEL_FCHOICE = 0 bypasses the filter: 1.13 kHz bandwidth, 4 kHz rate.
+# The MPU-6500 Product Specification, PS-MPU-6500A-01 rev 1.3, sec. 5.1 (page 27), confirms the
+# register: "In ACCEL_CONFIG 2 (0x1D) set ACCEL_FCHOICE_B = 0 and A_DLPFCFG[2:0]=1(b001)" for
+# 184 Hz. The MPU-6500 register map itself (RM-MPU-6500A-00 rev 2.1) could not be downloaded on
+# 2026-12-09 (TDK server errors). Same source, sec. 4.5-4.7: CONFIG [2:0] DLPF_CFG = 3 with
+# GYRO_CONFIG [1:0] FCHOICE_B = 00 gives the gyro 41 Hz, 5.9 ms, 1 kHz; GYRO_CONFIG [4:3] = 00 is
+# +-250 deg/s; ACCEL_CONFIG [4:3] = 00 is +-2 g.
+#
+# An MPU6050 is never written at 0x1D. Its CONFIG register filters both sensors (MPU-6000/6050
+# register map; not re-checked on 2026-12-09), so 0x1D has no use there.
+#
+# Sensors with the separate accelerometer filter register ACCEL_CONFIG2 (0x1D): MPU6500, MPU9255.
+ACCEL_CONFIG2_SENSORS = (0x70, 0x73)
+DEFAULT_ACCEL_DLPF = 3      # 41 Hz, near the 41 Hz of the gyro, below the 50 Hz Nyquist limit of 100 Hz polling
+
+
+def accel_dlpf(text):
+    """Command-line value: A_DLPF_CFG 0-7, or "off" to leave ACCEL_CONFIG2 unwritten."""
+    if text == "off":
+        return None
+    if text not in tuple("01234567"):
+        raise argparse.ArgumentTypeError("0-7 veya off olmalı")
+    return int(text)
+
+
+class MPU:
+    """MPU6050 or MPU6500-type sensor on I2C. The model is told by WHO_AM_I."""
     BUS, ADDRESS = 1, 0x68
 
-    def __init__(self):
+    def __init__(self, accel_filter=DEFAULT_ACCEL_DLPF):
         from smbus import SMBus      # python3-smbus; smbus2 0.5.0 crashes on this Pi
         self.bus = SMBus(self.BUS)   # no "with": smbus.SMBus does not support it
-        self._write(0x6B, 0x01)      # wake up, clock from the gyro
-        self._write(0x1A, 0x03)      # low-pass about 44 Hz
-        self._write(0x1B, 0x00)      # gyro +-250 deg/s
-        self._write(0x1C, 0x00)      # accelerometer +-2 g
-        self.who_am_i = self.bus.read_byte_data(self.ADDRESS, 0x75)
+        self._write(PWR_MGMT_1, 0x01)   # wake up, clock from the gyro
+        self.who_am_i = self.bus.read_byte_data(self.ADDRESS, WHO_AM_I)
+        self.name = sensor_name(self.who_am_i)
+        self.accel_filter = accel_filter
+        self.written = {
+            CONFIG: 0x03,           # DLPF_CFG = 3: gyro 41 Hz on MPU6500; both sensors on MPU6050
+            GYRO_CONFIG: 0x00,      # +-250 deg/s, FCHOICE_B = 00 (filter on)
+            ACCEL_CONFIG: 0x00,     # +-2 g
+        }
+        self.warnings = []
+        if self.who_am_i not in SENSOR_NAMES:
+            self.warnings.append(f"bilinmeyen sensör (WHO_AM_I {self.who_am_i:#04x}); ivmeölçer süzgeci (0x1D) yazılmadı")
+        elif accel_filter is not None and self.who_am_i in ACCEL_CONFIG2_SENSORS:
+            self.written[ACCEL_CONFIG2] = accel_filter     # bit 3 ACCEL_FCHOICE_B = 0, bits 7:4 = 0
+        for register, value in self.written.items():
+            self._write(register, value)
+        self.readback = {register: self.bus.read_byte_data(self.ADDRESS, register) for register in REGISTER_NAMES}
+        for register, value in self.written.items():
+            if self.readback[register] != value:
+                self.warnings.append(f"{REGISTER_NAMES[register]} yazılan {value:#04x}, okunan "
+                                     f"{self.readback[register]:#04x}")
         time.sleep(0.5)
 
     def _write(self, register, value):
         self.bus.write_byte_data(self.ADDRESS, register, value)
+
+    def description(self):
+        """Sensor part of the recording JSON."""
+        def registers(values):
+            return {REGISTER_NAMES[r]: f"{v:#04x}" for r, v in values.items()}
+
+        return {
+            "model": self.name, "who_am_i": f"{self.who_am_i:#04x}", "bus": self.BUS, "address": hex(self.ADDRESS),
+            "accel_dlpf": "off" if self.accel_filter is None else self.accel_filter,
+            "written": registers(self.written), "readback": registers(self.readback),
+            "setup_warnings": self.warnings,
+        }
 
     def read(self):
         data = self.bus.read_i2c_block_data(self.ADDRESS, 0x3B, 14)
@@ -149,6 +217,9 @@ def main(argv=None, imu=None):
     parser.add_argument("--note", default="", help="serbest not")
     parser.add_argument("--algorithm", choices=ALGORITHMS, default=Params().algorithm,
                         help="canlı ekrandaki hesap: tilt (yeni, varsayılan) veya yaw (eski); ham veri aynı kaydedilir")
+    parser.add_argument("--accel-dlpf", type=accel_dlpf, default=DEFAULT_ACCEL_DLPF, metavar="0-7|off",
+                        help="MPU6500 ivmeölçer süzgeci A_DLPF_CFG (varsayılan 3: 41 Hz); off: yazma. "
+                             "MPU6050'de 0x1D yazılmaz")
     parser.add_argument("--out", default="data", help="kayıt klasörü")
     args = parser.parse_args(argv)
     if not args.test.replace("_", "").replace("-", "").isalnum():
@@ -157,11 +228,16 @@ def main(argv=None, imu=None):
     nominal, default_duration = TESTS.get(args.test, (None, None))
     if imu is None:
         try:
-            imu = MPU6050()
+            imu = MPU(args.accel_dlpf)
         except ImportError:
             sys.exit("smbus yok: sudo apt install python3-smbus")
         except OSError as error:
-            sys.exit(f"MPU6050 açılamadı (bus 1, 0x68): {error}")
+            sys.exit(f"IMU açılamadı (bus {MPU.BUS}, {MPU.ADDRESS:#04x}): {error}")
+    sensor = imu.description()
+    print(f"Sensör: {sensor['model']} (WHO_AM_I {sensor['who_am_i']}); yazmaçlar: "
+          + ", ".join(f"{name} {value}" for name, value in sensor["readback"].items()))
+    for warning in sensor["setup_warnings"]:
+        print("UYARI:", warning)
 
     path = new_path(args.out, args.test, args.run)
     stats = {"i2c_errors": 0}
@@ -175,8 +251,7 @@ def main(argv=None, imu=None):
     meta = {
         "test": args.test, "run": args.run, "started": started, "note": args.note,
         "truth": make_truth(args.truth or nominal, ("x_m", "y_m", "yaw_deg") if args.truth else ()),
-        "sensor": {"model": "MPU6050", "bus": MPU6050.BUS, "address": hex(MPU6050.ADDRESS),
-                   "who_am_i": hex(imu.who_am_i)},
+        "sensor": sensor,
         **stats,
     }
     if state is not None:
