@@ -2,6 +2,22 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-09 - Create a local-only localization study curriculum
+- **Record ID:** maa-2026-12-09-private-localization-curriculum
+- **Source:** Claude (project chat linked to the local folder through the desktop app; not Claude Code, no shell on the computer); user request of 2026-12-09; not an import.
+- **Requirements:** Unverified - Proposal Report mapping pending (personal learning material, not a requirement deliverable).
+- **What I did:** Read RULEBOOK.md, AGENTS.md, WORKFLOW.md, README.md and the LOG head/tail. Created `mehmetaliakinci_private/` with README.md, MUFREDAT.md (16-module self-paced curriculum covering state estimation, IMU, wheel odometry, UWB, camera/VIO, fusion architecture, fault detection, evaluation, real-time software, tuning and control, with mastery gates; about 585 focused hours estimated) and ILERLEME.md (progress and evidence tracker). Added `/mehmetaliakinci_private/` to `.gitignore` and one line to README.md. No other files were changed.
+- **Decisions:**
+  - **Decision:** Keep the curriculum in an ignored subfolder named `mehmetaliakinci_private`. **Alternatives considered:** Publishing it in the repository; storing it outside the repository. **Reason:** The owner asked for it to stay out of GitHub while sitting beside the working folder; `/private-local/` already uses the same pattern.
+  - **Decision:** One interleaved theory-and-practice track with mastery gates and hour estimates instead of a calendar or two separate curricula. **Alternatives considered:** Separate theory and practice curricula; week-based schedule. **Reason:** The owner's free time varies with the exam calendar, and theory studied apart from implementation transfers poorly.
+- **Results / measurements:**
+  - **Observed:** Not performed. No Git command, `worklog_guard.py` run or `git check-ignore` check could be run in this session. Manual checks on the staged copies: the LOG insertion only adds lines above the first existing entry, and a text search found no existing record with this ID.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** The about 585 h total is a planning estimate for a student with an electrical engineering background, not a measurement; it will be recalibrated from the tracker.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Ignore rule, guard and diff review still have to be run locally. The M0 placement test has not been done.
+- **Next steps:** From `MehmetAliAkinci/` run `git check-ignore -v mehmetaliakinci_private/README.md`, `python tools/worklog_guard.py check` and `git diff`; stage explicit paths (`.gitignore`, `README.md`, `LOG.md`) and commit as `[MehmetAliAkinci] short description`. Start M0 with a placement test.
+
 ### 2026-12-09 - Add a retrospective stop correction to the IMU odometry
 - **Record ID:** maa-2026-12-09-imu-stop-correction
 - **Source:** Claude Code; user specification of 2026-12-09; local recordings `imu_odometry/data/` of 2026-12-09 20:31-21:05, made by the user with the new `live.py`; follows maa-2026-12-09-imu-tilt-orientation and maa-2026-12-09-imu-accel-dlpf.

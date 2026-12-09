@@ -1,1 +1,7 @@
 .worklog-state/
+
+# Private local access notes: never stage or force-add.
+/private-local/
+
+# Local-only study curriculum and progress notes: never stage or force-add.
+/mehmetaliakinci_private/
