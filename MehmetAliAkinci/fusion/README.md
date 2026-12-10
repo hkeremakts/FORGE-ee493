@@ -1,6 +1,6 @@
 # UWB + IMU füzyon çalışma alanı
 
-> **Durum (10 Aralık 2026, aşama 3):** Ortak zaman tabanı, oturum kaydı, donanımsız replay, IMU-only (mevcut `imu_odometry`) ve gevşek bağlı EKF füzyonu hazır; yalnız sentetik veriyle test edildi. Harita sayfası sonraki aşamada eklenecek. Hiçbir parça henüz Pi'de veya gerçek sensörle çalıştırılmadı; gürültü değerleri **başlangıç varsayımıdır**.
+> **Durum (10 Aralık 2026, aşama 4):** Ortak zaman tabanı, oturum kaydı, donanımsız replay, IMU-only (mevcut `imu_odometry`), gevşek bağlı EKF füzyonu ve üç yöntemi aynı haritada gösteren sayfa hazır; yalnız sentetik veriyle ve PC'de test edildi (sayfa headless Chrome ile açılıp ekran görüntüsüyle kontrol edildi). Hiçbir parça henüz Pi'de veya gerçek sensörle çalıştırılmadı; gürültü değerleri **başlangıç varsayımıdır**.
 
 IMU ve UWB etiketi aynı Pi'de, **tek monotonik saatle** okunur; her ölçüm ham hâliyle ve bütün zaman damgalarıyla tek bir oturum klasörüne yazılır. Aynı kayıt PC'de donanımsız tekrar oynatılır ve aynı sonucu verir.
 
@@ -8,6 +8,9 @@ IMU ve UWB etiketi aynı Pi'de, **tek monotonik saatle** okunur; her ölçüm ha
 
 | Ne | Nerede | Komut |
 |---|---|---|
+| **Demo / replay sayfası (donanımsız)** | PC, PowerShell | `python fusion_cli.py serve` → tarayıcıda `http://127.0.0.1:8090/` açılır |
+| **Canlı sayfa + kayıt (yarın)** | PC, PowerShell | `.\fusion_live.ps1` → Pi'ye kopyalar, çalıştırır; adres: `http://100.67.246.121:8090/` |
+| Kullanılacak parametreleri gör / denetle | PC | `python fusion_cli.py params --set 'mount.tag_offset_m=[0.12,0.0]'` |
 | Kayıt (sayfasız, yalnız terminal) | Pi, SSH | `python3 fusion_cli.py record --test static --repeat 1` (Ctrl+C ile biter; yalnız kayıt, tahminciler başlamaz) |
 | Kayıt + IMU-only + füzyon, elle başlangıç | Pi, SSH | `python3 fusion_cli.py record --test lturn --repeat 1 --start manual --x0 -1.20 --y0 -0.60 --yaw0 0` (ilk 5 s robot kıpırdamaz) |
 | Kayıt + füzyon, x0/y0 UWB'den | Pi, SSH | `python3 fusion_cli.py record --test lturn --repeat 1 --start uwb --yaw0 0` (yaw0 yine elle girilir) |

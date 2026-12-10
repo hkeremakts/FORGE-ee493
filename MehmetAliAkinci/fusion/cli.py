@@ -1,7 +1,6 @@
 """Command line of the fusion workspace. Run ``python fusion_cli.py <command> -h`` for the options."""
 import argparse
 import json
-from pathlib import Path
 import signal
 import sys
 import time
@@ -110,6 +109,81 @@ def _status_line(runtime, acquisition):
             f"saving {recording.get('name', '-')}")
 
 
+def cmd_live(args):
+    """The map page with the sensors, on the Pi. Recordings are started and stopped on the page."""
+    from .acquisition import LiveAcquisition, mpu_opener
+    from .runtime import Runtime
+    from .web import FusionServer, LiveApp, TrailHub
+
+    config = load_config(args.params, args.set)
+    runtime = Runtime(config, args.arena, 'live', TrailHub(), sessions_root=args.sessions)
+    acquisition = LiveAcquisition(runtime, None if args.no_imu else mpu_opener(args.accel_dlpf),
+                                  None if args.no_uwb else args.serial)
+    app = LiveApp(runtime, acquisition)
+    server = FusionServer((args.host, args.port), app)
+    for name in ('SIGTERM', 'SIGHUP'):
+        if hasattr(signal, name):
+            signal.signal(getattr(signal, name), _stop)
+    acquisition.start()
+    runtime.start()
+    server.start()
+    print(f'Fusion map: http://{args.host}:{args.port}/   Ctrl+C stops the program '
+          f'(a recording still running is then closed as INCOMPLETE: stop it on the page first).', flush=True)
+    for text in runtime.core.uwb_map.warnings:
+        print('WARNING', text, flush=True)
+    reason = 'program stopped while recording'
+    try:
+        while True:
+            time.sleep(5.0)
+            print(_status_line(runtime, acquisition), flush=True)
+    except KeyboardInterrupt:
+        reason = 'Ctrl+C while recording'
+    except Stop as exc:
+        reason = f'{exc} while recording (connection lost?)'
+    acquisition.stop()
+    runtime.stop(reason, complete=False)
+    server.stop()
+    if runtime.last_session_folder is not None:
+        print(f'\nLast session: {runtime.last_session_folder}')
+    return 0
+
+
+def cmd_serve(args):
+    """The same page and estimator core on the PC without hardware: demo scenarios and recorded sessions."""
+    from .web import SPEEDS, FusionServer, ServeApp
+    load_config(args.params, args.set)                 # refuse bad parameters before starting
+    if args.speed not in SPEEDS:
+        raise ValueError(f'--speed must be one of {SPEEDS}')
+    app = ServeApp(load_config(args.params, []), sessions_root=args.sessions, assignments=args.set)
+    app.speed = args.speed
+    if args.session:
+        app.load_session(args.session)
+    else:
+        app.load_demo(args.demo)
+    server = FusionServer((args.host, args.port), app)
+    app.start()
+    server.start()
+    url = f'http://{args.host}:{args.port}/'
+    print(f'Fusion map (demo / replay, no hardware): {url}   Ctrl+C stops.', flush=True)
+    if not args.no_browser:
+        import webbrowser
+        webbrowser.open(url)
+    try:
+        while True:
+            time.sleep(1.0)
+    except KeyboardInterrupt:
+        pass
+    app.stop()
+    server.stop()
+    return 0
+
+
+def cmd_params(args):
+    """Print every parameter that would be used, after --params and --set (a bad value is refused here)."""
+    print(json.dumps(load_config(args.params, args.set).as_dict(), indent=2, ensure_ascii=False))
+    return 0
+
+
 def cmd_check(args):
     """Replay a session and compare with the outputs recorded live: they must be identical."""
     from .runtime import compare_outputs, replay_session
@@ -135,25 +209,11 @@ def cmd_sessions(args):
     return 0
 
 
-def _measured(value):
-    return value is not None
-
-
 def cmd_reference(args):
     """Enter the measured end pose (and labelled points) after a test. Only what is given counts as measured."""
-    from .session import save_reference
-    folder = Path(args.session)
-    meta = json.loads((folder / 'session.json').read_text(encoding='utf-8'))
-    reference = dict(meta.get('reference') or {})
-    end = {'x_m': args.x, 'y_m': args.y, 'yaw_deg': args.yaw}
-    if any(_measured(v) for v in end.values()):
-        reference['end'] = dict(end, measured=[k for k, v in end.items() if _measured(v)], point='imu',
-                                how=args.how)
-    points = dict(reference.get('points') or {})
-    for label, x, y in args.point or ():
-        points[label] = {'x_m': float(x), 'y_m': float(y), 'measured': True, 'point': args.point_type}
-    reference['points'] = points
-    save_reference(folder, reference)
+    from .session import update_reference
+    reference = update_reference(args.session, {'x_m': args.x, 'y_m': args.y, 'yaw_deg': args.yaw},
+                                 [(label, x, y) for label, x, y in args.point or ()], args.point_type, args.how)
     print(json.dumps(reference, indent=2))
     return 0
 
@@ -173,6 +233,33 @@ def build_parser():
     p.add_argument('--sessions', default=str(paths.SESSIONS))
     _params(p)
     p.set_defaults(func=cmd_record)
+
+    p = commands.add_parser('live', help='map page + sensors + recording, on the Pi')
+    p.add_argument('--host', default='127.0.0.1', help="address to serve on (the Pi's Tailscale address; default 127.0.0.1)")
+    p.add_argument('--port', type=int, default=8090)
+    p.add_argument('--arena', default=str(paths.LIVE_ARENA), help='UWB arena file (default: raptor/UWB/config/arena_live.yaml)')
+    p.add_argument('--serial', default=None, help='serial port of the tag (default: the J-Link of T2)')
+    p.add_argument('--no-imu', action='store_true')
+    p.add_argument('--no-uwb', action='store_true')
+    p.add_argument('--accel-dlpf', type=int, default=3, choices=range(8), help='MPU6500 A_DLPF_CFG (default 3, as imu_odometry)')
+    p.add_argument('--sessions', default=str(paths.SESSIONS))
+    _params(p)
+    p.set_defaults(func=cmd_live)
+
+    p = commands.add_parser('serve', help='map page with demo scenarios and recorded sessions, on the PC (no hardware)')
+    p.add_argument('--host', default='127.0.0.1')
+    p.add_argument('--port', type=int, default=8090)
+    p.add_argument('--demo', default='tour', help='synthetic scenario to start with (default tour)')
+    p.add_argument('--session', help='a recorded session folder to replay instead')
+    p.add_argument('--speed', type=float, default=1.0)
+    p.add_argument('--sessions', default=str(paths.SESSIONS), help='folder listed on the page')
+    p.add_argument('--no-browser', action='store_true')
+    _params(p)
+    p.set_defaults(func=cmd_serve)
+
+    p = commands.add_parser('params', help='print the parameters that would be used (checks --set values)')
+    _params(p)
+    p.set_defaults(func=cmd_params)
 
     p = commands.add_parser('check', help='replay a session and verify it reproduces the recorded outputs')
     p.add_argument('session')

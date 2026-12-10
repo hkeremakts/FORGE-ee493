@@ -169,7 +169,16 @@ def _convert(old, text):
     if isinstance(old, float):
         return float(text)
     if isinstance(old, tuple):
-        values = json.loads(text) if isinstance(text, str) else text
+        values = text
+        if isinstance(text, str):
+            try:
+                values = json.loads(text)
+            except ValueError:   # Windows PowerShell drops double quotes: accept -y,+x,+z or [-y,+x,+z] too
+                values = [v.strip() for v in text.strip().strip('[]').split(',') if v.strip()]
+                if old and all(isinstance(v, (int, float)) for v in old):
+                    values = [float(v) for v in values]
+        if not isinstance(values, (list, tuple)):
+            raise ValueError(f'{text!r} is not a list')
         return tuple(values)
     return None if text in (None, '', 'none', 'null') and old is None else str(text)
 

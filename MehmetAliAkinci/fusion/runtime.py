@@ -117,6 +117,7 @@ class Runtime:
         self.last_snapshot = 0.0
         self.errors = []                       # unexpected errors in the estimator thread (shown on the page)
         self.last_session_folder = None
+        self.session_test = None               # the test description of the session being recorded
         self.core = self.new_core()
 
     # ---- core life cycle
@@ -191,6 +192,7 @@ class Runtime:
         self.session = SessionWriter(self.sessions_root, test.get('name') or 'session', test.get('repeat'), meta,
                                      arena_path=self.arena_path, raw=self.mode == 'live')
         self.arrival = 0
+        self.session_test = dict(test)
         for callback in self.on_session:
             callback(self.session)
         self.handle(control_event(0, t_ns, 'session_begin', test, origin='runtime'))
@@ -219,6 +221,7 @@ class Runtime:
         self.session.output({'kind': 'summary', **summary})
         session = self.session
         self.session = None
+        self.session_test = None
         self.last_session_folder = session.folder
         for callback in self.on_session:
             callback(None)

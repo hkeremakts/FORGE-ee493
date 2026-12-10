@@ -18,6 +18,7 @@ reader accepts a cut last line and reports it.
 """
 from datetime import datetime, timezone
 import json
+import math
 import os
 from pathlib import Path
 import queue
@@ -237,6 +238,30 @@ def list_sessions(root):
                     'complete': bool(meta.get('complete')), 'synthetic': bool(meta.get('synthetic')),
                     'started_utc': meta.get('started_utc')})
     return sorted(out, key=lambda s: s['started_utc'] or '', reverse=True)
+
+
+def measured_value(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def update_reference(folder, end=None, points=(), point_type='imu', how=''):
+    """Add measured values to a session's reference. end: {x_m, y_m, yaw_deg}, any of them None = not measured.
+    points: (label, x_m, y_m) measured marks. Only what is given is listed as measured."""
+    meta = json.loads((Path(folder) / 'session.json').read_text(encoding='utf-8'))
+    reference = dict(meta.get('reference') or {})
+    end = {k: (float(v) if measured_value(v) else None) for k, v in (end or {}).items()
+           if k in ('x_m', 'y_m', 'yaw_deg')}
+    if any(v is not None for v in end.values()):
+        reference['end'] = dict({'x_m': None, 'y_m': None, 'yaw_deg': None}, **end,
+                                measured=[k for k, v in end.items() if v is not None], point='imu', how=how)
+    found = dict(reference.get('points') or {})
+    for label, x, y in points:
+        if not (measured_value(float(x)) and measured_value(float(y))):
+            raise ValueError(f'point {label}: x and y must be numbers')
+        found[str(label)] = {'x_m': float(x), 'y_m': float(y), 'measured': True, 'point': point_type, 'how': how}
+    reference['points'] = found
+    save_reference(folder, reference)
+    return reference
 
 
 def save_reference(folder, reference):

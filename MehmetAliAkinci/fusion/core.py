@@ -101,6 +101,7 @@ class FusionCore:
         self.last_still = None
         self.last_publish, self.last_record = {}, {}
         self.experiments = 0
+        self.start_info = None           # pose, source and IMU calibration warnings of the running experiment
 
     # ---- clock of the data
     def now_s(self):
@@ -232,6 +233,7 @@ class FusionCore:
         self.imu_only = self.fused = self.attitude = None
         self.calibration, self.calibration_fixes = [], []
         self.last_still = None
+        self.start_info = None
         problem_text = _init_problem(init)
         if problem_text:
             self.phase, self.phase_text, self.init = 'failed', problem_text, None
@@ -277,6 +279,8 @@ class FusionCore:
         calibration = self.imu_only.calibration
         warnings = calibration_warnings(calibration)
         self.phase, self.phase_text = 'running', ''
+        self.start_info = {'init_source': source, 'pose0': {'x_m': x0, 'y_m': y0, 'yaw_deg': yaw0},
+                           'calibration_still': calibration.still, 'imu_warnings': warnings}
         self._event(t_ns, 'initialized', init_source=source, pose0={'x_m': x0, 'y_m': y0, 'yaw_deg': yaw0},
                     position_sigma_m=sigma, samples=len(self.calibration), calibration_still=calibration.still,
                     calibration_mean=list(calibration.mean[1:]), calibration_std=list(calibration.std[1:]),
@@ -471,7 +475,7 @@ class FusionCore:
         """Compact state of the experiment for the status message."""
         t_s = self.now_s()
         return {'phase': self.phase, 'text': self.phase_reason(t_s), 'experiments': self.experiments,
-                'init': self.init, 'use_uwb': self.use_uwb,
+                'init': self.init, 'use_uwb': self.use_uwb, 'start': self.start_info,
                 'calibration_left_s': max(0.0, self.calibration_end - t_s) if self.phase == 'calibrating' else None}
 
     # ---- records

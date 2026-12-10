@@ -265,7 +265,7 @@ class LiveToReplayTests(unittest.TestCase):
 
     def test_threads_with_estimators_replay_identically(self):
         from fusion.acquisition import LiveAcquisition
-        self.config = fconfig.apply_overrides(fconfig.FusionConfig(), ['init.calibration_s=1.5'])
+        self.config = fconfig.apply_overrides(fconfig.FusionConfig(), ['init.calibration_s=2.0'])
         runtime = self.runtime()
         acquisition = LiveAcquisition(runtime, imu_opener=FakeImu, serial=fake_serial())
         acquisition.start()
@@ -282,7 +282,7 @@ class LiveToReplayTests(unittest.TestCase):
         folder = next((self.root / 'sessions').iterdir())
         data = load_session(folder)
         self.assertEqual(data.meta['init'], {'mode': 'manual', 'x0_m': 0.5, 'y0_m': 0.2, 'yaw0_deg': 30.0})
-        self.assertEqual(data.meta['params']['init']['calibration_s'], 1.5)
+        self.assertEqual(data.meta['params']['init']['calibration_s'], 2.0)
         sources = {o['source'] for o in data.outputs if o.get('kind') == 'estimate'}
         self.assertEqual(sources, {'uwb', 'imu', 'fused'})
         outputs, core, _ = replay_session(folder)           # parameters come from session.json

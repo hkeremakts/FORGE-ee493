@@ -217,3 +217,40 @@ offset, UWB outage and return, UWB outliers, delayed/out-of-order/duplicate/gap 
 speed without vibration, UWB switched off for 8 s on a rectangle, and a demo tour. Tests in
 `tests/test_fusion.py`; the fusion is not required to win everywhere (the cruise test documents a failure
 mode of the stillness detector).
+
+## 7. Map page and server (stage 4)
+
+```text
+ Pi:  fusion_cli.py live   = LiveAcquisition + Runtime (estimator thread) + FusionServer(LiveApp)
+ PC:  fusion_cli.py serve  = ServeApp player thread (demo or recorded session) + FusionServer(ServeApp)
+ browser: web/index.html  <- /events (SSE: arena, status, pose 'uwb' | 'imu' | 'fused' | 'truth')
+                          -> /control (JSON page actions), /trails, /sessions, /state
+```
+
+- `web.py` subclasses livemap's `MapServer`/`Handler` and `Hub` (same SSE stream, headers, bounded queue per
+  browser). Pose messages follow `livemap/state.py` (metres, heading in radians counter-clockwise).
+- Page actions become ordinary input events (`Runtime.control`), so they are recorded with the sensor data
+  and replayed: `experiment_start`, `uwb_fusion`, `marker`; display actions (`show_point`, `show_trail`,
+  `clear_trails`) are logged as `display` events that the core counts and ignores. `session_start` /
+  `session_stop` / `reference` exist only live. A measured reference is written to the session that has
+  just ended (`session.update_reference`, raw files untouched); the nominal target of the basic tests is
+  stored separately by the server, never typed as a measurement.
+- Ages: the status message carries the data clock `now` and `rate` (1 live; the speed, or 0 when paused, in
+  replay), so the page lets ages run between messages. A pose older than its stale limit (UWB 1 s, IMU and
+  fused 0.5 s) is drawn hollow and labelled; NO_FIX has no position and nothing is drawn.
+- `TrailHub` keeps a bounded, thinned (0.1 s) history of published positions, so a reloaded page or a
+  dropped Wi-Fi connection gets the trails back (`/trails`). It never feeds anything back to the core.
+- Replay player: one thread does all core work; page actions are stamped with the data time of the last
+  event fed in, and released with a tick when no data flows (paused or finished). Replay speed and pauses
+  do not change the outputs (tested), and at the end the player compares them with the recorded outputs
+  when the page did not interfere.
+
+**Decision:** Serve the fusion page from a separate program and port (8090), not inside the live map.
+**Alternatives considered:** add fusion sources to `livemap/index.html`.
+**Reason:** the live map stays as tested for UWB-only work; both use the same server classes, and the tag's
+serial port has a single reader in either program (the deploy script refuses to start while the live map runs).
+
+**Decision:** Deploy to a separate Pi folder `~/raptor/fusion_root` with the PC's relative layout, stamped with
+the PC's git commit (`DEPLOYED_VERSION.json`, stored in every session).
+**Alternatives considered:** run from `~/raptor/uwb_cal` and `~/raptor/imu_odometry`.
+**Reason:** those folders keep working as they are; the fusion uses exactly the code it was tested with.
