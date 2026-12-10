@@ -12,7 +12,7 @@ PowerShell, klasör `C:\Users\memoa\FORGE-ee493\MehmetAliAkinci\fusion`:
 .\fusion_live.ps1
 ```
 
-Pi kapalıyken ya da Tailscale bağlı değilken bile tarayıcıda `http://127.0.0.1:8090/` açılır; üstte **GERÇEK SİSTEM · Pi bağlı değil**, haritanın üstünde kırmızı "Raspberry Pi'ye bağlanılamıyor: …" ve **Yeniden dene**. Haritada PC'deki `arena_live.yaml`'daki gerçek alan ve A1 görünür; "A2, A3, A4: ölçülmedi (TODO)" uyarısı doğrudur. Hiçbir nokta çizilmez (veri yok). "Alan ve Anchor Ayarları"nı aç, kapat; Ctrl+C ile kapat. (Pi'ye ulaşırsa programı gerçekten başlatır: bugün denemek istemiyorsan Ctrl+C.)
+Pi kapalıyken ya da Tailscale bağlı değilken bile tarayıcıda `http://127.0.0.1:8090/` açılır; üstte **GERÇEK SİSTEM · Pi bağlı değil**, yanındaki durum özetinde kırmızı "Raspberry Pi'ye bağlanılamıyor: …" ve **Yeniden dene** (özete tıklayınca ayrıntısı ve çözümü). Üç gösterge (UWB, IMU, Füzyon) **—** ve "Bağlantı yok" yazar. Haritada PC'deki `arena_live.yaml`'daki gerçek alan ve A1 görünür; "A2, A3, A4: ölçülmedi (TODO)" notu doğrudur. Hiçbir nokta çizilmez (veri yok). "Alan ve Anchor Ayarları"nı aç, kapat; Ctrl+C ile kapat. (Pi'ye ulaşırsa programı gerçekten başlatır: bugün denemek istemiyorsan Ctrl+C.)
 
 Kayıt inceleme (canlı değil): `python fusion_cli.py review` → `http://127.0.0.1:8091/`, "Kayıt Aç" → `imu_odometry/data`'daki bir IMU-only kaydı. Geliştirici demosu (sentetik): `python fusion_cli.py demo`; sahada kullanılmaz.
 
@@ -89,7 +89,7 @@ PC'deki `raptor/UWB/config/arena_live.yaml` dosyasında **yalnız A1 var, A2–A
 3. Sayfada **Alan ve Anchor Ayarları**. Form, PC'deki `raptor/UWB/config/arena_live.yaml`'dan okunur (birim cm). A2–A4 boşsa "Önceki bir dosyadan doldur" listesinden `map_20261208_003406`'yı seç → **Forma yükle** (7 Aralık değerleri; "sahada kontrol edilmedi" diye işaretlidir). Sonra 1'de ölçtüğün değerleri yaz: x/y en küçük–en büyük (alan; genişlik ve uzunluk metre olarak altında yazar), A1–A4 x, y, z, tag z. Ölçülmemiş anchor'ın üç kutusunu da boş bırak.
 4. Yazarken harita **önizleme** gösterir (sarı kesikli alan, içi boş anchor kareleri): anchor'lar gerçekteki yerlerinde mi, (0, 0) doğru köşede mi bak. Hatalı değer (sayı değil, alan dışında anchor, yarım doldurulmuş anchor, en büyük < en küçük) kırmızı kutuda açıklamasıyla görünür ve kaydedilmez.
 5. **Uygula ve Kaydet**: Pi'deki UWB konum çözücüsü bu değerleri hemen kullanır ve PC'deki `raptor/UWB/config/arena_live.yaml` güncellenir (bir sonraki başlatmada Pi'ye bu kopyalanır). Kayıt sürerken bu düğme kilitlidir; çalışan bir IMU/füzyon deneyi varsa durur (çerçeve değişti, yeni başlangıç gerekir).
-6. Durum satırlarında "UWB konumu: Konum var (FIX, 4 anchor)" görünmeli, haritada turuncu nokta etiketin yerinde. İstersen ayrıca, PowerShell `...\raptor\UWB` klasöründe: `python uwb_cli.py map check --config config/arena_live.yaml` (TODO uyarısı olmamalı).
+6. Üstteki UWB göstergesinde X, Y ve "güncel" görünmeli; göstergeye (ya da durum özetine) tıklayınca "UWB konumu: Konum var (FIX, 4 anchor)". Haritada turuncu nokta etiketin yerinde. İstersen ayrıca, PowerShell `...\raptor\UWB` klasöründe: `python uwb_cli.py map check --config config/arena_live.yaml` (TODO uyarısı olmamalı).
 7. G adımında kayıt formundaki "Anchor yerleri bugün kontrol edildi", "tag z bugün ölçüldü", "Etiket–IMU ofseti bugün ölçüldü" kutularını **yalnız gerçekten yaptıysan** işaretle.
 
 ## D. Başlangıç noktası ve yaw hizalaması
@@ -101,7 +101,7 @@ PC'deki `raptor/UWB/config/arena_live.yaml` dosyasında **yalnız A1 var, A2–A
 
 ## E. Statik kalibrasyon ve zamanlama kontrolü
 
-Her deneyin ilk **5 s**'si IMU kalibrasyonudur: robot **kesinlikle kıpırdamamalı**. Durum satırında "IMU konumu: IMU kalibrasyonu sürüyor; sensörü sabit tutun (… s)" yazarken robota dokunma; "Çalışıyor" olunca 2–3 s daha bekle, sonra hareket et.
+Her deneyin ilk **5 s**'si IMU kalibrasyonudur: robot **kesinlikle kıpırdamamalı**. Üstteki durum özetinde "IMU konumu: IMU kalibrasyonu sürüyor; sensörü sabit tutun (… s)" yazarken robota dokunma; "Çalışıyor" olunca 2–3 s daha bekle, sonra hareket et.
 
 **Gelişmiş › Örnek hızları ve veri yaşı** tablosunda beklenen:
 
@@ -112,7 +112,7 @@ Her deneyin ilk **5 s**'si IMU kalibrasyonudur: robot **kesinlikle kıpırdamama
 | geç / bekleyen | "geç yok" |
 | kuyruk / kayıt | atılan 0, yazma hatası 0 |
 
-**Gelişmiş › Uyarılar**'da "IMU hızı düşük", "Geç gelen veri", "kuyruk taştı" görürsen not al; deney yine kaydedilir ama raporda belirt. Kayıt satırı atılması, kuyruk taşması ve yazılım hatası Gelişmiş kapalıyken de haritanın üstünde kırmızı uyarı olarak çıkar.
+**Gelişmiş › Uyarılar**'da "IMU hızı düşük", "Geç gelen veri", "kuyruk taştı" görürsen not al; deney yine kaydedilir ama raporda belirt. Kayıt satırı atılması, kuyruk taşması ve yazılım hatası Gelişmiş kapalıyken de üstteki durum özetinde kırmızı çıkar (ayrıntısı Durum panelinde).
 
 ## F. Sistemi başlatma ve üç akışı kontrol
 
@@ -123,11 +123,11 @@ Her deneyin ilk **5 s**'si IMU kalibrasyonudur: robot **kesinlikle kıpırdamama
    Tarayıcıda **`http://127.0.0.1:8090/`** açılır (sayfa bu PC'de; Pi'nin adresine gitme). PowerShell'de durum değiştikçe bir satır yazar: "Pi kontrol ediliyor (SSH)…", "Program Pi'ye kopyalanıyor…", "Program Pi'de başlatılıyor…", "Bağlı: 100.67.246.121 …". Bir adım başarısız olursa sayfada ve terminalde **neden** yazar (SSH zaman aşımı, anahtar, eski UWB haritası portu tutuyor, alan dosyasında hata, program hemen durdu + son log satırları). Bağlantı hatasında 2–30 s aralıklarla kendisi yeniden dener; program hemen duruyorsa yeniden denemez, "Yeniden dene"yi bekler.
 2. Kontrol listesi:
    - Üstte yeşil **CANLI · Pi 100.67.246.121** ve **kayıt yok**; Pi · UWB · IMU · Füzyon noktaları.
-   - UWB satırı: **güncel**, x, y metre; durum "UWB paketleri geliyor (5.0 Hz)", "Konum var (FIX, 4 anchor)". Haritada turuncu nokta etiketin olduğu yerde. IMU hazır olmasa da UWB görünür.
-   - IMU ve Füzyon satırları: **veri yok**, "Başlangıç konumu ve yönü girilmedi; IMU konum hesabı başlatılmadı" (doğru: başlangıç verilmeden konum gösterilmez, sahte (0, 0) çizilmez). "IMU verisi geliyor (≈100 Hz)" olmalı; IMU gelmiyorsa satır bunu yazar ve UWB haritası çalışmaya devam eder.
-   - Gelişmiş › Uyarılar: "Etiket–IMU ofseti 0,0" çıkıyorsa ofseti `-Set` ile vermemişsin (Ctrl+C, doğru `-Set` ile yeniden başlat). Program Pi'de başka `-Set` değerleriyle çalışmaya devam ediyorsa "Pi bağlantısı" satırı sarıdır ve bunu yazar.
+   - UWB göstergesi: X, Y metre, **güncel**; göstergeye tıklayınca "UWB paketleri geliyor (5.0 Hz)", "Konum var (FIX, 4 anchor)". Haritada turuncu nokta etiketin olduğu yerde. IMU hazır olmasa da UWB görünür.
+   - IMU ve Füzyon göstergeleri: **—** ve "Veri yok"; durum özeti "IMU konumu: Başlangıç konumu ve yönü girilmedi; IMU konum hesabı başlatılmadı" (doğru: başlangıç verilmeden konum gösterilmez, sahte (0, 0) çizilmez). Durum panelinde "IMU verisi geliyor (≈100 Hz)" olmalı; IMU gelmiyorsa özet bunu yazar ve UWB haritası çalışmaya devam eder.
+   - Gelişmiş › Uyarılar: "Etiket–IMU ofseti 0,0" çıkıyorsa ofseti `-Set` ile vermemişsin (Ctrl+C, doğru `-Set` ile yeniden başlat). Program Pi'de başka `-Set` değerleriyle çalışmaya devam ediyorsa durum özeti sarıdır ve bunu yazar (Durum panelinde "Pi bağlantısı" satırı).
 3. B-3'teki eksen testini şimdi yap.
-4. Bağlantı koparsa: noktalar soluk halkaya döner ("Son geçerli konum · N s"), satırlar "bağlantı kesildi", haritanın üstünde "Bağlantı kesildi; son konum güncel değil". Pi'deki program ve süren kayıt devam eder; bağlantı gelince sayfa kesik süreyi yazar.
+4. Bağlantı koparsa: noktalar soluk halkaya döner ("Son geçerli konum · N s"), göstergelerin değerleri soluklaşır ve "Bağlantı yok · son konum N s önce" yazar, durum özeti kırmızı "Bağlantı kesildi …" ve **Yeniden dene**. Pi'deki program ve süren kayıt devam eder; bağlantı gelince sayfa kesik süreyi yazar.
 
 ## G. Ortak kaydı başlatma
 
@@ -157,13 +157,13 @@ Sıra önerisi; her biri ayrı oturum. "Başlangıç" sütunu G-2'deki seçim.
 | 3 | `straight` | 3 | 1 m düz it, dur | elle, S0, yaw0 = 0; bitişte ≥ 3 s dur | Bitiş x, y, yaw |
 | 4 | `lturn` | 3 | 1 m +x, yerinde sola 90°, 1 m +y, dur | elle; köşede kısa dur | Bitiş x, y, yaw (≈ yaw0 + 90) |
 | 5 | `rotate360` | 3 | Yerinde sola 360° | elle; dönüş yavaş ve tek yönlü | Bitiş x, y ve yaw = yaw0 + 360 + sapma |
-| 6 | `uwb_outage` | 2 | ~2 m düz: 3 s sonra **"Füzyonda UWB düzeltmesini kullan" kutusunu kapat**, "İşaret koy: UWB kapandı", ~1,5 m it, kutuyu **aç**, "UWB açıldı" işareti, kalanını it, dur | elle | Bitiş x, y, yaw. Sayfada: kapalıyken füzyon "UWB düzeltmesi kapalı" (DEGRADED), UWB-only noktası ve ham kayıt **devam eder**; açınca kapalıyken gelen ölçümler uygulanmaz |
+| 6 | `uwb_outage` | 2 | ~2 m düz: 3 s sonra üstteki **"Füzyonda UWB kullan" anahtarını kapat** (haritadaki Görünüm › UWB kutusu değil: o yalnız çizimi gizler), "İşaret koy: UWB kapandı", ~1,5 m it, kutuyu **aç**, "UWB açıldı" işareti, kalanını it, dur | elle | Bitiş x, y, yaw. Sayfada: kapalıyken durum özeti "Füzyonda UWB kapalı: yalnız IMU ile ilerliyor…", UWB-only noktası ve ham kayıt **devam eder**; açınca kapalıyken gelen ölçümler uygulanmaz |
 | 7 | `rectangle` | 2 | Çevresi 4–6 m dikdörtgen (ör. 1,5 m × 1,0 m = 5 m), arenaya sığmalı; köşeleri K1–K4 bantla ve ölç; her köşede dur, "İşaret koy" ile etiket **K1, K2, K3, K4**, ~3 s bekle, sola 90° dön, devam | elle, S0 = bir köşe | Kenar uzunlukları, köşe noktaları (I-2), bitiş x, y, yaw. Köşe referansı yalnız **durma anları** içindir, tüm yolun gerçeği değildir |
 
 Notlar:
 - 1 m'lik küçük hareketlerde UWB gürültüsü (birkaç cm) hareketin önemli bir kısmıdır; bu testler daha çok **IMU ağırlıklı karşılaştırma** içindir. UWB'nin katkısını dikdörtgen ve kesinti testleri gösterir.
 - IMU'nun "sakin" algısı kesin durma değildir: titreşimsiz, sabit hızlı yumuşak itme de "sakin" görünebilir. Robotu doğal biçimde it; bitişte gerçekten dur.
-- IMU satırındaki konum durma düzeltmeli (`both`) konumdur; durma onaylanınca küçük bir sıçrama yapabilir. Düzeltmesiz değer **Gelişmiş › Konum ayrıntıları**'nda ve raporda `imu_causal` olarak ayrıca görünür. Toplam dönüş (sarmalanmamış yaw) da orada; ana ekranda yaw yalnız −180…180 gösterilir.
+- IMU göstergesindeki konum durma düzeltmeli (`both`) konumdur; durma onaylanınca küçük bir sıçrama yapabilir. Düzeltmesiz değer IMU göstergesine tıklayınca (ayrıca **Gelişmiş › Konum ayrıntıları**'nda) ve raporda `imu_causal` olarak görünür. Toplam dönüş (sarmalanmamış yaw) da orada; yaw −180…180 olarak yalnız ayrıntılarda gösterilir, üstte yalnız X ve Y vardır.
 
 ## I. Replay ve karşılaştırma raporu
 
@@ -209,6 +209,6 @@ Notlar:
 | "Başlatılamadı: only N IMU samples during the calibration" | IMU hızı düşük; zamanlama tablosuna bak, yeniden başlat |
 | "Başlatılamadı: UWB start needs 5 FIX records…" | Başlangıcı "elle" yap ya da anchor'ları kontrol et |
 | "IMU verisi kesildi; IMU ve füzyon durduruldu" | IMU akışı 0,5 s'den uzun kesildi; IMU-only ve füzyon bilerek durdu (boşluk üzerinden hesaplanmaz). Robot bilinen bir noktadayken **Başlangıç Konumu › Başlangıcı Uygula / Yeni Deney** |
-| Füzyon "UWB gelmiyor: füzyon yalnız IMU ile ilerliyor, belirsizlik artıyor" | UWB fix yok (UWB satırına bak). Kısa sürerse normal; σ büyümesi varsayılan gürültü varsayımından gelir |
+| Füzyon "UWB gelmiyor: füzyon yalnız IMU ile ilerliyor, belirsizlik artıyor" | UWB fix yok (UWB göstergesine ya da Durum panelindeki UWB satırlarına bak). Kısa sürerse normal; σ büyümesi varsayılan gürültü varsayımından gelir |
 | Bağlantı koptu | Program Pi'de SSH'tan bağımsız çalışır: kayıt sürer, sayfa yeniden bağlanır. Pencere kapandıysa: `.\fusion_live.ps1` (çalışan programa bağlanır) ya da `.\fusion_live.ps1 -Stop`, sonra `-Fetch` |
 | Yazılım Pi'de hiç çalışmıyor (Python 3.14 farkı vb.) | Hata metnini kaydet. Son çare: UWB için `live_map.ps1`, IMU için `imu_odometry/live.py` ayrı ayrı; **ama bu iki kayıt ortak saat tabanında değildir, füzyon deneyi sayılmaz** |

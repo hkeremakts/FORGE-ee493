@@ -235,7 +235,8 @@ mode of the stillness detector).
   browser). Pose messages follow `livemap/state.py` (metres, heading in radians counter-clockwise).
 - Page actions become ordinary input events (`Runtime.control`), so they are recorded with the sensor data
   and replayed: `experiment_start`, `uwb_fusion`, `marker`; display actions (`show_point`, `show_trail`,
-  `clear_trails`) are logged as `display` events that the core counts and ignores. `session_start` /
+  `clear_trails`) are logged as `display` events that the core counts and ignores (since the layout of section 10
+  the page sends only `clear_trails`; showing and hiding stay in the browser). `session_start` /
   `session_stop` / `reference` exist only live. A measured reference is written to the session that has
   just ended (`session.update_reference`, raw files untouched); the nominal target of the basic tests is
   stored separately by the server, never typed as a measurement.
@@ -286,7 +287,8 @@ compact rows (x, y, and yaw in (−180°, 180°] for IMU and fused only; state v
 bağlantı kesildi; point and trail toggles), the "Füzyonda UWB kullan" switch, and six status rows. Technical
 values (HDOP, residual, NIS, σ, bias, counters, rates, ages, timing, causal vs corrected IMU, total turn,
 markers, reference, parameters, link detail) moved to the Gelişmiş panel, closed by default. The fusion
-mathematics, the raw record format and the timing policy are unchanged.
+mathematics, the raw record format and the timing policy are unchanged. (The rows, toggles and map alerts of
+this paragraph were replaced by the layout of section 10.)
 
 ```text
  PC  fusion_cli.py station (fusion_live.ps1)                       Pi  fusion_cli.py live (unchanged role)
@@ -349,3 +351,47 @@ review is read-only.
 **Alternatives considered:** not supporting them; drawing them on the live arena.
 **Reason:** they have no UWB and no common clock with any UWB data; nothing may be invented or mixed with live
 data. The calibration window is set so that exactly the recording's calibration samples calibrate.
+
+## 10. Page layout: the old live map's simplicity with the new functions (2026-12-10, night)
+
+Only `web/index.html` changed (plus `tests/test_page.py`); the server, the status rows, the estimators, the
+recording and the replay are unchanged.
+
+```text
+ top:   [mode][recording] [● Pi ● UWB ● IMU ● Füzyon  most important problem, ≤ 2 lines, +N] [action] [tools]
+        [UWB  X: … m  Y: … m] [IMU  X: … m  Y: … m] [Füzyon  X: … m  Y: … m] [Füzyonda UWB kullan]  (player in review)
+ main:  map (full width)                                       [Haritaya sığdır] [Görünüm box]   | panel, when open
+```
+
+- **Readouts.** One per source, coloured as on the map. A value is shown only from a valid pose of that source;
+  no valid pose: "—". States: güncel; "Güncel değil · N s önce" (older than the stale limit, or the newest
+  message of the source has no position, e.g. NO_FIX) with the last values greyed; "Bağlantı yok" when the page's
+  server or the Pi link is lost; "Veri yok". A click opens that source's details (state, age, yaw in
+  (−180°, 180°], technical values, its status rows); yaw is no longer on the first view.
+- **Status summary.** Built from the server's `alerts` and `conditions` only: errors first, then warnings, then
+  the first waiting row, else "Sorun yok." One or two lines, red for an error, with the row's action button
+  (Yeniden dene, Ayarlar, Başlat…). A click opens the Durum panel (all six rows with their texts and actions,
+  problems that are not a row, the Pi log tail). Nothing is printed over the map. A lost page server makes the
+  summary red and every dot "unknown" (the last rows are shown as "son bilinen durum").
+- **Görünüm.** Per-source boxes (point, trail and heading arrow together), İzler, Yön okları, Mesafe çemberleri
+  (UWB; drawn from `details.anchors[id].floor_radius` of the current UWB message, no new computation), İzleri
+  Temizle. Stored in `localStorage` (`raptor.fusion.gorunum.v1`); defaults: all three sources visible.
+- **Panels.** Status, arena, start, recording, review list and Gelişmiş open on the right only while open; the map
+  takes the full width otherwise. Long texts (file path, units and version of the arena file, start-pose
+  definitions, recording and review notes, the fusion switch) are behind "i" buttons that open on click.
+
+**Decision:** Showing or hiding a source is kept in the browser and never sent to the server.
+**Alternatives considered:** keep sending `show_point`/`show_trail` as `display` events (stage 4 design);
+send them but exclude display events from the replay comparison.
+**Reason:** in review every injected page action, display ones included, turns off the "replay matched the
+recording" comparison (checked: with layers toggled during a replay the comparison still reported a match
+only because nothing was sent); live they put extra lines into the recording; a restored preference would have
+to be re-sent at every page load; and with the Pi disconnected the station refused them with an error. A local
+preference cannot reach the estimators by construction. The server still accepts the actions (older pages).
+
+**Decision:** One short status summary at the top plus a Durum panel, instead of alert boxes over the map and
+status rows on the main screen.
+**Alternatives considered:** keep the alert boxes over the map (up to three) and the six rows beside it.
+**Reason:** the same error appeared in an alert box and in a row, and long texts covered the map. The summary
+keeps critical states (Pi link lost, page server lost, no valid position) on the first view; the readouts say
+"Bağlantı yok"/"Güncel değil" for each source; the explanation and the remedy are one click away.

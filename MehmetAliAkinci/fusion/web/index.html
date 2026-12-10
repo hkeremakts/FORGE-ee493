@@ -10,16 +10,17 @@
   color-scheme: light;
   --page: #f3f3f1; --surface: #ffffff; --ink: #191919; --ink2: #5f5f5f; --grid: #e4e4e0; --grid2: #cfcfca; --edge: #b9b9b4;
   --uwb: #f47230; --imu: #257de0; --fused: #00a37f; --truth: #8a8a8a;
-  --good: #0aac23; --warning: #e0a000; --critical: #dc3c3d; --warn-page: #fff5dc; --bad-page: #fde8e8; --off: #9c9c9c;
+  --good: #0aac23; --warning: #e0a000; --warn-ink: #8a6100; --critical: #dc3c3d; --warn-page: #fff5dc; --bad-page: #fde8e8; --off: #9c9c9c;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
     --page: #111111; --surface: #1b1b1b; --ink: #efefef; --ink2: #a3a3a3; --grid: #262626; --grid2: #393939; --edge: #5a5a5a;
-    --uwb: #ff7d3a; --imu: #4a9bf0; --fused: #19c29c; --warn-page: #3a2f12; --bad-page: #3c1a1a; --off: #6c6c6c;
+    --uwb: #ff7d3a; --imu: #4a9bf0; --fused: #19c29c; --warn-ink: #f0b429; --warn-page: #3a2f12; --bad-page: #3c1a1a; --off: #6c6c6c;
   }
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { height: 100%; margin: 0; }
 body { display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--page); color: var(--ink);
        font: 14px/1.35 system-ui, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
@@ -33,10 +34,17 @@ input, select { padding: 4px 6px; border: 1px solid var(--edge); border-radius: 
 input:disabled { background: var(--page); color: var(--ink2); }
 input.bad { border-color: var(--critical); background: var(--bad-page); }
 .hidden { display: none !important; }
+/* "i": opens a short explanation on click (never on hover only) */
+button.info { width: 19px; height: 19px; padding: 0; border-radius: 50%; font: italic 700 12px/17px Georgia, serif; color: var(--ink2);
+              flex: none; vertical-align: middle; }
+button.info[aria-expanded=true] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.infobox { background: var(--page); color: var(--ink2); border-radius: 5px; padding: 7px 10px; margin: 6px 0; font-size: 12.5px; }
+.infobox p { margin: 0 0 5px; } .infobox p:last-child { margin-bottom: 0; }
 
-/* top bar */
-#top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 7px 12px; background: var(--surface);
-       border-bottom: 1px solid var(--grid); }
+/* top: status line and tools, then the three positions */
+#top { position: relative; z-index: 5; display: flex; flex-direction: column; gap: 6px; padding: 6px 12px 7px;
+       background: var(--surface); border-bottom: 1px solid var(--grid); }
+#bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 #badges { display: flex; gap: 6px; align-items: center; }
 .badge { padding: 3px 9px; border-radius: 4px; font-weight: 700; font-size: 13px; letter-spacing: .02em; white-space: nowrap;
          background: var(--grid); color: var(--ink); }
@@ -44,75 +52,112 @@ input.bad { border-color: var(--critical); background: var(--bad-page); }
 .badge.review { background: var(--ink); color: var(--surface); }
 .badge.demo { background: var(--warning); color: #191919; }
 .badge.rec { background: var(--critical); color: #fff; }
-#chips { display: flex; gap: 10px; font-size: 13px; color: var(--ink2); }
+#summary { display: flex; align-items: center; gap: 12px; flex: 1 1 300px; min-width: 0; min-height: 38px; padding: 2px 10px; text-align: left;
+           border: 1px solid var(--grid); border-radius: 6px; background: var(--surface); }
+#summary.on { border-color: var(--ink); }
+#summary.error { background: var(--critical); border-color: var(--critical); color: #fff; }
+#summary.warn { background: var(--warn-page); border-color: var(--warning); }
+#chips { display: flex; gap: 9px; flex: none; font-size: 13px; }
 .chip { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+#summary:not(.error) .chip { color: var(--ink2); }
+#sumtext { flex: 1; min-width: 0; max-height: 2.5em; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+           font-size: 12.5px; line-height: 1.25; }
+#summary.error #sumtext { font-weight: 600; }
+#summary.ok #sumtext, #summary.wait #sumtext { color: var(--ink2); }
+#summore { flex: none; font-size: 12px; font-weight: 700; padding: 0 7px; border-radius: 9px; background: rgba(0,0,0,.18); }
+#summore:empty { display: none; }
 .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; background: var(--off); }
 .dot.ok { background: var(--good); } .dot.wait { background: var(--warning); } .dot.warn { background: var(--warning); }
 .dot.error { background: var(--critical); } .dot.off, .dot.unknown { background: var(--off); }
+#summary.error .dot.error { background: #fff; }
 #tools { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
 #tools button.on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
 #tools button.recording { background: var(--critical); color: #fff; border-color: var(--critical); }
 
-/* map */
-main { display: grid; grid-template-columns: minmax(0, 1fr) 384px; min-height: 0; }
+#readouts { position: relative; display: flex; gap: 8px; flex-wrap: wrap; align-items: stretch; }
+.ro { position: relative; display: grid; grid-template-columns: 62px auto auto; column-gap: 14px; align-items: baseline;
+      padding: 3px 26px 4px 10px; border: 1px solid var(--grid); border-left: 5px solid var(--c); border-radius: 6px;
+      background: var(--surface); text-align: left; }
+.ro:hover { border-color: var(--edge); border-left-color: var(--c); }
+.ro[aria-expanded=true] { border-color: var(--c); }
+.ro .nm { font-size: 16px; font-weight: 700; color: var(--c); }
+.ro .v { color: var(--ink2); font-size: 13px; white-space: nowrap; }
+.ro .v b { display: inline-block; min-width: 3.3em; margin: 0 4px 0 5px; text-align: right; font-size: 25px; line-height: 1.15;
+           font-weight: 600; color: var(--ink); }
+.ro.old .v b, .ro.cut .v b { color: var(--ink2); opacity: .55; }
+.ro.none .v b { color: var(--ink2); opacity: .5; font-weight: 400; }
+.ro .st { grid-column: 1 / -1; font-size: 12px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ro.ok .st::before { content: "\25CF\00A0"; color: var(--good); }
+.ro.old .st { color: var(--warn-ink); font-weight: 600; }
+.ro.cut .st { color: var(--critical); font-weight: 600; }
+.ro .caret { position: absolute; right: 8px; top: 5px; color: var(--ink2); font-size: 12px; }
+#uwbswitch { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 3px 10px;
+             border: 1px dashed var(--edge); border-radius: 6px; }
+#uwbswitch label { display: flex; gap: 7px; align-items: center; font-weight: 600; cursor: pointer; white-space: nowrap; }
+#uwbswitch input { width: 17px; height: 17px; margin: 0; }
+#uwbswitch small { display: flex; gap: 6px; align-items: center; color: var(--ink2); font-size: 12px; white-space: nowrap; }
+.infobox.float { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; width: 320px; margin: 0;
+                 background: var(--surface); border: 1px solid var(--edge); box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+#player { display: flex; flex-direction: column; justify-content: center; gap: 2px; flex: 1 1 260px; min-width: 0; padding: 3px 10px;
+          border: 1px solid var(--grid); border-radius: 6px; }
+#player .line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#player .row { display: flex; gap: 6px; align-items: center; }
+#pop { position: absolute; z-index: 20; top: 100%; left: 0; width: 400px; max-width: calc(100vw - 24px); max-height: 62vh; overflow-y: auto;
+       margin-top: 4px; padding: 8px 12px 10px; background: var(--surface); border: 1px solid var(--edge); border-top: 4px solid var(--c);
+       border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.2); }
+#pop header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+
+/* map: the main area */
+main { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 0; }
+main.panel { grid-template-columns: minmax(0, 1fr) 384px; }
 #map { position: relative; min-height: 0; overflow: hidden; }
 #map.placing canvas { cursor: crosshair; }
 canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
-#alarm { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); width: min(720px, calc(100% - 140px));
-         display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
-#alarm div { pointer-events: auto; background: var(--critical); color: #fff; border-radius: 6px; padding: 7px 12px;
-             font-size: 14px; display: flex; gap: 10px; align-items: center; justify-content: space-between; }
-#alarm div.warn { background: var(--warning); color: #191919; }
-#alarm button { background: #fff; color: #191919; border: none; padding: 2px 10px; font-weight: 600; flex: none; }
-#mapnote { position: absolute; left: 60px; bottom: 58px; font-size: 13px; color: var(--ink2); max-width: 60%; }
-#mapnote b { color: var(--ink); }
-#fit { position: absolute; right: 10px; top: 10px; }
-#legend { position: absolute; left: 60px; bottom: 36px; color: var(--ink2); font-size: 12px; display: flex; gap: 12px; }
-#legend span { display: flex; align-items: center; gap: 4px; }
-#cursor { position: absolute; right: 12px; bottom: 36px; color: var(--ink2); font-size: 12px; }
-#banner { position: absolute; left: 60px; top: 10px; padding: 4px 10px; border-radius: 4px; font-weight: 700; font-size: 13px;
-          background: var(--warning); color: #191919; }
+#banner { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); padding: 4px 10px; border-radius: 4px;
+          font-weight: 700; font-size: 13px; background: var(--warning); color: #191919; white-space: nowrap; }
 #banner:empty { display: none; }
+#mapside { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+           max-height: calc(100% - 50px); }
+#layers { width: 200px; min-height: 0; overflow-y: auto; padding: 3px 10px 7px; font-size: 13px; background: var(--surface);
+          border: 1px solid var(--grid); border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+#layers summary { cursor: pointer; padding: 3px 0; font-weight: 700; }
+#layers summary small { font-weight: 400; color: var(--ink2); }
+.lay { display: flex; align-items: center; gap: 6px; padding: 2px 0; cursor: pointer; }
+.lay input { margin: 0; }
+.lay.dim { opacity: .5; }
+#layers hr { border: 0; border-top: 1px solid var(--grid); margin: 5px 0; }
+#layers .foot2 { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex: none; }
+#mapnote { position: absolute; left: 60px; bottom: 32px; font-size: 12.5px; color: var(--ink2); max-width: 55%; }
+#mapnote b { color: var(--ink); }
+#cursor { position: absolute; right: 12px; bottom: 32px; color: var(--ink2); font-size: 12px; }
+#toast { position: absolute; left: 50%; bottom: 36px; transform: translateX(-50%); max-width: min(640px, calc(100% - 40px));
+         display: flex; gap: 10px; align-items: center; padding: 6px 8px 6px 12px; border-radius: 6px; font-size: 13px;
+         background: var(--ink); color: var(--surface); box-shadow: 0 3px 10px rgba(0,0,0,.25); }
+#toast.err { background: var(--critical); color: #fff; }
+#toast button { padding: 0 7px; border: none; background: transparent; color: inherit; font-weight: 700; }
 
-/* side */
+/* side panel: only while a panel is open */
 aside { background: var(--surface); border-left: 1px solid var(--grid); overflow-y: auto; min-height: 0; }
 .pane { padding: 10px 14px 16px; }
-.pane > header { display: flex; align-items: center; justify-content: space-between; margin: 0 0 8px; }
+.pane > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
 .pane > header b { font-size: 16px; }
-h3 { margin: 12px 0 5px; font-size: 12px; color: var(--ink2); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.pane > header span { display: flex; gap: 6px; align-items: center; }
+h3 { display: flex; gap: 6px; align-items: center; margin: 12px 0 5px; font-size: 12px; color: var(--ink2); font-weight: 600;
+     text-transform: uppercase; letter-spacing: .04em; }
 small, .muted { color: var(--ink2); font-size: 12px; }
-.mrow { border: 1px solid var(--grid); border-radius: 6px; padding: 6px 10px; margin-bottom: 6px; }
-.mrow.dim { opacity: .6; }
-.mhead { display: flex; align-items: center; gap: 7px; }
-.mhead b { font-size: 15px; }
-.sw { width: 13px; height: 13px; border-radius: 50%; display: inline-block; flex: none; }
-.pill { margin-left: auto; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 10px; background: var(--grid); color: var(--ink2); }
-.pill.ok { background: var(--good); color: #fff; } .pill.old { background: var(--warning); color: #191919; }
-.pill.cut { background: var(--critical); color: #fff; }
-.mnums { display: flex; gap: 14px; margin: 3px 0 1px; align-items: baseline; }
-.mnums span { color: var(--ink2); font-size: 13px; }
-.mnums b { font-size: 21px; font-weight: 600; color: var(--ink); }
-.mnums.old b { color: var(--ink2); }
-.mfoot { display: flex; gap: 10px; align-items: center; font-size: 12px; color: var(--ink2); }
-.mfoot .sub { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mfoot label { display: flex; align-items: center; gap: 3px; cursor: pointer; white-space: nowrap; }
-#uwbswitch { display: flex; gap: 8px; align-items: center; font-size: 15px; font-weight: 600; padding: 4px 0 0; cursor: pointer; }
-#uwbswitch input { width: 18px; height: 18px; }
-.cond { display: grid; grid-template-columns: 12px 92px minmax(0, 1fr); gap: 6px; padding: 4px 0; border-top: 1px solid var(--grid);
+.cond { display: grid; grid-template-columns: 12px 92px minmax(0, 1fr); gap: 6px; padding: 5px 0; border-top: 1px solid var(--grid);
         font-size: 13px; align-items: start; }
 .cond .dot { margin-top: 4px; }
 .cond b { font-weight: 600; }
 .cond button { margin-top: 3px; }
+#conds.stale { opacity: .55; }
 pre { white-space: pre-wrap; font-size: 11px; background: var(--page); border-radius: 4px; padding: 6px; margin: 6px 0; max-height: 180px; overflow: auto; }
-#player { border: 1px solid var(--grid); border-radius: 6px; padding: 6px 10px; margin-top: 8px; }
-#player .row { display: flex; gap: 6px; margin-top: 5px; }
-#lastnote { margin-top: 6px; font-size: 12px; color: var(--ink2); }
-#lastnote.err { color: var(--critical); font-weight: 600; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
 .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 label.f { display: flex; flex-direction: column; font-size: 12px; color: var(--ink2); gap: 2px; }
 label.c { display: flex; gap: 6px; align-items: center; font-size: 13px; cursor: pointer; }
-.anch { display: grid; grid-template-columns: 30px repeat(3, minmax(0, 1fr)) 78px; gap: 5px; align-items: center; margin: 3px 0; }
+.anch { display: grid; grid-template-columns: 30px repeat(3, minmax(0, 1fr)) auto; gap: 5px; align-items: center; margin: 3px 0; }
 .anch b { font-size: 14px; }
 .anch button { padding: 3px 4px; font-size: 12px; }
 .anch button.on, button.place.on { background: var(--imu); color: #fff; border-color: var(--imu); }
@@ -121,6 +166,7 @@ label.c { display: flex; gap: 6px; align-items: center; font-size: 13px; cursor:
 .box.warn { background: var(--warn-page); border-left: 4px solid var(--warning); }
 .box.bad { background: var(--bad-page); border-left: 4px solid var(--critical); white-space: pre-line; }
 .box.ok { background: var(--page); border-left: 4px solid var(--good); }
+.box button { margin-top: 4px; }
 .sizes { font-size: 14px; margin: 4px 0; }
 .sizes b { font-size: 15px; }
 .buttons { display: flex; gap: 8px; margin-top: 10px; }
@@ -131,8 +177,8 @@ label.c { display: flex; gap: 6px; align-items: center; font-size: 13px; cursor:
 details { border-top: 1px solid var(--grid); padding: 4px 0; }
 details summary { cursor: pointer; font-weight: 600; padding: 3px 0; }
 table { width: 100%; border-collapse: collapse; font-size: 12px; }
-td { padding: 2px 0; border-top: 1px solid var(--grid); vertical-align: top; }
-td:first-child { color: var(--ink2); width: 42%; padding-right: 6px; }
+td { padding: 3px 0; border-top: 1px solid var(--grid); vertical-align: top; }
+td:first-child { color: var(--ink2); width: 40%; padding-right: 8px; }
 .list { max-height: 300px; overflow-y: auto; border: 1px solid var(--grid); border-radius: 5px; }
 .list div { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 4px 8px; border-top: 1px solid var(--grid); font-size: 13px; }
 .list div:first-child { border-top: none; }
@@ -140,51 +186,99 @@ td:first-child { color: var(--ink2); width: 42%; padding-right: 6px; }
 </head>
 <body>
 <header id="top">
-  <div id="badges"><span class="badge">…</span></div>
-  <div id="chips"></div>
-  <nav id="tools">
-    <button id="t_open" data-panel="open" class="hidden">Kayıt Aç</button>
-    <button id="t_arena" data-panel="arena">Alan ve Anchor Ayarları</button>
-    <button id="t_start" data-panel="start">Başlangıç Konumu</button>
-    <button id="t_rec" data-panel="rec">Kaydı Başlat</button>
-    <button id="t_clear">İzleri Temizle</button>
-    <button id="t_adv" data-panel="adv">Gelişmiş</button>
-  </nav>
+  <div id="bar">
+    <div id="badges"><span class="badge">…</span></div>
+    <button type="button" id="summary" class="wait" title="Durum: ayrıntı ve çözüm için tıklayın" aria-controls="p_status">
+      <span id="chips"></span><span id="sumtext">Bağlanıyor…</span><span id="summore"></span>
+    </button>
+    <button type="button" id="sumact" class="hidden"></button>
+    <nav id="tools">
+      <button id="t_open" data-panel="open" class="hidden">Kayıt Aç</button>
+      <button id="t_arena" data-panel="arena">Alan ve Anchor Ayarları</button>
+      <button id="t_start" data-panel="start">Başlangıç Konumu</button>
+      <button id="t_rec" data-panel="rec">Kaydı Başlat</button>
+      <button id="t_adv" data-panel="adv">Gelişmiş</button>
+    </nav>
+  </div>
+  <div id="readouts">
+    <button type="button" class="ro none" id="ro_uwb" data-src="uwb" aria-expanded="false" aria-controls="pop" style="--c: var(--uwb)"
+            title="UWB ayrıntıları"><b class="nm">UWB</b><span class="v">X:<b id="uwb_x">—</b>m</span><span class="v">Y:<b id="uwb_y">—</b>m</span>
+      <span class="st" id="uwb_st">Veri yok</span><span class="caret" aria-hidden="true">▾</span></button>
+    <button type="button" class="ro none" id="ro_imu" data-src="imu" aria-expanded="false" aria-controls="pop" style="--c: var(--imu)"
+            title="IMU ayrıntıları"><b class="nm">IMU</b><span class="v">X:<b id="imu_x">—</b>m</span><span class="v">Y:<b id="imu_y">—</b>m</span>
+      <span class="st" id="imu_st">Veri yok</span><span class="caret" aria-hidden="true">▾</span></button>
+    <button type="button" class="ro none" id="ro_fused" data-src="fused" aria-expanded="false" aria-controls="pop" style="--c: var(--fused)"
+            title="Füzyon ayrıntıları"><b class="nm">Füzyon</b><span class="v">X:<b id="fused_x">—</b>m</span><span class="v">Y:<b id="fused_y">—</b>m</span>
+      <span class="st" id="fused_st">Veri yok</span><span class="caret" aria-hidden="true">▾</span></button>
+    <div id="uwbswitch">
+      <label><input type="checkbox" id="c_uwb" checked> Füzyonda UWB kullan</label>
+      <small>hesabı değiştirir, çizimi değil
+        <button type="button" class="info" aria-controls="i_uwbsw" aria-expanded="false" title="Açıklama">i</button></small>
+      <div class="infobox float" id="i_uwbsw" hidden>
+        <p>Kapalıyken UWB konumu yine hesaplanır, gösterilir ve kaydedilir; yalnız füzyon onu kullanmaz (yalnız IMU ile ilerler,
+          belirsizlik artar). Açınca kapalıyken gelen ölçümler uygulanmaz.</p>
+        <p>Haritadaki “Görünüm › UWB” kutusundan ayrıdır: o yalnız çizimi gizler, hesaba dokunmaz.</p>
+      </div>
+    </div>
+    <div id="player" class="hidden">
+      <div class="line" id="p_title"><b>—</b></div>
+      <div class="line muted" id="p_progress"></div>
+      <div class="row"><button id="b_pause" class="small">Duraklat</button>
+        <select id="p_speed" title="Oynatma hızı"></select><button id="b_restart" class="small">Baştan</button></div>
+    </div>
+    <div id="pop" class="hidden" role="region" aria-label="Kaynak ayrıntıları">
+      <header><b id="pop_title">—</b><button type="button" class="small" id="pop_close">Kapat ✕</button></header>
+      <table id="pop_table"></table>
+    </div>
+  </div>
 </header>
-<main>
+<main id="main">
 <div id="map">
   <canvas id="canvas"></canvas>
   <div id="banner"></div>
-  <div id="alarm" role="alert"></div>
-  <button id="fit" title="Alanın tamamını göster">Haritaya sığdır</button>
+  <div id="mapside">
+    <button id="fit" title="Alanın tamamını göster">Haritaya sığdır</button>
+    <details id="layers" open>
+      <summary>Görünüm <small>· yalnız çizim</small></summary>
+      <label class="lay"><input type="checkbox" id="v_uwb"><span class="sw" style="background: var(--uwb)"></span>UWB</label>
+      <label class="lay"><input type="checkbox" id="v_imu"><span class="sw" style="background: var(--imu)"></span>IMU</label>
+      <label class="lay"><input type="checkbox" id="v_fused"><span class="sw" style="background: var(--fused)"></span>Füzyon</label>
+      <label class="lay hidden" id="lay_truth"><input type="checkbox" id="v_truth"><span class="sw" style="background: var(--truth)"></span>Sentetik gerçek</label>
+      <hr>
+      <label class="lay"><input type="checkbox" id="v_trail">İzler</label>
+      <label class="lay"><input type="checkbox" id="v_heading">Yön okları (IMU, füzyon)</label>
+      <label class="lay" id="lay_circles"><input type="checkbox" id="v_circles">Mesafe çemberleri (UWB)</label>
+      <div class="foot2"><button id="t_clear" class="small">İzleri Temizle</button>
+        <button type="button" class="info" aria-controls="i_layers" aria-expanded="false" title="Açıklama">i</button></div>
+      <div class="infobox" id="i_layers" hidden>
+        <p>Bu kutular yalnız haritadaki çizimi değiştirir: üstteki X/Y değerleri, sensör okuma, hesap ve kayıt sürer.
+          Gizliyken iz birikmeye devam eder; açınca görünür. Seçimler bu tarayıcıda saklanır.</p>
+        <p>Kaynak kutusu o kaynağın noktasını, izini ve yön okunu birlikte açar/kapatır. Soluk kesikli halka: son geçerli
+          konum, güncel değil. Mesafe çemberi: güncel UWB mesajında etiketin her anchor’a yatay mesafesi.</p>
+        <p>“İzleri Temizle” yalnız çizilen izleri siler; hesap ve kayıt etkilenmez.</p>
+      </div>
+    </details>
+  </div>
   <div id="mapnote"></div>
-  <div id="legend"></div>
   <div id="cursor"></div>
+  <div id="toast" class="hidden" role="status"><span id="toasttext"></span><button type="button" id="toastclose" title="Kapat">✕</button></div>
 </div>
-<aside>
-  <!-- main screen -->
-  <div id="home" class="pane">
-    <div id="rows"></div>
-    <label id="uwbswitch" title="Kapalıyken UWB konumu hesaplanır, gösterilir ve kaydedilir; yalnız füzyon onu kullanmaz.">
-      <input type="checkbox" id="c_uwb" checked> Füzyonda UWB kullan</label>
-    <small id="uwbswitch_note">Noktaları gizlemek hesabı ve kaydı değiştirmez; bu anahtar yalnız füzyonu değiştirir.</small>
-    <h3>Durum</h3>
+<aside id="side" class="hidden">
+  <!-- Durum: every connection/data row with its explanation and what to do -->
+  <div id="p_status" class="pane hidden">
+    <header><b>Durum</b><button class="small" data-close>Kapat ✕</button></header>
+    <div id="st_server" class="box bad hidden"></div>
     <div id="conds"></div>
-    <pre id="logtail" class="hidden"></pre>
-    <div id="player" class="hidden">
-      <div id="p_title"><b>—</b></div>
-      <div id="p_progress" class="muted"></div>
-      <div class="row"><button id="b_pause">Duraklat</button>
-        <select id="p_speed" title="Oynatma hızı"></select><button id="b_restart">Baştan</button></div>
-    </div>
-    <div id="lastnote"></div>
+    <div id="st_extra"></div>
+    <details id="st_log" class="hidden" open><summary>Pi’deki programın son satırları</summary><pre id="logtail"></pre></details>
   </div>
 
   <!-- Alan ve Anchor Ayarları -->
   <div id="p_arena" class="pane hidden">
-    <header><b>Alan ve Anchor Ayarları</b><button class="small" data-close>Kapat ✕</button></header>
-    <div class="muted" id="a_file"></div>
-    <div id="a_notes"></div>
+    <header><b>Alan ve Anchor Ayarları</b><span>
+      <button type="button" class="info" aria-controls="i_arena" aria-expanded="false" title="Dosya ve açıklama">i</button>
+      <button class="small" data-close>Kapat ✕</button></span></header>
+    <div class="infobox" id="i_arena" hidden><p id="a_file"></p><div id="a_notes"></div></div>
     <div id="a_lock" class="box warn hidden"></div>
     <h3>Alan sınırları <span class="u"></span></h3>
     <div class="grid2">
@@ -194,12 +288,14 @@ td:first-child { color: var(--ink2); width: 42%; padding-right: 6px; }
       <label class="f">y en büyük<input id="f_y_max" inputmode="decimal"></label>
     </div>
     <div class="sizes" id="a_sizes">Genişlik (x): — · Uzunluk (y): —</div>
-    <h3>Anchor konumları <span class="u"></span></h3>
+    <h3>Anchor konumları <span class="u"></span>
+      <button type="button" class="info" aria-controls="i_anch" aria-expanded="false" title="Açıklama">i</button></h3>
+    <div class="infobox" id="i_anch" hidden>Ölçülmemiş bir anchor’ın üç kutusunu da boş bırakın (TODO, kullanılmaz).
+      “Haritada seç” kaba bir x, y verir; şerit metre değerini yazın.</div>
     <div class="anch muted"><span></span><span>x</span><span>y</span><span>z (yükseklik)</span><span></span></div>
     <div id="a_anchors"></div>
-    <small>Ölçülmemiş bir anchor’ın üç kutusunu da boş bırakın (TODO, kullanılmaz). “Haritada seç” kaba bir x, y verir; şerit metre değerini yazın.</small>
     <h3>Etiket</h3>
-    <label class="f">Etiket anteninin yerden yüksekliği, tag z <span class="u"></span><input id="f_tag_z" inputmode="decimal"></label>
+    <label class="f">tag z: etiket anteninin yerden yüksekliği <span class="u"></span><input id="f_tag_z" inputmode="decimal"></label>
     <div id="a_sources_row" class="hidden">
       <h3>Önceki bir dosyadan doldur</h3>
       <div class="grid3"><select id="a_sources" style="grid-column: span 2"></select><button id="b_asource">Forma yükle</button></div>
@@ -212,33 +308,42 @@ td:first-child { color: var(--ink2); width: 42%; padding-right: 6px; }
 
   <!-- Başlangıç Konumu -->
   <div id="p_start" class="pane hidden">
-    <header><b>Başlangıç Konumu</b><button class="small" data-close>Kapat ✕</button></header>
-    <label class="c"><input type="radio" name="smode" value="manual" checked> Elle: x0, y0 ve yaw0 (zemin işareti, şerit metre)</label>
-    <label class="c"><input type="radio" name="smode" value="uwb"> UWB’den: x0, y0 = kalibrasyondaki UWB ortalaması; yaw0 elle</label>
+    <header><b>Başlangıç Konumu</b><span>
+      <button type="button" class="info" aria-controls="i_start" aria-expanded="false" title="Açıklama">i</button>
+      <button class="small" data-close>Kapat ✕</button></span></header>
+    <div class="infobox" id="i_start" hidden>
+      <p>Elle: x0, y0 ve yaw0 (zemin işareti, şerit metre). UWB’den: x0, y0 = kalibrasyondaki UWB ortalaması; yaw0 elle.</p>
+      <p>x0, y0: IMU’nun (robot referans noktasının) alandaki yeri, metre. yaw0: robotun burnunun yönü. 0° = +x ekseni,
+        sola (saat yönünün tersine) dönüş pozitif; −180…180 arası yazın.</p>
+      <p>IMU başlangıç yönünü kendisi bilemez: robotu zemindeki bir çizgiye hizalayın ve o çizginin açısını girin.
+        Kayıt başlatılırken de bu değerler kullanılır.</p>
+    </div>
+    <label class="c"><input type="radio" name="smode" value="manual" checked> Elle (x0, y0, yaw0)</label>
+    <label class="c"><input type="radio" name="smode" value="uwb"> UWB’den (x0, y0) · yaw0 elle</label>
     <div class="grid3" style="margin-top:8px">
       <label class="f">x0 [m]<input id="s_x0" inputmode="decimal"></label>
       <label class="f">y0 [m]<input id="s_y0" inputmode="decimal"></label>
       <label class="f">yaw0 [°]<input id="s_yaw0" inputmode="decimal"></label>
     </div>
     <button id="b_splace" class="place small" style="margin-top:6px">x0, y0’ı haritada seç (kaba)</button>
-    <div class="box note">
-      x0, y0: IMU’nun (robot referans noktasının) alandaki yeri, metre.<br>
-      yaw0: robotun burnunun yönü. 0° = +x ekseni, sola (saat yönünün tersine) dönüş pozitif; −180…180 arası yazın.
-      IMU başlangıç yönünü kendisi bilemez: robotu zemindeki bir çizgiye hizalayın ve o çizginin açısını girin.
-      Uygulayınca 5 s kalibrasyon yapılır; robotu kıpırdatmayın.
-    </div>
     <div class="cond" id="s_state"></div>
     <div class="buttons"><button id="b_sgo" class="primary">Başlangıcı Uygula / Yeni Deney</button></div>
-    <small>Kayıt başlatılırken de bu değerler kullanılır.</small>
+    <small>Uygulayınca 5 s kalibrasyon yapılır; robotu kıpırdatmayın.</small>
   </div>
 
   <!-- Kayıt -->
   <div id="p_rec" class="pane hidden">
-    <header><b id="r_title">Kayıt</b><button class="small" data-close>Kapat ✕</button></header>
+    <header><b id="r_title">Kayıt</b><span>
+      <button type="button" class="info" aria-controls="i_rec" aria-expanded="false" title="Açıklama">i</button>
+      <button class="small" data-close>Kapat ✕</button></span></header>
+    <div class="infobox" id="i_rec" hidden>
+      <p>Kayıt yeni bir deney başlatır: ilk 5 s robot kıpırdamaz (IMU kalibrasyonu). “Başlatmadan kaydet” yalnız ham UWB ve
+        IMU’yu yazar; IMU ve füzyon başlatılmaz.</p>
+      <p>Durdurmak canlı haritayı kapatmaz; UWB, IMU ve füzyon gösterilmeye devam eder.</p>
+    </div>
     <div id="r_running" class="hidden">
       <div class="box ok" id="r_now"></div>
       <div class="buttons"><button id="b_rstop" class="danger">Kaydı Durdur</button></div>
-      <small>Durdurmak canlı haritayı kapatmaz; UWB, IMU ve füzyon gösterilmeye devam eder.</small>
     </div>
     <div id="r_form">
       <div class="grid3">
@@ -260,22 +365,26 @@ td:first-child { color: var(--ink2); width: 42%; padding-right: 6px; }
         <label class="f">Kişi<input id="t_operator"></label><label class="f">Not<input id="t_note"></label>
       </div>
       <label class="f" style="margin-top:6px">Montaj notu<input id="t_mount" placeholder="IMU ve etiket nerede, nasıl sabitlendi"></label>
-      <div class="box note">Kayıt yeni bir deney başlatır: ilk 5 s robot kıpırdamaz (IMU kalibrasyonu).</div>
       <div class="buttons"><button id="b_rgo" class="primary">Kaydı Başlat</button></div>
+      <small>İlk 5 s robotu kıpırdatmayın (IMU kalibrasyonu).</small>
     </div>
   </div>
 
   <!-- Kayıt Aç (review) / Senaryo (demo) -->
   <div id="p_open" class="pane hidden">
-    <header><b id="o_title">Kayıt Aç</b><button class="small" data-close>Kapat ✕</button></header>
+    <header><b id="o_title">Kayıt Aç</b><span>
+      <button type="button" class="info" aria-controls="i_open" aria-expanded="false" title="Açıklama">i</button>
+      <button class="small" data-close>Kapat ✕</button></span></header>
     <div id="o_review">
-      <div class="box warn">KAYIT İNCELEME — CANLI DEĞİL. Açılan kayıt kendi zamanıyla oynatılır; canlı veriyle birleştirilmez.</div>
+      <div class="infobox" id="i_open" hidden>
+        <p>KAYIT İNCELEME — CANLI DEĞİL. Açılan kayıt kendi zamanıyla oynatılır; canlı veriyle birleştirilmez.</p>
+        <p>IMU-only kayıtlarında UWB yoktur: yalnız IMU yolu, kaydın kendi başlangıç çerçevesinde (0, 0, yaw 0) çizilir.
+          UWB ya da füzyon uydurulmaz.</p>
+      </div>
       <h3>Füzyon oturumları (UWB + IMU)</h3>
       <div class="list" id="o_sessions"></div>
       <h3>IMU-only kayıtları (imu_odometry)</h3>
       <div class="list" id="o_imu"></div>
-      <small>IMU-only kayıtlarında UWB yoktur: yalnız IMU yolu, kaydın kendi başlangıç çerçevesinde (0, 0, yaw 0) çizilir.
-        UWB ya da füzyon uydurulmaz.</small>
     </div>
     <div id="o_demo">
       <div class="box warn">DEMO — SENTETİK VERİ. Sensör yok; anchor’lar ve hareket uydurmadır. Yalnız geliştirme için.</div>
@@ -301,10 +410,12 @@ td:first-child { color: var(--ink2); width: 42%; padding-right: 6px; }
         <label class="f" style="grid-column: span 2">Nasıl ölçüldü<input id="r_how" placeholder="şerit metre, zemin işareti"></label>
         <button id="b_ref" style="align-self:end">Kaydet</button>
       </div>
-      <small>Yalnız gerçekten ölçtüğünüz alanları doldurun; boş bırakılan “ölçülmedi” sayılır. Rapor: python fusion_cli.py report data/sessions</small>
+      <h3>Referans <button type="button" class="info" aria-controls="i_ref" aria-expanded="false" title="Açıklama">i</button></h3>
+      <div class="infobox" id="i_ref" hidden>Yalnız gerçekten ölçtüğünüz alanları doldurun; boş bırakılan “ölçülmedi” sayılır.
+        Referans az önce biten oturuma yazılır. Rapor: python fusion_cli.py report data/sessions</div>
     </details>
     <details><summary>Parametreler ve dosyalar</summary><table id="v_params"></table></details>
-    <details><summary>Bağlantı ayrıntısı</summary><table id="v_link"></table><pre id="v_log"></pre></details>
+    <details><summary>Bağlantı ayrıntısı</summary><table id="v_link"></table></details>
     <details><summary>Son işlemler</summary><div id="v_notices"></div></details>
   </div>
 </aside>
@@ -318,17 +429,44 @@ const METHODS = [
   {key: 'fused', title: 'Füzyon', point: 'IMU', yaw: true},
   {key: 'truth', title: 'Sentetik gerçek', point: 'IMU', yaw: true, demo: true},
 ];
+const READOUTS = METHODS.filter(m => !m.demo);
 const COLOR = {uwb: '--uwb', imu: '--imu', fused: '--fused', truth: '--truth'};
+const CONDS = {uwb: ['uwb_data', 'uwb_fix'], imu: ['imu_data', 'imu_pose'], fused: ['fusion'], truth: []};
 const CHIPS = [['link', 'Pi'], ['uwb', 'UWB'], ['imu', 'IMU'], ['fusion', 'Füzyon']];
+const SHORT = {uwb_data: 'UWB', uwb_fix: 'UWB konumu', imu_data: 'IMU', imu_pose: 'IMU konumu', fusion: 'Füzyon'};
 const LEVEL_RANK = {error: 5, warn: 4, wait: 3, unknown: 2, off: 1, ok: 0};
 const ACTIONS = {arena: 'Ayarlar', start: 'Başlat…', retry: 'Yeniden dene', advanced: 'Ayrıntı', open: 'Kayıt Aç'};
 const REASON = {late: 'geç geldi', disabled_by_user: 'kullanıcı kapattı', no_fix: 'fix yok', out_of_bounds: 'alan dışı',
                 degraded: 'DEGRADED', imu_stale: 'IMU yok', older_than_filter: 'filtreden eski',
                 measured_before_enable: 'açılmadan önce ölçülmüş', gate: 'aykırı (kapı)'};
+const SERVER_LOST = 'Bu sayfanın sunucusuyla bağlantı yok: komut penceresindeki program kapandı mı? Sayfa yeniden bağlanmayı deniyor.';
 const MAX_TRAIL = 6000;
-let arena = null, status = null, statusAt = 0, pageUp = false, arenaId = null, lastExperiments = null;
-let poses = {}, valid = {}, trails = {}, broken = {}, show = {};
-for (const m of METHODS) { show[m.key] = {point: true, trail: true}; trails[m.key] = []; }
+let arena = null, status = null, statusAt = 0, pageUp = false, tried = false, arenaId = null, lastExperiments = null;
+let poses = {}, valid = {}, trails = {}, broken = {};
+for (const m of METHODS) trails[m.key] = [];
+
+// ---- "Görünüm": drawing only. Kept in this browser (localStorage) and never sent to a server, so showing or
+//      hiding a source cannot reach the readers, the estimators, the replay comparison or a recording.
+const VIS_KEY = 'raptor.fusion.gorunum.v1';
+const VIS_DEFAULT = {uwb: true, imu: true, fused: true, truth: true, trail: true, heading: true, circles: false, open: true};
+const vis = loadVis();
+function loadVis() {
+  const out = {...VIS_DEFAULT};
+  try {
+    const saved = JSON.parse(localStorage.getItem(VIS_KEY) || '{}');
+    for (const k of Object.keys(VIS_DEFAULT)) if (typeof saved[k] === 'boolean') out[k] = saved[k];
+  } catch (e) { /* storage blocked or a broken value: defaults */ }
+  return out;
+}
+function saveVis() { try { localStorage.setItem(VIS_KEY, JSON.stringify(vis)); } catch (e) { /* not kept */ } }
+for (const k of Object.keys(VIS_DEFAULT)) {
+  const box = $('v_' + k);
+  if (!box) continue;
+  box.checked = vis[k];
+  box.onchange = () => { vis[k] = box.checked; saveVis(); render(); };
+}
+$('layers').open = vis.open;
+$('layers').addEventListener('toggle', () => { vis.open = $('layers').open; saveVis(); redraw(); });
 
 const cssv = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 function fmt(v, d = 2) {
@@ -337,6 +475,7 @@ function fmt(v, d = 2) {
   return (/^-0(\.0*)?$/.test(s) ? s.slice(1) : s).replace('-', '−');     // never "−0.0"
 }
 const wrapDeg = d => { let w = ((d + 180) % 360 + 360) % 360 - 180; return w === -180 ? 180 : w; };   // (−180, 180]
+const ageText = a => a === null || a === undefined ? '—' : (a >= 10 ? fmt(a, 0) : fmt(a, 1)) + ' s';
 function put(node, text) { if (node.textContent !== text) node.textContent = text; }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
 const fusionInfo = () => (arena && arena.fusion) || {};
@@ -357,8 +496,8 @@ function age(p) { const n = nowData(); return (p && n !== null) ? Math.max(0, n 
 // ---- stream from the page's own server (the station on this PC, or the program that serves the page)
 function connect() {
   const stream = new EventSource('/events');
-  stream.onopen = () => { pageUp = true; render(); };
-  stream.onerror = () => { pageUp = false; render(); };
+  stream.onopen = () => { pageUp = tried = true; render(); };
+  stream.onerror = () => { pageUp = false; tried = true; render(); };
   stream.onmessage = e => {
     const m = JSON.parse(e.data);
     if (m.type === 'arena') onArena(m);
@@ -386,7 +525,7 @@ async function loadTrails(session) {      // after a reload or a reconnection: t
     render();
   } catch (e) { /* trails start from now */ }
 }
-function onPose(m) {
+function onPose(m) {              // every source is followed whether it is drawn or not
   const k = m.source;
   poses[k] = m;
   if (!m.pose || m.status === 'NO_FIX') { broken[k] = true; render(); return; }
@@ -407,7 +546,7 @@ function onStatus(m) {
   layout(); render();
 }
 
-// ---- what a row says about its source: veri yok / güncel / eski / bağlantı kesildi
+// ---- what is known about a source now: veri yok / güncel / güncel değil / bağlantı yok
 function rowState(k) {
   const v = valid[k], p = poses[k];
   if (!pageUp || !piUp()) return v ? ['cut', 'bağlantı kesildi'] : ['none', 'veri yok'];
@@ -416,6 +555,15 @@ function rowState(k) {
   if ((p && p !== v) || (a !== null && a > staleS(k))) return ['old', 'eski'];
   return ['ok', 'güncel'];
 }
+function readoutState(k) {        // [class, short text] of a readout at the top
+  if (fusionInfo().no_uwb && k !== 'imu') return ['none', 'Bu kayıtta yok'];
+  if (!tried) return ['none', 'Bağlanıyor…'];
+  const [cls] = rowState(k), v = valid[k], p = poses[k];
+  if (!pageUp || !piUp()) return [cls, 'Bağlantı yok' + (v ? ' · son konum ' + ageText(age(v)) + ' önce' : '')];
+  if (cls === 'none') return ['none', 'Veri yok'];
+  if (cls === 'old') return ['old', 'Güncel değil · ' + ageText(age(v)) + ' önce'];
+  return ['ok', k === 'uwb' && p && p.status === 'DEGRADED' ? 'güncel · zayıf (DEGRADED)' : 'güncel'];
+}
 function condition(key) { return ((status && status.conditions) || []).find(r => r.key === key); }
 function worst(...keys) {
   let best = null;
@@ -423,7 +571,7 @@ function worst(...keys) {
   return best;
 }
 
-// ---- layout by mode (built once per mode)
+// ---- layout by mode (once per mode)
 let builtFor = null;
 function layout() {
   const md = mode(), pp = purpose();
@@ -439,109 +587,100 @@ function layout() {
   $('o_review').classList.toggle('hidden', !review); $('o_demo').classList.toggle('hidden', !demo);
   put($('o_title'), demo ? 'Demo senaryosu' : 'Kayıt Aç');
   $('v_marks').classList.toggle('hidden', !live);
-  buildRows();
-}
-function buildRows() {
-  const box = $('rows'); box.replaceChildren();
-  const demo = purpose() === 'demo';
-  for (const m of METHODS) {
-    if (m.demo && !demo) continue;
-    const row = el('div', 'mrow'); row.id = 'row_' + m.key;
-    const head = el('div', 'mhead');
-    const sw = el('span', 'sw'); sw.style.background = cssv(COLOR[m.key]);
-    head.append(sw, el('b', '', m.title), el('small', '', m.point));
-    const pill = el('span', 'pill', 'veri yok'); pill.id = m.key + '_pill'; head.append(pill);
-    const nums = el('div', 'mnums'); nums.id = m.key + '_nums';
-    const parts = m.yaw ? [['x', 'm'], ['y', 'm'], ['yaw', '°']] : [['x', 'm'], ['y', 'm']];
-    for (const [q, unit] of parts) {
-      const s = el('span', '', q + ' '); const b = el('b', '', '—'); b.id = m.key + '_' + q; s.append(b, ' ' + unit); nums.append(s);
-    }
-    const foot = el('div', 'mfoot');
-    const sub = el('span', 'sub'); sub.id = m.key + '_sub'; foot.append(sub);
-    for (const [what, label] of [['point', 'nokta'], ['trail', 'iz']]) {
-      const l = el('label'); const c = el('input'); c.type = 'checkbox'; c.checked = show[m.key][what]; c.id = `${m.key}_${what}`;
-      c.onchange = () => { show[m.key][what] = c.checked; act(what === 'point' ? 'show_point' : 'show_trail', {source: m.key, on: c.checked}, true); render(); };
-      l.append(c, label); foot.append(l);
-    }
-    row.append(head, nums, foot); box.append(row);
-  }
+  $('lay_truth').classList.toggle('hidden', !demo);
 }
 
-// ---- main screen
-function renderRows() {
-  const noUwb = !!fusionInfo().no_uwb;
-  for (const m of METHODS) {
-    if (!$('row_' + m.key)) continue;
-    const [cls, text] = rowState(m.key), v = valid[m.key];
-    const pill = $(m.key + '_pill'); pill.className = 'pill ' + cls; put(pill, text);
-    $(m.key + '_nums').className = 'mnums' + (cls === 'ok' ? '' : ' old');
-    put($(m.key + '_x'), v ? fmt(v.pose.x) : '—');
-    put($(m.key + '_y'), v ? fmt(v.pose.y) : '—');
-    if (m.yaw) put($(m.key + '_yaw'), v && v.pose.heading !== null ? fmt(wrapDeg(v.pose.heading * 180 / Math.PI), 1) : '—');
-    let sub = '';
-    const p = poses[m.key];
-    if (m.key === 'uwb') {
-      const r = noUwb ? {text: 'Bu kayıtta UWB yok.'} : worst('uwb_data', 'uwb_fix');
-      sub = cls === 'ok' ? (p && p.status === 'DEGRADED' ? 'zayıf konum (DEGRADED)' : '') : (r ? r.text : '');
-    } else if (m.key === 'imu') {
-      const r = condition('imu_pose');
-      sub = cls === 'ok' ? '' : (r ? r.text : '');
-    } else if (m.key === 'fused') {
-      const r = condition('fusion');
-      sub = r && (cls !== 'ok' || r.level !== 'ok') ? r.text : '';
-    } else if (m.key === 'truth') sub = 'sentetik; tahmincilere verilmez';
-    if (cls !== 'ok' && v && cls !== 'none') sub = `son geçerli konum ${fmt(age(v), 1)} s önce` + (sub ? ' · ' + sub : '');
-    const sb = $(m.key + '_sub'); put(sb, sub); sb.title = sub;
-    $('row_' + m.key).classList.toggle('dim', !show[m.key].point && !show[m.key].trail);
+// ---- the three positions at the top
+function renderReadouts() {
+  for (const m of READOUTS) {
+    const [cls, text] = readoutState(m.key), v = valid[m.key];
+    $('ro_' + m.key).className = 'ro ' + cls;
+    put($(m.key + '_x'), v && cls !== 'none' ? fmt(v.pose.x) : '—');
+    put($(m.key + '_y'), v && cls !== 'none' ? fmt(v.pose.y) : '—');
+    const st = text + (vis[m.key] ? '' : ' · haritada gizli');
+    put($(m.key + '_st'), st); $(m.key + '_st').title = st;
   }
-  const sw = $('uwbswitch'), hide = noUwb || (purpose() === 'review' && !(status && status.player && status.player.source));
-  sw.classList.toggle('hidden', hide); $('uwbswitch_note').classList.toggle('hidden', hide);
+  const noUwb = !!fusionInfo().no_uwb;
+  const hide = noUwb || (purpose() === 'review' && !(status && status.player && status.player.source));
+  $('uwbswitch').classList.toggle('hidden', hide);
   if (status && status.use_uwb !== undefined && document.activeElement !== $('c_uwb')) $('c_uwb').checked = !!status.use_uwb;
   $('c_uwb').disabled = !pageUp || !piUp();
+  $('lay_circles').classList.toggle('dim', !vis.uwb);
 }
-function renderConds() {
-  const box = $('conds'); box.replaceChildren();
-  const rows = (status && status.conditions) || [];
-  for (const r of rows) {
-    const line = el('div', 'cond');
-    const dot = el('span', 'dot ' + r.level);
-    const text = el('div', '', r.text);
-    if (r.action && ACTIONS[r.action]) {
-      const b = el('button', 'small', r.action === 'open' && purpose() === 'demo' ? 'Senaryo' : ACTIONS[r.action]);
-      b.onclick = () => doAction(r.action); text.append(el('br'), b);
-    }
-    line.append(dot, el('b', '', r.title), text); box.append(line);
+
+// ---- status: one short line at the top; the Durum panel has every row with its explanation
+function issues() {
+  if (!pageUp) return tried ? [{level: 'error', title: '', text: SERVER_LOST, action: null}] : [];
+  const rows = (status && status.conditions) || [], out = [], seen = new Set();
+  for (const a of (status && status.alerts) || []) {
+    if (seen.has(a.text)) continue;
+    seen.add(a.text);
+    const row = rows.find(r => r.text === a.text);
+    out.push({level: row && row.level === 'warn' ? 'warn' : 'error', key: row ? row.key : null, title: row ? row.title : '', text: a.text, action: a.action});
   }
-  const st = status && status.station;
-  const tail = st && st.log_tail;
-  $('logtail').classList.toggle('hidden', !tail);
-  put($('logtail'), tail ? 'Pi’deki programın son satırları:\n' + tail : '');
-  // chips
+  for (const r of rows) {
+    if ((r.level === 'error' || r.level === 'warn') && !seen.has(r.text)) { seen.add(r.text); out.push({level: r.level, key: r.key, title: r.title, text: r.text, action: r.action}); }
+  }
+  return out.sort((a, b) => LEVEL_RANK[b.level] - LEVEL_RANK[a.level]);
+}
+function renderSummary() {
   const chips = $('chips'); chips.replaceChildren();
   for (const [k, label] of CHIPS) {
-    const r = k === 'uwb' ? worst('uwb_data', 'uwb_fix') : k === 'imu' ? worst('imu_data', 'imu_pose') : condition(k);
-    const c = el('span', 'chip'); c.title = r ? r.text : '';
+    const r = !pageUp || !status ? null : k === 'uwb' ? worst('uwb_data', 'uwb_fix') : k === 'imu' ? worst('imu_data', 'imu_pose') : condition(k);
+    const c = el('span', 'chip'); c.title = r ? r.title + ': ' + r.text : (pageUp ? '' : 'bilinmiyor: sunucu bağlantısı yok');
     c.append(el('span', 'dot ' + (r ? r.level : 'unknown')), k === 'link' && !isStation() ? (mode() === 'live' ? 'Pi' : 'Bağlantı') : label);
     chips.append(c);
   }
-}
-function renderAlarm() {
-  const box = $('alarm'); box.replaceChildren();
-  const items = [];
-  if (!pageUp) items.push({text: 'Bu sayfanın sunucusuyla bağlantı yok: komut penceresindeki program kapandı mı? Sayfa yeniden bağlanmayı deniyor.'});
-  else for (const a of (status && status.alerts) || []) items.push(a);
-  for (const a of items.slice(0, 3)) {
-    const d = el('div', a.level === 'warn' ? 'warn' : '', ''); d.append(el('span', '', a.text));
-    if (a.action && ACTIONS[a.action]) { const b = el('button', '', ACTIONS[a.action]); b.onclick = () => doAction(a.action); d.append(b); }
-    box.append(d);
+  const list = issues();
+  let top = list[0], cls = top ? top.level : 'ok';
+  if (!top) {
+    const waiting = ((status && status.conditions) || []).find(r => r.level === 'wait');
+    top = waiting ? {key: waiting.key, title: waiting.title, text: waiting.text, action: waiting.action} : {title: '', text: status && pageUp ? 'Sorun yok.' : 'Bağlanıyor…'};
+    cls = waiting || !status ? 'wait' : 'ok';
   }
-  if (items.length > 3) box.append(el('div', 'warn', `+${items.length - 3} uyarı daha: Gelişmiş › Uyarılar`));
+  const s = $('summary');
+  s.className = cls + (openPanel === 'status' ? ' on' : '');
+  const line = (top.key && top.key !== 'link' && SHORT[top.key] ? SHORT[top.key] + ': ' : '') + top.text;
+  put($('sumtext'), line); s.title = line + '\n(ayrıntı ve çözüm için tıklayın)';
+  put($('summore'), list.length > 1 ? '+' + (list.length - 1) : '');
+  const act = top.action && top.action !== 'advanced' && ACTIONS[top.action] ? top.action : null;
+  $('sumact').classList.toggle('hidden', !act);
+  if (act) { put($('sumact'), act === 'open' && purpose() === 'demo' ? 'Senaryo' : ACTIONS[act]); $('sumact').dataset.action = act; }
 }
+function renderStatusPanel() {
+  $('st_server').classList.toggle('hidden', pageUp);
+  put($('st_server'), pageUp ? '' : SERVER_LOST + ' Aşağıdaki satırlar son bilinen durumdur.');
+  const box = $('conds'); box.replaceChildren(); box.classList.toggle('stale', !pageUp);
+  const rows = (status && status.conditions) || [];
+  if (!rows.length) box.append(el('div', 'muted', 'Durum bilgisi bekleniyor…'));
+  for (const r of rows) {
+    const line = el('div', 'cond');
+    const text = el('div', '', r.text);
+    if (r.action && ACTIONS[r.action] && r.action !== 'advanced') {
+      const b = el('button', 'small', r.action === 'open' && purpose() === 'demo' ? 'Senaryo' : ACTIONS[r.action]);
+      b.onclick = () => doAction(r.action); text.append(el('br'), b);
+    }
+    line.append(el('span', 'dot ' + r.level), el('b', '', r.title), text); box.append(line);
+  }
+  const extra = $('st_extra'); extra.replaceChildren();
+  for (const a of pageUp ? (status && status.alerts) || [] : []) {     // problems that are not one of the rows above
+    if (rows.some(r => r.text === a.text)) continue;
+    const d = el('div', 'box bad', a.text);
+    if (a.action && ACTIONS[a.action]) { const b = el('button', 'small', ACTIONS[a.action]); b.onclick = () => doAction(a.action); d.append(el('br'), b); }
+    extra.append(d);
+  }
+  const tail = status && status.station && status.station.log_tail;
+  $('st_log').classList.toggle('hidden', !tail);
+  put($('logtail'), tail || '');
+}
+$('summary').onclick = () => openP('status');
+$('sumact').onclick = () => doAction($('sumact').dataset.action);
+
 function renderBadges() {
   const b = $('badges'); b.replaceChildren();
   const pp = purpose();
   if (pp === 'live' && piUp() && pageUp) b.append(el('span', 'badge live', isStation() ? 'CANLI · Pi ' + status.station.address : 'CANLI'));
-  else if (pp === 'live') b.append(el('span', 'badge', 'GERÇEK SİSTEM · Pi bağlı değil'));
+  else if (pp === 'live') b.append(el('span', 'badge', pageUp ? 'GERÇEK SİSTEM · Pi bağlı değil' : 'GERÇEK SİSTEM · sunucu bağlantısı yok'));
   else if (pp === 'review') b.append(el('span', 'badge review', 'KAYIT İNCELEME — CANLI DEĞİL'));
   else if (pp === 'demo') b.append(el('span', 'badge demo', 'DEMO — SENTETİK VERİ'));
   const rec = status && status.recording;
@@ -559,16 +698,19 @@ function renderPlayer() {
   if (!p || !p.source) return;
   const src = p.source;
   put($('p_title').firstChild, (src.kind === 'demo' ? 'Demo (SENTETİK): ' : src.kind === 'imu_recording' ? '' : 'Oturum: ') + src.title);
-  put($('p_progress'), `${fmt(p.position_s, 1)} / ${fmt(p.duration_s, 1)} s` + (p.finished ? ' — bitti' : p.paused ? ' — duraklatıldı' : '') +
+  const progress = `${fmt(p.position_s, 1)} / ${fmt(p.duration_s, 1)} s` + (p.finished ? ' — bitti' : p.paused ? ' — duraklatıldı' : '') +
       (p.behind_s > 0.2 ? ` — PC geride (${fmt(p.behind_s, 1)} s)` : '') +
       (p.replay_matches === true ? ' — kayıttaki çıktılar birebir tekrarlandı' : p.replay_matches === false ? ' — kayıttaki çıktılardan FARKLI' : '') +
-      (src.complete === false ? ' — EKSİK kayıt' : '') + (src.problems && src.problems.length ? ' — sorunlar: ' + src.problems.join('; ') : ''));
+      (src.complete === false ? ' — EKSİK kayıt' : '') + (src.problems && src.problems.length ? ' — sorunlar: ' + src.problems.join('; ') : '');
+  put($('p_progress'), progress); $('p_progress').title = progress;
   if ($('p_speed').options.length === 0) for (const v of p.speeds) $('p_speed').append(new Option(v + '×', v));
   if (document.activeElement !== $('p_speed')) $('p_speed').value = String(p.speed);
   put($('b_pause'), p.paused ? 'Devam' : 'Duraklat');
 }
 function render() {
-  renderRows(); renderConds(); renderAlarm(); renderBadges(); renderPlayer();
+  renderReadouts(); renderSummary(); renderBadges(); renderPlayer();
+  if (popFor) renderPop();
+  if (openPanel === 'status') renderStatusPanel();
   if (openPanel === 'adv') renderAdvanced();
   if (openPanel === 'start') renderStart();
   if (openPanel === 'rec') renderRec();
@@ -576,9 +718,99 @@ function render() {
   redraw();
 }
 
-// ---- notes and actions
-let lastNote = null;
-function note(text, err) { lastNote = {text, err}; const n = $('lastnote'); put(n, text); n.className = err ? 'err' : ''; }
+// ---- details of one source, opened by clicking its readout
+function techRows(k) {             // technical values of one source (also in Gelişmiş)
+  const rows = [], p = poses[k], d = (p && p.details) || {}, v = valid[k];
+  const start = ((status || {}).experiment || {}).start, yaw0 = start && start.pose0 ? start.pose0.yaw_deg : null;
+  const yaw = () => v && v.pose.heading !== null && v.pose.heading !== undefined ? fmt(wrapDeg(v.pose.heading * 180 / Math.PI), 1) + '°' : '—';
+  if (k === 'uwb') {
+    rows.push(['Son durum', p ? `${p.status}${p.reason ? ' — ' + p.reason.replaceAll('_', ' ') : ''}` : '—']);
+    rows.push(['Anchor / HDOP / residual', p ? `${d.anchors_used ?? '—'} / ${fmt(d.hdop, 2)} / ${p.residual_rms == null ? '—' : fmt(p.residual_rms * 100, 1) + ' cm'}` : '—']);
+    if (p && p.in_bounds === false) rows.push(['Konum', 'ALAN DIŞINDA']);
+    if (d.range_method) rows.push(['Mesafeler', d.range_method === 'raw' ? 'ham' : d.range_method]);
+  } else if (k === 'imu') {
+    rows.push(['Yaw (−180…180°)', yaw()]);
+    if (d.causal) rows.push(['Düzeltmesiz (nedensel) x, y', `${fmt(d.causal.x)}, ${fmt(d.causal.y)} m`]);
+    if (d.corrected) rows.push([`Durma düzeltmeli (${d.correction}) x, y`, `${fmt(d.corrected.x)}, ${fmt(d.corrected.y)} m`]);
+    if (d.yaw_deg !== undefined) rows.push(['Birikmiş yaw / toplam dönüş', `${fmt(d.yaw_deg, 1)}° / ${yaw0 === null ? '—' : fmt(d.yaw_deg - yaw0, 1) + '°'}`]);
+    if (d.still !== undefined) rows.push(['Hareket', `${d.still ? 'sakin (kesin durma değil)' : 'hareket'}, hız ${fmt(d.speed, 2)} m/s, roll ${fmt(d.roll_deg, 1)}°, pitch ${fmt(d.pitch_deg, 1)}°`]);
+  } else if (k === 'fused') {
+    rows.push(['Yaw (−180…180°)', yaw()]);
+    if (d.sigma) rows.push(['σx, σy, σyaw', `${fmt(d.sigma.x * 100, 1)} cm, ${fmt(d.sigma.y * 100, 1)} cm, ${fmt(d.sigma.yaw_deg, 1)}°`]);
+    if (d.yaw_deg !== undefined) rows.push(['Birikmiş yaw / toplam dönüş', `${fmt(d.yaw_deg, 1)}° / ${yaw0 === null ? '—' : fmt(d.yaw_deg - yaw0, 1) + '°'}`]);
+    if (d.uwb) rows.push(['UWB kabul / red / sıfırlama', `${d.uwb.accepted} / ${d.uwb.rejected} / ${d.uwb.resets}` +
+        (d.uwb.last_reason ? ` (son red: ${REASON[d.uwb.last_reason] || d.uwb.last_reason})` : '')]);
+    if (d.uwb && d.uwb.last_nis !== null && d.uwb.last_nis !== undefined) rows.push(['Son NIS', fmt(d.uwb.last_nis, 2)]);
+    if (d.bias_dps !== undefined) rows.push(['Gyro bias', fmt(d.bias_dps, 3) + ' °/s']);
+  } else if (k === 'truth' && v) {
+    rows.push(['x, y, yaw', `${fmt(v.pose.x)}, ${fmt(v.pose.y)} m, ${yaw()}`]);
+  }
+  return rows;
+}
+function startRow() {
+  const start = ((status || {}).experiment || {}).start;
+  return start ? ['Başlangıç', `${start.init_source}: x0 ${fmt(start.pose0.x_m)} m, y0 ${fmt(start.pose0.y_m)} m, yaw0 ${fmt(start.pose0.yaw_deg, 1)}°`] : null;
+}
+function detailRows(k) {
+  const m = METHODS.find(x => x.key === k), v = valid[k], rows = [['Durum', readoutState(k)[1]]];
+  if (v) rows.push(['Son geçerli konum', `x ${fmt(v.pose.x)} m, y ${fmt(v.pose.y)} m · ${ageText(age(v))} önce`]);
+  rows.push(['Ölçülen nokta', m.point]);
+  rows.push(...techRows(k));
+  if (k !== 'uwb' && startRow()) rows.push(startRow());
+  if (k === 'fused' && status && status.use_uwb !== undefined) rows.push(['Füzyonda UWB', status.use_uwb ? 'kullanılıyor' : 'kullanılmıyor (yalnız IMU)']);
+  for (const key of CONDS[k]) { const r = condition(key); if (r && r.text) rows.push([r.title, r.text]); }
+  rows.push(['Haritada', vis[k] ? 'gösteriliyor' : 'gizli (ölçüm, hesap ve kayıt sürer)']);
+  return rows;
+}
+let popFor = null;
+function setPop(k) {
+  popFor = k;
+  for (const m of READOUTS) $('ro_' + m.key).setAttribute('aria-expanded', String(popFor === m.key));
+  const pop = $('pop');
+  pop.classList.toggle('hidden', !popFor);
+  if (!popFor) return;
+  pop.style.setProperty('--c', cssv(COLOR[k]));
+  renderPop();
+  const card = $('ro_' + k);
+  pop.style.left = Math.max(0, Math.min(card.offsetLeft, $('readouts').clientWidth - pop.offsetWidth)) + 'px';
+  pop.style.top = (card.offsetTop + card.offsetHeight) + 'px';
+}
+function renderPop() {
+  put($('pop_title'), METHODS.find(m => m.key === popFor).title + ' — ayrıntılar');
+  table('pop_table', detailRows(popFor));
+}
+for (const m of READOUTS) $('ro_' + m.key).onclick = () => setPop(popFor === m.key ? null : m.key);
+$('pop_close').onclick = () => setPop(null);
+document.addEventListener('mousedown', e => {
+  if (popFor && !e.target.closest('#pop, .ro')) setPop(null);
+  for (const box of document.querySelectorAll('.infobox.float:not([hidden])')) {
+    if (!e.target.closest('#' + box.id) && !e.target.closest(`[aria-controls="${box.id}"]`)) showInfo(box.id, false);
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (popFor) setPop(null);
+  for (const box of document.querySelectorAll('.infobox.float:not([hidden])')) showInfo(box.id, false);
+});
+
+// ---- "i" buttons: short explanations open and close on click
+function showInfo(id, open) {
+  $(id).hidden = !open;
+  for (const b of document.querySelectorAll(`button.info[aria-controls="${id}"]`)) b.setAttribute('aria-expanded', String(open));
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button.info');
+  if (b) showInfo(b.getAttribute('aria-controls'), $(b.getAttribute('aria-controls')).hidden);
+});
+
+// ---- notes: the answer to the last action, on the map; errors stay until closed
+let toastTimer = null;
+function note(text, err) {
+  put($('toasttext'), text); $('toast').className = err ? 'err' : '';
+  clearTimeout(toastTimer);
+  if (!err) toastTimer = setTimeout(() => $('toast').classList.add('hidden'), 7000);
+}
+$('toastclose').onclick = () => $('toast').classList.add('hidden');
 async function post(path, body) {
   const r = await fetch(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
   let doc = {};
@@ -595,30 +827,33 @@ async function act(name, value, quiet) {
 }
 function doAction(a) {
   if (a === 'retry') act('retry', {});
-  else if (a === 'arena') openP('arena');
-  else if (a === 'start') openP(mode() === 'live' || purpose() === 'demo' ? 'start' : 'open');
-  else if (a === 'advanced') openP('adv');
-  else if (a === 'open') openP('open');
+  else if (a === 'arena') openP('arena', true);
+  else if (a === 'start') openP(mode() === 'live' || purpose() === 'demo' ? 'start' : 'open', true);
+  else if (a === 'advanced') openP('adv', true);
+  else if (a === 'open') openP('open', true);
 }
 
-// ---- panels: one at a time, in place of the main screen
+// ---- panels: one at a time, at the right of the map, only while open
 let openPanel = null;
-const PANELS = {arena: 'p_arena', start: 'p_start', rec: 'p_rec', open: 'p_open', adv: 'p_adv'};
-function openP(name) {
+const PANELS = {status: 'p_status', arena: 'p_arena', start: 'p_start', rec: 'p_rec', open: 'p_open', adv: 'p_adv'};
+function openP(name, keep) {
+  if (openPanel === name && !keep) name = null;
   if (openPanel === 'arena' && name !== 'arena') arenaClose();
-  if (openPanel === name || name === null) name = null;
+  const opening = name && name !== openPanel;
   openPanel = name;
-  $('home').classList.toggle('hidden', !!name);
+  $('side').classList.toggle('hidden', !name);
+  $('main').classList.toggle('panel', !!name);
   for (const [k, id] of Object.entries(PANELS)) $(id).classList.toggle('hidden', k !== name);
   for (const b of document.querySelectorAll('#tools button[data-panel]')) b.classList.toggle('on', b.dataset.panel === name);
   setPlacing(null);
-  if (name === 'arena') arenaOpen();
-  if (name === 'open') loadLists();
+  if (opening && name === 'arena') arenaOpen();
+  if (opening && name === 'open') loadLists();
+  if (opening) $('side').scrollTop = 0;
   render();
 }
 for (const b of document.querySelectorAll('#tools button[data-panel]')) b.onclick = () => openP(b.dataset.panel);
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => openP(null);
-$('t_clear').onclick = () => {           // the trails only: the points, the estimators and the recording go on
+$('t_clear').onclick = () => {           // the drawn trails only: the points, the estimators and the recording go on
   for (const k in trails) trails[k] = [];
   act('clear_trails', {}, true); note('İzler temizlendi (hesap ve kayıt etkilenmez).'); render();
 };
@@ -644,7 +879,7 @@ function fillArena(doc) {
   for (const s of document.querySelectorAll('#p_arena .u')) s.textContent = `(${doc.units})`;
   put($('a_file'), `Dosya: ${doc.file} · birim: ${doc.units}` + (doc.version ? ` · sürüm ${doc.version}` : ''));
   const notes = $('a_notes'); notes.replaceChildren();
-  if ((doc.notes || []).length) notes.append(el('div', 'box note', doc.notes.join(' ')));
+  for (const n of doc.notes || []) notes.append(el('p', '', n));
   const locked = !doc.editable;
   $('a_lock').classList.toggle('hidden', !doc.lock); put($('a_lock'), doc.lock || '');
   for (const inp of $('p_arena').querySelectorAll('input, #a_anchors button, #b_asource, #a_sources')) inp.disabled = locked;
@@ -691,7 +926,7 @@ async function runPreview() {
     $('a_sizes').append('Genişlik (x): ', el('b', '', fmt(doc.width_m) + ' m'), ' · Uzunluk (y): ', el('b', '', fmt(doc.height_m) + ' m'));
     const msgs = [];
     if (doc.warnings && doc.warnings.length) msgs.push(['warn', doc.warnings.join('\n')]);
-    if (!msgs.length) msgs.push(['ok', 'Değerler geçerli. Haritada önizleme gösteriliyor; kaydedene kadar hiçbir şey değişmez.']);
+    if (!msgs.length) msgs.push(['ok', 'Değerler geçerli; haritada önizleme. Kaydedene kadar hiçbir şey değişmez.']);
     showArenaMsgs(msgs);
   } catch (e) {
     if (seq !== previewSeq) return;
@@ -821,24 +1056,11 @@ function table(id, rows) {
 }
 function renderAdvanced() {
   const s = status || {}, rows = [];
-  const u = poses.uwb, ud = (u && u.details) || {};
-  rows.push(['UWB son durum', u ? `${u.status}${u.reason ? ' — ' + u.reason.replaceAll('_', ' ') : ''}` : '—']);
-  rows.push(['UWB anchor / HDOP / residual', u ? `${ud.anchors_used ?? '—'} / ${fmt(ud.hdop, 2)} / ${u.residual_rms == null ? '—' : fmt(u.residual_rms * 100, 1) + ' cm'}` : '—']);
-  if (u && u.in_bounds === false) rows.push(['UWB', 'ALAN DIŞINDA']);
-  const i = poses.imu, id = (i && i.details) || {};
-  const start = (s.experiment || {}).start, yaw0 = start && start.pose0 ? start.pose0.yaw_deg : null;
-  if (id.causal) rows.push(['IMU düzeltmesiz (nedensel) x, y', `${fmt(id.causal.x)}, ${fmt(id.causal.y)} m`]);
-  if (id.corrected) rows.push([`IMU durma düzeltmeli (${id.correction}) x, y`, `${fmt(id.corrected.x)}, ${fmt(id.corrected.y)} m`]);
-  if (id.yaw_deg !== undefined) rows.push(['IMU birikmiş yaw / toplam dönüş', `${fmt(id.yaw_deg, 1)}° / ${yaw0 === null ? '—' : fmt(id.yaw_deg - yaw0, 1) + '°'}`]);
-  if (id.still !== undefined) rows.push(['IMU hareket', `${id.still ? 'sakin (kesin durma değil)' : 'hareket'}, hız ${fmt(id.speed, 2)} m/s, roll ${fmt(id.roll_deg, 1)}°, pitch ${fmt(id.pitch_deg, 1)}°`]);
-  const f = poses.fused, fd = (f && f.details) || {};
-  if (fd.sigma) rows.push(['Füzyon σx, σy, σyaw', `${fmt(fd.sigma.x * 100, 1)} cm, ${fmt(fd.sigma.y * 100, 1)} cm, ${fmt(fd.sigma.yaw_deg, 1)}°`]);
-  if (fd.yaw_deg !== undefined) rows.push(['Füzyon birikmiş yaw / toplam dönüş', `${fmt(fd.yaw_deg, 1)}° / ${yaw0 === null ? '—' : fmt(fd.yaw_deg - yaw0, 1) + '°'}`]);
-  if (fd.uwb) rows.push(['UWB kabul / red / sıfırlama', `${fd.uwb.accepted} / ${fd.uwb.rejected} / ${fd.uwb.resets}` +
-      (fd.uwb.last_reason ? ` (son red: ${REASON[fd.uwb.last_reason] || fd.uwb.last_reason})` : '')]);
-  if (fd.uwb && fd.uwb.last_nis !== null && fd.uwb.last_nis !== undefined) rows.push(['Son NIS', fmt(fd.uwb.last_nis, 2)]);
-  if (fd.bias_dps !== undefined) rows.push(['Gyro bias', fmt(fd.bias_dps, 3) + ' °/s']);
-  if (start) rows.push(['Başlangıç', `${start.init_source}: x0 ${fmt(start.pose0.x_m)} m, y0 ${fmt(start.pose0.y_m)} m, yaw0 ${fmt(start.pose0.yaw_deg, 1)}°`]);
+  for (const m of METHODS) {
+    if (m.demo && purpose() !== 'demo') continue;
+    for (const [k, v] of techRows(m.key)) rows.push([m.title + ' · ' + k, v]);
+  }
+  if (startRow()) rows.push(startRow());
   table('v_methods', rows);
   const t = s.timing || {}, r = s.readers || {}, facts = s.facts || {}, tr = [];
   tr.push(['IMU', `${fmt(t.imu_rate_hz, 1)} Hz, jitter ${fmt(t.imu_dt_jitter_ms, 1)} ms, en uzun boşluk ${fmt(t.imu_max_gap_ms, 0)} ms`]);
@@ -858,7 +1080,9 @@ function renderAdvanced() {
   const w = $('v_warnings'); w.replaceChildren();
   for (const x of s.warnings || []) w.append(el('div', 'box warn', x));
   for (const x of s.arena_warnings || []) w.append(el('div', 'box note', 'Alan: ' + x));
-  for (const a of s.alerts || []) w.append(el('div', 'box bad', a.text));
+  const errors = issues().filter(i => i.level === 'error').length;
+  if (errors) { const d = el('div', 'box note', `${errors} hata Durum panelinde (açıklama ve çözümüyle). `);
+    const b = el('button', 'small', 'Durum'); b.onclick = () => openP('status'); d.append(b); w.append(d); }
   if (!w.children.length) w.append(el('div', 'muted', 'Uyarı yok.'));
   const fi = fusionInfo();
   table('v_params', [['Alan dosyası', fi.arena_file || '—'], ['Alan sürümü', fi.config_version || (arena && arena.session) || '—'],
@@ -866,9 +1090,9 @@ function renderAdvanced() {
     ['tag z', arena && arena.tag_z != null ? fmt(arena.tag_z, 3) + ' m' : '—'], ['Mod', `${mode()} / ${purpose()}`]]);
   const st = s.station;
   table('v_link', st ? [['Durum', `${st.state}: ${st.text}`], ['Pi adresi', st.address], ['PC alan dosyası', st.arena_file],
-    ['Yeniden deneme', st.retry_in_s == null ? '—' : fmt(st.retry_in_s, 0) + ' s sonra'], ['Kesik süre', st.lost_for_s == null ? '—' : fmt(st.lost_for_s, 0) + ' s']]
+    ['Yeniden deneme', st.retry_in_s == null ? '—' : fmt(st.retry_in_s, 0) + ' s sonra'], ['Kesik süre', st.lost_for_s == null ? '—' : fmt(st.lost_for_s, 0) + ' s'],
+    ['Pi programının son satırları', st.log_tail ? 'Durum panelinde' : '—']]
     : [['Bağlantı', mode() === 'live' ? 'sayfa doğrudan Pi’den' : 'canlı bağlantı yok']]);
-  put($('v_log'), (st && st.log_tail) || '');
   const n = $('v_notices'); n.replaceChildren();
   for (const x of (s.notices || []).slice().reverse()) n.append(el('div', 'muted', `${x.at}  ${x.text}`));
   put($('v_lastsession'), s.last_session ? 'Referans şu oturuma yazılır: ' + s.last_session : 'Henüz biten kayıt yok.');
@@ -879,11 +1103,11 @@ $('b_ref').onclick = async () => {
   const doc = await act('reference', {x_m: $('r_x').value, y_m: $('r_y').value, yaw_deg: $('r_yaw').value, how: $('r_how').value, point: $('r_point').value});
   if (doc) for (const id of ['r_x', 'r_y', 'r_yaw']) $(id).value = '';
 };
-$('c_uwb').onchange = () => act('uwb_fusion', {enabled: $('c_uwb').checked});
+$('c_uwb').onchange = () => act('uwb_fusion', {enabled: $('c_uwb').checked});    // the algorithm: not a display option
 
 // ---- map: one scale for x and y, metre grid, wheel zoom, drag to pan
 const canvas = $('canvas'), g = canvas.getContext('2d');
-const M = {left: 48, right: 14, top: 14, bottom: 58};   // bottom: axis numbers, legend
+const M = {left: 48, right: 14, top: 14, bottom: 50};   // bottom: axis numbers and the note line
 let view = null, fitAuto = true, zoom = null, pending = false, placing = null;
 function redraw() { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; draw(); }); } }
 function bounds(a) {
@@ -898,6 +1122,10 @@ function setPlacing(what) {
   $('map').classList.toggle('placing', !!what);
   redraw();
 }
+function uwbMessageCurrent() {        // range circles only from a UWB message that is not old
+  const p = poses.uwb, a = age(p);
+  return !!(p && p.details && p.details.anchors && pageUp && piUp() && a !== null && a <= staleS('uwb'));
+}
 function draw() {
   const ratio = devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
   if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) { canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); }
@@ -905,12 +1133,12 @@ function draw() {
   const shown = preview || arena;
   put($('banner'), preview ? 'ÖNİZLEME — henüz kaydedilmedi' : (aform && aform.editable) ? 'Önizleme yok: değerlerde hata var (haritada kayıtlı alan)' : placing ? (placing === 'start' ? 'Başlangıç noktasına tıklayın' : placing + ' konumuna tıklayın') : '');
   if (!shown || !w || !h) return;
-  const top = M.top + ($('alarm').offsetHeight ? $('alarm').offsetHeight + 8 : 0);
+  const top = M.top + ($('banner').textContent ? 34 : 0), right = M.right + $('mapside').offsetWidth + 10;   // fit beside the Görünüm box
   const [bx0, bx1, by0, by1] = bounds(shown);
   const dx = Math.max(bx1 - bx0, 0.5), dy = Math.max(by1 - by0, 0.5);
-  const fitK = Math.min((w - M.left - M.right) / (dx * 1.08), (h - top - M.bottom) / (dy * 1.08));
+  const fitK = Math.min((w - M.left - right) / (dx * 1.08), (h - top - M.bottom) / (dy * 1.08));
   if (fitAuto || !zoom) zoom = {k: fitK, x: (bx0 + bx1) / 2, y: (by0 + by1) / 2};
-  const k = zoom.k, cx = M.left + (w - M.left - M.right) / 2, cy = top + (h - top - M.bottom) / 2;
+  const k = zoom.k, cx = M.left + (w - M.left - right) / 2, cy = top + (h - top - M.bottom) / 2;
   view = {k, x: zoom.x, y: zoom.y, cx, cy};
   const X = x => cx + (x - zoom.x) * k, Y = y => cy - (y - zoom.y) * k;
   // the arena
@@ -932,6 +1160,17 @@ function draw() {
   arrow(X(0), Y(0), X(0) + 44, Y(0)); arrow(X(0), Y(0), X(0), Y(0) - 44);
   g.beginPath(); g.arc(X(0), Y(0), 3, 0, 7); g.fill();
   text('+x', X(0) + 50, Y(0), 'left', 'middle'); text('+y', X(0), Y(0) - 50, 'center', 'bottom'); text('(0, 0)', X(0) - 6, Y(0) + 6, 'right', 'top');
+  // range circles of the current UWB message (part of the UWB layer)
+  if (!preview && vis.circles && vis.uwb && uwbMessageCurrent()) {
+    const ranges = poses.uwb.details.anchors;
+    g.strokeStyle = cssv('--uwb'); g.globalAlpha = 0.6; g.lineWidth = 1.25; g.setLineDash([6, 5]);
+    for (const a of shown.anchors) {
+      const r = a.x === null ? null : ranges[String(a.id)];
+      if (!r || r.floor_radius === null || r.floor_radius === undefined) continue;
+      g.beginPath(); g.arc(X(a.x), Y(a.y), r.floor_radius * k, 0, 2 * Math.PI); g.stroke();
+    }
+    g.setLineDash([]); g.globalAlpha = 1;
+  }
   // anchors
   for (const a of shown.anchors) {
     if (a.x === null) continue;
@@ -940,7 +1179,7 @@ function draw() {
     if (preview) { g.fillStyle = cssv('--surface'); g.strokeStyle = cssv('--ink'); }
     else { g.fillStyle = a.state === 'measured' ? cssv('--ink') : cssv('--edge'); g.strokeStyle = cssv('--surface'); }
     g.beginPath(); g.rect(x - r, y - r, 2 * r, 2 * r); g.fill(); g.stroke();
-    const flip = x > w - 150, lx = flip ? x - 12 : x + 12, side = flip ? 'right' : 'left';   // labels stay on the map
+    const flip = x > w - right - 150, lx = flip ? x - 12 : x + 12, side = flip ? 'right' : 'left';   // labels stay on the map
     g.fillStyle = cssv('--ink'); g.font = '600 13px system-ui, "Segoe UI", sans-serif';
     text('A' + a.id + (a.state === 'disabled' ? ' (kapalı)' : ''), lx, y - 10, side, 'bottom');
     g.font = '11px system-ui, "Segoe UI", sans-serif'; g.fillStyle = cssv('--ink2');
@@ -949,29 +1188,32 @@ function draw() {
   g.font = '12px system-ui, "Segoe UI", sans-serif';
   const todo = shown.anchors.filter(a => a.state === 'todo').map(a => 'A' + a.id);
   const noteBox = $('mapnote'); noteBox.replaceChildren();
-  if (todo.length && !fusionInfo().no_uwb) noteBox.append(el('b', '', todo.join(', ') + ': ölçülmedi (TODO)'), ' — “Alan ve Anchor Ayarları”ndan girin.');
-  if (!shown.anchors.length && fusionInfo().no_uwb) noteBox.append('Bu kayıtta UWB yok: anchor ve UWB gösterilmez. Çerçeve kaydın kendi başlangıcıdır (0, 0, yaw 0).');
+  if (todo.length && !fusionInfo().no_uwb) noteBox.append(el('b', '', todo.join(', ') + ': ölçülmedi (TODO)'), ' — haritada yok');
+  if (!shown.anchors.length && fusionInfo().no_uwb) noteBox.append('Bu kayıtta UWB yok · çerçeve: kaydın başlangıcı (0, 0, yaw 0)');
   if (!preview) {
-    // trails (a break at a data gap or after NO_FIX), then the points
+    // trails (a break at a data gap or after NO_FIX), then the points; a hidden source keeps collecting its trail
     for (const m of METHODS) {
       const t = trails[m.key];
-      if (!show[m.key].trail || !t || t.length < 2) continue;
+      if (!vis[m.key] || !vis.trail || !t || t.length < 2) continue;
       g.strokeStyle = cssv(COLOR[m.key]); g.lineWidth = m.key === 'truth' ? 1.5 : 2.2; g.globalAlpha = 0.8;
       g.setLineDash(m.key === 'truth' ? [6, 5] : []);
       g.beginPath();
       t.forEach((p, n) => { if (n === 0 || p.brk) g.moveTo(X(p.x), Y(p.y)); else g.lineTo(X(p.x), Y(p.y)); });
       g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
     }
+    const labels = [];
     for (const m of METHODS.slice().reverse()) {
       const v = valid[m.key];
-      if (!show[m.key].point || !v) continue;
+      if (!vis[m.key] || !v) continue;
       const [cls] = rowState(m.key), current = cls === 'ok', x = X(v.pose.x), y = Y(v.pose.y), c = cssv(COLOR[m.key]);
       g.strokeStyle = c; g.fillStyle = c; g.lineWidth = 2.5; g.globalAlpha = current ? 1 : 0.45;
-      if (m.yaw && v.pose.heading !== null) arrow(x, y, x + Math.cos(v.pose.heading) * 30, y - Math.sin(v.pose.heading) * 30);
+      if (vis.heading && m.yaw && v.pose.heading !== null && v.pose.heading !== undefined) arrow(x, y, x + Math.cos(v.pose.heading) * 30, y - Math.sin(v.pose.heading) * 30);
       g.beginPath(); g.arc(x, y, m.key === 'truth' ? 5 : 8, 0, 2 * Math.PI);
       if (current && m.key !== 'truth') g.fill(); else { g.setLineDash(current ? [] : [3, 3]); g.stroke(); g.setLineDash([]); }
       g.globalAlpha = 1;
-      if (!current) { g.fillStyle = cssv('--ink2'); text(`Son geçerli konum · ${fmt(age(v), 0)} s`, x + 12, y + 12, 'left', 'top'); }
+      if (!current && !labels.some(([lx, ly]) => Math.hypot(lx - x, ly - y) < 40)) {      // one label where markers overlap
+        labels.push([x, y]); g.fillStyle = cssv('--ink2'); text(`Son geçerli konum · ${fmt(age(v), 0)} s`, x + 12, y + 12, 'left', 'top');
+      }
       else if (m.key === 'uwb' && v.status === 'DEGRADED') { g.fillStyle = c; text('zayıf', x + 12, y - 12, 'left', 'bottom'); }
     }
   }
@@ -981,7 +1223,6 @@ function draw() {
   for (let i = Math.ceil(vx0 / step); i * step <= vx1; i++) if (X(i * step) > M.left) text((i * step).toFixed(digits).replace('-', '−'), X(i * step), h - 22, 'center', 'top');
   for (let i = Math.ceil(vy0 / step); i * step <= vy1; i++) if (Y(i * step) < h - 28 && Y(i * step) > 24) text((i * step).toFixed(digits).replace('-', '−'), M.left - 8, Y(i * step), 'right', 'middle');
   text('x (m)', 6, h - 22, 'left', 'top'); text('y (m)', 6, 6, 'left', 'top');
-  legend();
 }
 function text(s, x, y, align, base) { g.textAlign = align; g.textBaseline = base; g.fillText(s, x, y); }
 function arrow(x0, y0, x1, y1) {
@@ -989,17 +1230,6 @@ function arrow(x0, y0, x1, y1) {
   g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
   g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - 9 * Math.cos(a - 0.45), y1 - 9 * Math.sin(a - 0.45));
   g.lineTo(x1 - 9 * Math.cos(a + 0.45), y1 - 9 * Math.sin(a + 0.45)); g.closePath(); g.fill();
-}
-let legendFor = null;
-function legend() {
-  const key = purpose() + (fusionInfo().no_uwb ? 'n' : '');
-  if (legendFor === key) return; legendFor = key;
-  const box = $('legend'); box.replaceChildren();
-  for (const m of METHODS) {
-    if ((m.demo && purpose() !== 'demo') || (fusionInfo().no_uwb && m.key !== 'imu')) continue;
-    const s = el('span'), d = el('span', 'sw'); d.style.background = cssv(COLOR[m.key]); s.append(d, m.title); box.append(s);
-  }
-  box.append(el('span', '', 'ok: yön (IMU, füzyon) · soluk halka: son geçerli konum, güncel değil'));
 }
 $('fit').onclick = () => { fitAuto = true; redraw(); };
 let drag = null;
@@ -1018,7 +1248,7 @@ window.addEventListener('mouseup', e => {
   const x = view.x + (e.clientX - box.left - view.cx) / view.k, y = view.y - (e.clientY - box.top - view.cy) / view.k;
   if (placing === 'start') { $('s_x0').value = x.toFixed(2); $('s_y0').value = y.toFixed(2); }
   else if (aform) {
-    const id = placing.slice(1), per = aform.per_metre, digits = aform.units === 'm' ? 2 : aform.units === 'cm' ? 0 : 0;
+    const id = placing.slice(1), per = aform.per_metre, digits = aform.units === 'm' ? 2 : 0;
     $(`f_${id}x`).value = Number((x * per).toFixed(digits)); $(`f_${id}y`).value = Number((y * per).toFixed(digits));
     schedulePreview(0);
   }
@@ -1041,6 +1271,7 @@ canvas.onmousemove = e => {
 canvas.onmouseleave = () => put($('cursor'), '');
 window.onresize = redraw;
 setInterval(render, 500);      // ages run between messages
+render();
 connect();
 </script>
 </body>
