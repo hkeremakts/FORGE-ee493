@@ -298,7 +298,8 @@ class LiveApp(FusionApp):
                 end[key] = None if raw in (None, '') else number(raw, label)
             if all(v is None for v in end.values()):
                 raise ValueError('enter at least one measured value')
-            update_reference(folder, end, (), 'imu', text(value.get('how')) or 'entered on the page')
+            update_reference(folder, end, (), 'imu', text(value.get('how')) or 'entered on the page',
+                             'tag' if value.get('point') == 'tag' else 'imu')
             measured = ', '.join(k for k, v in end.items() if v is not None)
             self.notice(f'Referans kaydedildi ({Path(folder).name}): {measured}')
             return {'ok': True, 'text': f'Ölçülen referans kaydedildi: {measured}'}

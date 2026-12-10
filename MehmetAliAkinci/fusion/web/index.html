@@ -135,7 +135,9 @@ small { color: var(--ink2); }
     <form id="refform" onsubmit="return false">
       <label>x [m]<input id="r_x" inputmode="decimal"></label>
       <label>y [m]<input id="r_y" inputmode="decimal"></label>
-      <label>yaw [°]<input id="r_yaw" inputmode="decimal" placeholder="toplam dönüş"></label>
+      <label>yaw [°]<input id="r_yaw" inputmode="decimal" placeholder="yaw0 + dönüş"></label>
+      <label class="wide">Ölçülen nokta<select id="r_point"><option value="imu">IMU (robot referans noktası)</option>
+        <option value="tag">UWB etiket anteni</option></select></label>
       <label class="two">Nasıl ölçüldü<input id="r_how" placeholder="şerit metre, zemin işareti"></label>
       <button id="b_ref">Kaydet</button>
     </form>
@@ -408,7 +410,7 @@ $('b_rec').onclick = () => act('session_start', {
   tag_offset_measured_today: $('t_offset').checked, init: startValue()});
 $('b_stop').onclick = () => act('session_stop', {});
 $('b_ref').onclick = async () => {
-  const doc = await act('reference', {x_m: $('r_x').value, y_m: $('r_y').value, yaw_deg: $('r_yaw').value, how: $('r_how').value});
+  const doc = await act('reference', {x_m: $('r_x').value, y_m: $('r_y').value, yaw_deg: $('r_yaw').value, how: $('r_how').value, point: $('r_point').value});
   if (doc) for (const id of ['r_x', 'r_y', 'r_yaw']) $(id).value = '';
 };
 $('b_demo').onclick = () => act('demo', {scenario: $('p_scenario').value});

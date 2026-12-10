@@ -244,16 +244,19 @@ def measured_value(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
-def update_reference(folder, end=None, points=(), point_type='imu', how=''):
-    """Add measured values to a session's reference. end: {x_m, y_m, yaw_deg}, any of them None = not measured.
-    points: (label, x_m, y_m) measured marks. Only what is given is listed as measured."""
+def update_reference(folder, end=None, points=(), point_type='imu', how='', end_point='imu'):
+    """Add measured values to a session's reference. end: {x_m, y_m, yaw_deg}, any of them None = not measured;
+    end_point: which point of the robot was measured ('imu' or 'tag' antenna). points: (label, x_m, y_m)
+    measured marks. Only what is given is listed as measured."""
+    if end_point not in ('imu', 'tag') or point_type not in ('imu', 'tag'):
+        raise ValueError("the measured point must be 'imu' or 'tag'")
     meta = json.loads((Path(folder) / 'session.json').read_text(encoding='utf-8'))
     reference = dict(meta.get('reference') or {})
     end = {k: (float(v) if measured_value(v) else None) for k, v in (end or {}).items()
            if k in ('x_m', 'y_m', 'yaw_deg')}
     if any(v is not None for v in end.values()):
         reference['end'] = dict({'x_m': None, 'y_m': None, 'yaw_deg': None}, **end,
-                                measured=[k for k, v in end.items() if v is not None], point='imu', how=how)
+                                measured=[k for k, v in end.items() if v is not None], point=end_point, how=how)
     found = dict(reference.get('points') or {})
     for label, x, y in points:
         if not (measured_value(float(x)) and measured_value(float(y))):

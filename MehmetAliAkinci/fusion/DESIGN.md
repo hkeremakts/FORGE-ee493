@@ -254,3 +254,20 @@ serial port has a single reader in either program (the deploy script refuses to 
 the PC's git commit (`DEPLOYED_VERSION.json`, stored in every session).
 **Alternatives considered:** run from `~/raptor/uwb_cal` and `~/raptor/imu_odometry`.
 **Reason:** those folders keep working as they are; the fusion uses exactly the code it was tested with.
+
+## 8. Evaluation (`report.py`)
+
+- Errors are computed only against fields listed as measured in `reference.end` / `reference.points`; the
+  nominal plan is printed apart and never used. x and y separately, horizontal only when both were measured,
+  yaw wrapped to (-180°, 180°], and the total-turn error (continuous difference) for full turns.
+- End estimate = mean of the last `--end-window` seconds (default 2 s); flagged when the IMU was not quiet or
+  the fused state was not `running` in that window. Stop points: mean over 1 s after a marker whose label
+  equals a measured point label. No trajectory RMSE is computed from field data (no full-path ground truth).
+- UWB-only is compared at the tag, IMU-only (stop-corrected, and causal as `imu_causal`) and fused at the
+  IMU. A reference is moved between the two points only with a measured yaw (or a zero offset).
+- `uwb_point` / `static` sessions also give the spread of the UWB-only fixes and the error of their mean,
+  next to the sigma the EKF assumes, to check the UWB noise assumption.
+- Campaign summary per test and method: n, mean, median, min-max of absolute errors. Incomplete and
+  synthetic sessions, sessions without a measured reference and sessions excluded by the user
+  (`--exclude SESSION=REASON`) are listed with the reason. `--set` replays with changed parameters into a new
+  analysis folder; the session files are not modified (tested).

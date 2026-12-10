@@ -1,6 +1,8 @@
 # UWB + IMU füzyon çalışma alanı
 
-> **Durum (10 Aralık 2026, aşama 4):** Ortak zaman tabanı, oturum kaydı, donanımsız replay, IMU-only (mevcut `imu_odometry`), gevşek bağlı EKF füzyonu ve üç yöntemi aynı haritada gösteren sayfa hazır; yalnız sentetik veriyle ve PC'de test edildi (sayfa headless Chrome ile açılıp ekran görüntüsüyle kontrol edildi). Hiçbir parça henüz Pi'de veya gerçek sensörle çalıştırılmadı; gürültü değerleri **başlangıç varsayımıdır**.
+> **Durum (10 Aralık 2026):** Ortak zaman tabanı, oturum kaydı, donanımsız replay, IMU-only (mevcut `imu_odometry`), gevşek bağlı EKF füzyonu, üç yöntemi aynı haritada gösteren sayfa ve ölçülen referanslara göre rapor hazır; yalnız PC'de, sentetik veriyle ve sahte sensörlerle test edildi (sayfa headless Chrome ile açılıp ekran görüntüsüyle kontrol edildi). Hiçbir parça henüz Pi'de veya gerçek sensörle çalıştırılmadı; gürültü değerleri **başlangıç varsayımıdır**.
+>
+> **Yarınki saha testi için: [YARIN_TEST_PLANI.md](YARIN_TEST_PLANI.md).**
 
 IMU ve UWB etiketi aynı Pi'de, **tek monotonik saatle** okunur; her ölçüm ham hâliyle ve bütün zaman damgalarıyla tek bir oturum klasörüne yazılır. Aynı kayıt PC'de donanımsız tekrar oynatılır ve aynı sonucu verir.
 
@@ -17,6 +19,7 @@ IMU ve UWB etiketi aynı Pi'de, **tek monotonik saatle** okunur; her ölçüm ha
 | Kayıtlı oturumları listele | PC veya Pi | `python fusion_cli.py sessions` |
 | Replay ile kaydın birebir tekrarlandığını doğrula | PC | `python fusion_cli.py check data/sessions/<oturum>` |
 | Ölçülen bitiş referansını gir | PC veya Pi | `python fusion_cli.py reference data/sessions/<oturum> --x 1.02 --y 0.01 --yaw 0.5 --how "metre"` |
+| Ölçülen referanslara göre rapor + kampanya özeti | PC | `python fusion_cli.py report data/sessions` (çıktı `data/analysis/report_<zaman>/`) |
 | Testler | PC | `python -m unittest discover -s fusion/tests -t .` (`MehmetAliAkinci` klasöründen) |
 
 ## Oturum klasörü

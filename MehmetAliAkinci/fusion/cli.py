@@ -184,6 +184,23 @@ def cmd_params(args):
     return 0
 
 
+def cmd_report(args):
+    """Errors against measured references and the campaign summary; written to fusion/data/analysis/."""
+    from .report import run
+    excluded = {}
+    for item in args.exclude or ():
+        name, sep, reason = item.partition('=')
+        if not sep or not reason.strip():
+            raise ValueError('--exclude needs SESSION=REASON')
+        excluded[name.strip()] = reason.strip()
+    load_config(None, args.set)                        # refuse bad parameters early
+    text, out, _ = run(args.sessions, args.set, args.end_window, args.point_window, args.include_incomplete,
+                       args.include_synthetic, excluded, args.out)
+    print(text)
+    print(f'\nWritten: {out}')
+    return 0
+
+
 def cmd_check(args):
     """Replay a session and compare with the outputs recorded live: they must be identical."""
     from .runtime import compare_outputs, replay_session
@@ -213,7 +230,8 @@ def cmd_reference(args):
     """Enter the measured end pose (and labelled points) after a test. Only what is given counts as measured."""
     from .session import update_reference
     reference = update_reference(args.session, {'x_m': args.x, 'y_m': args.y, 'yaw_deg': args.yaw},
-                                 [(label, x, y) for label, x, y in args.point or ()], args.point_type, args.how)
+                                 [(label, x, y) for label, x, y in args.point or ()], args.point_type, args.how,
+                                 args.end_point)
     print(json.dumps(reference, indent=2))
     return 0
 
@@ -261,6 +279,18 @@ def build_parser():
     _params(p)
     p.set_defaults(func=cmd_params)
 
+    p = commands.add_parser('report', help='errors against measured references; campaign summary')
+    p.add_argument('sessions', nargs='+', help='session folders, or folders of sessions (e.g. data/sessions)')
+    p.add_argument('--end-window', type=float, default=2.0, help='seconds averaged at the end (default 2)')
+    p.add_argument('--point-window', type=float, default=1.0, help='seconds averaged after a marker (default 1)')
+    p.add_argument('--include-incomplete', action='store_true')
+    p.add_argument('--include-synthetic', action='store_true')
+    p.add_argument('--exclude', action='append', metavar='SESSION=REASON', help='leave a session out, with the reason')
+    p.add_argument('--set', action='append', default=[], metavar='SECTION.NAME=VALUE',
+                   help='replay with changed parameters (a new analysis; the raw data is not changed)')
+    p.add_argument('--out', help='output folder (default fusion/data/analysis/report_<time>)')
+    p.set_defaults(func=cmd_report)
+
     p = commands.add_parser('check', help='replay a session and verify it reproduces the recorded outputs')
     p.add_argument('session')
     p.set_defaults(func=cmd_check)
@@ -273,7 +303,9 @@ def build_parser():
     p.add_argument('session')
     p.add_argument('--x', type=float, help='measured end x of the IMU, m (arena frame)')
     p.add_argument('--y', type=float, help='measured end y of the IMU, m')
-    p.add_argument('--yaw', type=float, help='measured end yaw, deg (left/counter-clockwise positive, total turn)')
+    p.add_argument('--yaw', type=float, help='measured end yaw, deg: yaw0 + the total turn, left/counter-clockwise positive')
+    p.add_argument('--end-point', choices=('imu', 'tag'), default='imu',
+                   help='which point of the robot is at --x --y: the IMU (default) or the tag antenna')
     p.add_argument('--how', default='', help='how it was measured (tape, floor marks ...)')
     p.add_argument('--point', nargs=3, action='append', metavar=('LABEL', 'X', 'Y'),
                    help='a measured floor point visited during the test, e.g. --point K1 1.20 0.50')

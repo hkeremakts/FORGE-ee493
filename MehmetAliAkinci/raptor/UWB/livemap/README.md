@@ -193,7 +193,7 @@ The page knows only the messages documented in [state.py](state.py). It draws ea
 
 ## What has been verified
 
-- **On the Pi, 2026-12-07:** T2 with A1 powered; A2–A4 timed out. 5.0 updates per second, about 14% of one CPU core. With one anchor it can only show NO FIX, so **no real position has been shown yet**.
+- **On the Pi, 2026-12-07:** T2 with A1 powered; A2–A4 timed out. 5.0 updates per second, about 14% of one CPU core. With one anchor it can only show NO FIX. Later that evening, with all four anchors entered on the page, the local session `logs/live_map/map_20261208_003406` (not in Git; 21:34–22:25 UTC, 15,524 records at 5.0 per second) produced four-anchor positions: 12,341 FIX, 1,089 DEGRADED and 136 NO_FIX records with the final arena values (from 21:40:39 UTC). The positions were not compared with an independent reference, so their accuracy is not verified.
 - **Setup form, 2026-12-08:** tested with synthetic data in a Linux browser; not yet run on the Pi, and the new copy-back step of `live_map.ps1` has not been executed.
 - **Synthetic data only:** known positions in all four quadrants, and every failure state on the page.
 - **Not tested:** position accuracy with real anchors, and more than one anchor at a time.
