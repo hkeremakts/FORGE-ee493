@@ -13,6 +13,21 @@ SCRIPT = PAGE[PAGE.index('<script>'):]
 
 
 class VisibilityTests(unittest.TestCase):
+    def test_rest_buttons_are_hidden_unless_the_algorithm_uses_them(self):
+        self.assertIn('<div id="v_rest" class="hidden">', PAGE)
+        self.assertIn("$('v_rest').classList.toggle('hidden', imuParams.algorithm !== 'strapdown')", SCRIPT)
+        for name, value in (('b_rest', 'true'), ('b_move', 'false')):
+            self.assertIn(f'id="{name}"', PAGE)
+            self.assertIn(f"$('{name}').onclick = () => act('rest_confirmation', {{enabled: {value}}})", SCRIPT)
+
+    def test_every_rest_note_of_the_estimator_has_a_turkish_text(self):
+        source = (paths.IMU / 'odometry.py').read_text(encoding='utf-8')
+        notes = set(re.findall(r'rest_note = (?:None, )?"([^"]+)"', source)) | {'ended: the readings changed'}
+        self.assertGreaterEqual(len(notes), 5)
+        table = SCRIPT[SCRIPT.index('const REST = {'):SCRIPT.index('function restText')]
+        for note in notes:
+            self.assertTrue(f"'{note}':" in table or f'{note}:' in table, note)
+
     def test_showing_or_hiding_is_never_sent_to_a_server(self):
         # the server still accepts show_point/show_trail (older pages); this page must not send them: in a review
         # every page action disables the replay comparison, and a display event would enter a recording

@@ -20,12 +20,18 @@ IMU loss: a gap above timing.imu_stale_s while running interrupts the experiment
 and fused stop and publish NO_FIX until a new start, because dead reckoning across an unknown gap is
 meaningless and a UWB-only track must not be labelled as fusion. During the calibration it fails the start.
 UWB-only, recording and raw data continue. Shorter gaps are bridged (fused: constant velocity, counted).
+
+Experimental strapdown algorithm (imu.algorithm=strapdown), in addition: IMU-only publishes the causal position;
+an invalid sample, any gap above imu.max_dt_s, a clipped gyro or long clipping of the accelerometer interrupts
+the experiment ('imu_interrupted'); the velocity is reset only while the operator's 'rest_confirmation' holds.
 """
 from collections import Counter, deque
 import math
 
 from . import paths  # noqa: F401
 from livemap.state import pose_message
+
+from odometry import clipped
 
 from .ekf import FilterError
 from .estimators import Fused, ImuOnly, Sample, attitude_for
@@ -102,6 +108,8 @@ class FusionCore:
         self.last_publish, self.last_record = {}, {}
         self.experiments = 0
         self.start_info = None           # pose, source and IMU calibration warnings of the running experiment
+        self.strapdown = config.imu.algorithm == 'strapdown'
+        self.clipped = Counter()         # samples of this experiment at the end of the range: 'acc', 'gyro'
 
     # ---- clock of the data
     def now_s(self):
@@ -117,6 +125,10 @@ class FusionCore:
         if reason:
             self.stats['malformed'] += 1
             self._decision(event.get('t_ns') if isinstance(event, dict) else None, 'input', 'rejected', reason)
+            if (reason in ('imu_values_missing', 'imu_values_not_finite') and self.strapdown
+                    and self.phase in ('calibrating', 'running')):
+                self.phase, self.phase_text = 'interrupted', 'invalid IMU sample: restart required'
+                self._event(event['t_ns'], 'imu_interrupted', text=self.phase_text)
             return
         if self.t0_ns is None:
             self.t0_ns = event['t_ns']
@@ -186,6 +198,11 @@ class FusionCore:
         t_s = self.rel_s(event['t_ns'])
         acc, gyro = self.mount(event['acc_g']), self.mount(event['gyro_dps'])
         sample = Sample(t_s, *acc, *gyro)
+        if self.phase in ('calibrating', 'running'):
+            # Counted for the page with every algorithm. tilt still integrates the clipped reading, as it always
+            # did, so that older sessions replay to the same outputs.
+            for name, hit in zip(('acc', 'gyro'), clipped(sample)):
+                self.clipped[name] += hit
         stale = self.config.timing.imu_stale_s
         if dt_s is not None and dt_s > stale and self.phase in ('calibrating', 'running'):
             if self.phase == 'calibrating':
@@ -205,7 +222,13 @@ class FusionCore:
         if self.phase != 'running':
             self._publish_waiting(event['t_ns'])
             return
-        state, stops = self.imu_only.update(sample)
+        try:
+            state, stops = self.imu_only.update(sample)
+        except ValueError as exc:
+            self.phase, self.phase_text = 'interrupted', str(exc)
+            self._event(event['t_ns'], 'imu_interrupted', text=str(exc))
+            self._publish_waiting(event['t_ns'])
+            return
         still = state.still
         if self.separate_attitude:
             still = self.attitude.update(sample).still
@@ -215,7 +238,8 @@ class FusionCore:
                         dx_m=round(dx, 4), dy_m=round(dy, 4), quiet_start_s=round(stop['quiet_start'], 4),
                         end_speed_mps=round(stop['end_speed'], 4))
         if state.still != self.last_still:
-            self._event(event['t_ns'], 'imu_quiet' if state.still else 'imu_moving')
+            self._event(event['t_ns'], 'imu_quiet' if state.still else 'imu_moving',
+                        **({'rest': self.attitude.rest_note} if self.strapdown else {}))
             self.last_still = state.still
         if self.fused is not None and not self.fused.failed:
             try:
@@ -234,6 +258,7 @@ class FusionCore:
         self.calibration, self.calibration_fixes = [], []
         self.last_still = None
         self.start_info = None
+        self.clipped.clear()
         problem_text = _init_problem(init)
         if problem_text:
             self.phase, self.phase_text, self.init = 'failed', problem_text, None
@@ -353,6 +378,16 @@ class FusionCore:
     # ---- controls
     def _control(self, event):
         name, value = event['name'], event.get('value')
+        if name == 'rest_confirmation':
+            enabled = (value or {}).get('enabled') is True
+            if not self.strapdown:
+                in_force, note = False, 'refused: only the strapdown algorithm uses it'
+            elif self.phase != 'running':
+                in_force, note = False, 'refused: no experiment running'
+            else:
+                in_force = self.attitude.confirm_rest(enabled)
+                note = self.attitude.rest_note
+            return self._event(event['t_ns'], name, enabled=enabled, in_force=in_force, note=note, source='operator')
         if name in ('session_begin', 'experiment_start'):
             init = (value or {}).get('init') if name == 'session_begin' else value
             self._event(event['t_ns'], 'control', name=name, value=value)
@@ -396,11 +431,26 @@ class FusionCore:
 
     def _record_imu(self, t_ns):
         w = self.imu_only.world()
+        x, y = self._imu_xy(w)
         self.output({'kind': 'estimate', 'source': 'imu', 't_ns': t_ns, 'state': 'running',
-                     'x_m': round(w['cx'], 5), 'y_m': round(w['cy'], 5), 'causal_x_m': round(w['x'], 5),
+                     'x_m': round(x, 5), 'y_m': round(y, 5), 'causal_x_m': round(w['x'], 5),
                      'causal_y_m': round(w['y'], 5), 'yaw_deg': round(w['yaw_deg'], 4), 'still': w['still'],
                      'speed_mps': round(w['speed'], 4), 'correction': self.config.imu.stop_correction,
-                     'point': 'imu', 'init_source': self.imu_only.init_source})
+                     'point': 'imu', 'init_source': self.imu_only.init_source,
+                     **({'retrospective_x_m': round(w['cx'], 5), 'retrospective_y_m': round(w['cy'], 5),
+                         'roll_deg': round(w['roll_deg'], 4), 'pitch_deg': round(w['pitch_deg'], 4),
+                         **self._strapdown_details()} if self.strapdown else {})})
+
+    def _imu_xy(self, world):
+        """The IMU-only position that is shown and recorded: tilt and yaw with the retrospective stop
+        correction (it jumps when a stop is confirmed), strapdown causal."""
+        return (world['x'], world['y']) if self.strapdown else (world['cx'], world['cy'])
+
+    def _strapdown_details(self):
+        attitude = self.attitude
+        return {'quality': 'unbounded_dead_reckoning', 'quiet_candidate': attitude.quiet_candidate,
+                'rest_source': attitude.rest_source, 'rest_note': attitude.rest_note,
+                'clipped_samples': attitude.clipped_samples}
 
     def _record_fused(self, t_ns):
         fused = self.fused
@@ -414,7 +464,8 @@ class FusionCore:
                      'std_x_m': round(v['std_x'], 5), 'std_y_m': round(v['std_y'], 5), 'cov_xy_m2': round(v['cov_xy'], 7),
                      'std_yaw_deg': round(v['std_yaw_deg'], 4), 'std_bias_dps': round(v['std_bias_dps'], 4),
                      'use_uwb': fused.use_uwb, 'accepted': fused.accepted, 'rejected': fused.rejected,
-                     'point': 'imu', 'init_source': fused.init_source})
+                     'point': 'imu', 'init_source': fused.init_source,
+                     **({'covariance_scope': 'conditional_on_attitude_and_accel_bias'} if self.strapdown else {})})
 
     def _publish_waiting(self, t_ns):
         if self._due(self.last_publish, 'wait', self.rel_s(t_ns), 0.2):
@@ -449,7 +500,11 @@ class FusionCore:
         if stale:
             imu = pose_message('imu', t_s, 'NO_FIX', reason='no IMU data', details=imu_details)
         else:
-            imu = pose_message('imu', t_s, 'FIX', w['cx'], w['cy'], math.radians(w['yaw_deg']), details=imu_details)
+            if self.strapdown:
+                imu_details.update(self._strapdown_details())
+            x, y = self._imu_xy(w)
+            imu = pose_message('imu', t_s, 'DEGRADED' if self.strapdown else 'FIX', x, y,
+                               math.radians(w['yaw_deg']), details=imu_details)
         fused = self.fused
         status, state, text = fused.state(t_s, imu_age)
         v = fused.values()
@@ -464,6 +519,8 @@ class FusionCore:
                                  'last_nis': decision.get('nis'),
                                  'since_accept_s': None if fused.last_accept is None else t_s - fused.last_accept},
                          'init_source': fused.init_source, 'point': 'imu'}
+        if self.strapdown:
+            fused_details['covariance_scope'] = 'conditional_on_attitude_and_accel_bias'
         if status == 'NO_FIX':
             fused_msg = pose_message('fused', t_s, 'NO_FIX', reason=text, details=fused_details)
         else:
@@ -507,12 +564,16 @@ class FusionCore:
         if self.imu_only is not None and self.imu_only.state is not None and self.fused is not None:
             w = self.imu_only.world()
             v = self.fused.values()
-            final = {'imu': {'x_m': w['cx'], 'y_m': w['cy'], 'causal_x_m': w['x'], 'causal_y_m': w['y'],
+            x, y = self._imu_xy(w)
+            final = {'imu': {'x_m': x, 'y_m': y, 'causal_x_m': w['x'], 'causal_y_m': w['y'],
                              'yaw_deg': w['yaw_deg'], 'correction': self.config.imu.stop_correction},
                      'fused': {'x_m': v['x'], 'y_m': v['y'], 'yaw_deg': v['yaw_deg'], 'std_x_m': v['std_x'],
                                'std_y_m': v['std_y'], 'std_yaw_deg': v['std_yaw_deg'],
                                'accepted': self.fused.accepted, 'rejected': self.fused.rejected,
                                'resets': self.fused.resets, 'failed': self.fused.failed}}
+        if self.strapdown and final:
+            final['position_valid_at_end'] = self.phase == 'running' and not self.fused.failed
+            final['quality'] = 'conditional_dead_reckoning' if final['position_valid_at_end'] else 'restart_required'
         return {'stats': dict(self.stats), 'rejected': dict(self.rejected), 'timing': self.timing(),
                 'markers': list(self.markers), 'controls': list(self.controls), 'phase': self.phase,
                 'phase_text': self.phase_text, 'final': final}

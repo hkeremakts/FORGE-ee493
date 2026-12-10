@@ -2,6 +2,40 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-11 - Finish the drift work: tilt default again, rest confirmation, clipping and spin calibration
+- **Record ID:** maa-2026-12-11-imu-drift-second-pass
+- **Source:** Claude Code; continues maa-2026-12-11-imu-drift-reproduction, which Codex left unfinished at its usage limit.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Audited the unfinished Codex changes and re-ran its replays (same results). Set `tilt` as default again. Fixed the strapdown rest confirmation, clipping and raw recording after a fault; added `imu_odometry/calibrate_spin.py`, a held-out comparison in `fusion/diagnose_drift.py`, Turkish fault texts, a clipping warning and tests. Details and tables: `fusion/DRIFT_AUDIT_20261211.md`, section "Second pass".
+- **Decisions:**
+  - **Decision:** Default `tilt`, `strapdown` opt-in. **Alternatives considered:** keep strapdown as default. **Reason:** User decision; strapdown ends farther from the measured position in all 9 measured runs.
+  - **Decision:** A confirmed rest ends when the readings change from the confirmation. **Alternatives considered:** keep the horizontal acceleration check. **Reason:** After a turn that value is attitude error, and it revoked true rests.
+  - **Decision:** One clipped accelerometer sample adds velocity uncertainty; clipping above 50 ms or a clipped gyro needs a restart. **Alternatives considered:** restart on any clipped sample; ignore it. **Reason:** One sample leaves one bounded velocity step unknown; a lost attitude cannot be recovered.
+  - **Decision:** No turn hold in strapdown; measure the offset instead. **Alternatives considered:** copy the turn hold of tilt. **Reason:** It would discard real roll and pitch during turns and hide the mismatch.
+- **Results / measurements:**
+  - **Observed:** No new hardware run and no Pi access. Replay of the two 2026-12-10 sessions with their recorded parameters still matches the recorded outputs (largest difference 3.6e-13). Replay of the 9 measured runs: lturn error 44.5-82.4 m without and 6.3-9.3 m with a held-out spin offset; tilt 0.13-0.26 m. Software tests: fusion 106, imu_odometry 68, tools 7, all passed.
+  - **Simulation:** Analytic rigid-body cases (lift, tilt, cruise, launch, vibration, clipping, gaps, calibrations) pass; they check equations, not the sensor.
+  - **Theoretical expectations:** A 10 mg offset error is a 0.6 deg attitude error that a turn brings into the horizontal acceleration.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** The 3-4 m stop jumps remain with the default algorithm. Accelerometer offset or skewed gyro axis: undecided. New page controls not tried in a browser. `worklog_guard.py check` reports three local files above 50 MB (J-Link installers, not staged).
+- **Next steps:** Browser check of the rest controls; six-face and repeated spin recordings; Pi run of 0.2.0; then decide how the live page should show the retrospective correction of tilt.
+
+### 2026-12-11 - Reproduce lift and tilt drift and audit physical assumptions
+- **Record ID:** maa-2026-12-11-imu-drift-reproduction
+- **Source:** Codex; local hardware sessions imu_test_r1_20261210_234806 and imu_test2_r1_20261210_234913; source commit f97e589; follows maa-2026-12-10-fusion-ekf-estimators and maa-2026-12-10-imu-12-run-analysis.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Read repository instructions/history, preserved existing arena/user work, pulled with --ff-only (already current). Replayed original session parameters before algorithm changes. Added reproducible read-only audit tooling and separate local analysis traces under fusion/analysis/20261211_audit_v1. Original recordings are untouched.
+- **Decisions:**
+  - **Decision:** Retain historical tilt/yaw paths for replay; implement physical strapdown as a distinct algorithm. **Alternatives considered:** Silently change the historical algorithm. **Reason:** Stored parameters must continue identifying the recorded behaviour.
+  - **Decision:** Separate causal position from retrospective stop correction and require an explicit rest source for new ZUPT. **Alternatives considered:** Assume every calm interval is rest, clip corrections, or remove cross covariance. **Reason:** Constant velocity is inertially unobservable; corrections need measurement evidence, not display limits.
+- **Results / measurements:**
+  - **Observed:** No new hardware experiment or Pi access. Recorded hardware identifies MPU6500 / 0x70, +/-2g, +/-250 deg/s, both filter configuration readbacks 0x03, 500 calibration samples, no UWB fixes, UWB fusion disabled by recorded control. Original replay max numeric differences: 2.58e-14 (lift), 3.56e-13 (tilt), consistent with Python/platform floating arithmetic; all record structures match. No repeated complete six-axis readings or nonpositive dt; max gaps 16.810 / 11.545 ms. Recorded maximum adjacent IMU/fused position changes: 3.39894/3.52392 m (lift), 3.92627/3.98549 m (tilt). Their stop corrections reproduce the supplied preliminary figures. turn_rate=0 has no effect on either replay. Tilt recording contains one exact positive accelerometer rail, az=32767/16384 g at 39.074356 s; old software integrated it. No measured endpoint ground truth exists in either record.
+  - **Simulation:** Independent analytic rigid-body regression cases are being added; final results recorded separately.
+  - **Theoretical expectations:** Single-pose calibration cannot separate gravity direction and accelerometer offset. The old mean-minus-[0,0,1] convention assumes a level start. Unobserved persistent acceleration/attitude errors are not equivalent to the EKF's white acceleration noise. A legitimate velocity update can move position through P_pv; this alone is not a bug.
+  - **Unverified imported claims:** User describes lift with minimal tilt and a tilt trial; no motion reference or physical observation independently verifies exact motion.
+- **Problems / open questions:** Initial bias versus tilt, filter phase mismatch, aliasing and mechanical motion cannot be uniquely attributed from these records. First new replay removes unconfirmed ZUPT but has substantially larger uncorrected displacement; this is a regression, not demonstrated accuracy improvement. Independent accelerometer calibration and physical validation remain required.
+- **Next steps:** Finish fault/quality handling, regression tests, old/new and horizontal-campaign comparisons; document measured/replayed/synthetic evidence separately and publish only scoped code and compact summaries.
+
 ### 2026-12-10 - Fusion page: the old live map's simplicity with the new functions (three X/Y readouts, Görünüm layers, status summary)
 - **Record ID:** maa-2026-12-10-fusion-ui-simplify
 - **Source:** Claude Code; user request of 2026-12-10, night, with two screenshots (local, not committed: `eski_arayuz.png`, the old UWB live map; `yeni_arayuz.png`, the fusion page with the Pi not connected and its page server lost); follows maa-2026-12-10-fusion-simple-real-ui. `fusion/web/index.html`, `raptor/UWB/livemap/index.html`, `fusion/web.py`, `fusion/status.py`, `fusion/station.py`, `fusion/core.py` (display events) and the fusion tests were read first.

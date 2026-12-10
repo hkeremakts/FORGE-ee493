@@ -1,8 +1,12 @@
 # UWB + IMU füzyon çalışma alanı
 
-> **Durum (10 Aralık 2026, akşam):** Ortak zaman tabanı, oturum kaydı, donanımsız replay, IMU-only (mevcut `imu_odometry`), gevşek bağlı EKF füzyonu, ölçülen referanslara göre rapor ve **sadeleştirilmiş gerçek sistem arayüzü** hazır (10 Aralık gecesi: eski canlı haritanın sadeliğine yaklaştırıldı; üstte üç X/Y göstergesi, geniş harita, "Görünüm" kutuları). Normal başlatma artık PC'de sayfayı açar, Pi'yi SSH ile kontrol edip programı orada başlatır; demo ya da kayıt kendiliğinden oynamaz. Yalnız PC'de, sentetik veriyle ve sahte sensörlerle (sahte SSH, yerel sahte "Pi") test edildi; sayfa headless Chrome'da gerçek tıklamalarla denendi. **Hiçbir parça henüz gerçek Pi'de, gerçek SSH/scp ile veya gerçek sensörle çalıştırılmadı**; gürültü değerleri başlangıç varsayımıdır.
+> **Durum (11 Aralık 2026, sürüm 0.2.0):** Varsayılan IMU algoritması `tilt` (önceki davranış; eski kayıtlar aynı sonucu verir). Düzeneği kaldırınca ya da eğince duruşta görülen 3–4 m'lik sıçrama **varsayılan algoritmada sürüyor**; nedenleri ve sayılar [DRIFT_AUDIT_20261211.md](DRIFT_AUDIT_20261211.md) içinde. 0.2.0 Pi'de henüz çalıştırılmadı.
 >
-> **Yarınki saha testi için: [YARIN_TEST_PLANI.md](YARIN_TEST_PLANI.md).**
+> Deneysel seçenek: `.\fusion_live.ps1 -Set 'imu.algorithm=strapdown'`. Sıçramaz ama ölçülmüş ivmeölçer sapması (`imu.accel_bias_g`) olmadan, özellikle dönüşlerde, çok daha fazla sürüklenir. Hızı yalnız **Gelişmiş** panelindeki "Araç duruyor: onayla" ile sıfırlar; hareketten önce onayı kaldırın.
+>
+> İki algoritmada da sensör ölçüm sınırına (±2 g, ±250 °/s) dayanırsa durum satırı uyarır.
+>
+> **Saha testi planı: [YARIN_TEST_PLANI.md](YARIN_TEST_PLANI.md).**
 
 IMU ve UWB etiketi aynı Pi'de, **tek monotonik saatle** okunur; her ölçüm ham hâliyle ve bütün zaman damgalarıyla tek bir oturum klasörüne yazılır. Aynı kayıt PC'de donanımsız tekrar oynatılır ve aynı sonucu verir.
 

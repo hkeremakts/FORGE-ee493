@@ -161,13 +161,24 @@ def record(imu, path, calibration_s, duration, stats, params=Params()):
                     continue
                 if odometry is None:
                     odometry = create(calibration, params)
+                    if params.algorithm == "strapdown":
+                        print("Deneysel strapdown: duruşta hız kendiliğinden sıfırlanmaz, konum sürüklenir.", flush=True)
                     for warning in calibration_warnings(odometry.calibration):
                         print("UYARI:", warning)
                     start, shown = s.t, s.t
                     print("BAŞLA." + (f" {duration:g} s sürecek." if duration else " Bitince Ctrl+C."), flush=True)
                 writer.writerow(("run", *s))
+                if duration and s.t - start >= duration:
+                    stop.set()               # ends the stream after this sample
+                if "estimator_fault" in stats:
+                    continue                 # only the raw data goes on
                 stops = len(odometry.stop.events)
-                state = odometry.update(s)
+                try:
+                    state = odometry.update(s)
+                except ValueError as error:  # strapdown: the result is void, the recording is not
+                    stats["estimator_fault"] = {"t": s.t, "text": str(error)}
+                    print(f"{s.t - start:5.1f} s | KONUM HESABI DURDU: {error}. Ham kayıt sürüyor.", flush=True)
+                    continue
                 if len(odometry.stop.events) > stops:
                     event = odometry.stop.events[-1]
                     print("%5.1f s | DURDU: düzeltme %+.3f %+.3f m (sessiz aralık %.1f s'de başladı) | "
@@ -180,8 +191,6 @@ def record(imu, path, calibration_s, duration, stats, params=Params()):
                     print("%5.1f s | x %6.2f  y %6.2f m%s | hız %5.2f m/s | yaw %7.1f | eğim %+5.1f %+5.1f | %s" % (
                         s.t - start, state.x, state.y, corrected, math.hypot(state.vx, state.vy), state.yaw,
                         state.roll, state.pitch, "DURUYOR" if state.still else "hareket"), flush=True)
-                if duration and s.t - start >= duration:
-                    break
         except (RuntimeError, ValueError, OSError) as error:   # IMU, calibration, terminal or disk
             stats["error"] = str(error)
         finally:
@@ -222,6 +231,10 @@ def main(argv=None, imu=None):
     parser.add_argument("run", type=int, help="tekrar numarası (1, 2, 3)")
     parser.add_argument("--duration", type=float, help="süre, s (static: 60; diğerleri Ctrl+C ile biter)")
     parser.add_argument("--calibration", type=float, default=5.0, help="kalibrasyon süresi, s")
+    parser.add_argument("--accel-bias-g", type=float, nargs=3, default=(0., 0., 0.), metavar=("BX", "BY", "BZ"),
+                        help="yalnız strapdown: ölçülmüş ivmeölçer sapması, g (calibrate_faces.py / calibrate_spin.py)")
+    parser.add_argument("--accel-scale", type=float, nargs=3, default=(1., 1., 1.), metavar=("SX", "SY", "SZ"),
+                        help="yalnız strapdown: ölçülmüş ivmeölçer ölçeği, g/g")
     parser.add_argument("--truth", type=float, nargs=3, metavar=("X", "Y", "YAW"), help="ölçülen bitiş: m m derece")
     parser.add_argument("--note", default="", help="serbest not")
     parser.add_argument("--algorithm", choices=ALGORITHMS, default=Params().algorithm,
@@ -256,7 +269,8 @@ def main(argv=None, imu=None):
     started = time.strftime("%Y-%m-%dT%H:%M:%S%z")
     try:
         odometry, state = record(imu, path, args.calibration, args.duration or default_duration, stats,
-                                 Params(algorithm=args.algorithm, stop_correction=args.stop_correction))
+                                 Params(algorithm=args.algorithm, stop_correction=args.stop_correction,
+                                        accel_bias_g=tuple(args.accel_bias_g), accel_scale=tuple(args.accel_scale)))
     finally:
         imu.close()
 
@@ -280,6 +294,9 @@ def main(argv=None, imu=None):
         meta["truth"] = ask_truth(nominal)
         write_meta(path, meta)
     print(f"\nKaydedildi: {path}")
+    if "estimator_fault" in stats:
+        print(f"Konum hesabı kayıt bitmeden durdu ({stats['estimator_fault']['text']}); bitiş tahmini yok.")
+        return
     print(f"Tahmin: x {state.x:.3f} m, y {state.y:.3f} m, yaw {state.yaw:.1f} derece")
     mode = odometry.params.stop_correction
     if mode != "off":

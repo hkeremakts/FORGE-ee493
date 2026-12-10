@@ -1,13 +1,15 @@
 """The IMU-only and fused estimators. UWB-only is the existing live-map engine (uwb_adapter.py).
 
-IMU-only = imu_odometry.odometry unchanged (default: tilt algorithm, ZUPT, stop correction "both"), placed in
-the arena by the initial pose. After that it never receives UWB data. Its stop-corrected position (cx, cy)
-is retrospective (a jump when a stop is confirmed): shown and recorded as such, never fed to the EKF.
+IMU-only = imu_odometry (default: tilt algorithm, ZUPT, stop correction "both"), placed in the arena by the
+initial pose. After that it never receives UWB data. Its stop-corrected position (cx, cy) is retrospective (a
+jump when a stop is confirmed): shown and recorded as such, never fed to the EKF. The experimental strapdown
+algorithm publishes the causal x, y instead and keeps cx, cy as a separate diagnostic.
 
 Fused = ekf.PlanarEkf. Its input is the raw IMU sample, levelled with the roll and pitch of the tilt
 algorithm's attitude (imu_odometry's quaternion; its yaw part cancels out), so gravity is removed in the
 world frame. The IMU-only x, y are never used as a measurement. The ZUPT/bias updates use the same
-stillness detector as the IMU-only odometry ("IMU quiet", which is not proof of a physical stop).
+rest decision as the IMU-only odometry: "IMU quiet" (which is not proof of a physical stop), or with
+strapdown a rest confirmed by the operator.
 """
 from dataclasses import replace
 import math
@@ -22,9 +24,10 @@ from odometry import Sample, TiltOdometry, q_euler, q_rotate
 def levelled_input(attitude, sample):
     """(horizontal specific force (fx, fy) m/s^2 in the level heading frame, vertical rate rad/s).
 
-    attitude: a TiltOdometry already updated with ``sample`` (body frame). The accelerometer offset of its
-    calibration is removed (the start is level by definition, as in imu_odometry). The vertical rate is the
-    body rate minus the calibration mean, projected on the estimated vertical.
+    attitude: a TiltOdometry already updated with ``sample`` (body frame). Its accelerometer offset is removed
+    (tilt: the calibration mean, the start is level by definition; strapdown: the measured offset). The vertical
+    rate is the body rate minus the calibration mean, projected on the estimated vertical; with strapdown it is
+    the rate of the Euler yaw, which differs from that projection while roll or pitch change.
     """
     q = attitude.q
     fw = q_rotate(q, attitude.corrected(sample.ax, sample.ay, sample.az))
@@ -34,6 +37,11 @@ def levelled_input(attitude, sample):
     up = q_rotate((q[0], -q[1], -q[2], -q[3]), (0.0, 0.0, 1.0))
     mean = attitude.calibration.mean
     rate = sum((r - m) * u for r, m, u in zip((sample.gx, sample.gy, sample.gz), (mean.gx, mean.gy, mean.gz), up))
+    if attitude.params.algorithm == 'strapdown':
+        roll, pitch, _ = q_euler(q)
+        if abs(math.cos(pitch)) < 1e-6:
+            raise FilterError('heading undefined, body x is vertical: restart required')
+        rate = ((sample.gy - mean.gy) * math.sin(roll) + (sample.gz - mean.gz) * math.cos(roll)) / math.cos(pitch)
     return (fx, fy), math.radians(rate)
 
 
@@ -99,6 +107,9 @@ class Fused:
             if imu_dt is not None and imu_dt > cfg.timing.imu_gap_s:
                 self.ekf.coast(dt, cfg.ekf.gap_accel_sigma)
                 events.append({'what': 'fused_coast', 'dt_s': round(imu_dt, 6)})
+            elif getattr(self.attitude, 'clipped', False):     # strapdown only; tilt replays as recorded
+                self.ekf.predict(dt, f, w, cfg.ekf.clipped_accel_sigma)
+                events.append({'what': 'imu_clipped', 'dt_s': round(dt, 6), 'sigma_v_mps': round(cfg.ekf.clipped_accel_sigma * dt, 4)})
             else:
                 self.ekf.predict(dt, f, w)
             self.t = sample.t
@@ -106,7 +117,20 @@ class Fused:
         ekf_p = cfg.ekf
         if still and sample.t - self.last_zupt >= ekf_p.zupt_period_s:
             if ekf_p.zupt:
-                self.ekf.update_zero_velocity(ekf_p.zupt_sigma_mps)
+                strapdown = cfg.imu.algorithm == 'strapdown'
+                before = list(self.ekf.x)
+                cross = [[self.ekf.P[i][j] for j in (VX, VY)] for i in (PX, PY)]
+                accepted = self.ekf.update_zero_velocity(ekf_p.zupt_sigma_mps,
+                                                         ekf_p.zupt_gate_chi2 if strapdown else None)
+                if strapdown:
+                    events.append({'what': 'zupt', 'accepted': accepted, 'source': self.attitude.rest_source,
+                                   'position_velocity_covariance': cross,
+                                   'dx_m': self.ekf.x[PX] - before[PX], 'dy_m': self.ekf.x[PY] - before[PY],
+                                   **self.ekf.last_update})
+                    if not accepted:
+                        # The vehicle stands still, so the filter's velocity and covariance are wrong.
+                        self.failed = 'confirmed rest inconsistent with filter: restart required'
+                        return events
             if ekf_p.zaru:
                 self.ekf.update_rate_bias(w, math.radians(ekf_p.zaru_sigma_dps))
             self.last_zupt = sample.t
@@ -213,6 +237,8 @@ class Fused:
             since = None if self.last_accept is None else now_s - self.last_accept
             return 'DEGRADED', 'no_uwb', ('no UWB accepted yet' if since is None
                                           else f'no UWB accepted for {since:.1f} s')
+        if self.config.imu.algorithm == 'strapdown':
+            return 'DEGRADED', 'conditional_attitude', 'UWB aided; attitude / accel calibration uncertainty not modelled'
         return 'FIX', 'running', ''
 
     def values(self):

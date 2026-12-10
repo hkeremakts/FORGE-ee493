@@ -11,8 +11,9 @@ already removed by levelling; and the vertical rate w, rad/s):
     a = R(yaw) f
     p += v dt + a dt^2 / 2,  v += a dt,  yaw += (w - bg) dt,  bg constant (random walk)
 Process noise (continuous white-noise densities, all "initial assumptions", see FusionParams):
-    acceleration q_a [m/s^2/sqrt(Hz)] on p, v (white-noise acceleration model, covers residual accelerometer
-    bias and levelling error, which are not states); rate q_w [rad/s/sqrt(Hz)] on yaw; bias walk q_b on bg.
+    acceleration q_a [m/s^2/sqrt(Hz)] on p, v (white-noise acceleration model; it does NOT consistently
+    model persistent accelerometer bias or levelling error, which are not states). Covariance is
+    conditional on those inputs, not total navigation uncertainty. Rate q_w on yaw; bias walk q_b on bg.
 Measurements:
     UWB tag position z = p + R(yaw) l (l: tag offset in the body frame, m), R_uwb = sigma^2 I.
     Zero velocity v = 0 (ZUPT), zero rate w - bg = 0 (bias update while still), optional yaw.
@@ -75,8 +76,10 @@ class PlanarEkf:
         self.check()
 
     # ---- prediction
-    def predict(self, dt, f, w):
-        """dt s > 0; f = (fx, fy) m/s^2 in the heading frame; w rad/s vertical rate (bias not removed)."""
+    def predict(self, dt, f, w, unknown_accel=0.0):
+        """dt s > 0; f = (fx, fy) m/s^2 in the heading frame; w rad/s vertical rate (bias not removed).
+        unknown_accel: m/s^2, 1 sigma of an extra acceleration over this step that f does not hold (a clipped
+        accelerometer); the velocity uncertainty grows by unknown_accel * dt, as in coast()."""
         if not dt > 0:
             raise ValueError('dt must be positive')
         x = self.x
@@ -93,7 +96,7 @@ class PlanarEkf:
         F[VX][YAW], F[VY][YAW] = -ay * dt, ax * dt
         F[YAW][BG] = -dt
         self.P = matmul(matmul(F, self.P), transpose(F))
-        self._add_process_noise(dt, self.q_a)
+        self._add_process_noise(dt, self.q_a + (unknown_accel ** 2) * dt)
         symmetrize(self.P)
         self.check()
 
@@ -135,9 +138,12 @@ class PlanarEkf:
             S[i][i] += r_diag[i]
         Sinv = _inverse(S)
         nis = sum(innovation[i] * Sinv[i][j] * innovation[j] for i in range(m) for j in range(m))
+        self.last_update = {'innovation': list(innovation), 'innovation_covariance': S, 'nis': nis}
         if gate is not None and nis > gate:
             return False, nis
         K = matmul(PHt, Sinv)
+        self.last_update = {'innovation': list(innovation), 'innovation_covariance': S,
+                            'gain': K, 'nis': nis}
         for i in range(N):
             self.x[i] += sum(K[i][j] * innovation[j] for j in range(m))
         IKH = identity(N)
@@ -174,10 +180,12 @@ class PlanarEkf:
         accepted, nis = self._update(H, innovation, [sigma ** 2, sigma ** 2], gate)
         return accepted, nis, innovation
 
-    def update_zero_velocity(self, sigma):
+    def update_zero_velocity(self, sigma, gate=None):
         H = zeros(2, N)
         H[0][VX] = H[1][VY] = 1.0
-        return self._update(H, [-self.x[VX], -self.x[VY]], [sigma ** 2, sigma ** 2])[0]
+        accepted, _ = self._update(H, [-self.x[VX], -self.x[VY]], [sigma ** 2, sigma ** 2], gate)
+        self.last_zero_velocity_update = dict(self.last_update, accepted=accepted)
+        return accepted
 
     def update_rate_bias(self, w, sigma):
         """While still: the true vertical rate is 0, so the measured rate w observes the bias."""

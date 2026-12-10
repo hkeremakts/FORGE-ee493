@@ -192,6 +192,9 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(c.post('x', raw=b'not json')[0], 400)
         self.assertEqual(c.post('pause', kind='text/plain')[0], 404)
         self.assertEqual(c.post('nothing')[0], 400)
+        code, answer = c.post('rest_confirmation', {'enabled': True})      # the default algorithm has no use for it
+        self.assertEqual(code, 400)
+        self.assertIn('strapdown', answer['error'])
         self.assertTrue(wait_for(lambda: self.app.runtime.core.stats['display_events'] == 1))
 
 
@@ -236,6 +239,40 @@ class LiveAppTests(unittest.TestCase):
         self.assertEqual(data.meta['reference']['nominal'], {'x_m': 1.0, 'y_m': 1.0, 'yaw_deg': 90.0})
         self.assertTrue(data.meta['checks']['anchors_checked_today'])
         self.assertEqual(data.meta['init'], {'mode': 'manual', 'yaw0_deg': 90.0, 'x0_m': 1.5, 'y0_m': 0.0})
+
+
+    def test_a_rest_confirmed_on_the_page_is_recorded_and_replays(self):
+        from fusion.acquisition import LiveAcquisition
+        from fusion.runtime import compare_outputs, replay_session
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root = Path(folder.name)
+        # max_dt_s: the fake IMU thread pauses for longer than 50 ms under test load
+        config = fconfig.apply_overrides(fconfig.FusionConfig(), ['imu.algorithm=strapdown', 'imu.max_dt_s=0.5',
+                                                                  'init.calibration_s=2.0'])
+        runtime = Runtime(config, live_arena(root), 'live', Hub(), sessions_root=root / 'sessions', live_ticks=True)
+        acquisition = LiveAcquisition(runtime, imu_opener=FakeImu, serial=fake_serial())
+        app = LiveApp(runtime, acquisition)
+        acquisition.start()
+        runtime.start()
+        self.addCleanup(runtime.stop)
+        self.addCleanup(acquisition.stop)
+        with self.assertRaisesRegex(ValueError, 'deney yok'):
+            app.control('rest_confirmation', {'enabled': True})
+        app.control('session_start', {'name': 'static', 'repeat': 1,
+                                      'init': {'mode': 'manual', 'x0_m': 0, 'y0_m': 0, 'yaw0_deg': 0}})
+        self.assertTrue(wait_for(lambda: runtime.session is not None and runtime.core.phase == 'running', 15),
+                        runtime.core.phase_text)
+        with self.assertRaises(ValueError):
+            app.control('rest_confirmation', {'enabled': 'yes'})
+        self.assertTrue(app.control('rest_confirmation', {'enabled': True})['ok'])
+        self.assertTrue(wait_for(lambda: runtime.core.attitude.rest_authorized), runtime.core.attitude.rest_note)
+        self.assertTrue(wait_for(lambda: runtime.core.fused.last_zupt > 0))
+        app.control('session_stop', {})
+        self.assertTrue(wait_for(lambda: runtime.session is None))
+        recorded = load_session(runtime.last_session_folder)
+        self.assertTrue(any(o.get('what') == 'zupt' for o in recorded.outputs))
+        self.assertIsNone(compare_outputs(recorded.outputs, replay_session(runtime.last_session_folder)[0]))
 
 
 class ValueTests(unittest.TestCase):

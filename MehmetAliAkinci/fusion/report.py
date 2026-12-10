@@ -28,7 +28,8 @@ from .frames import imu_position, tag_position, yaw_error_deg
 from .runtime import replay_session, session_config
 from .session import load_session
 
-METHODS = ('uwb', 'imu', 'imu_causal', 'fused')     # imu: stop-corrected ('both'); imu_causal: without it
+METHODS = ('uwb', 'imu', 'imu_causal', 'fused')     # imu: as published, stop-corrected ('both') with tilt and yaw,
+                                                    # causal with strapdown; imu_causal: never corrected
 POINT = {'uwb': 'tag', 'imu': 'imu', 'imu_causal': 'imu', 'fused': 'imu'}
 STATIC_TESTS = ('uwb_point', 'static')
 METRICS = ('horizontal_m', 'dx_m', 'dy_m', 'yaw_deg', 'turn_deg')
@@ -42,6 +43,22 @@ def usable(o, source):
 
 def window(outputs, method, t0, t1):
     source = 'imu' if method == 'imu_causal' else method
+    if source in ('imu', 'fused'):
+        valid = True
+        for event in outputs:
+            if not isinstance(event.get('t_ns'), int) or event['t_ns'] > t1:
+                continue
+            what = event.get('what')
+            if what == 'initialized':
+                valid = True
+                t0 = max(t0, event['t_ns'])
+            elif what in ('calibration_started', 'imu_interrupted', 'experiment_interrupted', 'start_failed'):
+                valid = False
+            elif source == 'fused' and (what == 'fusion_failed' or
+                                       (what == 'zupt' and event.get('accepted') is False)):
+                valid = False
+        if not valid:
+            return []       # the last pose before a fault is not an estimate of the end or of a stop point
     items = [o for o in outputs if usable(o, source) and t0 <= o['t_ns'] <= t1]
     if method == 'imu_causal':
         items = [dict(o, x_m=o['causal_x_m'], y_m=o['causal_y_m']) for o in items]
@@ -161,7 +178,7 @@ def analyze_session(folder, assignments=(), end_window_s=2.0, point_window_s=1.0
         result['flags'].append('no measured end reference: end errors not computed (the nominal target is never used)')
     imu_pose = result['end'].get('imu', {}).get('pose') or {}
     if imu_pose.get('still_fraction') is not None and imu_pose['still_fraction'] < 0.8:
-        result['flags'].append(f"IMU not quiet in the end window ({imu_pose['still_fraction']:.0%}): the robot may not have stopped")
+        result['flags'].append(f"IMU rest not established in the end window ({imu_pose['still_fraction']:.0%}); no stationary assumption")
     fused_pose = result['end'].get('fused', {}).get('pose') or {}
     if fused_pose.get('states') and fused_pose['states'] != ['running']:
         result['flags'].append(f"fused state in the end window: {', '.join(fused_pose['states'])}")

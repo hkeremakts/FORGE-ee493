@@ -5,3 +5,6 @@
 
 # Local-only study curriculum and progress notes: never stage or force-add.
 /mehmetaliakinci_private/
+
+# Recomputed per-sample analysis traces are local datasets.
+/fusion/analysis/

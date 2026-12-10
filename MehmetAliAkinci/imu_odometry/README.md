@@ -1,5 +1,9 @@
 # IMU ile 2B odometri testleri
 
+> **11 Aralık 2026:** Varsayılan yine `tilt`. Üçüncü, **deneysel** algoritma `--algorithm strapdown`: eğimi yalnız gyro ile izler, duruşu kendisi algılamaz, ölçülmüş ivmeölçer sapması ister (`--accel-bias-g X Y Z`). Aşağıdaki kayıtlarda `tilt`'ten kötüdür; sayılar [DRIFT_AUDIT_20261211.md](../fusion/DRIFT_AUDIT_20261211.md) içinde.
+>
+> Sapmayı ölçmek için: `python calibrate_spin.py data/rotate360_r*.csv` (düz zeminde yerinde yavaş tam tur) ya da `python calibrate_faces.py --session ../fusion/data/sessions/OTURUM` (altı yüz). `analyze.py --algorithm both` iki eski algoritmayı, `all` üçünü karşılaştırır.
+
 IMU'nun (MPU6050 ya da MPU6500 uyumlu; kayıtlardaki sensör `who_am_i` = 0x70, yani MPU6500) tek başına konumu ne kadar doğru hesapladığını ölçer.
 
 İki algoritma var:

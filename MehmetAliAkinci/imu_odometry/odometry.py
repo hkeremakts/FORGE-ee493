@@ -7,8 +7,8 @@ Frame: origin and heading are those of the IMU at the end of calibration.
 x forward, y left, z up, yaw counter-clockwise (the IMU lies flat, X forward, Z up).
 Units: s, g, deg/s in; m, m/s, deg out.
 
-Two algorithms, chosen with Params.algorithm:
-  "tilt"  Roll, pitch and yaw from all three gyro axes. The accelerometer corrects roll and
+Three algorithms, chosen with Params.algorithm:
+  "tilt"  (default) Roll, pitch and yaw from all three gyro axes. The accelerometer corrects roll and
           pitch from gravity while standing still, and while moving only when the reading is
           close to 1 g and to the expected gravity direction and the gyro is quiet. Gravity is
           removed in the world frame, so a tilt change is not taken for acceleration. During a
@@ -16,8 +16,12 @@ Two algorithms, chosen with Params.algorithm:
           error in the assumed vertical would otherwise make the gravity estimate wobble.
   "yaw"   The algorithm up to 2026-12-08: yaw from gz only; the calibration means of ax and ay
           are subtracted in the sensor frame. Right only while the IMU keeps its calibration tilt.
+  "strapdown"  (experimental, 2026-12-11; not the default because the 12 recorded runs end farther from
+          the measured position) Full three-axis gyro propagation from a gravity-aligned start, with an
+          independently measured accelerometer bias and scale. Velocity is reset only at a rest that the
+          operator confirmed. See StrapdownOdometry and fusion/DRIFT_AUDIT_20261211.md.
 
-Both take the calibration reading minus 1 g on Z as accelerometer offset, so the start is level
+"tilt" and "yaw" take the calibration reading minus 1 g on Z as accelerometer offset, so the start is level
 by definition. The tilt at calibration cannot be told apart from accelerometer offsets with the
 IMU at rest in one position; the "tilt" algorithm follows tilt changes from that start.
 
@@ -31,8 +35,10 @@ import math
 from typing import NamedTuple
 
 G = 9.80665
-ALGORITHMS = ("tilt", "yaw")
+ALGORITHMS = ("tilt", "yaw", "strapdown")
 STOP_CORRECTIONS = ("off", "rewind", "debias", "both")
+# Largest readings of the ranges used here (+/-2 g, +/-250 deg/s, 16-bit): at these the true value is unknown.
+ACC_RAIL_G, GYRO_RAIL_DPS = 32767 / 16384, 32767 / 131
 
 
 class Sample(NamedTuple):
@@ -63,7 +69,11 @@ class State(NamedTuple):
 @dataclass(frozen=True)
 class Params:
     """Initial detector values from imu_odom.py; tilt values from reasoning, none tuned on hardware."""
-    algorithm: str = "tilt"    # "tilt" or "yaw", see the module text
+    algorithm: str = "tilt"    # "tilt", "yaw" or the experimental "strapdown", see the module text
+    accel_bias_g: tuple = (0.0, 0.0, 0.0)  # g, strapdown: accelerometer offset in the body frame, measured with
+                               # calibrate_faces.py or calibrate_spin.py. 0: not measured, not "no offset"
+    accel_scale: tuple = (1.0, 1.0, 1.0)  # g/g, strapdown: accelerometer sensitivity per axis
+    max_dt_s: float = 0.05     # s, strapdown: a longer gap, or clipped acceleration for longer, needs a restart
     window: int = 50           # samples (0.5 s at 100 Hz)
     acc_std: float = 0.008     # g, spread within the window (tilt: largest of x, y, z)
     gyro_std: float = 0.3      # deg/s (tilt: largest of x, y, z; yaw: z only)
@@ -88,6 +98,12 @@ class Params:
             raise ValueError(f"algorithm must be one of {ALGORITHMS}, not {self.algorithm!r}")
         if self.stop_correction not in STOP_CORRECTIONS:
             raise ValueError(f"stop_correction must be one of {STOP_CORRECTIONS}, not {self.stop_correction!r}")
+        if len(self.accel_bias_g) != 3 or not all(math.isfinite(v) for v in self.accel_bias_g):
+            raise ValueError("accel_bias_g must contain three finite body-frame offsets")
+        if len(self.accel_scale) != 3 or not all(math.isfinite(v) and v > 0 for v in self.accel_scale):
+            raise ValueError("accel_scale must contain three positive finite sensitivities")
+        if not math.isfinite(self.max_dt_s) or self.max_dt_s <= 0:
+            raise ValueError("max_dt_s must be positive and finite")
 
 
 class Calibration(NamedTuple):
@@ -292,7 +308,7 @@ def level_error(q, acc):
 class TiltOdometry:
     """Gyro attitude (roll, pitch, yaw) with gated accelerometer correction, world-frame gravity removal and ZUPT."""
 
-    def __init__(self, calibration_samples, params=Params()):
+    def __init__(self, calibration_samples, params=Params(algorithm="tilt")):
         self.params = params
         self.calibration = calibrate(calibration_samples, params)
         mean = self.calibration.mean
@@ -378,9 +394,141 @@ class TiltOdometry:
         return calm, quiet, math.hypot(east, north) < p.acc_horizontal_max, acc, gyro
 
 
+def clipped(sample):
+    """(accelerometer, gyro) at the end of the measuring range: the true value is at least this, not equal to it."""
+    return (max(abs(v) for v in sample[1:4]) >= ACC_RAIL_G, max(abs(v) for v in sample[4:]) >= GYRO_RAIL_DPS)
+
+
+class StrapdownOdometry(TiltOdometry):
+    """Experimental: gyro-only attitude after a gravity-aligned start, velocity reset only at a confirmed rest.
+
+    The start attitude is the direction of the mean calibration reading minus Params.accel_bias_g. One pose
+    cannot tell an accelerometer offset from a tilt, so the offset must be measured separately. Nothing corrects
+    the attitude while moving and there is no turn hold: an error in the assumed offset of 10 mg is an attitude
+    error of 0.6 deg that a turn brings into the horizontal acceleration.
+
+    Rest: a quiet IMU may also move at a constant velocity, so quiet alone never resets the velocity. The
+    operator confirms a rest (confirm_rest); it ends by itself when the readings change (see _still_resting).
+
+    Bad data: an invalid sample, a time gap or a clipped gyro leaves the attitude unknown and raises ValueError
+    (a new start is needed). A clipped accelerometer sample leaves one velocity step unknown: the clipped
+    reading is used, ``clipped`` tells the caller (the EKF adds uncertainty), and only clipping for longer than
+    Params.max_dt_s, as long as a gap, needs a new start.
+    """
+
+    def __init__(self, calibration_samples, params=Params(algorithm="strapdown")):
+        previous = None
+        for sample in calibration_samples:
+            self._check(sample, previous, params.max_dt_s)
+            if clipped(sample)[0]:
+                raise ValueError("accelerometer clipped during the calibration: repeat at rest")
+            previous = sample.t
+        super().__init__(calibration_samples, params)
+        mean, std = self.calibration.mean, self.calibration.std
+        if not self.calibration.still or max(std.gx, std.gy, std.gz) >= params.gyro_std:
+            raise ValueError("calibration moved: repeat at confirmed rest")
+        self.acc_offset = tuple(params.accel_bias_g)
+        ax, ay, az = self.corrected(*mean[1:4])
+        self.gravity_norm = math.sqrt(ax * ax + ay * ay + az * az)
+        if not 0.8 < self.gravity_norm < 1.2:
+            raise ValueError("calibration acceleration incompatible with gravity")
+        roll, pitch = math.atan2(ay, az), math.atan2(-ax, math.hypot(ay, az))
+        self.q = q_multiply(q_from_rotation(0.0, pitch, 0.0), q_from_rotation(roll, 0.0, 0.0))
+        self.quiet_candidate = True        # the window looks like rest or like constant velocity
+        self.rest_reference = None         # g, body frame: mean reading when the operator confirmed the rest
+        self.rest_note = "unconfirmed"     # why there is (no) confirmed rest, for the records and the page
+        self.horizontal_accel = (0.0, 0.0) # m/s^2, world frame
+        self.clipped = False               # the last accelerometer sample was at the end of its range
+        self.clipped_samples = 0
+        self.clipped_s = 0.0               # s, length of the present clipped run
+
+    @staticmethod
+    def _check(sample, previous_t, max_dt):
+        if not all(math.isfinite(v) for v in sample):
+            raise ValueError("non-finite IMU sample: restart required")
+        if previous_t is not None and not 0 < sample.t - previous_t <= max_dt:
+            raise ValueError("IMU time discontinuity: restart required")
+        if clipped(sample)[1]:
+            raise ValueError("gyro clipped, attitude unknown: restart required")
+
+    @property
+    def rest_authorized(self):
+        return self.rest_reference is not None
+
+    @property
+    def rest_source(self):
+        return "operator_confirmed" if self.rest_authorized else "unconfirmed"
+
+    def confirm_rest(self, enabled):
+        """The operator says that the vehicle stands still (or takes it back). Returns whether a rest is in force.
+
+        Refused while the window is not quiet. The horizontal acceleration is not checked: at a true rest it
+        shows an attitude error (4 deg after a recorded 90 deg turn), and that is when the reset is needed most.
+        """
+        self.rest_reference = None
+        if not enabled:
+            self.rest_note = "withdrawn"
+        elif not self.quiet_candidate:
+            self.rest_note = "refused: IMU not quiet"
+        else:
+            self.rest_reference = tuple(mean_std(axis)[0] for axis in list(zip(*self.window))[1:4])
+            self.rest_note = "confirmed"
+        return self.rest_authorized
+
+    def _still_resting(self, sample):
+        """The readings have not changed since the confirmation. Each raw sample is compared, so that the
+        window mean cannot hide a launch. A launch below Params.acc_horizontal_max stays unseen."""
+        change = math.sqrt(sum((a - b) ** 2 for a, b in zip(sample[1:4], self.rest_reference)))
+        return self.quiet_candidate and change < self.params.acc_horizontal_max
+
+    def corrected(self, ax, ay, az):
+        return tuple((a - b) / s for a, b, s in zip((ax, ay, az), self.acc_offset, self.params.accel_scale))
+
+    def update(self, sample):
+        p = self.params
+        self._check(sample, self.t, p.max_dt_s)
+        dt = sample.t - self.t
+        self.clipped = clipped(sample)[0]
+        self.clipped_s = self.clipped_s + dt if self.clipped else 0.0
+        if self.clipped_s > p.max_dt_s:
+            raise ValueError("accelerometer clipped for too long: restart required")
+        self.clipped_samples += self.clipped
+        self.t = sample.t
+        self.window.append(sample)
+        means, spreads = zip(*(mean_std(axis) for axis in list(zip(*self.window))[1:]))
+        mean_acc = self.corrected(*means[:3])
+        rate = [math.radians(r - b) for r, b in zip(sample[4:], self.gyro_bias)]
+        calm = max(spreads[:3]) < p.acc_std and max(spreads[3:]) < p.gyro_std
+        self.quiet_candidate = (calm and math.degrees(math.sqrt(sum(r * r for r in rate))) < p.gyro_max
+                                and abs(math.sqrt(sum(a * a for a in mean_acc)) - self.gravity_norm) < p.acc_max)
+        if self.rest_authorized and not self._still_resting(sample):
+            self.rest_reference, self.rest_note = None, "ended: the readings changed"
+        still = self.rest_authorized
+        self.q = q_normalize(q_multiply(self.q, q_from_rotation(*(r * dt for r in rate))))
+        if still and p.zupt:
+            # Only here, at a rest known from outside, may gravity level the attitude and the gyro bias follow.
+            self.vx = self.vy = 0.0
+            self.horizontal_accel = (0.0, 0.0)
+            ex, ey, _ = level_error(self.q, mean_acc)
+            self.q = q_normalize(q_multiply(q_from_rotation(p.bias_gain * ex, p.bias_gain * ey, 0.0), self.q))
+            self.gyro_bias = [b + p.bias_gain * (m - b) for b, m in zip(self.gyro_bias, means[3:])]
+        else:
+            fx, fy, _ = q_rotate(self.q, self.corrected(*sample[1:4]))
+            ax, ay = self.horizontal_accel = (fx * G, fy * G)
+            self.x += self.vx * dt + 0.5 * ax * dt * dt
+            self.y += self.vy * dt + 0.5 * ay * dt * dt
+            self.vx += ax * dt
+            self.vy += ay * dt
+        roll, pitch, yaw = q_euler(self.q)
+        self.yaw += (yaw - self.last_yaw + math.pi) % (2 * math.pi) - math.pi
+        self.last_yaw = yaw
+        return self.stop.update(State(sample.t, self.x, self.y, self.vx, self.vy, math.degrees(self.yaw), still,
+                                      math.degrees(roll), math.degrees(pitch), calm))
+
+
 def create(calibration_samples, params=Params()):
     """The odometry chosen by params.algorithm."""
-    kind = TiltOdometry if params.algorithm == "tilt" else YawOdometry
+    kind = {"tilt": TiltOdometry, "yaw": YawOdometry, "strapdown": StrapdownOdometry}[params.algorithm]
     return kind(calibration_samples, params)
 
 

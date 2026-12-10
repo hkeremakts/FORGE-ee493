@@ -395,6 +395,10 @@ td:first-child { color: var(--ink2); width: 40%; padding-right: 8px; }
   <!-- Gelişmiş -->
   <div id="p_adv" class="pane hidden">
     <header><b>Gelişmiş</b><button class="small" data-close>Kapat ✕</button></header>
+    <div id="v_rest" class="hidden">
+      <p>Deneysel IMU algoritması: yalnız araç gerçekten duruyorsa onaylayın, hareketten önce kaldırın. Sakin IMU, sabit hızla gitmeyi durmaktan ayıramaz.</p>
+      <button id="b_rest">Araç duruyor: onayla</button> <button id="b_move">Duruş onayını kaldır</button>
+      <p>Duruş: <b id="v_reststate">—</b></p></div>
     <details open><summary>Konum ayrıntıları</summary><table id="v_methods"></table></details>
     <details open><summary>Örnek hızları ve veri yaşı</summary><table id="v_timing"></table></details>
     <details><summary>Uyarılar</summary><div id="v_warnings"></div></details>
@@ -745,7 +749,17 @@ function techRows(k) {             // technical values of one source (also in Ge
   } else if (k === 'truth' && v) {
     rows.push(['x, y, yaw', `${fmt(v.pose.x)}, ${fmt(v.pose.y)} m, ${yaw()}`]);
   }
+  if (d.quality) rows.push(['Kalite', 'Zamanla sınırsız sürüklenir; ivmeölçer sapması ile başlangıç eğimi ayrılamıyor']);
+  if (d.rest_note) rows.push(['Duruş', restText(d)]);
+  if (d.clipped_samples) rows.push(['Ölçüm sınırına dayanan örnek', String(d.clipped_samples)]);
+  if (d.covariance_scope) rows.push(['σ neyi kapsar', 'Yalnız filtre modelini; eğim ve ivmeölçer sapması hatasını kapsamaz']);
   return rows;
+}
+const REST = {unconfirmed: 'onaylanmadı', confirmed: 'onaylı, hız sıfırlanıyor', withdrawn: 'onay kaldırıldı',
+  'refused: IMU not quiet': 'onay reddedildi: IMU sakin değil (titreşim ya da hareket var)',
+  'ended: the readings changed': 'onay kendiliğinden kalktı: IMU hareket algıladı'};
+function restText(d) {
+  return (REST[d.rest_note] || d.rest_note) + (d.quiet_candidate ? ' · IMU sakin' : ' · IMU sakin değil');
 }
 function startRow() {
   const start = ((status || {}).experiment || {}).start;
@@ -1062,6 +1076,9 @@ function renderAdvanced() {
   }
   if (startRow()) rows.push(startRow());
   table('v_methods', rows);
+  const imuParams = (((arena || {}).fusion || {}).params || {}).imu || {}, rest = ((poses.imu || {}).details || {});
+  $('v_rest').classList.toggle('hidden', imuParams.algorithm !== 'strapdown');
+  put($('v_reststate'), rest.rest_note ? restText(rest) : 'deney çalışmıyor');
   const t = s.timing || {}, r = s.readers || {}, facts = s.facts || {}, tr = [];
   tr.push(['IMU', `${fmt(t.imu_rate_hz, 1)} Hz, jitter ${fmt(t.imu_dt_jitter_ms, 1)} ms, en uzun boşluk ${fmt(t.imu_max_gap_ms, 0)} ms`]);
   tr.push(['UWB', `${fmt(t.uwb_rate_hz, 1)} Hz, en uzun boşluk ${fmt(t.uwb_max_gap_ms, 0)} ms, alış jitter ${fmt(t.uwb_receive_jitter_ms, 0)} ms`]);
@@ -1098,6 +1115,8 @@ function renderAdvanced() {
   put($('v_lastsession'), s.last_session ? 'Referans şu oturuma yazılır: ' + s.last_session : 'Henüz biten kayıt yok.');
   $('b_ref').disabled = !!rec || !s.last_session;
 }
+$('b_rest').onclick = () => act('rest_confirmation', {enabled: true});
+$('b_move').onclick = () => act('rest_confirmation', {enabled: false});
 $('b_mark').onclick = () => act('marker', {label: $('m_label').value});
 $('b_ref').onclick = async () => {
   const doc = await act('reference', {x_m: $('r_x').value, y_m: $('r_y').value, yaw_deg: $('r_yaw').value, how: $('r_how').value, point: $('r_point').value});

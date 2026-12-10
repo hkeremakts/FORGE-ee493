@@ -32,6 +32,18 @@ _TEXTS = [
     (r'^degenerate_geometry.*$', 'kullanılabilir anchor’lar aynı doğru üzerinde'),
     (r'^solver_failure.*$', 'mesafeler hiçbir konuma uymuyor'),
     (r'^filter error: (.*)$', r'filtre hatası: \1'),
+    # strapdown algorithm (imu_odometry/odometry.py)
+    (r'^(?:start failed: )?calibration moved.*$', 'kalibrasyon sırasında sensör kıpırdadı; sabit tutup yeniden başlatın'),
+    (r'^(?:start failed: )?accelerometer clipped during the calibration.*$',
+     'kalibrasyon sırasında ivmeölçer ölçüm sınırına dayandı; sabit tutup yeniden başlatın'),
+    (r'^(?:start failed: )?calibration acceleration incompatible.*$',
+     'kalibrasyondaki ivme yerçekimine uymuyor; ivmeölçer sapma/ölçek değerlerini kontrol edin'),
+    (r'^accelerometer clipped for too long.*$', 'ivmeölçer 50 ms’den uzun süre ölçüm sınırında kaldı'),
+    (r'^gyro clipped.*$', 'jiroskop ölçüm sınırına dayandı, yönelim artık bilinmiyor'),
+    (r'^IMU time discontinuity.*$', 'IMU verisinde zaman boşluğu oluştu'),
+    (r'^(?:non-finite|invalid) IMU sample.*$', 'geçersiz IMU örneği geldi'),
+    (r'^confirmed rest inconsistent.*$',
+     'onaylanan duruş filtrenin hızıyla uyuşmuyor, filtre fazla sürüklenmiş. Bilinen bir noktadan yeniden başlatın'),
 ]
 
 
@@ -58,7 +70,7 @@ def facts(core, now_s):
                    'usable_anchors': sum(1 for a in config.anchors.values() if a.enabled),
                    'link': uwb_map.link, 'link_text': uwb_map.link_text, 'stale_s': timing.uwb_stale_s},
            'imu': {'samples': core.stats['imu_samples'], 'rate_hz': None, 'last_age_s': None,
-                   'stale_s': timing.imu_stale_s},
+                   'stale_s': timing.imu_stale_s, 'clipped': {k: v for k, v in core.clipped.items() if v}},
            'experiment': {'phase': core.phase, 'text': core.phase_text, 'init': core.init,
                           'calibration_left_s': None, 'waiting_for_imu': False},
            'fused': None, 'use_uwb': core.use_uwb}
@@ -179,14 +191,22 @@ def conditions(f, mode, readers=None, link=None, no_uwb=False):
     elif phase == 'failed':
         rows.append(_row('imu_pose', 'error', 'Başlatılamadı: ' + turkish(experiment['text']) + '.', action='start'))
     elif phase == 'interrupted':
-        rows.append(_row('imu_pose', 'error', 'IMU verisi kesildi; IMU ve füzyon durduruldu (boşluk üzerinden '
-                         'hesaba devam edilmez). Robot bilinen bir noktadayken yeni başlangıç yapın.', action='start'))
+        why = 'IMU verisi kesildi; IMU ve füzyon durduruldu (boşluk üzerinden hesaba devam edilmez).'
+        if turkish(experiment['text']) != str(experiment['text']).replace('_', ' '):
+            why = 'IMU ve füzyon durduruldu: ' + turkish(experiment['text']) + '.'
+        rows.append(_row('imu_pose', 'error', why + ' Robot bilinen bir noktadayken yeni başlangıç yapın.', action='start'))
     elif not imu_flowing:
         rows.append(_row('imu_pose', 'error', 'IMU verisi yok; IMU konumu güncel değil.'))
     else:
         source = (experiment.get('init') or {}).get('mode')
-        rows.append(_row('imu_pose', 'ok', 'Çalışıyor' + {'manual': ' (başlangıç elle girildi).',
-                                                         'uwb': ' (x0, y0 UWB ortalamasından).'}.get(source, '.')))
+        text = 'Çalışıyor' + {'manual': ' (başlangıç elle girildi).',
+                              'uwb': ' (x0, y0 UWB ortalamasından).'}.get(source, '.')
+        hits = imu.get('clipped') or {}
+        if hits:
+            text += (' Sensör ölçüm sınırına dayandı (' + ', '.join(f"{ {'acc': 'ivmeölçer', 'gyro': 'jiroskop'}[k]} {v} örnek"
+                                                                  for k, v in hits.items())
+                     + '): gerçek ivme/dönüş o anda bilinmiyor, IMU konumuna güvenmeyin.')
+        rows.append(_row('imu_pose', 'warn' if hits else 'ok', text))
 
     # fused
     fused = f['fused']
@@ -200,6 +220,8 @@ def conditions(f, mode, readers=None, link=None, no_uwb=False):
             'running': ('ok', 'UWB düzeltmeli.'),
             'no_uwb': ('warn', f'UWB gelmiyor: füzyon yalnız IMU ile ilerliyor, belirsizlik artıyor ({sigma}).'),
             'uwb_off': ('warn', f'Füzyonda UWB kapalı: yalnız IMU ile ilerliyor, belirsizlik artıyor ({sigma}).'),
+            'conditional_attitude': ('warn', f'UWB düzeltmeli, deneysel IMU algoritması ({sigma}; eğim ve ivmeölçer '
+                                             'sapması hatasını kapsamaz).'),
             'stale': ('error', 'IMU verisi yok: füzyon durdu.'),
             'failed': ('error', 'Filtre hatası: ' + turkish(fused['text']))}.get(fused['state'], ('warn', fused['text']))))
     return rows

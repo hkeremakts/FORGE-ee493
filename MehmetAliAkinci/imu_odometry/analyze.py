@@ -23,7 +23,8 @@ from recording import TESTS, calibration_warnings, load, make_truth, sensor_name
 
 BLUE, ORANGE, INK, MUTED, GRID = "#2a78d6", "#eb6834", "#0b0b0b", "#52514e", "#e4e3df"
 MODES = ((True, "ZUPT'lu", "with ZUPT", BLUE), (False, "ZUPT'suz", "without ZUPT", ORANGE))
-NAMES = {"tilt": ("yeni", "new (tilt)"), "yaw": ("eski", "old (yaw only)")}   # console, plot
+NAMES = {"tilt": ("yeni", "new (tilt)"), "yaw": ("eski", "old (yaw only)"),           # console, plot
+         "strapdown": ("strapdown", "strapdown (experimental)")}
 CORRECTION_NAMES = {"off": ("nedensel", "causal"), "rewind": ("(a) geri sarma", "(a) rewind"),
                     "debias": ("(b) sabit ivme", "(b) debias"), "both": ("(a)+(b)", "(a)+(b)")}
 
@@ -38,7 +39,7 @@ def evaluate(states, truth, algorithm, corrected=None):
     corrected: {stop correction mode: states}, for the ZUPT runs.
     """
     end = states[-1]
-    tilt = algorithm == "tilt"
+    tilt = algorithm != "yaw"
     stop = {mode: math.hypot(c[-1].cx - truth["x_m"], c[-1].cy - truth["y_m"]) if truth else None
             for mode, c in (corrected or {}).items()}
     return {
@@ -105,7 +106,11 @@ def check(recording, states, truth):
     if "live" in meta:
         live = meta["live"]
         # Recordings made before 2026-12-09 have no "algorithm": they used the yaw-only algorithm.
-        end = replay(recording.calibration, samples, Params(**{"algorithm": "yaw", **live["params"]}))[-1]
+        fault = meta.get("estimator_fault")      # strapdown: the live state is the last one before it
+        valid = [s for s in samples if s.t < fault["t"]] if fault else samples
+        end = replay(recording.calibration, valid, Params(**{"algorithm": "yaw", **live["params"]}))[-1]
+        if fault:
+            warnings.append(f"canlı konum hesabı {fault['t'] - samples[0].t:.1f}. saniyede durmuş: {fault['text']}.")
         if any(abs(getattr(end, k) - live["state"][k]) > 1e-6 for k in ("x", "y", "yaw", "cx", "cy")
                if k in live["state"]):
             warnings.append("yeniden hesap canlı sonuçtan farklı; odometry.py değişmiş olabilir.")
@@ -336,13 +341,16 @@ def main(argv=None):
         description="Kayıtları yeni (eğimli) algoritmayla, istenirse eski (yalnız yaw) ile de, ZUPT'lu ve ZUPT'suz "
                     "yeniden hesaplar.")
     parser.add_argument("files", nargs="+", help="kayıt CSV dosyaları, örneğin data/*.csv")
-    parser.add_argument("--algorithm", choices=ALGORITHMS + ("both",), default=Params().algorithm,
-                        help="tilt: yeni (varsayılan); yaw: eski; both: ikisi, karşılaştırma için")
+    parser.add_argument("--algorithm", choices=ALGORITHMS + ("both", "all"), default=Params().algorithm,
+                        help="tilt: yeni (varsayılan); yaw: eski; both: ikisi, karşılaştırma için; "
+                             "strapdown: deneysel; all: üçü")
     for field in fields(Params):
         if field.name == "stop_correction":
             parser.add_argument("--stop-correction", choices=STOP_CORRECTIONS, default=field.default,
                                 help=f"grafikte ve sıçrama listesinde gösterilen durma düzeltmesi (varsayılan "
                                      f"{field.default}); tablolarda hepsi var")
+        elif field.name in ("accel_bias_g", "accel_scale"):
+            parser.add_argument("--" + field.name.replace("_", "-"), type=float, nargs=3, default=field.default)
         elif field.name not in ("zupt", "algorithm"):
             parser.add_argument("--" + field.name.replace("_", "-"), type=field.type, default=field.default,
                                 help=f"varsayılan {field.default}")
@@ -358,7 +366,7 @@ def main(argv=None):
     if args.window < 2:
         parser.error("--window en az 2 olmalı")
     params = Params(**{f.name: getattr(args, f.name) for f in fields(Params) if f.name not in ("zupt", "algorithm")})
-    algorithms = ALGORITHMS if args.algorithm == "both" else (args.algorithm,)
+    algorithms = {"both": ("tilt", "yaw"), "all": ALGORITHMS}.get(args.algorithm, (args.algorithm,))
     truth = make_truth(args.truth, ("x_m", "y_m", "yaw_deg")) if args.truth else None
 
     plt = None

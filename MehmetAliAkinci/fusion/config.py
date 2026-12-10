@@ -90,10 +90,11 @@ class InitParams:
 @dataclass(frozen=True)
 class EkfParams:
     """Noise values are INITIAL ASSUMPTIONS, not measurements; the field data is meant to check them."""
-    accel_noise: float = 0.3            # m/s^2/sqrt(Hz): accelerometer noise + unmodelled bias and levelling error
+    accel_noise: float = 0.3            # m/s^2/sqrt(Hz): white acceleration noise; NOT persistent bias/tilt covariance
     gyro_noise_dps: float = 0.3         # deg/s/sqrt(Hz) on the vertical rate
     bias_walk_dps: float = 0.01         # deg/s/sqrt(s) random walk of the vertical rate bias
     gap_accel_sigma: float = 1.0        # m/s^2 assumed during an IMU gap (no accelerometer used)
+    clipped_accel_sigma: float = 20.0   # m/s^2 (2 g), strapdown only: what a clipped accelerometer sample may miss
     uwb_range_sigma_m: float = 0.06     # per-range sigma; start value from the T2-A1 raw static RMSE (59 mm, one link)
     uwb_sigma_min_m: float = 0.05       # floor of the position sigma
     uwb_use_hdop: bool = True           # position sigma = range sigma * HDOP (geometry); residual is NOT a sigma
@@ -106,6 +107,7 @@ class EkfParams:
     use_uwb: bool = True                # start state of the page switch "use UWB in the fusion"
     zupt: bool = True                   # zero-velocity update while the IMU detector says still
     zupt_sigma_mps: float = 0.02
+    zupt_gate_chi2: float = 13.82       # strapdown only: 2 dof, 99.9%; a confirmed rest beyond it fails the filter
     zupt_period_s: float = 0.1          # at most one ZUPT per this time (the detector windows overlap)
     zaru: bool = True                   # vertical-rate bias update while still
     zaru_sigma_dps: float = 0.2
@@ -113,9 +115,9 @@ class EkfParams:
     nhc_sigma_mps: float = 0.05
 
     def check(self):
-        _positive('ekf', self, ('accel_noise', 'gyro_noise_dps', 'bias_walk_dps', 'gap_accel_sigma',
+        _positive('ekf', self, ('accel_noise', 'gyro_noise_dps', 'bias_walk_dps', 'gap_accel_sigma', 'clipped_accel_sigma',
                                 'uwb_range_sigma_m', 'uwb_sigma_min_m', 'uwb_degraded_factor', 'uwb_gate_chi2',
-                                'uwb_reset_spread_m', 'uwb_timeout_s', 'zupt_sigma_mps', 'zupt_period_s',
+                                'uwb_reset_spread_m', 'uwb_timeout_s', 'zupt_sigma_mps', 'zupt_gate_chi2', 'zupt_period_s',
                                 'zaru_sigma_dps', 'nhc_sigma_mps'))
         if self.uwb_degraded not in ('inflate', 'reject'):
             raise ValueError("ekf.uwb_degraded must be 'inflate' or 'reject'")

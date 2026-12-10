@@ -69,6 +69,9 @@ class FakeBus:
         self.closed = True
 
 
+AUTOMATIC = ("tilt", "yaw")      # these detect a rest themselves; strapdown needs the operator (test_strapdown.py)
+
+
 class OdometryTest(unittest.TestCase):
     """Behaviour that both algorithms must have."""
 
@@ -104,7 +107,7 @@ class OdometryTest(unittest.TestCase):
 
     def test_zupt_removes_static_drift_and_never_changes_the_flag(self):
         calibration, samples = generate(MOTIONS["static"], Errors(), seed=3)
-        for algorithm in ALGORITHMS:
+        for algorithm in AUTOMATIC:
             with self.subTest(algorithm=algorithm):
                 on, off = (replay(calibration, samples, Params(algorithm=algorithm, zupt=z)) for z in (True, False))
                 self.assertLess(math.hypot(on[-1].x, on[-1].y), 0.01)
@@ -112,7 +115,7 @@ class OdometryTest(unittest.TestCase):
                 self.assertEqual([s.still for s in on], [s.still for s in off])
 
     def test_zupt_helps_with_sensor_errors(self):
-        for algorithm in ALGORITHMS:
+        for algorithm in AUTOMATIC:
             for test in ("straight", "lturn"):
                 with self.subTest(algorithm=algorithm, test=test):
                     errors = {zupt: sum(errors_of(end_of(MOTIONS[test], Errors(), seed, algorithm=algorithm, zupt=zupt),
@@ -741,6 +744,24 @@ class LiveTest(FileTest):
         end = replay(recording.calibration, recording.samples, Params(**meta["live"]["params"]))[-1]
         self.assertEqual(end._asdict(), state)
         self.assertTrue(imu.closed)
+
+    def test_a_strapdown_fault_stops_the_estimate_but_not_the_recording(self):
+        calibration, samples = generate(MOTIONS["static"], seed=1)
+        samples[100] = samples[100]._replace(gx=250.2)          # clipped gyro: the attitude is lost
+        with mock.patch.object(live, "time", FakeClock()):
+            _, output = self.quiet(live.main, ["static", "1", "--duration", "9", "--algorithm", "strapdown",
+                                               "--truth", "0", "0", "0", "--out", str(self.folder)],
+                                   imu=PlaybackIMU(calibration + samples))
+        recording, meta = self.files()
+        self.assertGreater(len(recording.samples), 850)         # 9 s at 100 Hz, not 1 s
+        self.assertNotIn("error", meta)
+        self.assertIn("gyro clipped", meta["estimator_fault"]["text"])
+        self.assertIn("KONUM HESABI DURDU", output)
+        self.assertNotIn("Tahmin:", output)                     # no end estimate is claimed
+        # A later analysis with the default algorithm uses the whole recording and reports the fault.
+        code, output = self.quiet(analyze.main, [str(recording.path), "--no-plot"])
+        self.assertEqual(code, 0)
+        self.assertIn("canlı konum hesabı", output)
 
     def test_live_defaults_to_the_new_algorithm_and_both_corrections(self):
         self.run_live("--truth", "0", "0", "0")

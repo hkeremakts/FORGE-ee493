@@ -178,6 +178,10 @@ def status_warnings(doc, config, live):
         warnings.append(f'IMU hızı düşük: {imu_rate:.0f} Hz (beklenen {1 / config.timing.imu_period_s:.0f}).')
     if uwb_up and stats.get('uwb_packets') and uwb_rate < 3:
         warnings.append(f'UWB hızı düşük: {uwb_rate:.1f} Hz (beklenen ~5).')
+    hits = ((doc.get('facts') or {}).get('imu') or {}).get('clipped') or {}
+    if hits:
+        warnings.append('Sensör ölçüm sınırına dayandı (' + ', '.join(f'{k} {v} örnek' for k, v in hits.items())
+                        + '; ±2 g, ±250 °/s): o andaki gerçek değer kaydedilemedi.')
     if timing.get('imu_gaps'):
         warnings.append(f"IMU boşluğu {timing['imu_gaps']} kez (en uzun {timing.get('imu_max_gap_ms')} ms).")
     late = {k: v for k, v in (timing.get('late') or {}).items() if v}
@@ -335,6 +339,16 @@ class FusionApp:
             enabled = bool(value.get('enabled'))
             self._send(name, {'enabled': enabled})
             return {'ok': True, 'text': 'Füzyonda UWB ' + ('kullanılıyor.' if enabled else 'kullanılmıyor (yalnız IMU).')}
+        if name == 'rest_confirmation':
+            if type(value.get('enabled')) is not bool:
+                raise ValueError('enabled must be boolean')
+            if runtime.config.imu.algorithm != 'strapdown':
+                raise ValueError('Duruş onayını yalnız deneysel strapdown algoritması kullanır; tilt duruşu kendisi algılar.')
+            if runtime.core.phase != 'running':
+                raise ValueError('Çalışan bir deney yok: önce başlangıç konumunu girip deneyi başlatın.')
+            self._send(name, {'enabled': value['enabled']})
+            return {'ok': True, 'text': 'Duruş onayı gönderildi; sonucu Gelişmiş panelindeki “Duruş” satırında.'
+                    if value['enabled'] else 'Duruş onayı kaldırıldı.'}
         if name == 'marker':
             label = text(value.get('label'), 40) or 'işaret'
             self._send(name, {'label': label})
