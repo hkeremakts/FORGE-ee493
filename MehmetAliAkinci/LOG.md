@@ -2,6 +2,20 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-10 - Independently verify the completed IMU test campaign
+- **Record ID:** maa-2026-12-10-imu-completed-campaign-review
+- **Source:** Codex; local CSV replay, JSON metadata, README and source review; follows maa-2026-12-10-imu-12-run-analysis.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Independently replayed all 12 selected CSV files using analyze.analyze with both algorithms and default parameters; checked metadata and analysis warnings. Reviewed the updated defaults and test inventory.
+- **Decisions:** No engineering decision made; implementation, defaults and datasets unchanged.
+- **Results / measurements:**
+  - **Observed:** python -m unittest -q passed 47 tests. All 12 metadata files report ACCEL_CONFIG2 readback 0x03 without setup warnings. Recomputed tilt/both median final errors: straight 0.121883 m, lturn 0.170902 m, rotate360 0.637417 m. Across nine motion runs: mean 0.431135 m, median 0.170902 m. rotate360 r1: causal 19.279060 m, both 2.229184 m; r3 worsens from 0.431771 to 0.637417 m. lturn r3 ends without detected rest; static endpoints are nominal. No new physical test or Pi connection.
+  - **Simulation:** Existing synthetic unit tests only; no new benchmark.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** Current Pi deployment was not inspected; local documentation says the both default has not been deployed. The previously proposed start-tilt explanation for rotate360 r1 remains a hypothesis.
+- **Problems / open questions:** Final endpoint errors do not establish trajectory accuracy or continuous real-time performance. Three repeats per type; no independent validation set for the selected correction. git pull --ff-only failed opening .git/FETCH_HEAD with Permission denied; commit and push unavailable under the read-only Git metadata permissions.
+- **Next steps:** Verify both on the Pi, repeat the problematic rotation and incomplete-stop L-turn, and assess repeatability before claiming reliable standalone IMU positioning.
+
 ### 2026-12-10 - Analyze the 12 IMU odometry runs and make tilt and the both correction the defaults
 - **Record ID:** maa-2026-12-10-imu-12-run-analysis
 - **Source:** Claude Code; user request of 2026-12-10; local recordings in `imu_odometry/data/` made by the user on 2026-12-09 (static, straight) and 2026-12-10 (lturn, rotate360); follows maa-2026-12-09-imu-stop-correction and maa-2026-12-10-imu-readme-review.
