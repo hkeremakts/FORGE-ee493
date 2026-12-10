@@ -70,7 +70,7 @@ class PlayerTests(unittest.TestCase):
         runs = []
         for steps in ([(0.01, 1.0)] * 300, [(0.05, 5.0)] * 20 + [(1.0, 'pause')] * 5 + [(0.2, 0.25)] * 10,
                       [(0.5, 10.0)] * 3):
-            app = ServeApp(config, sessions_root=Path(tempfile.gettempdir()) / 'no_sessions_here')
+            app = ServeApp(config, sessions_root=Path(tempfile.gettempdir()) / 'no_sessions_here', purpose='demo')
             app._load('demo', 'straight')
             drive(app, steps)
             runs.append(app.outputs)
@@ -134,7 +134,7 @@ class ServerTests(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.app = ServeApp(fconfig.FusionConfig(), sessions_root=Path(folder.name))
+        self.app = ServeApp(fconfig.FusionConfig(), sessions_root=Path(folder.name), purpose='demo')
         self.app.speed = 10.0
         self.app.load_demo('straight')
         self.app.start()
@@ -143,12 +143,15 @@ class ServerTests(unittest.TestCase):
         self.server.start()
         self.addCleanup(self.server.stop)
         self.client = Client(self.server)
+        assert wait_for(lambda: self.app.source is not None)     # the player thread loads it; actions wait for it
 
     def test_page_state_and_stream(self):
         status, kind, body = self.client.get('/')
         self.assertEqual(status, 200)
         self.assertIn('text/html', kind)
-        self.assertIn('Füzyonda UWB düzeltmesini kullan'.encode(), body)
+        for text in ('Füzyonda UWB kullan', 'Alan ve Anchor Ayarları', 'Başlangıç Konumu', 'İzleri Temizle', 'Gelişmiş',
+                     'Haritaya sığdır', 'Uygula ve Kaydet', 'Vazgeç', 'Başlangıcı Uygula / Yeni Deney'):
+            self.assertIn(text.encode(), body)
         self.assertTrue(wait_for(lambda: self.app.finished, 20))
         state = self.client.json('/state')
         self.assertEqual(state['status']['mode'], 'demo')
@@ -158,7 +161,9 @@ class ServerTests(unittest.TestCase):
         fused = next(p for p in state['poses'] if p['source'] == 'fused')
         self.assertIn(fused['status'], ('FIX', 'DEGRADED'))
         self.assertIn('sigma', fused['details'])
-        self.assertEqual(self.client.json('/sessions'), [])
+        listing = self.client.json('/sessions')
+        self.assertEqual((listing['sessions'], listing['imu_recordings']), ([], []))   # a demo lists scenarios only
+        self.assertIn('straight', [s['name'] for s in listing['scenarios']])
         trails = self.client.json('/trails')
         self.assertEqual(set(trails), {'uwb', 'imu', 'fused', 'truth'})
         self.assertGreater(len(trails['fused']), 20)

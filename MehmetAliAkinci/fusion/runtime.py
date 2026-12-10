@@ -18,13 +18,17 @@ import threading
 import time
 
 from . import SOFTWARE_VERSION, paths
+from .arena_edit import write_atomic
 from .core import FusionCore
+from .status import facts
 from .session import SessionWriter, load_session
 from .timebase import NS_PER_S, control_event, now_ns, tick_event, to_ns
 from .uwb_adapter import open_uwb_map
 
-# Handled by the runtime itself (session boundaries); never passed to the core.
-RUNTIME_CONTROLS = ('session_start', 'session_stop')
+# Handled by the runtime itself (session boundaries, a new arena); never passed to the core.
+RUNTIME_CONTROLS = ('session_start', 'session_stop', 'arena_set')
+RECORDING_REFUSES_ARENA = ('Kayıt sürüyor: alan ve anchor ayarları kayıt sırasında değiştirilemez (oturumun '
+                           'koordinat çerçevesi sabit kalmalı). Önce kaydı durdurun, sonra kaydedin.')
 
 
 class Inbox:
@@ -118,6 +122,8 @@ class Runtime:
         self.errors = []                       # unexpected errors in the estimator thread (shown on the page)
         self.last_session_folder = None
         self.session_test = None               # the test description of the session being recorded
+        self.replies = {}                      # control seq -> waiter of request()
+        self.on_arena = []                     # callbacks() after the arena file changed (a new core)
         self.core = self.new_core()
 
     # ---- core life cycle
@@ -137,6 +143,29 @@ class Runtime:
             self.control_seq += 1
             seq = self.control_seq
         return self.inbox.emit(control_event(seq, self.clock(), name, value, origin, kind))
+
+    def request(self, name, value, timeout=5.0):
+        """From a page thread: a runtime control whose answer the page waits for (raises ValueError with it)."""
+        waiter = {'done': threading.Event(), 'result': None}
+        with self.lock:
+            self.control_seq += 1
+            seq = self.control_seq
+            self.replies[seq] = waiter
+        if not self.inbox.emit(control_event(seq, self.clock(), name, value, 'page')):
+            self.replies.pop(seq, None)
+            raise ValueError('the estimator is busy (input queue full): try again')
+        if not waiter['done'].wait(timeout):
+            self.replies.pop(seq, None)
+            raise ValueError('the estimator thread did not answer')
+        if isinstance(waiter['result'], Exception):
+            raise waiter['result']
+        return waiter['result']
+
+    def _reply(self, event, result):
+        waiter = self.replies.pop(event.get('seq'), None)
+        if waiter is not None:
+            waiter['result'] = result
+            waiter['done'].set()
 
     # ---- estimator thread
     def start(self):
@@ -179,14 +208,38 @@ class Runtime:
     def _runtime_control(self, event):
         if event['name'] == 'session_start':
             self.start_session(event['value'] or {}, event['t_ns'])
+        elif event['name'] == 'arena_set':
+            try:
+                self._reply(event, self.set_arena_text((event['value'] or {}).get('text', '')))
+            except (ValueError, OSError) as exc:
+                self._reply(event, ValueError(str(exc)))
         else:
             self.stop_session((event['value'] or {}).get('reason', 'stopped from the page'), complete=True)
+
+    def set_arena_text(self, text):
+        """Estimator thread: write the arena file read by the UWB solver and start a fresh core with it.
+        Refused while recording: a session keeps one coordinate frame (its copy of the arena never changes).
+        A running IMU/fused experiment ends here, because its start pose was given in the old frame."""
+        if self.session is not None:
+            raise ValueError(RECORDING_REFUSES_ARENA)
+        if not text.strip():
+            raise ValueError('empty arena text')
+        was = self.core.phase
+        use_uwb = self.core.use_uwb
+        write_atomic(self.arena_path, text)
+        self.core = self.new_core()
+        if use_uwb != self.core.use_uwb:       # the page switch survives (no session: nothing is logged)
+            self.handle(control_event(0, self.clock(), 'uwb_fusion', {'enabled': use_uwb}, origin='runtime'))
+        for callback in self.on_arena:
+            callback()
+        return {'stopped_experiment': was in ('calibrating', 'running')}
 
     def start_session(self, test, t_ns=None):
         """New folder, fresh core. The first logged event is 'session_begin' with the test description."""
         if self.session is not None:
             self.stop_session('a new session was started', complete=True)
         t_ns = self.clock() if t_ns is None else t_ns
+        use_uwb = self.core.use_uwb
         self.core = self.new_core(t0_ns=t_ns)
         meta = self.session_meta(test)
         self.session = SessionWriter(self.sessions_root, test.get('name') or 'session', test.get('repeat'), meta,
@@ -196,6 +249,8 @@ class Runtime:
         for callback in self.on_session:
             callback(self.session)
         self.handle(control_event(0, t_ns, 'session_begin', test, origin='runtime'))
+        if use_uwb != self.core.use_uwb:       # the page switch survives the new core; logged, so replay agrees
+            self.handle(control_event(0, t_ns, 'uwb_fusion', {'enabled': use_uwb}, origin='runtime'))
         return self.session
 
     def session_meta(self, test):
@@ -235,7 +290,10 @@ class Runtime:
             return
         self.last_snapshot = now
         session = self.session
+        core = self.core
+        now_s = None if core.t0_ns is None else round(core.rel_s(self.clock()), 4)
         self.status_doc = {'timing': self.core.timing(), 'stats': dict(self.core.stats), 'errors': list(self.errors),
+                           'facts': facts(core, now_s),
                            'experiment': self.core.method_status(),
                            'inbox': {'queued': self.inbox.queue.qsize(), 'dropped': dict(self.inbox.dropped)},
                            'recording': None if session is None else {

@@ -3,213 +3,362 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RAPTOR füzyon haritası</title>
+<title>RAPTOR konum haritası</title>
 <link rel="icon" href="data:,">
 <style>
 :root {
   color-scheme: light;
-  --page: #f3f3f1; --surface: #ffffff; --ink: #191919; --ink2: #666666; --grid: #e6e6e3; --grid2: #d2d2cd; --edge: #b9b9b4;
+  --page: #f3f3f1; --surface: #ffffff; --ink: #191919; --ink2: #5f5f5f; --grid: #e4e4e0; --grid2: #cfcfca; --edge: #b9b9b4;
   --uwb: #f47230; --imu: #257de0; --fused: #00a37f; --truth: #8a8a8a;
-  --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d; --warn-page: #fff5dc;
+  --good: #0aac23; --warning: #e0a000; --critical: #dc3c3d; --warn-page: #fff5dc; --bad-page: #fde8e8; --off: #9c9c9c;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --page: #111111; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c; --grid: #262626; --grid2: #383838; --edge: #5a5a5a;
-    --uwb: #e76624; --imu: #338ced; --fused: #00b894; --truth: #8a8a8a; --warn-page: #3a2f12;
+    --page: #111111; --surface: #1b1b1b; --ink: #efefef; --ink2: #a3a3a3; --grid: #262626; --grid2: #393939; --edge: #5a5a5a;
+    --uwb: #ff7d3a; --imu: #4a9bf0; --fused: #19c29c; --warn-page: #3a2f12; --bad-page: #3c1a1a; --off: #6c6c6c;
   }
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
-body { display: grid; grid-template-columns: minmax(0, 1fr) 440px; background: var(--page); color: var(--ink);
-       font: 14px/1.4 system-ui, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
-#map { position: relative; min-height: 0; overflow: hidden; }
-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-#badges { position: absolute; left: 12px; top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
-.badge { padding: 4px 10px; border-radius: 4px; font-weight: 700; letter-spacing: .03em; background: var(--ink); color: var(--surface); }
-.badge.rec { background: var(--critical); color: #fff; }
-.badge.syn { background: var(--warning); color: #191919; }
-#alarm { position: absolute; left: 50%; top: 56px; transform: translateX(-50%); max-width: calc(100% - 24px);
-         padding: 10px 22px; border-radius: 6px; text-align: center; font-size: 15px; background: var(--critical); color: #fff; }
-#alarm:empty { display: none; }
-#cursor { position: absolute; right: 12px; bottom: 8px; color: var(--ink2); font-size: 12px; }
-#legend { position: absolute; left: 12px; bottom: 8px; color: var(--ink2); font-size: 12px; }
-aside { overflow-y: auto; background: var(--surface); border-left: 1px solid var(--grid); padding: 14px 16px 30px; }
-h2 { margin: 18px 0 6px; font-size: 13px; color: var(--ink2); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
-.card { border: 1px solid var(--grid); border-radius: 6px; padding: 8px 12px; margin-bottom: 8px; }
-.card.off { opacity: .55; }
-.card header { display: flex; align-items: center; gap: 8px; }
-.card header b { font-size: 15px; flex: 1; }
-.sw { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
-.card header label { font-size: 12px; color: var(--ink2); display: flex; gap: 3px; align-items: center; cursor: pointer; }
-.nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 0.9fr); gap: 4px; margin: 6px 0 2px; }
-.nums span { color: var(--ink2); font-size: 12px; display: block; }
-.nums b { font-size: 22px; font-weight: 600; line-height: 1.15; }
-.status { font-weight: 600; }
-.status.FIX::before, .status.DEGRADED::before, .status.NO_FIX::before { content: "\25CF\00A0"; }
-.status.FIX::before { color: var(--good); } .status.DEGRADED::before { color: var(--warning); } .status.NO_FIX::before { color: var(--critical); }
-.stale { color: var(--critical); font-weight: 700; }
-.detail { color: var(--ink2); font-size: 12px; }
-#warnings div { background: var(--warn-page); border-left: 4px solid var(--warning); padding: 5px 8px; margin: 4px 0; font-size: 13px; }
-#warnings div.arena { border-left-color: var(--edge); }
-#phase { border-radius: 6px; padding: 8px 12px; border: 1px solid var(--grid); }
-#phase b { display: block; font-size: 17px; }
-#phase.calibrating { background: var(--warning); color: #191919; border-color: transparent; }
-#phase.failed, #phase.interrupted { background: var(--critical); color: #fff; border-color: transparent; }
-#phase.calibrating .detail, #phase.failed .detail, #phase.interrupted .detail { color: inherit; opacity: .85; }
-form, .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; align-items: end; margin: 6px 0; }
-form input, form select, .row input, .row select, form button, .row button { width: 100%; }
-form label, .row label { display: flex; flex-direction: column; font-size: 12px; color: var(--ink2); }
-.wide { grid-column: 1 / -1; }
-.two { grid-column: span 2; }
-.check { flex-direction: row !important; gap: 6px; align-items: center; color: var(--ink) !important; font-size: 13px !important; }
-input, select, button { font: inherit; padding: 4px 6px; border: 1px solid var(--edge); border-radius: 4px; background: var(--surface); color: var(--ink); min-width: 0; }
-button { cursor: pointer; background: var(--ink); color: var(--surface); border-color: var(--ink); font-weight: 600; }
-button.light { background: var(--surface); color: var(--ink); }
-button.stop { background: var(--critical); border-color: var(--critical); color: #fff; }
+body { display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--page); color: var(--ink);
+       font: 14px/1.35 system-ui, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+button, input, select { font: inherit; color: var(--ink); }
+button { cursor: pointer; padding: 6px 12px; border: 1px solid var(--edge); border-radius: 5px; background: var(--surface); }
+button.primary { background: var(--ink); color: var(--surface); border-color: var(--ink); font-weight: 600; }
+button.danger { background: var(--critical); color: #fff; border-color: var(--critical); font-weight: 600; }
+button.small { padding: 2px 8px; font-size: 12px; }
 button:disabled { opacity: .45; cursor: default; }
-#uwbswitch { font-size: 15px; display: flex; gap: 8px; align-items: center; padding: 6px 0; cursor: pointer; }
-#uwbswitch input { width: 18px; height: 18px; }
-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-td { padding: 3px 0; border-top: 1px solid var(--grid); }
-td:last-child { text-align: right; }
-#notices div { font-size: 12px; color: var(--ink2); }
-#notices div.err { color: var(--critical); font-weight: 600; }
+input, select { padding: 4px 6px; border: 1px solid var(--edge); border-radius: 4px; background: var(--surface); min-width: 0; }
+input:disabled { background: var(--page); color: var(--ink2); }
+input.bad { border-color: var(--critical); background: var(--bad-page); }
 .hidden { display: none !important; }
-small { color: var(--ink2); }
+
+/* top bar */
+#top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 7px 12px; background: var(--surface);
+       border-bottom: 1px solid var(--grid); }
+#badges { display: flex; gap: 6px; align-items: center; }
+.badge { padding: 3px 9px; border-radius: 4px; font-weight: 700; font-size: 13px; letter-spacing: .02em; white-space: nowrap;
+         background: var(--grid); color: var(--ink); }
+.badge.live { background: var(--good); color: #fff; }
+.badge.review { background: var(--ink); color: var(--surface); }
+.badge.demo { background: var(--warning); color: #191919; }
+.badge.rec { background: var(--critical); color: #fff; }
+#chips { display: flex; gap: 10px; font-size: 13px; color: var(--ink2); }
+.chip { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; background: var(--off); }
+.dot.ok { background: var(--good); } .dot.wait { background: var(--warning); } .dot.warn { background: var(--warning); }
+.dot.error { background: var(--critical); } .dot.off, .dot.unknown { background: var(--off); }
+#tools { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+#tools button.on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+#tools button.recording { background: var(--critical); color: #fff; border-color: var(--critical); }
+
+/* map */
+main { display: grid; grid-template-columns: minmax(0, 1fr) 384px; min-height: 0; }
+#map { position: relative; min-height: 0; overflow: hidden; }
+#map.placing canvas { cursor: crosshair; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+#alarm { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); width: min(720px, calc(100% - 140px));
+         display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
+#alarm div { pointer-events: auto; background: var(--critical); color: #fff; border-radius: 6px; padding: 7px 12px;
+             font-size: 14px; display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+#alarm div.warn { background: var(--warning); color: #191919; }
+#alarm button { background: #fff; color: #191919; border: none; padding: 2px 10px; font-weight: 600; flex: none; }
+#mapnote { position: absolute; left: 60px; bottom: 58px; font-size: 13px; color: var(--ink2); max-width: 60%; }
+#mapnote b { color: var(--ink); }
+#fit { position: absolute; right: 10px; top: 10px; }
+#legend { position: absolute; left: 60px; bottom: 36px; color: var(--ink2); font-size: 12px; display: flex; gap: 12px; }
+#legend span { display: flex; align-items: center; gap: 4px; }
+#cursor { position: absolute; right: 12px; bottom: 36px; color: var(--ink2); font-size: 12px; }
+#banner { position: absolute; left: 60px; top: 10px; padding: 4px 10px; border-radius: 4px; font-weight: 700; font-size: 13px;
+          background: var(--warning); color: #191919; }
+#banner:empty { display: none; }
+
+/* side */
+aside { background: var(--surface); border-left: 1px solid var(--grid); overflow-y: auto; min-height: 0; }
+.pane { padding: 10px 14px 16px; }
+.pane > header { display: flex; align-items: center; justify-content: space-between; margin: 0 0 8px; }
+.pane > header b { font-size: 16px; }
+h3 { margin: 12px 0 5px; font-size: 12px; color: var(--ink2); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+small, .muted { color: var(--ink2); font-size: 12px; }
+.mrow { border: 1px solid var(--grid); border-radius: 6px; padding: 6px 10px; margin-bottom: 6px; }
+.mrow.dim { opacity: .6; }
+.mhead { display: flex; align-items: center; gap: 7px; }
+.mhead b { font-size: 15px; }
+.sw { width: 13px; height: 13px; border-radius: 50%; display: inline-block; flex: none; }
+.pill { margin-left: auto; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 10px; background: var(--grid); color: var(--ink2); }
+.pill.ok { background: var(--good); color: #fff; } .pill.old { background: var(--warning); color: #191919; }
+.pill.cut { background: var(--critical); color: #fff; }
+.mnums { display: flex; gap: 14px; margin: 3px 0 1px; align-items: baseline; }
+.mnums span { color: var(--ink2); font-size: 13px; }
+.mnums b { font-size: 21px; font-weight: 600; color: var(--ink); }
+.mnums.old b { color: var(--ink2); }
+.mfoot { display: flex; gap: 10px; align-items: center; font-size: 12px; color: var(--ink2); }
+.mfoot .sub { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mfoot label { display: flex; align-items: center; gap: 3px; cursor: pointer; white-space: nowrap; }
+#uwbswitch { display: flex; gap: 8px; align-items: center; font-size: 15px; font-weight: 600; padding: 4px 0 0; cursor: pointer; }
+#uwbswitch input { width: 18px; height: 18px; }
+.cond { display: grid; grid-template-columns: 12px 92px minmax(0, 1fr); gap: 6px; padding: 4px 0; border-top: 1px solid var(--grid);
+        font-size: 13px; align-items: start; }
+.cond .dot { margin-top: 4px; }
+.cond b { font-weight: 600; }
+.cond button { margin-top: 3px; }
+pre { white-space: pre-wrap; font-size: 11px; background: var(--page); border-radius: 4px; padding: 6px; margin: 6px 0; max-height: 180px; overflow: auto; }
+#player { border: 1px solid var(--grid); border-radius: 6px; padding: 6px 10px; margin-top: 8px; }
+#player .row { display: flex; gap: 6px; margin-top: 5px; }
+#lastnote { margin-top: 6px; font-size: 12px; color: var(--ink2); }
+#lastnote.err { color: var(--critical); font-weight: 600; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+label.f { display: flex; flex-direction: column; font-size: 12px; color: var(--ink2); gap: 2px; }
+label.c { display: flex; gap: 6px; align-items: center; font-size: 13px; cursor: pointer; }
+.anch { display: grid; grid-template-columns: 30px repeat(3, minmax(0, 1fr)) 78px; gap: 5px; align-items: center; margin: 3px 0; }
+.anch b { font-size: 14px; }
+.anch button { padding: 3px 4px; font-size: 12px; }
+.anch button.on, button.place.on { background: var(--imu); color: #fff; border-color: var(--imu); }
+.box { border-radius: 5px; padding: 6px 9px; margin: 6px 0; font-size: 13px; }
+.box.note { background: var(--page); color: var(--ink2); }
+.box.warn { background: var(--warn-page); border-left: 4px solid var(--warning); }
+.box.bad { background: var(--bad-page); border-left: 4px solid var(--critical); white-space: pre-line; }
+.box.ok { background: var(--page); border-left: 4px solid var(--good); }
+.sizes { font-size: 14px; margin: 4px 0; }
+.sizes b { font-size: 15px; }
+.buttons { display: flex; gap: 8px; margin-top: 10px; }
+.foot { position: sticky; bottom: 0; background: var(--surface); padding: 4px 0 8px; border-top: 1px solid var(--grid); margin-top: 8px; }
+.foot #a_msgs { max-height: 132px; overflow-y: auto; }
+.foot .buttons { margin-top: 4px; }
+.buttons button { flex: 1; }
+details { border-top: 1px solid var(--grid); padding: 4px 0; }
+details summary { cursor: pointer; font-weight: 600; padding: 3px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+td { padding: 2px 0; border-top: 1px solid var(--grid); vertical-align: top; }
+td:first-child { color: var(--ink2); width: 42%; padding-right: 6px; }
+.list { max-height: 300px; overflow-y: auto; border: 1px solid var(--grid); border-radius: 5px; }
+.list div { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 4px 8px; border-top: 1px solid var(--grid); font-size: 13px; }
+.list div:first-child { border-top: none; }
 </style>
 </head>
 <body>
+<header id="top">
+  <div id="badges"><span class="badge">…</span></div>
+  <div id="chips"></div>
+  <nav id="tools">
+    <button id="t_open" data-panel="open" class="hidden">Kayıt Aç</button>
+    <button id="t_arena" data-panel="arena">Alan ve Anchor Ayarları</button>
+    <button id="t_start" data-panel="start">Başlangıç Konumu</button>
+    <button id="t_rec" data-panel="rec">Kaydı Başlat</button>
+    <button id="t_clear">İzleri Temizle</button>
+    <button id="t_adv" data-panel="adv">Gelişmiş</button>
+  </nav>
+</header>
+<main>
 <div id="map">
   <canvas id="canvas"></canvas>
-  <div id="badges"></div>
-  <div id="alarm"></div>
+  <div id="banner"></div>
+  <div id="alarm" role="alert"></div>
+  <button id="fit" title="Alanın tamamını göster">Haritaya sığdır</button>
+  <div id="mapnote"></div>
   <div id="legend"></div>
   <div id="cursor"></div>
 </div>
 <aside>
-  <div id="warnings"></div>
-  <div id="cards"></div>
-
-  <h2>Deney</h2>
-  <div id="phase"><b>—</b><span class="detail"></span></div>
-  <form id="startform" onsubmit="return false">
-    <label class="wide">Başlangıç
-      <select id="s_mode">
-        <option value="manual">elle: x0, y0, yaw0 (zemin işareti, şerit metre)</option>
-        <option value="uwb">x0, y0 UWB ortalamasından, yaw0 elle</option>
-        <option value="none">başlatma (yalnız kayıt)</option>
-      </select></label>
-    <label>x0 [m]<input id="s_x0" inputmode="decimal" value="0"></label>
-    <label>y0 [m]<input id="s_y0" inputmode="decimal" value="0"></label>
-    <label>yaw0 [°]<input id="s_yaw0" inputmode="decimal" value="0"></label>
-    <button id="b_start" class="wide light">Yeni başlangıç (5 s kıpırdatma)</button>
-  </form>
-  <small>x0, y0: IMU'nun arena konumu. yaw0: 0 = arena +x yönü, sola dönüş pozitif.</small>
-
-  <h2>Füzyon</h2>
-  <label id="uwbswitch"><input type="checkbox" id="c_uwb" checked> Füzyonda UWB düzeltmesini kullan</label>
-  <small>Kapalıyken UWB-only hesaplanır ve ham UWB kaydedilir; yalnız füzyon UWB'yi kullanmaz.</small>
-
-  <div id="live" class="hidden">
-    <h2>Kayıt</h2>
-    <form id="testform" onsubmit="return false">
-      <label class="two">Test adı<input id="t_name" list="tests" placeholder="static, straight, lturn ..."></label>
-      <datalist id="tests"><option>static</option><option>straight</option><option>lturn</option><option>rotate360</option>
-        <option>uwb_point</option><option>rectangle</option><option>uwb_outage</option></datalist>
-      <label>Tekrar<input id="t_repeat" type="number" min="1" value="1"></label>
-      <label>Yer<input id="t_location"></label>
-      <label>Zemin<input id="t_floor"></label>
-      <label>Kişi<input id="t_operator"></label>
-      <label class="wide">Montaj notu<input id="t_mount" placeholder="IMU nerede, etiket nerede, nasıl sabitlendi"></label>
-      <label class="wide">Not<input id="t_note"></label>
-      <label class="check wide"><input type="checkbox" id="t_anchors"> Anchor'ların yeri bugün kontrol edildi</label>
-      <label class="check wide"><input type="checkbox" id="t_tagz"> tag_z bugün ölçüldü</label>
-      <label class="check wide"><input type="checkbox" id="t_offset"> Etiket–IMU ofseti bugün ölçüldü</label>
-      <button id="b_rec" class="two">Kaydı başlat</button>
-      <button id="b_stop" class="stop">Durdur</button>
-    </form>
-    <small>Kayıt başlarken yukarıdaki başlangıç kullanılır; ilk 5 s robot kıpırdamaz.</small>
-    <h2>Ölçülen bitiş referansı</h2>
-    <div class="detail" id="lastsession">Henüz biten kayıt yok.</div>
-    <form id="refform" onsubmit="return false">
-      <label>x [m]<input id="r_x" inputmode="decimal"></label>
-      <label>y [m]<input id="r_y" inputmode="decimal"></label>
-      <label>yaw [°]<input id="r_yaw" inputmode="decimal" placeholder="yaw0 + dönüş"></label>
-      <label class="wide">Ölçülen nokta<select id="r_point"><option value="imu">IMU (robot referans noktası)</option>
-        <option value="tag">UWB etiket anteni</option></select></label>
-      <label class="two">Nasıl ölçüldü<input id="r_how" placeholder="şerit metre, zemin işareti"></label>
-      <button id="b_ref">Kaydet</button>
-    </form>
-    <small>Yalnız gerçekten ölçtüğün alanları doldur; boş bırakılan "ölçülmedi" sayılır.</small>
-  </div>
-
-  <div id="serve" class="hidden">
-    <h2>Oynatma (donanımsız)</h2>
-    <div class="row">
-      <label class="two">Demo senaryosu (SENTETİK)<select id="p_scenario"></select></label>
-      <button id="b_demo">Başlat</button>
-      <label class="two">Kayıtlı oturum<select id="p_session"></select></label>
-      <button id="b_open" class="light">Aç</button>
-      <button id="b_pause" class="light">Duraklat</button>
-      <label>Hız<select id="p_speed"></select></label>
-      <button id="b_restart" class="light">Baştan</button>
+  <!-- main screen -->
+  <div id="home" class="pane">
+    <div id="rows"></div>
+    <label id="uwbswitch" title="Kapalıyken UWB konumu hesaplanır, gösterilir ve kaydedilir; yalnız füzyon onu kullanmaz.">
+      <input type="checkbox" id="c_uwb" checked> Füzyonda UWB kullan</label>
+    <small id="uwbswitch_note">Noktaları gizlemek hesabı ve kaydı değiştirmez; bu anahtar yalnız füzyonu değiştirir.</small>
+    <h3>Durum</h3>
+    <div id="conds"></div>
+    <pre id="logtail" class="hidden"></pre>
+    <div id="player" class="hidden">
+      <div id="p_title"><b>—</b></div>
+      <div id="p_progress" class="muted"></div>
+      <div class="row"><button id="b_pause">Duraklat</button>
+        <select id="p_speed" title="Oynatma hızı"></select><button id="b_restart">Baştan</button></div>
     </div>
-    <div class="detail" id="progress"></div>
+    <div id="lastnote"></div>
   </div>
 
-  <h2>İşaret ve iz</h2>
-  <div class="row">
-    <label class="two">İşaret adı<input id="m_label" placeholder="köşe 1, dur, UWB kapandı ..."></label>
-    <button id="b_mark" class="light">İşaret koy</button>
-    <button id="b_clear" class="light wide">İzleri temizle (tahmincileri sıfırlamaz)</button>
+  <!-- Alan ve Anchor Ayarları -->
+  <div id="p_arena" class="pane hidden">
+    <header><b>Alan ve Anchor Ayarları</b><button class="small" data-close>Kapat ✕</button></header>
+    <div class="muted" id="a_file"></div>
+    <div id="a_notes"></div>
+    <div id="a_lock" class="box warn hidden"></div>
+    <h3>Alan sınırları <span class="u"></span></h3>
+    <div class="grid2">
+      <label class="f">x en küçük<input id="f_x_min" inputmode="decimal"></label>
+      <label class="f">x en büyük<input id="f_x_max" inputmode="decimal"></label>
+      <label class="f">y en küçük<input id="f_y_min" inputmode="decimal"></label>
+      <label class="f">y en büyük<input id="f_y_max" inputmode="decimal"></label>
+    </div>
+    <div class="sizes" id="a_sizes">Genişlik (x): — · Uzunluk (y): —</div>
+    <h3>Anchor konumları <span class="u"></span></h3>
+    <div class="anch muted"><span></span><span>x</span><span>y</span><span>z (yükseklik)</span><span></span></div>
+    <div id="a_anchors"></div>
+    <small>Ölçülmemiş bir anchor’ın üç kutusunu da boş bırakın (TODO, kullanılmaz). “Haritada seç” kaba bir x, y verir; şerit metre değerini yazın.</small>
+    <h3>Etiket</h3>
+    <label class="f">Etiket anteninin yerden yüksekliği, tag z <span class="u"></span><input id="f_tag_z" inputmode="decimal"></label>
+    <div id="a_sources_row" class="hidden">
+      <h3>Önceki bir dosyadan doldur</h3>
+      <div class="grid3"><select id="a_sources" style="grid-column: span 2"></select><button id="b_asource">Forma yükle</button></div>
+    </div>
+    <div class="foot">
+      <div id="a_msgs"></div>
+      <div class="buttons"><button id="b_asave" class="primary">Uygula ve Kaydet</button><button id="b_acancel">Vazgeç</button></div>
+    </div>
   </div>
 
-  <h2>Zamanlama ve akış</h2>
-  <table id="timing"></table>
-  <h2>Son işlemler</h2>
-  <div id="notices"></div>
+  <!-- Başlangıç Konumu -->
+  <div id="p_start" class="pane hidden">
+    <header><b>Başlangıç Konumu</b><button class="small" data-close>Kapat ✕</button></header>
+    <label class="c"><input type="radio" name="smode" value="manual" checked> Elle: x0, y0 ve yaw0 (zemin işareti, şerit metre)</label>
+    <label class="c"><input type="radio" name="smode" value="uwb"> UWB’den: x0, y0 = kalibrasyondaki UWB ortalaması; yaw0 elle</label>
+    <div class="grid3" style="margin-top:8px">
+      <label class="f">x0 [m]<input id="s_x0" inputmode="decimal"></label>
+      <label class="f">y0 [m]<input id="s_y0" inputmode="decimal"></label>
+      <label class="f">yaw0 [°]<input id="s_yaw0" inputmode="decimal"></label>
+    </div>
+    <button id="b_splace" class="place small" style="margin-top:6px">x0, y0’ı haritada seç (kaba)</button>
+    <div class="box note">
+      x0, y0: IMU’nun (robot referans noktasının) alandaki yeri, metre.<br>
+      yaw0: robotun burnunun yönü. 0° = +x ekseni, sola (saat yönünün tersine) dönüş pozitif; −180…180 arası yazın.
+      IMU başlangıç yönünü kendisi bilemez: robotu zemindeki bir çizgiye hizalayın ve o çizginin açısını girin.
+      Uygulayınca 5 s kalibrasyon yapılır; robotu kıpırdatmayın.
+    </div>
+    <div class="cond" id="s_state"></div>
+    <div class="buttons"><button id="b_sgo" class="primary">Başlangıcı Uygula / Yeni Deney</button></div>
+    <small>Kayıt başlatılırken de bu değerler kullanılır.</small>
+  </div>
+
+  <!-- Kayıt -->
+  <div id="p_rec" class="pane hidden">
+    <header><b id="r_title">Kayıt</b><button class="small" data-close>Kapat ✕</button></header>
+    <div id="r_running" class="hidden">
+      <div class="box ok" id="r_now"></div>
+      <div class="buttons"><button id="b_rstop" class="danger">Kaydı Durdur</button></div>
+      <small>Durdurmak canlı haritayı kapatmaz; UWB, IMU ve füzyon gösterilmeye devam eder.</small>
+    </div>
+    <div id="r_form">
+      <div class="grid3">
+        <label class="f" style="grid-column: span 2">Test adı<input id="t_name" list="tests" placeholder="static, straight, lturn …"></label>
+        <datalist id="tests"><option>static</option><option>straight</option><option>lturn</option><option>rotate360</option>
+          <option>uwb_point</option><option>rectangle</option><option>uwb_outage</option></datalist>
+        <label class="f">Tekrar<input id="t_repeat" type="number" min="1" value="1"></label>
+      </div>
+      <h3>IMU ve füzyon</h3>
+      <label class="c"><input type="radio" name="rinit" value="start" checked> Başlangıç Konumu’ndaki değerlerle başlat</label>
+      <div class="muted" id="r_startvals" style="margin-left:24px"></div>
+      <label class="c"><input type="radio" name="rinit" value="none"> Başlatmadan kaydet (yalnız ham UWB ve IMU)</label>
+      <h3>Bugün ölçüldü mü?</h3>
+      <label class="c"><input type="checkbox" id="t_anchors"> Anchor yerleri bugün kontrol edildi</label>
+      <label class="c"><input type="checkbox" id="t_tagz"> tag z bugün ölçüldü</label>
+      <label class="c"><input type="checkbox" id="t_offset"> Etiket–IMU ofseti bugün ölçüldü</label>
+      <div class="grid2" style="margin-top:6px">
+        <label class="f">Yer<input id="t_location"></label><label class="f">Zemin<input id="t_floor"></label>
+        <label class="f">Kişi<input id="t_operator"></label><label class="f">Not<input id="t_note"></label>
+      </div>
+      <label class="f" style="margin-top:6px">Montaj notu<input id="t_mount" placeholder="IMU ve etiket nerede, nasıl sabitlendi"></label>
+      <div class="box note">Kayıt yeni bir deney başlatır: ilk 5 s robot kıpırdamaz (IMU kalibrasyonu).</div>
+      <div class="buttons"><button id="b_rgo" class="primary">Kaydı Başlat</button></div>
+    </div>
+  </div>
+
+  <!-- Kayıt Aç (review) / Senaryo (demo) -->
+  <div id="p_open" class="pane hidden">
+    <header><b id="o_title">Kayıt Aç</b><button class="small" data-close>Kapat ✕</button></header>
+    <div id="o_review">
+      <div class="box warn">KAYIT İNCELEME — CANLI DEĞİL. Açılan kayıt kendi zamanıyla oynatılır; canlı veriyle birleştirilmez.</div>
+      <h3>Füzyon oturumları (UWB + IMU)</h3>
+      <div class="list" id="o_sessions"></div>
+      <h3>IMU-only kayıtları (imu_odometry)</h3>
+      <div class="list" id="o_imu"></div>
+      <small>IMU-only kayıtlarında UWB yoktur: yalnız IMU yolu, kaydın kendi başlangıç çerçevesinde (0, 0, yaw 0) çizilir.
+        UWB ya da füzyon uydurulmaz.</small>
+    </div>
+    <div id="o_demo">
+      <div class="box warn">DEMO — SENTETİK VERİ. Sensör yok; anchor’lar ve hareket uydurmadır. Yalnız geliştirme için.</div>
+      <div class="list" id="o_scenarios"></div>
+    </div>
+  </div>
+
+  <!-- Gelişmiş -->
+  <div id="p_adv" class="pane hidden">
+    <header><b>Gelişmiş</b><button class="small" data-close>Kapat ✕</button></header>
+    <details open><summary>Konum ayrıntıları</summary><table id="v_methods"></table></details>
+    <details open><summary>Örnek hızları ve veri yaşı</summary><table id="v_timing"></table></details>
+    <details><summary>Uyarılar</summary><div id="v_warnings"></div></details>
+    <details id="v_marks"><summary>İşaret ve ölçülen bitiş referansı</summary>
+      <div class="grid3"><input id="m_label" style="grid-column: span 2" placeholder="köşe 1, dur, UWB kapandı …"><button id="b_mark">İşaret koy</button></div>
+      <div class="muted" id="v_lastsession" style="margin-top:8px">Henüz biten kayıt yok.</div>
+      <div class="grid3">
+        <label class="f">x [m]<input id="r_x" inputmode="decimal"></label>
+        <label class="f">y [m]<input id="r_y" inputmode="decimal"></label>
+        <label class="f">yaw [°]<input id="r_yaw" inputmode="decimal" placeholder="yaw0 + dönüş"></label>
+        <label class="f" style="grid-column: span 3">Ölçülen nokta<select id="r_point"><option value="imu">IMU (robot referans noktası)</option>
+          <option value="tag">UWB etiket anteni</option></select></label>
+        <label class="f" style="grid-column: span 2">Nasıl ölçüldü<input id="r_how" placeholder="şerit metre, zemin işareti"></label>
+        <button id="b_ref" style="align-self:end">Kaydet</button>
+      </div>
+      <small>Yalnız gerçekten ölçtüğünüz alanları doldurun; boş bırakılan “ölçülmedi” sayılır. Rapor: python fusion_cli.py report data/sessions</small>
+    </details>
+    <details><summary>Parametreler ve dosyalar</summary><table id="v_params"></table></details>
+    <details><summary>Bağlantı ayrıntısı</summary><table id="v_link"></table><pre id="v_log"></pre></details>
+    <details><summary>Son işlemler</summary><div id="v_notices"></div></details>
+  </div>
 </aside>
+</main>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 const METHODS = [
-  {key: 'uwb', title: 'UWB-only', color: '--uwb', point: 'etiket anteni', yaw: false, stale: 1.0},
-  {key: 'imu', title: 'IMU-only', color: '--imu', point: 'IMU', yaw: true, stale: 0.5},
-  {key: 'fused', title: 'Füzyon (EKF)', color: '--fused', point: 'IMU', yaw: true, stale: 0.5},
+  {key: 'uwb', title: 'UWB', point: 'etiket anteni', yaw: false},
+  {key: 'imu', title: 'IMU', point: 'IMU', yaw: true},
+  {key: 'fused', title: 'Füzyon', point: 'IMU', yaw: true},
+  {key: 'truth', title: 'Sentetik gerçek', point: 'IMU', yaw: true, demo: true},
 ];
-const PHASE = {idle: 'Başlatılmadı', calibrating: 'Kalibrasyon: robotu kıpırdatma', running: 'Çalışıyor',
-               failed: 'Başlatılamadı', interrupted: 'Kesildi: IMU verisi durdu, yeni başlangıç gerekli'};
-const FSTATE = {running: 'UWB düzeltmeli', no_uwb: 'UWB gelmiyor: yalnız IMU ile sürüyor', uwb_off: 'UWB düzeltmesi kapalı: yalnız IMU',
-                stale: 'IMU verisi yok', failed: 'filtre hatası', idle: 'başlatılmadı', calibrating: 'kalibrasyon',
-                interrupted: 'kesildi'};
-const ISTATE = {running: 'yalnız IMU', stale: 'IMU verisi yok', idle: 'başlatılmadı', calibrating: 'kalibrasyon',
-                failed: 'başlatılamadı', interrupted: 'kesildi'};
-const REASON = {late: 'geç geldi', disabled_by_user: 'kullanıcı kapattı', no_fix: 'fix yok', out_of_bounds: 'arena dışı',
+const COLOR = {uwb: '--uwb', imu: '--imu', fused: '--fused', truth: '--truth'};
+const CHIPS = [['link', 'Pi'], ['uwb', 'UWB'], ['imu', 'IMU'], ['fusion', 'Füzyon']];
+const LEVEL_RANK = {error: 5, warn: 4, wait: 3, unknown: 2, off: 1, ok: 0};
+const ACTIONS = {arena: 'Ayarlar', start: 'Başlat…', retry: 'Yeniden dene', advanced: 'Ayrıntı', open: 'Kayıt Aç'};
+const REASON = {late: 'geç geldi', disabled_by_user: 'kullanıcı kapattı', no_fix: 'fix yok', out_of_bounds: 'alan dışı',
                 degraded: 'DEGRADED', imu_stale: 'IMU yok', older_than_filter: 'filtreden eski',
                 measured_before_enable: 'açılmadan önce ölçülmüş', gate: 'aykırı (kapı)'};
-const MAX_TRAIL = 4000;
-let arena = null, status = null, statusAt = 0, connected = false;
-let poses = {}, trails = {}, show = {}, lastExperiments = null, arenaId = null, sessionsLoaded = false;
-for (const m of METHODS.concat([{key: 'truth'}])) { show[m.key] = {point: true, trail: true}; trails[m.key] = []; }
+const MAX_TRAIL = 6000;
+let arena = null, status = null, statusAt = 0, pageUp = false, arenaId = null, lastExperiments = null;
+let poses = {}, valid = {}, trails = {}, broken = {}, show = {};
+for (const m of METHODS) { show[m.key] = {point: true, trail: true}; trails[m.key] = []; }
 
-const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-const fmt = (v, d = 2) => (v === null || v === undefined || !isFinite(v)) ? '—' : v.toFixed(d).replace('-', '−');
-function put(el, text) { if (el.textContent !== text) el.textContent = text; }
+const cssv = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+function fmt(v, d = 2) {
+  if (v === null || v === undefined || !Number.isFinite(v)) return '—';
+  const s = v.toFixed(d);
+  return (/^-0(\.0*)?$/.test(s) ? s.slice(1) : s).replace('-', '−');     // never "−0.0"
+}
+const wrapDeg = d => { let w = ((d + 180) % 360 + 360) % 360 - 180; return w === -180 ? 180 : w; };   // (−180, 180]
+function put(node, text) { if (node.textContent !== text) node.textContent = text; }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+const fusionInfo = () => (arena && arena.fusion) || {};
+const mode = () => fusionInfo().mode || (status && status.mode) || null;
+const purpose = () => fusionInfo().purpose || (status && status.purpose) || null;
+const isStation = () => !!(status && status.station);
+const piUp = () => !isStation() || status.station.connected;
+const gapS = key => (fusionInfo().gap_s || {})[key] || 1.0;
+const staleS = key => ((fusionInfo().stale_s || {})[key]) || (key === 'uwb' || key === 'truth' ? 1.0 : 0.5);
 
-// ---- data clock and ages (data seconds; the page lets them run between status messages)
+// ---- data clock: the server's time now, running on between two status messages
 function nowData() {
   if (!status || status.now === null || status.now === undefined) return null;
   return status.now + (performance.now() - statusAt) / 1000 * (status.rate || 0);
 }
 function age(p) { const n = nowData(); return (p && n !== null) ? Math.max(0, n - p.t) : null; }
 
-// ---- stream
+// ---- stream from the page's own server (the station on this PC, or the program that serves the page)
 function connect() {
   const stream = new EventSource('/events');
-  stream.onopen = () => { connected = true; };
-  stream.onerror = () => { connected = false; };
+  stream.onopen = () => { pageUp = true; render(); };
+  stream.onerror = () => { pageUp = false; render(); };
   stream.onmessage = e => {
     const m = JSON.parse(e.data);
     if (m.type === 'arena') onArena(m);
@@ -217,299 +366,682 @@ function connect() {
     else if (m.type === 'pose') onPose(m);
   };
 }
+function forget(keys) { for (const k of keys) { trails[k] = []; delete valid[k]; delete poses[k]; broken[k] = false; } }
 function onArena(m) {
-  if (m.session !== arenaId) { poses = {}; for (const k in trails) trails[k] = []; lastExperiments = null; }
-  arena = m; arenaId = m.session; redraw();
+  if (m.session !== arenaId) { forget(Object.keys(trails)); lastExperiments = null; fitAuto = true; }
+  arena = m; arenaId = m.session;
+  layout(); render();
   loadTrails(m.session);
 }
-async function loadTrails(session) {     // after a reload or a lost connection: the server keeps recent positions
+async function loadTrails(session) {      // after a reload or a reconnection: the server keeps recent positions
   try {
     const history = await (await fetch('/trails')).json();
     if (session !== arenaId) return;
     for (const [k, points] of Object.entries(history)) {
-      const live = (trails[k] || []).filter(p => !points.length || p.t > points[points.length - 1].t);
-      trails[k] = points.concat(live).slice(-MAX_TRAIL);
+      const end = points.length ? points[points.length - 1].t : -Infinity;
+      const newer = (trails[k] || []).filter(p => p.t > end);
+      if (newer.length) newer[0] = {...newer[0], brk: newer[0].brk || newer[0].t - end > gapS(k)};
+      trails[k] = points.concat(newer).slice(-MAX_TRAIL);
     }
-    redraw();
+    render();
   } catch (e) { /* trails start from now */ }
 }
 function onPose(m) {
-  poses[m.source] = m;
-  if (m.pose && m.status !== 'NO_FIX') {
-    const t = trails[m.source] || (trails[m.source] = []);
-    const last = t[t.length - 1];
-    if (!last || m.t > last.t) { t.push({x: m.pose.x, y: m.pose.y, t: m.t}); if (t.length > MAX_TRAIL) t.splice(0, t.length - MAX_TRAIL); }
+  const k = m.source;
+  poses[k] = m;
+  if (!m.pose || m.status === 'NO_FIX') { broken[k] = true; render(); return; }
+  valid[k] = m;
+  const t = trails[k] || (trails[k] = []), last = t[t.length - 1];
+  if (!last || m.t > last.t) {
+    t.push({x: m.pose.x, y: m.pose.y, t: m.t, brk: !!last && (broken[k] || m.t - last.t > gapS(k))});
+    if (t.length > MAX_TRAIL) t.splice(0, t.length - MAX_TRAIL);
   }
-  redraw();
+  broken[k] = false;
+  render();
 }
 function onStatus(m) {
   status = m; statusAt = performance.now();
   const ex = (m.experiment || {}).experiments;
-  if (lastExperiments !== null && ex !== lastExperiments) { trails.imu = []; trails.fused = []; }
-  lastExperiments = ex;
-  panel(); redraw();
+  if (lastExperiments !== null && ex !== undefined && ex !== lastExperiments) forget(['imu', 'fused']);   // a new start: old paths end
+  if (ex !== undefined) lastExperiments = ex;
+  layout(); render();
 }
 
-// ---- side panel
-function buildCards() {
-  const box = $('cards');
+// ---- what a row says about its source: veri yok / güncel / eski / bağlantı kesildi
+function rowState(k) {
+  const v = valid[k], p = poses[k];
+  if (!pageUp || !piUp()) return v ? ['cut', 'bağlantı kesildi'] : ['none', 'veri yok'];
+  if (!v) return ['none', 'veri yok'];
+  const a = age(v);
+  if ((p && p !== v) || (a !== null && a > staleS(k))) return ['old', 'eski'];
+  return ['ok', 'güncel'];
+}
+function condition(key) { return ((status && status.conditions) || []).find(r => r.key === key); }
+function worst(...keys) {
+  let best = null;
+  for (const k of keys) { const r = condition(k); if (r && (!best || LEVEL_RANK[r.level] > LEVEL_RANK[best.level])) best = r; }
+  return best;
+}
+
+// ---- layout by mode (built once per mode)
+let builtFor = null;
+function layout() {
+  const md = mode(), pp = purpose();
+  if (!md) return;
+  const key = md + '/' + pp + '/' + (fusionInfo().no_uwb ? 'nouwb' : '');
+  if (builtFor === key) return;
+  builtFor = key;
+  const live = md === 'live', review = pp === 'review', demo = pp === 'demo';
+  $('t_open').classList.toggle('hidden', live);
+  put($('t_open'), demo ? 'Senaryo' : 'Kayıt Aç');
+  $('t_rec').classList.toggle('hidden', !live);
+  $('t_start').classList.toggle('hidden', review);
+  $('o_review').classList.toggle('hidden', !review); $('o_demo').classList.toggle('hidden', !demo);
+  put($('o_title'), demo ? 'Demo senaryosu' : 'Kayıt Aç');
+  $('v_marks').classList.toggle('hidden', !live);
+  buildRows();
+}
+function buildRows() {
+  const box = $('rows'); box.replaceChildren();
+  const demo = purpose() === 'demo';
   for (const m of METHODS) {
-    const card = el('div', 'card'); card.id = 'card_' + m.key;
-    const head = el('header');
-    const sw = el('span', 'sw'); sw.style.background = css(m.color); head.append(sw, el('b', '', m.title));
-    for (const [what, label] of [['point', 'noktayı göster'], ['trail', 'izi göster']]) {
-      const l = el('label'); const c = el('input'); c.type = 'checkbox'; c.checked = true;
-      c.onchange = () => { show[m.key][what] = c.checked; act(what === 'point' ? 'show_point' : 'show_trail', {source: m.key, on: c.checked}, true); redraw(); };
-      l.append(c, label); head.append(l);
+    if (m.demo && !demo) continue;
+    const row = el('div', 'mrow'); row.id = 'row_' + m.key;
+    const head = el('div', 'mhead');
+    const sw = el('span', 'sw'); sw.style.background = cssv(COLOR[m.key]);
+    head.append(sw, el('b', '', m.title), el('small', '', m.point));
+    const pill = el('span', 'pill', 'veri yok'); pill.id = m.key + '_pill'; head.append(pill);
+    const nums = el('div', 'mnums'); nums.id = m.key + '_nums';
+    const parts = m.yaw ? [['x', 'm'], ['y', 'm'], ['yaw', '°']] : [['x', 'm'], ['y', 'm']];
+    for (const [q, unit] of parts) {
+      const s = el('span', '', q + ' '); const b = el('b', '', '—'); b.id = m.key + '_' + q; s.append(b, ' ' + unit); nums.append(s);
     }
-    const nums = el('div', 'nums');
-    for (const [k, label] of [['x', 'x [m]'], ['y', 'y [m]'], ['yaw', 'yaw [°]'], ['age', 'yaş [s]']]) {
-      const d = el('div'); d.append(el('span', '', label)); const b = el('b', '', '—'); b.id = m.key + '_' + k; d.append(b); nums.append(d);
+    const foot = el('div', 'mfoot');
+    const sub = el('span', 'sub'); sub.id = m.key + '_sub'; foot.append(sub);
+    for (const [what, label] of [['point', 'nokta'], ['trail', 'iz']]) {
+      const l = el('label'); const c = el('input'); c.type = 'checkbox'; c.checked = show[m.key][what]; c.id = `${m.key}_${what}`;
+      c.onchange = () => { show[m.key][what] = c.checked; act(what === 'point' ? 'show_point' : 'show_trail', {source: m.key, on: c.checked}, true); render(); };
+      l.append(c, label); foot.append(l);
     }
-    const st = el('div'); st.append(el('span', 'status', '—')); st.firstChild.id = m.key + '_status';
-    const det = el('div', 'detail'); det.id = m.key + '_detail';
-    card.append(head, nums, st, det); box.append(card);
+    row.append(head, nums, foot); box.append(row);
   }
 }
 
-function methodView(m) {
-  const p = poses[m.key], a = age(p), stale = p && a !== null && a > m.stale;
-  const has = p && p.pose && p.status !== 'NO_FIX';
-  put($(m.key + '_x'), has ? fmt(p.pose.x) : '—');
-  put($(m.key + '_y'), has ? fmt(p.pose.y) : '—');
-  put($(m.key + '_yaw'), !m.yaw ? 'yok' : has ? fmt((p.details || {}).yaw_deg, 1) : '—');
-  const ageEl = $(m.key + '_age');
-  put(ageEl, a === null ? '—' : fmt(a, 1)); ageEl.className = stale ? 'stale' : '';
-  const s = $(m.key + '_status');
-  s.className = 'status ' + (p ? p.status : 'NO_FIX');
-  let text = !p ? 'veri yok' : p.status;
-  const d = (p && p.details) || {};
-  const lines = ['nokta: ' + m.point];
-  if (m.key === 'uwb' && p) {
-    if (p.reason) text += ' — ' + p.reason;
-    lines.push(`anchor: ${d.anchors_used ?? '—'}  residual: ${p.residual_rms === null ? '—' : fmt(p.residual_rms * 100, 1) + ' cm'}  HDOP: ${fmt(d.hdop, 2)}`);
-    if (p.in_bounds === false) lines.push('ARENA DIŞINDA');
-  } else if (m.key === 'imu' && p) {
-    text += ' — ' + (ISTATE[d.state] || d.state || p.reason || '');
-    if (d.yaw_wrapped_deg !== undefined) lines.push(`yaw (−180…180): ${fmt(d.yaw_wrapped_deg, 1)}°`);
-    if (d.causal) lines.push(`durma düzeltmeli (${d.correction}); düzeltmesiz x, y: ${fmt(d.causal.x)}, ${fmt(d.causal.y)}`);
-    if (d.still !== undefined) lines.push((d.still ? 'IMU sakin (kesin durma değil)' : 'hareket') + `  hız ${fmt(d.speed, 2)} m/s  başlangıç: ${d.init_source}`);
-    if (!d.causal && p.reason) lines.push(p.reason);
-  } else if (m.key === 'fused' && p) {
-    text += ' — ' + (FSTATE[d.state] || d.state || '');
-    if (d.yaw_wrapped_deg !== undefined) lines.push(`yaw (−180…180): ${fmt(d.yaw_wrapped_deg, 1)}°`);
-    if (d.sigma) lines.push(`σx ${fmt(d.sigma.x * 100, 1)} cm  σy ${fmt(d.sigma.y * 100, 1)} cm  σyaw ${fmt(d.sigma.yaw_deg, 1)}°  hız ${fmt(d.speed, 2)} m/s`);
-    if (d.uwb) lines.push(`UWB kabul ${d.uwb.accepted}, red ${d.uwb.rejected}` + (d.uwb.resets ? `, konum sıfırlama ${d.uwb.resets}` : '') +
-                          (d.uwb.last_reason ? `; son red: ${REASON[d.uwb.last_reason] || d.uwb.last_reason}` : '') +
-                          (d.uwb.last_nis !== null && d.uwb.last_nis !== undefined ? `; NIS ${fmt(d.uwb.last_nis, 1)}` : ''));
-    if (d.init_source) lines.push(`gyro bias ${fmt(d.bias_dps, 3)} °/s  başlangıç: ${d.init_source}`);
-    if (!d.sigma && p.reason) lines.push(p.reason);
+// ---- main screen
+function renderRows() {
+  const noUwb = !!fusionInfo().no_uwb;
+  for (const m of METHODS) {
+    if (!$('row_' + m.key)) continue;
+    const [cls, text] = rowState(m.key), v = valid[m.key];
+    const pill = $(m.key + '_pill'); pill.className = 'pill ' + cls; put(pill, text);
+    $(m.key + '_nums').className = 'mnums' + (cls === 'ok' ? '' : ' old');
+    put($(m.key + '_x'), v ? fmt(v.pose.x) : '—');
+    put($(m.key + '_y'), v ? fmt(v.pose.y) : '—');
+    if (m.yaw) put($(m.key + '_yaw'), v && v.pose.heading !== null ? fmt(wrapDeg(v.pose.heading * 180 / Math.PI), 1) : '—');
+    let sub = '';
+    const p = poses[m.key];
+    if (m.key === 'uwb') {
+      const r = noUwb ? {text: 'Bu kayıtta UWB yok.'} : worst('uwb_data', 'uwb_fix');
+      sub = cls === 'ok' ? (p && p.status === 'DEGRADED' ? 'zayıf konum (DEGRADED)' : '') : (r ? r.text : '');
+    } else if (m.key === 'imu') {
+      const r = condition('imu_pose');
+      sub = cls === 'ok' ? '' : (r ? r.text : '');
+    } else if (m.key === 'fused') {
+      const r = condition('fusion');
+      sub = r && (cls !== 'ok' || r.level !== 'ok') ? r.text : '';
+    } else if (m.key === 'truth') sub = 'sentetik; tahmincilere verilmez';
+    if (cls !== 'ok' && v && cls !== 'none') sub = `son geçerli konum ${fmt(age(v), 1)} s önce` + (sub ? ' · ' + sub : '');
+    const sb = $(m.key + '_sub'); put(sb, sub); sb.title = sub;
+    $('row_' + m.key).classList.toggle('dim', !show[m.key].point && !show[m.key].trail);
   }
-  if (stale) text += ' — ESKİ (son konum gösteriliyor)';
-  put(s, text);
-  put($(m.key + '_detail'), lines.join('\n'));
-  $(m.key + '_detail').style.whiteSpace = 'pre-line';
-  $('card_' + m.key).classList.toggle('off', !show[m.key].point && !show[m.key].trail);
+  const sw = $('uwbswitch'), hide = noUwb || (purpose() === 'review' && !(status && status.player && status.player.source));
+  sw.classList.toggle('hidden', hide); $('uwbswitch_note').classList.toggle('hidden', hide);
+  if (status && status.use_uwb !== undefined && document.activeElement !== $('c_uwb')) $('c_uwb').checked = !!status.use_uwb;
+  $('c_uwb').disabled = !pageUp || !piUp();
 }
-
-function panel() {
-  const s = status; if (!s) return;
-  $('live').classList.toggle('hidden', s.mode !== 'live');
-  $('serve').classList.toggle('hidden', s.mode === 'live');
-  // warnings
-  const w = $('warnings'); w.replaceChildren();
-  for (const t of s.warnings || []) w.append(el('div', '', t));
-  for (const t of s.arena_warnings || []) w.append(el('div', 'arena', 'Arena: ' + t));
-  // experiment
-  const ex = s.experiment || {};
-  const ph = $('phase'); ph.className = ex.phase || '';
-  let title = PHASE[ex.phase] || ex.phase || '—';
-  if (ex.phase === 'calibrating' && ex.calibration_left_s !== null && ex.calibration_left_s !== undefined) title += ` (${fmt(ex.calibration_left_s, 1)} s)`;
-  put(ph.querySelector('b'), title);
-  const st = ex.start;
-  put(ph.querySelector('span'), (ex.text && ex.phase !== 'running' ? ex.text : '') +
-      (st ? `başlangıç ${st.init_source}: x0 ${fmt(st.pose0.x_m)} m, y0 ${fmt(st.pose0.y_m)} m, yaw0 ${fmt(st.pose0.yaw_deg, 1)}°` : ''));
-  if (document.activeElement !== $('c_uwb')) $('c_uwb').checked = !!s.use_uwb;
-  // recording
-  const rec = s.recording;
-  $('b_rec').disabled = !!rec; $('b_stop').disabled = !rec;
-  $('b_ref').disabled = !!rec || !s.last_session;
-  put($('lastsession'), s.last_session ? 'Referans şu oturuma yazılır: ' + s.last_session : 'Henüz biten kayıt yok.');
-  // badges
+function renderConds() {
+  const box = $('conds'); box.replaceChildren();
+  const rows = (status && status.conditions) || [];
+  for (const r of rows) {
+    const line = el('div', 'cond');
+    const dot = el('span', 'dot ' + r.level);
+    const text = el('div', '', r.text);
+    if (r.action && ACTIONS[r.action]) {
+      const b = el('button', 'small', r.action === 'open' && purpose() === 'demo' ? 'Senaryo' : ACTIONS[r.action]);
+      b.onclick = () => doAction(r.action); text.append(el('br'), b);
+    }
+    line.append(dot, el('b', '', r.title), text); box.append(line);
+  }
+  const st = status && status.station;
+  const tail = st && st.log_tail;
+  $('logtail').classList.toggle('hidden', !tail);
+  put($('logtail'), tail ? 'Pi’deki programın son satırları:\n' + tail : '');
+  // chips
+  const chips = $('chips'); chips.replaceChildren();
+  for (const [k, label] of CHIPS) {
+    const r = k === 'uwb' ? worst('uwb_data', 'uwb_fix') : k === 'imu' ? worst('imu_data', 'imu_pose') : condition(k);
+    const c = el('span', 'chip'); c.title = r ? r.text : '';
+    c.append(el('span', 'dot ' + (r ? r.level : 'unknown')), k === 'link' && !isStation() ? (mode() === 'live' ? 'Pi' : 'Bağlantı') : label);
+    chips.append(c);
+  }
+}
+function renderAlarm() {
+  const box = $('alarm'); box.replaceChildren();
+  const items = [];
+  if (!pageUp) items.push({text: 'Bu sayfanın sunucusuyla bağlantı yok: komut penceresindeki program kapandı mı? Sayfa yeniden bağlanmayı deniyor.'});
+  else for (const a of (status && status.alerts) || []) items.push(a);
+  for (const a of items.slice(0, 3)) {
+    const d = el('div', a.level === 'warn' ? 'warn' : '', ''); d.append(el('span', '', a.text));
+    if (a.action && ACTIONS[a.action]) { const b = el('button', '', ACTIONS[a.action]); b.onclick = () => doAction(a.action); d.append(b); }
+    box.append(d);
+  }
+  if (items.length > 3) box.append(el('div', 'warn', `+${items.length - 3} uyarı daha: Gelişmiş › Uyarılar`));
+}
+function renderBadges() {
   const b = $('badges'); b.replaceChildren();
-  b.append(el('span', 'badge', {live: 'CANLI', demo: 'DEMO', replay: 'REPLAY'}[s.mode] || s.mode));
-  if (s.synthetic) b.append(el('span', 'badge syn', 'SENTETİK VERİ'));
+  const pp = purpose();
+  if (pp === 'live' && piUp() && pageUp) b.append(el('span', 'badge live', isStation() ? 'CANLI · Pi ' + status.station.address : 'CANLI'));
+  else if (pp === 'live') b.append(el('span', 'badge', 'GERÇEK SİSTEM · Pi bağlı değil'));
+  else if (pp === 'review') b.append(el('span', 'badge review', 'KAYIT İNCELEME — CANLI DEĞİL'));
+  else if (pp === 'demo') b.append(el('span', 'badge demo', 'DEMO — SENTETİK VERİ'));
+  const rec = status && status.recording;
   if (rec) {
     const sec = Math.max(0, nowData() || 0);
-    b.append(el('span', 'badge rec', `● KAYIT ${rec.name}  ${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`));
-  } else if (s.mode === 'live') b.append(el('span', 'badge', 'kayıt yok'));
-  if (s.test) b.append(el('span', 'badge', `${s.test.name} r${s.test.repeat}`));
-  // player
-  if (s.player) {
-    const p = s.player;
-    if ($('p_scenario').options.length === 0) for (const sc of s.scenarios || []) $('p_scenario').append(new Option(sc.title, sc.name));
-    if ($('p_speed').options.length === 0) for (const v of p.speeds) $('p_speed').append(new Option(v + '×', v));
-    if (document.activeElement !== $('p_speed')) $('p_speed').value = String(p.speed);
-    put($('b_pause'), p.paused ? 'Devam' : 'Duraklat');
-    const src = p.source;
-    put($('progress'), !src ? 'Bir demo seç ya da kayıtlı bir oturum aç.' :
-        `${src.kind === 'demo' ? 'Demo (SENTETİK): ' : 'Replay: '}${src.title} — ${fmt(p.position_s, 1)} / ${fmt(p.duration_s, 1)} s` +
-        (p.finished ? ' — bitti' : '') + (p.behind_s > 0.2 ? ` — PC geride (${fmt(p.behind_s, 1)} s)` : '') +
-        (p.replay_matches === true ? ' — kayıttaki çıktılar birebir tekrarlandı' : p.replay_matches === false ? ' — kayıttaki çıktılardan FARKLI' : '') +
-        (src.problems && src.problems.length ? ' — kayıt sorunları: ' + src.problems.join('; ') : ''));
-    if (!sessionsLoaded) { sessionsLoaded = true; loadSessions(); }
-  }
-  // timing
-  const t = s.timing || {}, r = s.readers || {}, rows = [];
-  rows.push(['IMU', `${fmt(t.imu_rate_hz, 1)} Hz  jitter ${fmt(t.imu_dt_jitter_ms, 1)} ms  en uzun boşluk ${fmt(t.imu_max_gap_ms, 0)} ms`]);
-  rows.push(['UWB', `${fmt(t.uwb_rate_hz, 1)} Hz  en uzun boşluk ${fmt(t.uwb_max_gap_ms, 0)} ms  alış jitter ${fmt(t.uwb_receive_jitter_ms, 0)} ms`]);
-  if (s.mode === 'live') {
-    for (const k of ['imu', 'uwb']) {
-      const x = r[k];
-      rows.push([k.toUpperCase() + ' okuyucu', !x ? 'kapalı' : `${x.state}` + (k === 'imu' ? `, okuma hatası ${x.read_errors}, geç döngü ${x.late_cycles}` : `, paket ${x.packets}, hata ${x.link_errors}`)]);
-    }
-  }
-  const late = Object.entries(t.late || {}).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(', ');
-  rows.push(['geç / bekleyen', (late || 'geç yok') + `; sırada ${t.held_events ?? 0}`]);
-  rows.push(['kuyruk', `bekleyen ${(s.inbox || {}).queued ?? 0}, atılan ${Object.values((s.inbox || {}).dropped || {}).reduce((a, b) => a + b, 0)}`]);
-  if (rec) rows.push(['kayıt', `yazılmayı bekleyen ${rec.pending_lines}, atılan ${Object.values(rec.dropped_lines || {}).reduce((a, b) => a + b, 0)}, yazma hatası ${rec.write_errors}`]);
-  const tb = $('timing'); tb.replaceChildren();
-  for (const [k, v] of rows) { const tr = el('tr'); tr.append(el('td', '', k), el('td', '', v)); tb.append(tr); }
-  // notices
-  const n = $('notices'); n.replaceChildren();
-  for (const x of (s.notices || []).slice().reverse()) n.append(el('div', '', `${x.at}  ${x.text}`));
-  for (const x of localNotes) n.prepend(el('div', x.err ? 'err' : '', x.text));   // newest on top
+    b.append(el('span', 'badge rec', `● KAYIT ${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`));
+  } else if (pp === 'live') b.append(el('span', 'badge', 'kayıt yok'));
+  const tr = $('t_rec');
+  put(tr, rec ? '■ Kaydı Durdur…' : 'Kaydı Başlat');
+  tr.classList.toggle('recording', !!rec);
+}
+function renderPlayer() {
+  const p = status && status.player;
+  $('player').classList.toggle('hidden', !p || !p.source);
+  if (!p || !p.source) return;
+  const src = p.source;
+  put($('p_title').firstChild, (src.kind === 'demo' ? 'Demo (SENTETİK): ' : src.kind === 'imu_recording' ? '' : 'Oturum: ') + src.title);
+  put($('p_progress'), `${fmt(p.position_s, 1)} / ${fmt(p.duration_s, 1)} s` + (p.finished ? ' — bitti' : p.paused ? ' — duraklatıldı' : '') +
+      (p.behind_s > 0.2 ? ` — PC geride (${fmt(p.behind_s, 1)} s)` : '') +
+      (p.replay_matches === true ? ' — kayıttaki çıktılar birebir tekrarlandı' : p.replay_matches === false ? ' — kayıttaki çıktılardan FARKLI' : '') +
+      (src.complete === false ? ' — EKSİK kayıt' : '') + (src.problems && src.problems.length ? ' — sorunlar: ' + src.problems.join('; ') : ''));
+  if ($('p_speed').options.length === 0) for (const v of p.speeds) $('p_speed').append(new Option(v + '×', v));
+  if (document.activeElement !== $('p_speed')) $('p_speed').value = String(p.speed);
+  put($('b_pause'), p.paused ? 'Devam' : 'Duraklat');
+}
+function render() {
+  renderRows(); renderConds(); renderAlarm(); renderBadges(); renderPlayer();
+  if (openPanel === 'adv') renderAdvanced();
+  if (openPanel === 'start') renderStart();
+  if (openPanel === 'rec') renderRec();
+  $('t_clear').disabled = !pageUp;
+  redraw();
 }
 
-// ---- actions
-const localNotes = [];
-function note(text, err) { localNotes.push({text, err}); if (localNotes.length > 4) localNotes.shift(); panel(); }
+// ---- notes and actions
+let lastNote = null;
+function note(text, err) { lastNote = {text, err}; const n = $('lastnote'); put(n, text); n.className = err ? 'err' : ''; }
+async function post(path, body) {
+  const r = await fetch(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  let doc = {};
+  try { doc = await r.json(); } catch (e) { /* empty */ }
+  if (!r.ok) throw new Error(doc.error || ('HTTP ' + r.status));
+  return doc;
+}
 async function act(name, value, quiet) {
   try {
-    const r = await fetch('/control', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name, value})});
-    const doc = await r.json();
-    if (!r.ok) throw new Error(doc.error || r.status);
+    const doc = await post('/control', {name, value});
     if (doc.text && !quiet) note(doc.text);
     return doc;
-  } catch (e) { note('Hata: ' + e.message, true); return null; }
+  } catch (e) { note('Yapılamadı: ' + e.message, true); return null; }
 }
-function startValue() {
-  return {mode: $('s_mode').value, x0_m: $('s_x0').value, y0_m: $('s_y0').value, yaw0_deg: $('s_yaw0').value};
+function doAction(a) {
+  if (a === 'retry') act('retry', {});
+  else if (a === 'arena') openP('arena');
+  else if (a === 'start') openP(mode() === 'live' || purpose() === 'demo' ? 'start' : 'open');
+  else if (a === 'advanced') openP('adv');
+  else if (a === 'open') openP('open');
 }
-$('b_start').onclick = () => {
-  if ($('s_mode').value === 'none') return note('Başlangıç türü seç.', true);
-  act('experiment_start', startValue());
+
+// ---- panels: one at a time, in place of the main screen
+let openPanel = null;
+const PANELS = {arena: 'p_arena', start: 'p_start', rec: 'p_rec', open: 'p_open', adv: 'p_adv'};
+function openP(name) {
+  if (openPanel === 'arena' && name !== 'arena') arenaClose();
+  if (openPanel === name || name === null) name = null;
+  openPanel = name;
+  $('home').classList.toggle('hidden', !!name);
+  for (const [k, id] of Object.entries(PANELS)) $(id).classList.toggle('hidden', k !== name);
+  for (const b of document.querySelectorAll('#tools button[data-panel]')) b.classList.toggle('on', b.dataset.panel === name);
+  setPlacing(null);
+  if (name === 'arena') arenaOpen();
+  if (name === 'open') loadLists();
+  render();
+}
+for (const b of document.querySelectorAll('#tools button[data-panel]')) b.onclick = () => openP(b.dataset.panel);
+for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => openP(null);
+$('t_clear').onclick = () => {           // the trails only: the points, the estimators and the recording go on
+  for (const k in trails) trails[k] = [];
+  act('clear_trails', {}, true); note('İzler temizlendi (hesap ve kayıt etkilenmez).'); render();
 };
-$('c_uwb').onchange = () => act('uwb_fusion', {enabled: $('c_uwb').checked});
+
+// ---- Alan ve Anchor Ayarları: values in the units of the file; the server previews, checks and converts
+const LIMITS = ['x_min', 'x_max', 'y_min', 'y_max'];
+let aform = null, preview = null, previewTimer = null, previewSeq = 0;
+function anchorInputs() { return Object.keys((aform && aform.form.anchors) || {}); }
+function fillArena(doc) {
+  aform = doc;
+  const f = doc.form;
+  for (const k of [...LIMITS, 'tag_z']) $('f_' + k).value = f[k] ?? '';
+  const box = $('a_anchors'); box.replaceChildren();
+  for (const [i, a] of Object.entries(f.anchors)) {
+    const row = el('div', 'anch'); row.append(el('b', '', 'A' + i));
+    for (const axis of ['x', 'y', 'z']) {
+      const inp = el('input'); inp.id = `f_${i}${axis}`; inp.inputMode = 'decimal'; inp.value = a ? a[axis] : '';
+      inp.setAttribute('aria-label', `A${i} ${axis}`); row.append(inp);
+    }
+    const b = el('button', '', 'Haritada seç'); b.dataset.id = i; b.onclick = () => setPlacing(placing === 'A' + i ? null : 'A' + i);
+    row.append(b); box.append(row);
+  }
+  for (const s of document.querySelectorAll('#p_arena .u')) s.textContent = `(${doc.units})`;
+  put($('a_file'), `Dosya: ${doc.file} · birim: ${doc.units}` + (doc.version ? ` · sürüm ${doc.version}` : ''));
+  const notes = $('a_notes'); notes.replaceChildren();
+  if ((doc.notes || []).length) notes.append(el('div', 'box note', doc.notes.join(' ')));
+  const locked = !doc.editable;
+  $('a_lock').classList.toggle('hidden', !doc.lock); put($('a_lock'), doc.lock || '');
+  for (const inp of $('p_arena').querySelectorAll('input, #a_anchors button, #b_asource, #a_sources')) inp.disabled = locked;
+  $('b_asave').classList.toggle('hidden', locked);
+  put($('b_asave'), doc.experiment_running ? 'Uygula ve Kaydet (çalışan deney durur)' : 'Uygula ve Kaydet');
+  put($('b_acancel'), locked ? 'Kapat' : 'Vazgeç');
+  const msgs = [];
+  if (doc.errors && doc.errors.length) msgs.push(['bad', 'Dosyadaki hatalar:\n' + doc.errors.join('\n')]);
+  showArenaMsgs(msgs);
+  schedulePreview(0);
+}
+function showArenaMsgs(list) {
+  const box = $('a_msgs'); box.replaceChildren();
+  for (const [cls, text] of list) box.append(el('div', 'box ' + cls, text));
+}
+function readArena() {
+  const bad = [];
+  const num = (id, label) => {
+    const inp = $(id), s = inp.value.trim().replace(',', '.');
+    inp.classList.remove('bad');
+    if (s === '') return null;
+    const v = Number(s);
+    if (!Number.isFinite(v)) { bad.push(`${label}: “${inp.value}” bir sayı değil.`); inp.classList.add('bad'); return null; }
+    return v;
+  };
+  const form = {units: aform.units, x_min: num('f_x_min', 'x en küçük'), x_max: num('f_x_max', 'x en büyük'),
+                y_min: num('f_y_min', 'y en küçük'), y_max: num('f_y_max', 'y en büyük'), tag_z: num('f_tag_z', 'tag z'), anchors: {}};
+  for (const i of anchorInputs()) {
+    const a = {x: num(`f_${i}x`, `A${i} x`), y: num(`f_${i}y`, `A${i} y`), z: num(`f_${i}z`, `A${i} z`)};
+    form.anchors[i] = (a.x === null && a.y === null && a.z === null) ? null : a;
+  }
+  return {form, bad};
+}
+function schedulePreview(delay = 250) { clearTimeout(previewTimer); previewTimer = setTimeout(runPreview, delay); }
+async function runPreview() {
+  if (!aform) return;
+  const {form, bad} = readArena(), seq = ++previewSeq;
+  if (bad.length) { preview = null; put($('a_sizes'), 'Genişlik (x): — · Uzunluk (y): —'); showArenaMsgs([['bad', bad.join('\n')]]); render(); return; }
+  try {
+    const doc = await post('/arena-preview', {form});
+    if (seq !== previewSeq || !aform) return;
+    preview = doc.arena; fitAuto = true;
+    $('a_sizes').replaceChildren();
+    $('a_sizes').append('Genişlik (x): ', el('b', '', fmt(doc.width_m) + ' m'), ' · Uzunluk (y): ', el('b', '', fmt(doc.height_m) + ' m'));
+    const msgs = [];
+    if (doc.warnings && doc.warnings.length) msgs.push(['warn', doc.warnings.join('\n')]);
+    if (!msgs.length) msgs.push(['ok', 'Değerler geçerli. Haritada önizleme gösteriliyor; kaydedene kadar hiçbir şey değişmez.']);
+    showArenaMsgs(msgs);
+  } catch (e) {
+    if (seq !== previewSeq) return;
+    preview = null;
+    showArenaMsgs([['bad', 'Kaydedilemez:\n' + e.message]]);
+  }
+  render();
+}
+async function arenaOpen() {
+  aform = null; preview = null; showArenaMsgs([]); $('a_anchors').replaceChildren();
+  try {
+    const r = await fetch('/arena-form'); const doc = await r.json();
+    if (!r.ok) throw new Error(doc.error || r.status);
+    if (openPanel !== 'arena') return;
+    fillArena(doc);
+  } catch (e) { showArenaMsgs([['bad', 'Alan ayarları okunamadı: ' + e.message]]); }
+  try {
+    const list = mode() === 'live' ? await (await fetch('/arena-sources')).json() : [];
+    const sel = $('a_sources'); sel.replaceChildren();
+    for (const s of list) sel.append(new Option(`${s.session} (${s.anchors} anchor ölçülmüş)`, s.id));
+    $('a_sources_row').classList.toggle('hidden', !list.length);
+  } catch (e) { $('a_sources_row').classList.add('hidden'); }
+}
+function arenaClose() { aform = null; preview = null; clearTimeout(previewTimer); fitAuto = true; }
+$('p_arena').addEventListener('input', e => { if (e.target.tagName === 'INPUT') schedulePreview(); });
+$('b_acancel').onclick = () => openP(null);
+$('b_asource').onclick = async () => {
+  try {
+    const r = await fetch('/arena-form?source=' + encodeURIComponent($('a_sources').value)); const doc = await r.json();
+    if (!r.ok) throw new Error(doc.error || r.status);
+    fillArena(doc);
+  } catch (e) { showArenaMsgs([['bad', 'Yüklenemedi: ' + e.message]]); }
+};
+$('b_asave').onclick = async () => {
+  if (!aform) return;
+  const {form, bad} = readArena();
+  if (bad.length) return showArenaMsgs([['bad', bad.join('\n')]]);
+  $('b_asave').disabled = true;
+  try {
+    const doc = await post('/arena', {form});
+    openP(null);
+    note(doc.text + (doc.warnings && doc.warnings.length ? ' Uyarı: ' + doc.warnings.join(' ') : ''));
+  } catch (e) { showArenaMsgs([['bad', 'Kaydedilmedi:\n' + e.message]]); }
+  finally { $('b_asave').disabled = false; }
+};
+
+// ---- Başlangıç Konumu
+function startValue() {
+  const m = document.querySelector('input[name=smode]:checked').value;
+  return {mode: m, x0_m: $('s_x0').value, y0_m: $('s_y0').value, yaw0_deg: $('s_yaw0').value};
+}
+function startProblem(v) {
+  const need = v.mode === 'manual' ? [['x0_m', 'x0'], ['y0_m', 'y0'], ['yaw0_deg', 'yaw0']] : [['yaw0_deg', 'yaw0']];
+  const missing = need.filter(([k]) => String(v[k]).trim() === '').map(([, n]) => n);
+  return missing.length ? 'Başlangıç Konumu: ' + missing.join(', ') + ' girilmedi.' : null;
+}
+function renderStart() {
+  const uwb = document.querySelector('input[name=smode]:checked').value === 'uwb';
+  for (const id of ['s_x0', 's_y0']) $(id).disabled = uwb;
+  $('b_splace').disabled = uwb;
+  const r = condition('imu_pose'), box = $('s_state'); box.replaceChildren();
+  if (r) box.append(el('span', 'dot ' + r.level), el('b', '', r.title), el('div', '', r.text));
+  $('b_sgo').disabled = !pageUp || !piUp();
+}
+for (const r of document.querySelectorAll('input[name=smode]')) r.onchange = renderStart;
+$('b_splace').onclick = () => setPlacing(placing === 'start' ? null : 'start');
+$('b_sgo').onclick = async () => {
+  const v = startValue(), problem = startProblem(v);
+  if (problem) return note(problem, true);
+  const doc = await act('experiment_start', v);
+  if (doc) openP(null);
+};
+
+// ---- Kayıt
+function renderRec() {
+  const rec = status && status.recording, up = pageUp && piUp();
+  $('r_running').classList.toggle('hidden', !rec); $('r_form').classList.toggle('hidden', !!rec);
+  put($('r_title'), rec ? 'Kayıt sürüyor' : 'Kaydı Başlat');
+  if (rec) { const sec = Math.max(0, nowData() || 0);
+    put($('r_now'), `● ${rec.name} — ${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}` + (status.test ? ` (${status.test.name} r${status.test.repeat})` : '')); }
+  const v = startValue();
+  put($('r_startvals'), startProblem(v) ? 'Başlangıç Konumu panelinde değer girilmedi.' :
+      v.mode === 'manual' ? `x0 ${v.x0_m} m, y0 ${v.y0_m} m, yaw0 ${v.yaw0_deg}°` : `x0, y0 UWB’den; yaw0 ${v.yaw0_deg}°`);
+  $('b_rgo').disabled = !up; $('b_rstop').disabled = !up;
+}
+$('b_rgo').onclick = async () => {
+  const useStart = document.querySelector('input[name=rinit]:checked').value === 'start';
+  const init = useStart ? startValue() : {mode: 'none'};
+  if (useStart && startProblem(init)) return note(startProblem(init) + ' Ya değerleri girin ya da “Başlatmadan kaydet”i seçin.', true);
+  if (!$('t_name').value.trim()) return note('Test adı girin.', true);
+  const doc = await act('session_start', {
+    name: $('t_name').value, repeat: $('t_repeat').value, location: $('t_location').value, floor: $('t_floor').value,
+    operator: $('t_operator').value, mount_note: $('t_mount').value, note: $('t_note').value,
+    anchors_checked_today: $('t_anchors').checked, tag_z_measured_today: $('t_tagz').checked,
+    tag_offset_measured_today: $('t_offset').checked, init});
+  if (doc) openP(null);
+};
+$('b_rstop').onclick = async () => { const doc = await act('session_stop', {}); if (doc) openP(null); };
+
+// ---- Kayıt Aç / Senaryo
+async function loadLists() {
+  let doc;
+  try { doc = await (await fetch('/sessions')).json(); } catch (e) { return note('Liste alınamadı.', true); }
+  const fill = (box, rows, label, open, empty) => {
+    box.replaceChildren();
+    if (!rows.length) box.append(el('div', 'muted', empty));
+    for (const r of rows) {
+      const d = el('div'); d.append(el('span', '', label(r)));
+      const b = el('button', 'small', purpose() === 'demo' ? 'Başlat' : 'Aç'); b.onclick = async () => { if (await open(r)) openP(null); };
+      d.append(b); box.append(d);
+    }
+  };
+  fill($('o_sessions'), doc.sessions || [], r => `${r.name}${r.complete ? '' : ' (EKSİK)'}${r.synthetic ? ' (sentetik)' : ''}`,
+       r => act('open', {session: r.name}), 'fusion/data/sessions içinde oturum yok.');
+  fill($('o_imu'), doc.imu_recordings || [], r => `${r.name}${r.old ? ' (eski, karşılaştırılamaz)' : ''}`,
+       r => act('open_imu', {recording: r.name}), 'imu_odometry/data içinde kayıt yok.');
+  fill($('o_scenarios'), doc.scenarios || [], r => r.title, r => act('demo', {scenario: r.name}), 'Senaryo yok.');
+}
+$('b_pause').onclick = () => act('pause', {paused: !(status && status.player && status.player.paused)}, true);
+$('p_speed').onchange = () => act('speed', {speed: Number($('p_speed').value)}, true);
+$('b_restart').onclick = () => act('restart', {}, true);
+
+// ---- Gelişmiş
+function table(id, rows) {
+  const t = $(id); t.replaceChildren();
+  for (const [k, v] of rows) { const tr = el('tr'); tr.append(el('td', '', k), el('td', '', v)); t.append(tr); }
+}
+function renderAdvanced() {
+  const s = status || {}, rows = [];
+  const u = poses.uwb, ud = (u && u.details) || {};
+  rows.push(['UWB son durum', u ? `${u.status}${u.reason ? ' — ' + u.reason.replaceAll('_', ' ') : ''}` : '—']);
+  rows.push(['UWB anchor / HDOP / residual', u ? `${ud.anchors_used ?? '—'} / ${fmt(ud.hdop, 2)} / ${u.residual_rms == null ? '—' : fmt(u.residual_rms * 100, 1) + ' cm'}` : '—']);
+  if (u && u.in_bounds === false) rows.push(['UWB', 'ALAN DIŞINDA']);
+  const i = poses.imu, id = (i && i.details) || {};
+  const start = (s.experiment || {}).start, yaw0 = start && start.pose0 ? start.pose0.yaw_deg : null;
+  if (id.causal) rows.push(['IMU düzeltmesiz (nedensel) x, y', `${fmt(id.causal.x)}, ${fmt(id.causal.y)} m`]);
+  if (id.corrected) rows.push([`IMU durma düzeltmeli (${id.correction}) x, y`, `${fmt(id.corrected.x)}, ${fmt(id.corrected.y)} m`]);
+  if (id.yaw_deg !== undefined) rows.push(['IMU birikmiş yaw / toplam dönüş', `${fmt(id.yaw_deg, 1)}° / ${yaw0 === null ? '—' : fmt(id.yaw_deg - yaw0, 1) + '°'}`]);
+  if (id.still !== undefined) rows.push(['IMU hareket', `${id.still ? 'sakin (kesin durma değil)' : 'hareket'}, hız ${fmt(id.speed, 2)} m/s, roll ${fmt(id.roll_deg, 1)}°, pitch ${fmt(id.pitch_deg, 1)}°`]);
+  const f = poses.fused, fd = (f && f.details) || {};
+  if (fd.sigma) rows.push(['Füzyon σx, σy, σyaw', `${fmt(fd.sigma.x * 100, 1)} cm, ${fmt(fd.sigma.y * 100, 1)} cm, ${fmt(fd.sigma.yaw_deg, 1)}°`]);
+  if (fd.yaw_deg !== undefined) rows.push(['Füzyon birikmiş yaw / toplam dönüş', `${fmt(fd.yaw_deg, 1)}° / ${yaw0 === null ? '—' : fmt(fd.yaw_deg - yaw0, 1) + '°'}`]);
+  if (fd.uwb) rows.push(['UWB kabul / red / sıfırlama', `${fd.uwb.accepted} / ${fd.uwb.rejected} / ${fd.uwb.resets}` +
+      (fd.uwb.last_reason ? ` (son red: ${REASON[fd.uwb.last_reason] || fd.uwb.last_reason})` : '')]);
+  if (fd.uwb && fd.uwb.last_nis !== null && fd.uwb.last_nis !== undefined) rows.push(['Son NIS', fmt(fd.uwb.last_nis, 2)]);
+  if (fd.bias_dps !== undefined) rows.push(['Gyro bias', fmt(fd.bias_dps, 3) + ' °/s']);
+  if (start) rows.push(['Başlangıç', `${start.init_source}: x0 ${fmt(start.pose0.x_m)} m, y0 ${fmt(start.pose0.y_m)} m, yaw0 ${fmt(start.pose0.yaw_deg, 1)}°`]);
+  table('v_methods', rows);
+  const t = s.timing || {}, r = s.readers || {}, facts = s.facts || {}, tr = [];
+  tr.push(['IMU', `${fmt(t.imu_rate_hz, 1)} Hz, jitter ${fmt(t.imu_dt_jitter_ms, 1)} ms, en uzun boşluk ${fmt(t.imu_max_gap_ms, 0)} ms`]);
+  tr.push(['UWB', `${fmt(t.uwb_rate_hz, 1)} Hz, en uzun boşluk ${fmt(t.uwb_max_gap_ms, 0)} ms, alış jitter ${fmt(t.uwb_receive_jitter_ms, 0)} ms`]);
+  for (const k of ['uwb', 'imu']) { const x = facts[k]; if (x) tr.push([k.toUpperCase() + ' son veri yaşı', x.last_age_s == null ? '—' : fmt(x.last_age_s, 2) + ' s']); }
+  for (const m of METHODS) { const v = valid[m.key]; if (v) tr.push([m.title + ' son geçerli konum yaşı', fmt(age(v), 2) + ' s']); }
+  if (mode() === 'live') for (const k of ['imu', 'uwb']) {
+    const x = r[k];
+    tr.push([k.toUpperCase() + ' okuyucu', !x ? 'kapalı' : `${x.state}` + (k === 'imu' ? `, okuma hatası ${x.read_errors}, geç döngü ${x.late_cycles}` : `, paket ${x.packets}, hata ${x.link_errors}`)]);
+  }
+  const late = Object.entries(t.late || {}).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(', ');
+  tr.push(['Geç / sırada bekleyen', (late || 'geç yok') + `; sırada ${t.held_events ?? 0}`]);
+  tr.push(['Giriş kuyruğu', `bekleyen ${(s.inbox || {}).queued ?? 0}, atılan ${Object.values((s.inbox || {}).dropped || {}).reduce((a, b) => a + b, 0)}`]);
+  const rec = s.recording;
+  if (rec) tr.push(['Kayıt', `${rec.name}: yazılmayı bekleyen ${rec.pending_lines}, atılan ${Object.values(rec.dropped_lines || {}).reduce((a, b) => a + b, 0)}, yazma hatası ${rec.write_errors}`]);
+  table('v_timing', tr);
+  const w = $('v_warnings'); w.replaceChildren();
+  for (const x of s.warnings || []) w.append(el('div', 'box warn', x));
+  for (const x of s.arena_warnings || []) w.append(el('div', 'box note', 'Alan: ' + x));
+  for (const a of s.alerts || []) w.append(el('div', 'box bad', a.text));
+  if (!w.children.length) w.append(el('div', 'muted', 'Uyarı yok.'));
+  const fi = fusionInfo();
+  table('v_params', [['Alan dosyası', fi.arena_file || '—'], ['Alan sürümü', fi.config_version || (arena && arena.session) || '—'],
+    ['Parametre özeti (sha)', fi.params_sha || '—'], ['Etiket–IMU ofseti', fi.tag_offset_m ? fi.tag_offset_m.map(v => fmt(v, 3)).join(', ') + ' m' : '—'],
+    ['tag z', arena && arena.tag_z != null ? fmt(arena.tag_z, 3) + ' m' : '—'], ['Mod', `${mode()} / ${purpose()}`]]);
+  const st = s.station;
+  table('v_link', st ? [['Durum', `${st.state}: ${st.text}`], ['Pi adresi', st.address], ['PC alan dosyası', st.arena_file],
+    ['Yeniden deneme', st.retry_in_s == null ? '—' : fmt(st.retry_in_s, 0) + ' s sonra'], ['Kesik süre', st.lost_for_s == null ? '—' : fmt(st.lost_for_s, 0) + ' s']]
+    : [['Bağlantı', mode() === 'live' ? 'sayfa doğrudan Pi’den' : 'canlı bağlantı yok']]);
+  put($('v_log'), (st && st.log_tail) || '');
+  const n = $('v_notices'); n.replaceChildren();
+  for (const x of (s.notices || []).slice().reverse()) n.append(el('div', 'muted', `${x.at}  ${x.text}`));
+  put($('v_lastsession'), s.last_session ? 'Referans şu oturuma yazılır: ' + s.last_session : 'Henüz biten kayıt yok.');
+  $('b_ref').disabled = !!rec || !s.last_session;
+}
 $('b_mark').onclick = () => act('marker', {label: $('m_label').value});
-$('b_clear').onclick = () => { for (const k in trails) trails[k] = []; act('clear_trails', {}, true); redraw(); };
-$('b_rec').onclick = () => act('session_start', {
-  name: $('t_name').value, repeat: $('t_repeat').value, location: $('t_location').value, floor: $('t_floor').value,
-  operator: $('t_operator').value, mount_note: $('t_mount').value, note: $('t_note').value,
-  anchors_checked_today: $('t_anchors').checked, tag_z_measured_today: $('t_tagz').checked,
-  tag_offset_measured_today: $('t_offset').checked, init: startValue()});
-$('b_stop').onclick = () => act('session_stop', {});
 $('b_ref').onclick = async () => {
   const doc = await act('reference', {x_m: $('r_x').value, y_m: $('r_y').value, yaw_deg: $('r_yaw').value, how: $('r_how').value, point: $('r_point').value});
   if (doc) for (const id of ['r_x', 'r_y', 'r_yaw']) $(id).value = '';
 };
-$('b_demo').onclick = () => act('demo', {scenario: $('p_scenario').value});
-$('b_open').onclick = () => { if ($('p_session').value) act('open', {session: $('p_session').value}); };
-$('b_pause').onclick = () => act('pause', {paused: !(status && status.player && status.player.paused)});
-$('p_speed').onchange = () => act('speed', {speed: Number($('p_speed').value)});
-$('b_restart').onclick = () => act('restart', {});
-async function loadSessions() {
-  try {
-    const rows = await (await fetch('/sessions')).json();
-    const sel = $('p_session'); sel.replaceChildren();
-    if (!rows.length) sel.append(new Option('(kayıt yok)', ''));
-    for (const r of rows) sel.append(new Option(`${r.name}${r.complete ? '' : ' (EKSİK)'}${r.synthetic ? ' (sentetik)' : ''}`, r.name));
-  } catch (e) { /* the list stays empty */ }
-}
+$('c_uwb').onchange = () => act('uwb_fusion', {enabled: $('c_uwb').checked});
 
-// ---- map
+// ---- map: one scale for x and y, metre grid, wheel zoom, drag to pan
 const canvas = $('canvas'), g = canvas.getContext('2d');
-let view = null, pending = false;
+const M = {left: 48, right: 14, top: 14, bottom: 58};   // bottom: axis numbers, legend
+let view = null, fitAuto = true, zoom = null, pending = false, placing = null;
 function redraw() { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; draw(); }); } }
+function bounds(a) {
+  let x0 = a.x_min, x1 = a.x_max, y0 = a.y_min, y1 = a.y_max;
+  for (const n of a.anchors) if (n.x !== null) { x0 = Math.min(x0, n.x); x1 = Math.max(x1, n.x); y0 = Math.min(y0, n.y); y1 = Math.max(y1, n.y); }
+  return [x0, x1, y0, y1];
+}
+function setPlacing(what) {
+  placing = what;
+  for (const b of document.querySelectorAll('#a_anchors button')) b.classList.toggle('on', 'A' + b.dataset.id === what);
+  $('b_splace').classList.toggle('on', what === 'start');
+  $('map').classList.toggle('placing', !!what);
+  redraw();
+}
 function draw() {
   const ratio = devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
   if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) { canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio); }
-  g.setTransform(ratio, 0, 0, ratio, 0, 0); g.clearRect(0, 0, w, h);
-  for (const m of METHODS) methodView(m);
-  put($('alarm'), !connected ? 'Sunucuya bağlantı yok: program çalışıyor mu, ağ bağlı mı?' : !arena ? 'Arena bekleniyor' : '');
-  if (!arena) return;
-  let x0 = arena.x_min, x1 = arena.x_max, y0 = arena.y_min, y1 = arena.y_max;
-  for (const a of arena.anchors) if (a.x !== null) { x0 = Math.min(x0, a.x); x1 = Math.max(x1, a.x); y0 = Math.min(y0, a.y); y1 = Math.max(y1, a.y); }
-  const pad = 44, k = Math.min((w - 2 * pad) / (x1 - x0), (h - 2 * pad) / (y1 - y0));
-  const ox = (w - (x1 - x0) * k) / 2 - x0 * k, oy = (h + (y1 - y0) * k) / 2 + y0 * k;
-  view = {k, ox, oy};
-  const X = x => ox + x * k, Y = y => oy - y * k;
-  // grid: 0.5 m light, 1 m darker, labels every metre
-  g.lineWidth = 1; g.font = '11px system-ui'; g.fillStyle = css('--ink2');
-  for (let x = Math.ceil(x0 * 2) / 2; x <= x1 + 1e-9; x += 0.5) {
-    g.strokeStyle = Math.abs(x - Math.round(x)) < 1e-9 ? css('--grid2') : css('--grid');
-    g.beginPath(); g.moveTo(X(x), Y(y0)); g.lineTo(X(x), Y(y1)); g.stroke();
-    if (Math.abs(x - Math.round(x)) < 1e-9) g.fillText(String(Math.round(x)), X(x) - 3, Y(y0) + 14);
-  }
-  for (let y = Math.ceil(y0 * 2) / 2; y <= y1 + 1e-9; y += 0.5) {
-    g.strokeStyle = Math.abs(y - Math.round(y)) < 1e-9 ? css('--grid2') : css('--grid');
-    g.beginPath(); g.moveTo(X(x0), Y(y)); g.lineTo(X(x1), Y(y)); g.stroke();
-    if (Math.abs(y - Math.round(y)) < 1e-9) g.fillText(String(Math.round(y)), X(x0) - 16, Y(y) + 4);
-  }
-  g.strokeStyle = css('--edge'); g.lineWidth = 1.5; g.strokeRect(X(arena.x_min), Y(arena.y_max), (arena.x_max - arena.x_min) * k, (arena.y_max - arena.y_min) * k);
+  g.setTransform(ratio, 0, 0, ratio, 0, 0); g.clearRect(0, 0, w, h); g.setLineDash([]);
+  const shown = preview || arena;
+  put($('banner'), preview ? 'ÖNİZLEME — henüz kaydedilmedi' : (aform && aform.editable) ? 'Önizleme yok: değerlerde hata var (haritada kayıtlı alan)' : placing ? (placing === 'start' ? 'Başlangıç noktasına tıklayın' : placing + ' konumuna tıklayın') : '');
+  if (!shown || !w || !h) return;
+  const top = M.top + ($('alarm').offsetHeight ? $('alarm').offsetHeight + 8 : 0);
+  const [bx0, bx1, by0, by1] = bounds(shown);
+  const dx = Math.max(bx1 - bx0, 0.5), dy = Math.max(by1 - by0, 0.5);
+  const fitK = Math.min((w - M.left - M.right) / (dx * 1.08), (h - top - M.bottom) / (dy * 1.08));
+  if (fitAuto || !zoom) zoom = {k: fitK, x: (bx0 + bx1) / 2, y: (by0 + by1) / 2};
+  const k = zoom.k, cx = M.left + (w - M.left - M.right) / 2, cy = top + (h - top - M.bottom) / 2;
+  view = {k, x: zoom.x, y: zoom.y, cx, cy};
+  const X = x => cx + (x - zoom.x) * k, Y = y => cy - (y - zoom.y) * k;
+  // the arena
+  g.fillStyle = cssv('--surface');
+  g.fillRect(X(shown.x_min), Y(shown.y_max), (shown.x_max - shown.x_min) * k, (shown.y_max - shown.y_min) * k);
+  // grid, labelled in metres
+  const step = [0.1, 0.2, 0.5, 1, 2, 5, 10].find(s => s * k >= 46) || 20, digits = step < 1 ? 1 : 0;
+  const vx0 = zoom.x - (cx - M.left) / k, vx1 = zoom.x + (w - cx) / k, vy0 = zoom.y - (h - 28 - cy) / k, vy1 = zoom.y + (cy - 0) / k;
+  g.lineWidth = 1; g.font = '12px system-ui, "Segoe UI", sans-serif';
+  const line = (a, b, c, d) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); };
+  for (let i = Math.ceil(vx0 / step); i * step <= vx1; i++) { g.strokeStyle = Math.abs(i * step % 1) < 1e-9 ? cssv('--grid2') : cssv('--grid'); line(X(i * step), 0, X(i * step), h - 28); }
+  for (let i = Math.ceil(vy0 / step); i * step <= vy1; i++) { g.strokeStyle = Math.abs(i * step % 1) < 1e-9 ? cssv('--grid2') : cssv('--grid'); line(M.left, Y(i * step), w, Y(i * step)); }
+  g.strokeStyle = preview ? cssv('--warning') : cssv('--ink2'); g.lineWidth = preview ? 2.5 : 1.5;
+  if (preview) g.setLineDash([8, 5]);
+  g.strokeRect(X(shown.x_min), Y(shown.y_max), (shown.x_max - shown.x_min) * k, (shown.y_max - shown.y_min) * k);
+  g.setLineDash([]);
   // origin and axes
-  g.strokeStyle = css('--ink'); g.fillStyle = css('--ink'); g.lineWidth = 1.5;
-  arrow(X(0), Y(0), X(0.5), Y(0)); arrow(X(0), Y(0), X(0), Y(0.5));
-  g.fillText('+x', X(0.5) + 4, Y(0) + 4); g.fillText('+y', X(0) - 6, Y(0.5) - 6);
+  g.strokeStyle = g.fillStyle = cssv('--ink2'); g.lineWidth = 1.5;
+  arrow(X(0), Y(0), X(0) + 44, Y(0)); arrow(X(0), Y(0), X(0), Y(0) - 44);
+  g.beginPath(); g.arc(X(0), Y(0), 3, 0, 7); g.fill();
+  text('+x', X(0) + 50, Y(0), 'left', 'middle'); text('+y', X(0), Y(0) - 50, 'center', 'bottom'); text('(0, 0)', X(0) - 6, Y(0) + 6, 'right', 'top');
   // anchors
-  for (const a of arena.anchors) {
+  for (const a of shown.anchors) {
     if (a.x === null) continue;
-    g.fillStyle = a.state === 'measured' ? css('--ink') : css('--edge');
-    g.fillRect(X(a.x) - 6, Y(a.y) - 6, 12, 12);
-    g.fillText('A' + a.id, X(a.x) + 9, Y(a.y) - 8);
+    const x = X(a.x), y = Y(a.y), r = 8;
+    g.lineWidth = 2;
+    if (preview) { g.fillStyle = cssv('--surface'); g.strokeStyle = cssv('--ink'); }
+    else { g.fillStyle = a.state === 'measured' ? cssv('--ink') : cssv('--edge'); g.strokeStyle = cssv('--surface'); }
+    g.beginPath(); g.rect(x - r, y - r, 2 * r, 2 * r); g.fill(); g.stroke();
+    const flip = x > w - 150, lx = flip ? x - 12 : x + 12, side = flip ? 'right' : 'left';   // labels stay on the map
+    g.fillStyle = cssv('--ink'); g.font = '600 13px system-ui, "Segoe UI", sans-serif';
+    text('A' + a.id + (a.state === 'disabled' ? ' (kapalı)' : ''), lx, y - 10, side, 'bottom');
+    g.font = '11px system-ui, "Segoe UI", sans-serif'; g.fillStyle = cssv('--ink2');
+    text(`(${fmt(a.x)}, ${fmt(a.y)}) z ${fmt(a.z)}`, lx, y - 9, side, 'top');
   }
-  // trails then points (truth first, below)
-  const order = [{key: 'truth', color: '--truth', yaw: true, stale: 1e9}].concat(METHODS);
-  for (const m of order) {
-    const t = trails[m.key];
-    if (!show[m.key].trail || !t || t.length < 2) continue;
-    g.strokeStyle = css(m.color); g.lineWidth = m.key === 'truth' ? 1.5 : 2; g.globalAlpha = 0.75;
-    g.setLineDash(m.key === 'truth' ? [6, 5] : []);
-    g.beginPath(); g.moveTo(X(t[0].x), Y(t[0].y)); for (const p of t) g.lineTo(X(p.x), Y(p.y)); g.stroke();
-    g.setLineDash([]); g.globalAlpha = 1;
-  }
-  for (const m of order) {
-    const p = poses[m.key];
-    if (!show[m.key].point || !p || !p.pose || p.status === 'NO_FIX') continue;
-    const a = age(p), stale = a !== null && a > m.stale, x = X(p.pose.x), y = Y(p.pose.y);
-    const c = css(m.color);
-    g.strokeStyle = c; g.fillStyle = c; g.lineWidth = 2.5;
-    if (m.yaw && p.pose.heading !== null) {
-      const hx = Math.cos(p.pose.heading), hy = Math.sin(p.pose.heading);
-      arrow(x, y, x + hx * 26, y - hy * 26);
+  g.font = '12px system-ui, "Segoe UI", sans-serif';
+  const todo = shown.anchors.filter(a => a.state === 'todo').map(a => 'A' + a.id);
+  const noteBox = $('mapnote'); noteBox.replaceChildren();
+  if (todo.length && !fusionInfo().no_uwb) noteBox.append(el('b', '', todo.join(', ') + ': ölçülmedi (TODO)'), ' — “Alan ve Anchor Ayarları”ndan girin.');
+  if (!shown.anchors.length && fusionInfo().no_uwb) noteBox.append('Bu kayıtta UWB yok: anchor ve UWB gösterilmez. Çerçeve kaydın kendi başlangıcıdır (0, 0, yaw 0).');
+  if (!preview) {
+    // trails (a break at a data gap or after NO_FIX), then the points
+    for (const m of METHODS) {
+      const t = trails[m.key];
+      if (!show[m.key].trail || !t || t.length < 2) continue;
+      g.strokeStyle = cssv(COLOR[m.key]); g.lineWidth = m.key === 'truth' ? 1.5 : 2.2; g.globalAlpha = 0.8;
+      g.setLineDash(m.key === 'truth' ? [6, 5] : []);
+      g.beginPath();
+      t.forEach((p, n) => { if (n === 0 || p.brk) g.moveTo(X(p.x), Y(p.y)); else g.lineTo(X(p.x), Y(p.y)); });
+      g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
     }
-    g.beginPath(); g.arc(x, y, m.key === 'truth' ? 5 : 7, 0, 2 * Math.PI);
-    if (stale || m.key === 'truth') g.stroke(); else g.fill();
-    if (stale) { g.fillStyle = css('--critical'); g.fillText('ESKİ ' + fmt(a, 1) + ' s', x + 10, y + 16); }
-    if (m.key === 'uwb' && p.status === 'DEGRADED') { g.fillStyle = c; g.fillText('DEGRADED', x + 10, y - 10); }
+    for (const m of METHODS.slice().reverse()) {
+      const v = valid[m.key];
+      if (!show[m.key].point || !v) continue;
+      const [cls] = rowState(m.key), current = cls === 'ok', x = X(v.pose.x), y = Y(v.pose.y), c = cssv(COLOR[m.key]);
+      g.strokeStyle = c; g.fillStyle = c; g.lineWidth = 2.5; g.globalAlpha = current ? 1 : 0.45;
+      if (m.yaw && v.pose.heading !== null) arrow(x, y, x + Math.cos(v.pose.heading) * 30, y - Math.sin(v.pose.heading) * 30);
+      g.beginPath(); g.arc(x, y, m.key === 'truth' ? 5 : 8, 0, 2 * Math.PI);
+      if (current && m.key !== 'truth') g.fill(); else { g.setLineDash(current ? [] : [3, 3]); g.stroke(); g.setLineDash([]); }
+      g.globalAlpha = 1;
+      if (!current) { g.fillStyle = cssv('--ink2'); text(`Son geçerli konum · ${fmt(age(v), 0)} s`, x + 12, y + 12, 'left', 'top'); }
+      else if (m.key === 'uwb' && v.status === 'DEGRADED') { g.fillStyle = c; text('zayıf', x + 12, y - 12, 'left', 'bottom'); }
+    }
   }
-  put($('legend'), 'Turuncu: UWB-only (etiket)   Mavi: IMU-only   Yeşil: füzyon' + (status && status.synthetic ? '   Gri kesikli: sentetik gerçek' : '') + '   Izgara 0,5 m');
+  // axes labels, in the margins
+  g.fillStyle = cssv('--page'); g.fillRect(0, 0, M.left - 4, h); g.fillRect(0, h - 28, w, 28);
+  g.fillStyle = cssv('--ink2');
+  for (let i = Math.ceil(vx0 / step); i * step <= vx1; i++) if (X(i * step) > M.left) text((i * step).toFixed(digits).replace('-', '−'), X(i * step), h - 22, 'center', 'top');
+  for (let i = Math.ceil(vy0 / step); i * step <= vy1; i++) if (Y(i * step) < h - 28 && Y(i * step) > 24) text((i * step).toFixed(digits).replace('-', '−'), M.left - 8, Y(i * step), 'right', 'middle');
+  text('x (m)', 6, h - 22, 'left', 'top'); text('y (m)', 6, 6, 'left', 'top');
+  legend();
 }
+function text(s, x, y, align, base) { g.textAlign = align; g.textBaseline = base; g.fillText(s, x, y); }
 function arrow(x0, y0, x1, y1) {
   const a = Math.atan2(y1 - y0, x1 - x0);
-  g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1);
-  g.lineTo(x1 - 8 * Math.cos(a - 0.45), y1 - 8 * Math.sin(a - 0.45)); g.moveTo(x1, y1);
-  g.lineTo(x1 - 8 * Math.cos(a + 0.45), y1 - 8 * Math.sin(a + 0.45)); g.stroke();
+  g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - 9 * Math.cos(a - 0.45), y1 - 9 * Math.sin(a - 0.45));
+  g.lineTo(x1 - 9 * Math.cos(a + 0.45), y1 - 9 * Math.sin(a + 0.45)); g.closePath(); g.fill();
 }
+let legendFor = null;
+function legend() {
+  const key = purpose() + (fusionInfo().no_uwb ? 'n' : '');
+  if (legendFor === key) return; legendFor = key;
+  const box = $('legend'); box.replaceChildren();
+  for (const m of METHODS) {
+    if ((m.demo && purpose() !== 'demo') || (fusionInfo().no_uwb && m.key !== 'imu')) continue;
+    const s = el('span'), d = el('span', 'sw'); d.style.background = cssv(COLOR[m.key]); s.append(d, m.title); box.append(s);
+  }
+  box.append(el('span', '', 'ok: yön (IMU, füzyon) · soluk halka: son geçerli konum, güncel değil'));
+}
+$('fit').onclick = () => { fitAuto = true; redraw(); };
+let drag = null;
+canvas.onmousedown = e => { if (!view) return; drag = {x: e.clientX, y: e.clientY, zx: view.x, zy: view.y, moved: false}; };
+window.addEventListener('mousemove', e => {
+  if (!drag || !view) return;
+  const ddx = e.clientX - drag.x, ddy = e.clientY - drag.y;
+  if (!drag.moved && Math.hypot(ddx, ddy) < 4) return;
+  drag.moved = true; fitAuto = false;
+  zoom = {k: view.k, x: drag.zx - ddx / view.k, y: drag.zy + ddy / view.k}; redraw();
+});
+window.addEventListener('mouseup', e => {
+  const d = drag; drag = null;
+  if (!d || d.moved || !view || !placing) return;
+  const box = canvas.getBoundingClientRect();
+  const x = view.x + (e.clientX - box.left - view.cx) / view.k, y = view.y - (e.clientY - box.top - view.cy) / view.k;
+  if (placing === 'start') { $('s_x0').value = x.toFixed(2); $('s_y0').value = y.toFixed(2); }
+  else if (aform) {
+    const id = placing.slice(1), per = aform.per_metre, digits = aform.units === 'm' ? 2 : aform.units === 'cm' ? 0 : 0;
+    $(`f_${id}x`).value = Number((x * per).toFixed(digits)); $(`f_${id}y`).value = Number((y * per).toFixed(digits));
+    schedulePreview(0);
+  }
+  setPlacing(null);
+});
+canvas.addEventListener('wheel', e => {
+  if (!view) return;
+  e.preventDefault();
+  const box = canvas.getBoundingClientRect(), f = Math.exp(-e.deltaY * 0.0015);
+  const mx = view.x + (e.clientX - box.left - view.cx) / view.k, my = view.y - (e.clientY - box.top - view.cy) / view.k;
+  const k = Math.min(Math.max(view.k * f, 2), 3000);
+  fitAuto = false;
+  zoom = {k, x: mx - (e.clientX - box.left - view.cx) / k, y: my + (e.clientY - box.top - view.cy) / k}; redraw();
+}, {passive: false});
 canvas.onmousemove = e => {
   if (!view) return;
   const box = canvas.getBoundingClientRect();
-  put($('cursor'), `x ${fmt((e.clientX - box.left - view.ox) / view.k)} m, y ${fmt((view.oy - (e.clientY - box.top)) / view.k)} m`);
+  put($('cursor'), `imleç: x ${fmt(view.x + (e.clientX - box.left - view.cx) / view.k)} m, y ${fmt(view.y - (e.clientY - box.top - view.cy) / view.k)} m`);
 };
 canvas.onmouseleave = () => put($('cursor'), '');
 window.onresize = redraw;
-setInterval(redraw, 250);    // ages keep running between messages
-buildCards(); connect();
+setInterval(render, 500);      // ages run between messages
+connect();
 </script>
 </body>
 </html>

@@ -221,10 +221,14 @@ mode of the stillness detector).
 ## 7. Map page and server (stage 4)
 
 ```text
- Pi:  fusion_cli.py live   = LiveAcquisition + Runtime (estimator thread) + FusionServer(LiveApp)
- PC:  fusion_cli.py serve  = ServeApp player thread (demo or recorded session) + FusionServer(ServeApp)
+ Pi:  fusion_cli.py live    = LiveAcquisition + Runtime (estimator thread) + FusionServer(LiveApp)
+ PC:  fusion_cli.py station = Station (SSH probe/deploy/start/stop, HTTP follower of the Pi program)
+                              + FusionServer(Station) on 127.0.0.1           <- the normal start (fusion_live.ps1)
+ PC:  fusion_cli.py review  = ServeApp(purpose='review') player; nothing loaded until the page opens one
+ PC:  fusion_cli.py demo    = ServeApp(purpose='demo') synthetic scenarios, developer only
  browser: web/index.html  <- /events (SSE: arena, status, pose 'uwb' | 'imu' | 'fused' | 'truth')
-                          -> /control (JSON page actions), /trails, /sessions, /state
+                          -> /control, /arena, /arena-preview (JSON), /arena-form, /arena-sources,
+                             /trails, /sessions, /state
 ```
 
 - `web.py` subclasses livemap's `MapServer`/`Handler` and `Hub` (same SSE stream, headers, bounded queue per
@@ -239,7 +243,9 @@ mode of the stillness detector).
   replay), so the page lets ages run between messages. A pose older than its stale limit (UWB 1 s, IMU and
   fused 0.5 s) is drawn hollow and labelled; NO_FIX has no position and nothing is drawn.
 - `TrailHub` keeps a bounded, thinned (0.1 s) history of published positions, so a reloaded page or a
-  dropped Wi-Fi connection gets the trails back (`/trails`). It never feeds anything back to the core.
+  dropped Wi-Fi connection gets the trails back (`/trails`). It never feeds anything back to the core. A point
+  after a data gap longer than `GAP_S` (UWB 1 s, IMU and fused 0.5 s) or after a NO_FIX of its source starts
+  a new segment (`brk`), on the server and on the page, so a trail never bridges missing data.
 - Replay player: one thread does all core work; page actions are stamped with the data time of the last
   event fed in, and released with a tick when no data flows (paused or finished). Replay speed and pauses
   do not change the outputs (tested), and at the end the player compares them with the recorded outputs
@@ -248,7 +254,7 @@ mode of the stillness detector).
 **Decision:** Serve the fusion page from a separate program and port (8090), not inside the live map.
 **Alternatives considered:** add fusion sources to `livemap/index.html`.
 **Reason:** the live map stays as tested for UWB-only work; both use the same server classes, and the tag's
-serial port has a single reader in either program (the deploy script refuses to start while the live map runs).
+serial port has a single reader in either program (the station refuses to start while the live map runs).
 
 **Decision:** Deploy to a separate Pi folder `~/raptor/fusion_root` with the PC's relative layout, stamped with
 the PC's git commit (`DEPLOYED_VERSION.json`, stored in every session).
@@ -271,3 +277,75 @@ the PC's git commit (`DEPLOYED_VERSION.json`, stored in every session).
   synthetic sessions, sessions without a measured reference and sessions excluded by the user
   (`--exclude SESSION=REASON`) are listed with the reason. `--set` replays with changed parameters into a new
   analysis folder; the session files are not modified (tested).
+
+## 9. The real-system interface (station, status rows, arena panel)
+
+The page was simplified around the old live map's working flow and the field day: one big XY map, a short
+toolbar (Alan ve Anchor Ayarları, Başlangıç Konumu, Kaydı Başlat / Durdur, İzleri Temizle, Gelişmiş), three
+compact rows (x, y, and yaw in (−180°, 180°] for IMU and fused only; state veri yok / güncel / eski /
+bağlantı kesildi; point and trail toggles), the "Füzyonda UWB kullan" switch, and six status rows. Technical
+values (HDOP, residual, NIS, σ, bias, counters, rates, ages, timing, causal vs corrected IMU, total turn,
+markers, reference, parameters, link detail) moved to the Gelişmiş panel, closed by default. The fusion
+mathematics, the raw record format and the timing policy are unchanged.
+
+```text
+ PC  fusion_cli.py station (fusion_live.ps1)                       Pi  fusion_cli.py live (unchanged role)
+   FusionServer(Station) 127.0.0.1:8090 <- browser                    sensors -> Runtime -> LiveApp :8090
+   Station thread: ssh probe -> [blocked | deploy (tar+scp) -> setsid nohup start] -> HTTP /state, /trails,
+                   /events (SSE) -> own TrailHub; controls and arena saves are POSTed to the Pi program
+```
+
+- **Normal start = the real system.** `station` never plays synthetic or recorded data and never switches to
+  them on failure. Before the first contact it shows the arena of the PC file (`raptor/UWB/config/arena_live.yaml`,
+  never the demo file) and no pose; every sensor row is "unknown". Demo is `fusion_cli.py demo` only; old
+  recordings are `fusion_cli.py review` only, labelled "KAYIT İNCELEME — CANLI DEĞİL", and nothing plays until
+  the user opens one.
+- **Link states** (`station.py`): checking, unreachable, blocked, arena_invalid, deploying, deploy_failed,
+  starting, start_failed, exited, connecting, http_failed, connected, lost. Each text is built from what was
+  observed (ssh's own error text, the program's log tail, an HTTP error); a network failure is never called
+  "the Pi is off". Retries: 2, 4, 8, 15, 30 s (then every 30 s) for network failures; 10 s while another
+  program holds a sensor; none after a start failure or an exit (shown with the log tail; "Yeniden dene").
+- **Single reader.** The probe (`pgrep`) blocks the start while `uwb_cli.py map live` (serial port), unfetched
+  live-map page values (`*.page` marker) or `imu_odometry/live.py` (IMU) are found, and never kills them. An
+  already running fusion program is attached to, not started twice. The tag's port is opened once per Pi
+  program (tested through arena changes and recordings).
+- **Detached Pi program.** Started with `setsid nohup … < /dev/null` so a dropped SSH/Tailscale link does not
+  stop a recording; the station reconnects, takes the Pi's trails (which keep their real gaps) and says how long
+  the link was down. While disconnected, the status `now` keeps running from the last Pi clock value, so every
+  last pose ages and is drawn as "Son geçerli konum · N s", never as current.
+- **Status rows** (`status.py`): `facts()` is taken in the estimator thread (snapshot); `conditions()` turns it
+  into rows link, uwb_data, uwb_fix, imu_data, imu_pose, fusion, each ok/wait/warn/error/off/unknown with a
+  Turkish text and an optional action (arena, start, retry, open). `alerts()` keeps the error rows that must
+  stay on the map with the advanced panel closed (an IMU row only while the IMU is in use) plus recording
+  drops, inbox drops and software errors. The UWB map never depends on IMU readiness; a missing or failing
+  IMU is an "off"/"error" IMU row, not an alert, until an experiment uses it.
+- **Arena panel** (`arena_edit.py`): the form values, the file text and every check are `livemap.editor`
+  (`form_values`, `build`) and `livemap.check`, unchanged; the page never converts units — it posts the typed
+  values (file units) and draws the server's preview (`arena_message`, metres). The only page-side factor is
+  `per_metre`, from the server, for "Haritada seç". Messages are translated to Turkish by pattern (unknown ones
+  stay English).
+
+**Decision:** The PC page talks to a small PC station that follows the Pi program over HTTP, instead of the
+browser opening the Pi's address directly.
+**Alternatives considered:** keep `fusion_live.ps1` as an SSH-attached launcher and open `http://<pi>:8090/`;
+serve a static page on the PC that connects to the Pi with CORS.
+**Reason:** the user must see an explanatory page when the Pi cannot be reached (a browser pointed at the Pi
+only shows "site can't be reached"); SSH and deploy failures must be shown in the page; the SSH key must stay
+out of the browser; and a CORS page would mix browser access with sensor connection. Sensing and estimation
+stay on the Pi; the station estimates nothing.
+
+**Decision:** Live arena changes go through the estimator thread (`Runtime.request('arena_set')`), which writes
+the arena file atomically and starts a fresh core; refused while recording; a running IMU/fused experiment
+ends.
+**Alternatives considered:** swap the UWB estimator in place (as `LiveMap.set_arena`) and keep the experiment.
+**Reason:** a session keeps one coordinate frame (its `arena.yaml` copy never changes, tested), and an
+experiment's start pose was given in the old frame. A fresh core is also what replay needs. The PC file is the
+source of truth: it is copied to the Pi at every start, and a save writes it after the Pi accepted the values
+(or alone when the Pi is not connected). Demo changes go to a temporary file (the demo file is never written);
+review is read-only.
+
+**Decision:** IMU-only recordings of `imu_odometry/data` are reviewed through the same core with a manual start
+(0, 0, yaw 0) in the recording's own frame; only the 'imu' source is published and the arena has no anchors.
+**Alternatives considered:** not supporting them; drawing them on the live arena.
+**Reason:** they have no UWB and no common clock with any UWB data; nothing may be invented or mixed with live
+data. The calibration window is set so that exactly the recording's calibration samples calibrate.
