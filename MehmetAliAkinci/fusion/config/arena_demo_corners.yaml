@@ -1,0 +1,29 @@
+# SYNTHETIC ONLY - for the demo and the tests. "fusion live" and "map live" refuse this file.
+# The layout copies the four-anchor arena entered on the map page in session map_20261208_003406
+# (2026-12-08 00:34 local): 866 x 420 cm, anchors in the corners at 110 cm. Here it is only a realistic
+# geometry for synthetic data, not a verified measurement. tag_z 20 is invented.
+synthetic_only: true
+
+coordinate_system:
+  units: cm
+  origin: [-446, -240]
+  width: 866
+  height: 420
+
+tag_id: 2
+set_id: 1
+tag_z: 20
+
+anchors:
+  1: {x: 420, y: 135, z: 110}
+  2: {x: -443, y: 153, z: 110}
+  3: {x: -443, y: -215, z: 110}
+  4: {x: 420, y: -203, z: 110}
+
+processing:
+  range_method: raw
+  calibration_profile: config/calibration/profiles/deployment.yaml
+
+solver:
+  name: nls
+  residual_limit: 15

@@ -2,6 +2,24 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-10 - Fusion stage 2: common time base, session recording and replay
+- **Record ID:** maa-2026-12-10-fusion-recording-core
+- **Source:** Claude Code; user request of 2026-12-10 (joint IMU-UWB field test planned for 2026-12-11); review of `raptor/UWB/livemap`, `communication`, `localization`, `imu_odometry` source and the local session `map_20261208_003406`.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** New package `fusion/` (standard library only): `timebase.py` (event envelope, monotonic ns), `reorder.py` (time ordering with a hold), `session.py` (session folder, bounded writer thread, atomic `session.json`, tolerant reader, references), `sensors.py` (IMU reader on the existing `live.MPU`; UWB reader wrapping the existing `SerialSource`, raw serial bytes through a tap), `uwb_adapter.py` (`LiveMap`/`UwbEstimator` on the fusion clock), `core.py` (time-ordered processing, UWB-only through the live-map engine, IMU timing checks, counters), `runtime.py` (inbox, estimator thread, session boundaries, replay, output comparison), `acquisition.py`, `config.py`, `frames.py` (units and frames in one place), `cli.py` with `record`, `check`, `sessions`, `reference`; `config/arena_demo_corners.yaml` (synthetic only); `README.md` (Turkish), `DESIGN.md`; 24 tests in `fusion/tests/`.
+- **Decisions:**
+  - **Decision:** Build the fusion as a separate package that imports the live-map and IMU code through adapters. **Alternatives considered:** extend `livemap/app.py` and `index.html` in place; copy the needed parts. **Reason:** The UWB map stays as tested; one serial reader and one packet parser remain (`SerialSource`, `communication.protocol`), and calibration logic is not duplicated.
+  - **Decision:** Timestamp every reading on the Pi's `time.monotonic_ns()` (IMU: block-read midpoint; UWB: receive time), store the tag clock raw, latency corrections default 0 and labelled unmeasured. **Alternatives considered:** tag-to-Pi clock mapping; datasheet filter delay correction. **Reason:** One clock, no unmeasured delay presented as known; the raw tag clock and receive jitter are kept for later analysis.
+  - **Decision:** Bounded re-ordering (hold 0.15 s, data-time watermark, logged ticks) with rejection of late events. **Alternatives considered:** state history with re-propagation. **Reason:** Thread-scheduling delays are milliseconds; the order depends only on logged data, so replay is exact. Latency corrections above the hold are refused by the configuration check.
+  - **Decision:** Record all inputs in arrival order in one `inputs.jsonl`, outputs separately, raw serial bytes separately; lines flushed every 0.25 s by one writer thread with a bounded queue. **Alternatives considered:** per-sensor files; writing from the reader threads. **Reason:** One ordered input log makes replay deterministic; a slow card cannot block a reader; drops are counted.
+- **Results / measurements:**
+  - **Observed:** No hardware or Pi used. `python -m unittest discover -s fusion/tests -t .` (Windows, Python 3.11.4): 24 passed, including a threaded run with fake IMU and fake serial source whose session replays to identical outputs. `fusion_cli.py record --seconds 4 --serial COM99` on the PC without sensors: both readers reported down, the session closed complete and `check` reproduced its 3 output lines. Existing suites, no UWB or IMU file changed: `raptor/UWB` 124 tests OK (6 skipped: local captures absent), `imu_odometry` 47 OK, `tools` 7 OK.
+  - **Simulation:** Fake sensors in the tests only; no estimator benchmark at this stage.
+  - **Theoretical expectations:** Reader-to-estimator delays should stay far below the 0.15 s hold on a Pi 4; to be checked with the recorded `late_*` counters and `imu_dt_jitter_ms`.
+  - **Unverified imported claims:** The Pi runs Python 3.14 with python3-smbus and the IMU at 100 Hz (user statement; not checked in this session).
+- **Problems / open questions:** Not run on the Pi. `tools/worklog_guard.py check` reports three local J-Link installers over 50 MB (pre-existing, unstaged, untouched), so it exits 1 for that reason only.
+- **Next steps:** Stage 3: IMU-only and EKF fusion in the same core; then the map page, demo, field guide.
+
 ### 2026-12-10 - Independently verify the completed IMU test campaign
 - **Record ID:** maa-2026-12-10-imu-completed-campaign-review
 - **Source:** Codex; local CSV replay, JSON metadata, README and source review; follows maa-2026-12-10-imu-12-run-analysis.
