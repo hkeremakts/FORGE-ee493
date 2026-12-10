@@ -203,6 +203,7 @@ class Runtime:
                     test={k: test.get(k) for k in ('name', 'repeat', 'location', 'floor', 'mount_note', 'note',
                                                     'operator')},
                     checks={k: bool(test.get(k)) for k in ('anchors_checked_today', 'tag_z_measured_today')},
+                    init=test.get('init'),
                     reference={'nominal': test.get('nominal'), 'end': None, 'points': {}},
                     arena=arena_info(uwb_map), params=self.config.as_dict(),
                     clock={'estimation': 'time.monotonic_ns of the acquisition computer',
@@ -232,6 +233,7 @@ class Runtime:
         self.last_snapshot = now
         session = self.session
         self.status_doc = {'timing': self.core.timing(), 'stats': dict(self.core.stats), 'errors': list(self.errors),
+                           'experiment': self.core.method_status(),
                            'inbox': {'queued': self.inbox.queue.qsize(), 'dropped': dict(self.inbox.dropped)},
                            'recording': None if session is None else {
                                'name': session.folder.name, 'pending_lines': session.pending(),

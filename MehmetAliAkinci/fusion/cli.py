@@ -31,6 +31,26 @@ def _test_fields(parser):
     parser.add_argument('--floor', default='', help='floor surface')
     parser.add_argument('--mount-note', default='', help='how the IMU and the tag are mounted')
     parser.add_argument('--note', default='')
+    parser.add_argument('--start', choices=('none', 'manual', 'uwb'), default='none',
+                        help='start IMU-only and fused: manual = typed --x0 --y0 --yaw0; uwb = x0, y0 from the UWB '
+                             'mean during the 5 s calibration, typed --yaw0; none = record only (default)')
+    parser.add_argument('--x0', type=float, help='start x of the IMU, m, arena frame (--start manual)')
+    parser.add_argument('--y0', type=float, help='start y of the IMU, m, arena frame (--start manual)')
+    parser.add_argument('--yaw0', type=float, help='start heading, deg, 0 = arena +x, counter-clockwise positive')
+
+
+def init_request(args):
+    """The start request of the record command, or None. Missing values stop the program before it records."""
+    if args.start == 'none':
+        return None
+    needed = ('x0', 'y0', 'yaw0') if args.start == 'manual' else ('yaw0',)
+    missing = [f'--{name}' for name in needed if getattr(args, name) is None]
+    if missing:
+        raise SystemExit(f'--start {args.start} needs {" ".join(missing)}')
+    init = {'mode': args.start, 'yaw0_deg': args.yaw0}
+    if args.start == 'manual':
+        init.update(x0_m=args.x0, y0_m=args.y0)
+    return init
 
 
 def cmd_record(args):
@@ -40,6 +60,7 @@ def cmd_record(args):
     from .runtime import Runtime
 
     config = load_config(args.params, args.set)
+    init = init_request(args)
     runtime = Runtime(config, args.arena, 'live', Hub(), sessions_root=args.sessions)
     acquisition = LiveAcquisition(runtime, None if args.no_imu else mpu_opener(args.accel_dlpf),
                                   None if args.no_uwb else args.serial)
@@ -50,8 +71,11 @@ def cmd_record(args):
     runtime.start()
     time.sleep(1.0)                          # let the readers report their state first
     runtime.control('session_start', {'name': args.test, 'repeat': args.repeat, 'location': args.location,
-                                      'floor': args.floor, 'mount_note': args.mount_note, 'note': args.note},
+                                      'floor': args.floor, 'mount_note': args.mount_note, 'note': args.note,
+                                      'init': init},
                     origin='terminal')
+    if init:
+        print('Keep the robot still: 5 s IMU calibration starts now.', flush=True)
     started = time.monotonic()
     reason, complete = 'stopped with Ctrl+C', True
     try:
@@ -82,6 +106,7 @@ def _status_line(runtime, acquisition):
     return (f"IMU {timing.get('imu_rate_hz', 0):5.1f} Hz ({imu.get('state', 'off')}, errors {imu.get('read_errors', 0)}) | "
             f"UWB {timing.get('uwb_rate_hz', 0):4.1f} Hz ({uwb.get('state', 'off')}) | "
             f"dropped {sum(doc.get('inbox', {}).get('dropped', {}).values())} | "
+            f"{(doc.get('experiment') or {}).get('phase', '-')} {(doc.get('experiment') or {}).get('text', '')} | "
             f"saving {recording.get('name', '-')}")
 
 

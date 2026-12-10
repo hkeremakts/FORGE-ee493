@@ -88,3 +88,132 @@ Folder layout and fields: [README.md](README.md#oturum-klasörü). Key propertie
   the list of fields that were really measured; the planned target is kept apart under `reference.nominal`.
   Raw files are never modified.
 - Session folders live under `fusion/data/`, which the repository `.gitignore` excludes (`data/`).
+
+## 4. Estimators (stage 3)
+
+Three estimates of the same experiment, side by side; none of them sees the synthetic truth.
+
+| | point | input | position source | yaw |
+|---|---|---|---|---|
+| UWB-only | tag antenna | UWB fix (`LocalizationEngine`, arena file) | trilateration | none |
+| IMU-only | IMU | raw IMU, `imu_odometry.odometry` unchanged | dead reckoning from the initial pose | gyro |
+| Fused | IMU | raw IMU + UWB fix x, y, HDOP, status | EKF below | EKF |
+
+### Decision: loose coupling on the existing UWB fix
+
+**Decision:** The EKF takes the UWB *position fix* (x, y, fix status, HDOP), not the anchor ranges.
+**Alternatives considered:** tight coupling with one range update per anchor (works with 2-3 anchors and
+lets the filter weight anchors individually); a complementary filter with fixed gains.
+**Reason:** the fix already carries range calibration, outlier exclusion and the geometry check, and it is
+what the live map shows, so the fused result is comparable with UWB-only. Tight coupling needs per-anchor
+range noise and bias models that have not been measured yet. Its inputs (`ranges_used_m`, raw ranges and
+anchor positions) are recorded, so it can be added later and replayed on tomorrow's sessions.
+
+### State, dynamics and inputs (`ekf.py`)
+
+State `[px, py, vx, vy, yaw, bg]`: IMU position in the arena frame (m), velocity (m/s), yaw (rad,
+continuous, counter-clockwise from arena +x), residual bias of the vertical rate (rad/s).
+
+- Input: the raw IMU sample rotated into the body frame (`mount.body_from_sensor`), levelled with the roll
+  and pitch of imu_odometry's tilt quaternion (its yaw part cancels), calibration offset removed, so the
+  horizontal specific force `f = (fx, fy)` in the heading frame is the horizontal acceleration (gravity is
+  removed by the levelling, not by subtracting a constant from one axis). The vertical rate `w` is the
+  calibrated gyro rate projected on the estimated vertical.
+- Prediction: `a = R(yaw) f`, `p += v dt + a dt²/2`, `v += a dt`, `yaw += (w - bg) dt`, `bg` random walk.
+  `dt` is the real time to the next event (IMU sample or UWB fix); a UWB fix between two IMU samples is
+  applied at its own time after predicting to it with the last input.
+- Planar assumptions: the floor is level and flat; vertical motion, roll and pitch are not states. Tilt
+  only enters through the levelling. Accelerometer biases are not states: with a planar loosely coupled
+  model they are only weakly observable (they look like a slow position drift that UWB already corrects);
+  their effect is absorbed by `ekf.accel_noise`.
+- IMU gap above `timing.imu_gap_s`: constant-velocity prediction with `ekf.gap_accel_sigma`, counted and
+  logged (`fused_coast`). A gap above `timing.imu_stale_s` interrupts the experiment (section 5).
+
+### Measurements
+
+| update | model | noise | when |
+|---|---|---|---|
+| UWB tag position | `z = p + R(yaw) l` (`l = mount.tag_offset_m`, Jacobian includes `∂/∂yaw`) | σ = max(`uwb_range_sigma_m` · HDOP, `uwb_sigma_min_m`), ×`uwb_degraded_factor` for DEGRADED | each FIX/DEGRADED fix that passes the checks below |
+| zero velocity (ZUPT) | `v = 0` | `zupt_sigma_mps` | imu_odometry's stillness detector says still, at most every `zupt_period_s` |
+| zero rate (bias) | `w - bg = 0` | `zaru_sigma_dps` | same as ZUPT |
+| no sideways velocity | body lateral velocity = 0 | `nhc_sigma_mps` | off by default (unverified for this robot) |
+
+- **`residual_rms` and HDOP are quality indicators, not covariances.** HDOP scales an assumed per-range
+  sigma (geometry); the residual is recorded and shown but does not set the noise. The start value
+  `uwb_range_sigma_m = 0.06` comes from the T2-A1 static raw RMSE (59 mm, one link): an initial
+  assumption for the 4-anchor fix. Tomorrow's taped-point recordings are meant to measure it.
+- UWB fix checks, in order (each rejection is logged with its reason and counted): late (beyond the
+  reorder hold), switched off by the user, NO_FIX, outside the arena, DEGRADED with `uwb_degraded=reject`,
+  IMU stale, older than the filter, measured before the last re-enable. Then the NIS gate
+  (`uwb_gate_chi2`, 2 dof 99.9 %). `uwb_reset_after` consecutive gated fixes that agree with each other
+  (within `uwb_reset_spread_m`) reset the position to them (`fused_position_reset`), so a filter that has
+  drifted away is not locked out forever; a single outlier never moves it.
+- Yaw innovations (yaw update, angle errors) are wrapped to (-180°, 180°]; the state keeps a continuous
+  yaw so a full turn reads 360°.
+- Updates use the Joseph form, `P` is symmetrised after every step, and a non-finite or non-positive
+  variance stops the fused estimate (`fusion_failed`, NO_FIX) instead of publishing nonsense.
+
+### Noise values (all initial assumptions, `fusion_cli.py ... --set ekf.<name>=...`)
+
+| parameter | value | unit | basis |
+|---|---|---|---|
+| `accel_noise` | 0.3 | m/s²/√Hz | assumption: covers MPU noise, vibration, unmodelled accel bias and levelling error |
+| `gyro_noise_dps` | 0.3 | °/s/√Hz | assumption |
+| `bias_walk_dps` | 0.01 | °/s/√s | assumption |
+| `uwb_range_sigma_m` | 0.06 | m | T2-A1 static raw RMSE, one link; not measured for the 4-anchor fix |
+| `uwb_degraded_factor` | 3 | - | assumption |
+| `zupt_sigma_mps`, `zaru_sigma_dps` | 0.02, 0.2 | m/s, °/s | assumption |
+| `init.position_sigma_m`, `init.uwb_position_sigma_m`, `init.yaw_sigma_deg` | 0.05, 0.15, 3 | m, m, ° | assumption (tape, UWB start, alignment by eye) |
+
+### Observability notes
+
+- Position: observed by UWB. Velocity: by UWB over time and by ZUPT at rest.
+- Yaw: not observed at rest (only the gyro integrates it). It becomes observable from UWB when the robot
+  moves (the direction of travel) and, with a non-zero tag offset, when it rotates. Expect the yaw sigma to
+  stay near its start value during the static and in-place tests.
+- `bg`: observed at rest by the zero-rate update; otherwise only weakly through yaw.
+
+### IMU-only
+
+`imu_odometry.odometry.create(calibration, params)` with the default parameters (tilt algorithm, ZUPT,
+`stop_correction=both`), placed in the arena by the initial pose only. It never receives UWB data (tested:
+its outputs are identical with, without and with shifted UWB data). Its position shown and stored as
+`x_m, y_m` is the stop-corrected one (a retrospective jump when a stop is confirmed, logged as
+`stop_correction`); the causal one is stored as `causal_x_m, causal_y_m`. Neither is ever fed to the EKF.
+
+### Decision: one stillness detector
+
+**Decision:** The fused ZUPT uses imu_odometry's stillness detector (the same one as IMU-only).
+**Alternatives considered:** a separate detector with fused-velocity checks.
+**Reason:** one definition of "IMU quiet" across both estimators, already tested on the 12-run campaign.
+Limitation (documented by the `cruise` synthetic test): smooth constant-speed motion without vibration
+looks still, so ZUPT then fights UWB (gated fixes, a visible transient, recovery by the position reset).
+"IMU quiet" is not proof of a physical stop; `ekf.zupt=false` turns it off for comparison in replay.
+
+## 5. Experiment start, IMU loss and the UWB switch
+
+- An experiment starts with `session_begin` carrying `init`, or with an `experiment_start` control:
+  `init.calibration_s` (5 s) at rest for the IMU calibration, as imu_odometry. Then:
+  `manual` = typed x0, y0, yaw0 of the IMU; `uwb` = x0, y0 from the mean of at least `init.uwb_min_fixes`
+  FIX records during the calibration (spread below `init.uwb_max_spread_m`, tag offset removed with the
+  typed yaw0), typed yaw0. The source is stored with every IMU-only and fused estimate (`init_source`).
+  After the start, IMU-only never sees UWB data.
+- A new start resets IMU-only and fused (new calibration, new pose); UWB-only and recording are untouched.
+- **IMU loss** (gap above `timing.imu_stale_s`): during the calibration the start fails; while running
+  the experiment is `interrupted`. IMU-only and fused then publish NO_FIX (no position) until a new start.
+  Without the IMU the fused filter would be a UWB-only track and must not be labelled as fusion.
+- **UWB switch** (`uwb_fusion` control): off stops only the fused UWB updates (reason `disabled_by_user`,
+  fused state `uwb_off`, status DEGRADED). The serial reader, UWB-only and raw recording continue. On
+  re-enable nothing measured while it was off is applied (no backlog); the next fixes go through the gate
+  and, if the filter has drifted far, the consistent-fix position reset.
+- Fused states: `running` (FIX), `no_uwb` (DEGRADED, no accepted fix for `ekf.uwb_timeout_s`), `uwb_off`
+  (DEGRADED), `stale` (NO_FIX, no IMU), `failed` (NO_FIX).
+
+## 6. Synthetic scenarios (`synthetic.py`)
+
+SYNTHETIC: they check the software, not the sensors. Truth is a separate list read only by the evaluation
+(and the demo's truth marker). Scenarios: static, straight + stop, L-turn, in-place 360° with a 15 cm tag
+offset, UWB outage and return, UWB outliers, delayed/out-of-order/duplicate/gap data, smooth constant
+speed without vibration, UWB switched off for 8 s on a rectangle, and a demo tour. Tests in
+`tests/test_fusion.py`; the fusion is not required to win everywhere (the cruise test documents a failure
+mode of the stillness detector).

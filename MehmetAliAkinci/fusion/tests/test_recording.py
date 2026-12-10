@@ -263,6 +263,32 @@ class LiveToReplayTests(unittest.TestCase):
         self.assertTrue(any(o.get('what') == 'marker' for o in data.outputs))
         self.assertTrue(any(o.get('what') == 'uwb_link' and o['state'] == 'reset' for o in data.outputs))
 
+    def test_threads_with_estimators_replay_identically(self):
+        from fusion.acquisition import LiveAcquisition
+        self.config = fconfig.apply_overrides(fconfig.FusionConfig(), ['init.calibration_s=1.5'])
+        runtime = self.runtime()
+        acquisition = LiveAcquisition(runtime, imu_opener=FakeImu, serial=fake_serial())
+        acquisition.start()
+        runtime.start()
+        runtime.control('session_start', {'name': 'static', 'repeat': 2,
+                                          'init': {'mode': 'manual', 'x0_m': 0.5, 'y0_m': 0.2, 'yaw0_deg': 30.0}})
+        self.assertTrue(wait_for(lambda: runtime.session is not None))
+        self.assertTrue(wait_for(lambda: runtime.core.stats['fused_uwb_accepted'] >= 3, 10))
+        runtime.control('uwb_fusion', {'enabled': False})
+        runtime.control('session_stop', {'reason': 'test'})
+        self.assertTrue(wait_for(lambda: runtime.session is None))
+        acquisition.stop()
+        runtime.stop()
+        folder = next((self.root / 'sessions').iterdir())
+        data = load_session(folder)
+        self.assertEqual(data.meta['init'], {'mode': 'manual', 'x0_m': 0.5, 'y0_m': 0.2, 'yaw0_deg': 30.0})
+        self.assertEqual(data.meta['params']['init']['calibration_s'], 1.5)
+        sources = {o['source'] for o in data.outputs if o.get('kind') == 'estimate'}
+        self.assertEqual(sources, {'uwb', 'imu', 'fused'})
+        outputs, core, _ = replay_session(folder)           # parameters come from session.json
+        self.assertIsNone(compare_outputs(data.outputs, outputs))
+        self.assertFalse(core.use_uwb)
+
     def test_imu_reader_reports_failure_and_reopens(self):
         events, opened = [], []
 
