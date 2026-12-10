@@ -7,7 +7,7 @@ IMU'nun (MPU6050 ya da MPU6500 uyumlu; kayıtlardaki sensör `who_am_i` = 0x70, 
 - **Yeni (`tilt`, varsayılan):** üç gyro ekseninden roll, pitch ve yaw (tamamlayıcı süzgeç, *complementary filter*). Yerçekimi dünya çerçevesinde çıkarılır, ivmenin iki kez integrali alınır, durma anında hız sıfırlanır (ZUPT, *zero-velocity update*).
 - **Eski (`yaw`):** 8 Aralık'taki algoritma, karşılaştırma için değiştirilmeden duruyor. Yalnız z gyro'sundan yaw; kalibrasyondaki ivme sensör çerçevesinde çıkarılır. IMU kalibrasyondaki eğimini koruduğu sürece doğrudur.
 
-> **Durum (9 Aralık 2026 akşamı):** 20:31–21:05 arasındaki kayıtlar yeni `live.py` ile yapılmış: JSON dosyalarında `tilt` algoritması ve geri okunan `ACCEL_CONFIG2 0x03` var. Bunu kayıtlar gösteriyor; yazılımın donanımda doğrulandığı anlamına gelmez. **Durma düzeltmesi (bkz. [9](#9-durma-düzeltmesi-9-aralık-2026)) Pi'de hiç çalıştırılmadı.** Bu kayıtlar üzerinde PC'de yeniden hesaplandı; ayrıca sentetik veriyle ve taklit (sahte) sensörle denendi.
+> **Durum (10 Aralık 2026):** 12 testin hepsi yeni `live.py` ile kaydedildi (static ve straight 9 Aralık, lturn ve rotate360 10 Aralık; hepsinde `ACCEL_CONFIG2 0x03` geri okundu) ve PC'de yeniden hesaplandı: sonuçlar [5](#5-sonuç-tablosu)'te. Varsayılanlar artık yeni algoritma (`tilt`) ve durma düzeltmesi `both`; eski algoritma `--algorithm yaw` (analyze.py'de karşılaştırma için `--algorithm both`) ile seçilebilir. JSON'daki `live.params`'a göre lturn r2–r3 ve rotate360 r1–r3'ün canlı ekranı `rewind` ile çalıştı, diğer kayıtlarınki durma düzeltmesi olmayan önceki sürümle; **`both` varsayılanı Pi'ye henüz kopyalanmadı ve Pi'de çalıştırılmadı.** Kayıtların JSON'daki bilgileri yazılımın donanımda doğrulandığı anlamına gelmez.
 >
 > **İvmeölçer süzgeci ayarından önce yapılan kayıtlar (9 Aralık 17:16–17:27, şimdi `data/eski/`) yeni kayıtlarla karşılaştırılamaz. 12 testin hepsi yeni ayarla kaydedilmeli.** Durma düzeltmesi ham veriyi değiştirmez; akşam kayıtları geçerli kalır. Sebep: `live.py` artık MPU6500'ün ivmeölçer süzgecini (`ACCEL_CONFIG2`, 0x1D) 41 Hz'e ayarlıyor. Önceki kayıtlarda bu yazmaç sıfırlama değerindeydi (460 Hz) ve titreşim 100 Hz örneklemeyle karışıyordu (bkz. [8](#8-değişenler-9-aralık-2026)).
 
@@ -75,7 +75,7 @@ Bunlar yazıldıktan sonra sensörden geri okunan değerlerdir ve kaydın `.json
 
 Bütün testlerde aynı değeri kullan; farklı ayarla yapılan kayıtlar karşılaştırılamaz.
 
-**Durma düzeltmesi (canlı):** Araç durduktan sonra program, durduğunu ancak bir süre sonra anlar ve o arada konum kaymaya devam eder (bkz. [9](#9-durma-düzeltmesi-9-aralık-2026)). Durma onaylanınca düzeltilmiş konum bir kerede geri sıçrar ve şöyle bir satır çıkar (straight r3 kaydının PC'de `live.py`'ye taklit sensörle oynatılmasından):
+**Durma düzeltmesi (canlı):** Araç durduktan sonra program, durduğunu ancak bir süre sonra anlar ve o arada konum kaymaya devam eder (bkz. [9](#9-durma-düzeltmesi-9-aralık-2026)). Durma onaylanınca düzeltilmiş konum bir kerede geri sıçrar ve şöyle bir satır çıkar (straight r3 kaydının PC'de `live.py`'ye taklit sensörle, o zamanki varsayılan `rewind` ile oynatılmasından; `both` ile sıçrama farklıdır):
 
 ```text
   7.2 s | DURDU: düzeltme -0.096 +0.061 m (sessiz aralık 6.7 s'de başladı) | düzeltilmiş x   1.10  y  -0.03 m, düzeltmesiz x   1.20  y  -0.10 m
@@ -85,7 +85,7 @@ Her yarım saniyelik satırda düzeltmesiz `x y` yanında `(düz. x y)` da yazar
 
 | Seçenek | Varsayılan | Anlamı |
 |---|---|---|
-| `--stop-correction` | `rewind` | `off`: düzeltme yok (önceki, nedensel davranış). `rewind` (a): sessiz aralığın başına geri sar. `debias` (b): hareket boyunca sabit bir artık ivmeyi çıkar. `both`: (a) ve (b) |
+| `--stop-correction` | `both` | `off`: düzeltme yok (önceki, nedensel davranış). `rewind` (a): sessiz aralığın başına geri sar (10 Aralık'a kadar varsayılan). `debias` (b): hareket boyunca sabit bir artık ivmeyi çıkar. `both`: (a) ve (b) |
 
 ### a) 60 saniye sabit (sürüklenme)
 
@@ -138,13 +138,19 @@ scp -i $HOME\.ssh\raptor_logger "raptor@100.67.246.121:raptor/imu_odometry/data/
 python analyze.py data/*.csv
 ```
 
-Her kayıt için yeni ve eski algoritmanın ZUPT'lu ve ZUPT'suz sonucunu (dört sütun) ve uyarıları yazar, CSV'nin yanına bir grafik (PNG: x-y yolu, hız, yaw, eğim değişimi, durma bayrağı) koyar. Grafik yeni algoritmayı gösterir; eski algoritmanın hatası başlıktadır. En sonda aşağıdaki tablonun satırlarını basar; kopyalayıp yapıştırabilirsin. Yalnız birini hesaplamak için `--algorithm tilt` veya `--algorithm yaw`.
+Her kayıt için yeni algoritmanın ZUPT'lu ve ZUPT'suz sonucunu ve uyarıları yazar, CSV'nin yanına bir grafik (PNG: x-y yolu, hız, yaw, eğim değişimi, durma bayrağı) koyar. En sonda aşağıdaki tablonun satırlarını basar; kopyalayıp yapıştırabilirsin. Her testin özetinde **ortalama, ortanca (medyan) ve min–maks** satırları var: tek bir kötü tekrar (örneğin rotate360 r1) ortalamayı çok kaydırır, ortancayı kaydırmaz.
+
+Eski algoritmayla karşılaştırmak için `--algorithm both` (iki algoritma, dört sütun; grafik yeniyi gösterir, eskinin hatası başlıktadır). Yalnız eski: `--algorithm yaw`.
+
+```powershell
+python analyze.py data/*.csv --algorithm both
+```
 
 - **ZUPT'suz**da durma kararı hiçbir şeyi değiştirmez. Eski algoritmada bu düz integraldir. Yenide ivmeölçerin eğimi düzeltmesi (`--tilt-gain`) yine çalışır.
 - Sensör yazmaçlarını içermeyen (bu değişiklikten önceki) kayıtlar için `UYARI: sensör yazmaçları kayıtta yok ... karşılaştırılamaz` yazar. Kayıtlar farklı sensör ayarlarıyla yapılmışsa en sonda hangi kaydın hangi ayarla yapıldığını listeler.
-- **a testinde** ZUPT'lu hata sıfıra yakın çıkmalı, çünkü program durduğunu bilir. Sensörün gerçek sürüklenmesi **eski** algoritmanın ZUPT'suz sütunudur. Yeninin ZUPT'suz sütunu `--tilt-gain`e bağlıdır (0 / 0,2 / 1,0 ile static 3: 44,9 / 9,5 / 2,1 m); sensörü ölçmez.
+- **a testinde** ZUPT'lu hata sıfıra yakın çıkmalı, çünkü program durduğunu bilir. Sensörün gerçek sürüklenmesi **eski** algoritmanın ZUPT'suz sütunudur (`--algorithm both` ile görünür). Yeninin ZUPT'suz sütunu `--tilt-gain`e bağlıdır (0 / 0,2 / 1,0 ile static 3: 44,9 / 9,5 / 2,1 m); sensörü ölçmez.
 
-- **Durma düzeltmesi:** ZUPT'lu sütunlar için `konum hatası, (a) geri sarma`, `(b) sabit ivme` ve `(a)+(b)` satırları ile her sıçramanın zamanı ve büyüklüğü yazılır. En sonda, bitişi **ölçülmüş** kayıtlar için düzeltmesiz (nedensel) ve üç düzeltmeli hatayı yan yana veren tablo ve ortalaması gelir. Kayıtlar farklı sensör ayarlarıyla yapılmışsa ortalamalar ayrı verilir. Grafikte kesikli mavi çizgi, `--stop-correction` ile seçilen düzeltmedir (varsayılan `rewind`).
+- **Durma düzeltmesi:** ZUPT'lu sütunlar için `konum hatası, (a) geri sarma`, `(b) sabit ivme` ve `(a)+(b)` satırları ile her sıçramanın zamanı ve büyüklüğü yazılır. En sonda, bitişi **ölçülmüş** kayıtlar için düzeltmesiz (nedensel) ve üç düzeltmeli hatayı yan yana veren tablo gelir; altında her test için ve birden çok test varsa hepsi için (`hepsi`) ortalama, ortanca ve min–maks. Kayıtlar farklı sensör ayarlarıyla yapılmışsa özetler ayrı verilir. Grafikte kesikli mavi çizgi, `--stop-correction` ile seçilen düzeltmedir (varsayılan `both`).
 
 **Eşikleri değiştirmek:** aynı kayıt yeni eşiklerle yeniden hesaplanır, testi tekrarlamak gerekmez.
 
@@ -180,50 +186,128 @@ Gerçek bitiş konumu yanlış girildiyse: `python analyze.py data/<dosya>.csv -
 
 ## 5. Sonuç tablosu
 
-Konumlar metre, yaw derece. Tahmin sütunu ZUPT'lu sonuçtur. Algoritma: yeni (`tilt`) veya eski (`yaw`). Yalnız yeni `live.py` ile (sensör yazmaçları kayıtlı, `--accel-dlpf` hepsinde aynı) yapılan kayıtları gir.
+Komut: `python analyze.py data/*.csv --algorithm both --no-plot` (PC, 10 Aralık 2026). Konumlar metre, yaw derece. Tahmin ve konum hatası sütunları **nedensel** sonuçtur (durma düzeltmesi yok); düzeltmeli hatalar sonraki tabloda. Static testlerin bitişi ölçülmedi, planlanan (0, 0, 0) kullanıldı; ZUPT'lu 0 hata bu yüzden bir ölçüm değildir. Özet satırları mutlak hataların ortalaması, ortancası (medyan) ve en küçük–en büyük değeridir.
 
 | Test | Tekrar | Algoritma | Ölçülen x / y / yaw | Tahmin x / y / yaw | Konum hatası ZUPT'lu (m) | Konum hatası ZUPT'suz (m) | Yaw hatası ZUPT'lu (°) | Yaw hatası ZUPT'suz (°) |
 |---|---|---|---|---|---|---|---|---|
-| static | 1 | | | | | | | |
-| static | 2 | | | | | | | |
-| static | 3 | | | | | | | |
-| straight | 1 | | | | | | | |
-| straight | 2 | | | | | | | |
-| straight | 3 | | | | | | | |
-| lturn | 1 | | | | | | | |
-| lturn | 2 | | | | | | | |
-| lturn | 3 | | | | | | | |
-| rotate360 | 1 | | | | | | | |
-| rotate360 | 2 | | | | | | | |
-| rotate360 | 3 | | | | | | | |
-| **static** | ort. mutlak | | | | | | | |
-| **straight** | ort. mutlak | | | | | | | |
-| **lturn** | ort. mutlak | | | | | | | |
-| **rotate360** | ort. mutlak | | | | | | | |
+| static | 1 | yeni | 0.00 / 0.00 / 0 | 0.00 / 0.00 / 0 | 0.000 | 6.384 | +0.0 | -0.2 |
+| static | 1 | eski | 0.00 / 0.00 / 0 | 0.00 / 0.00 / 0 | 0.000 | 1.870 | +0.0 | -0.2 |
+| static | 2 | yeni | 0.00 / 0.00 / 0 | 0.00 / 0.00 / -0 | 0.000 | 1.853 | -0.0 | +0.2 |
+| static | 2 | eski | 0.00 / 0.00 / 0 | 0.00 / 0.00 / 0 | 0.000 | 4.297 | +0.0 | +0.2 |
+| static | 3 | yeni | 0.00 / 0.00 / 0 | 0.00 / 0.00 / 0 | 0.000 | 5.420 | +0.0 | +0.2 |
+| static | 3 | eski | 0.00 / 0.00 / 0 | 0.00 / 0.00 / 0 | 0.000 | 3.413 | +0.0 | +0.2 |
+| straight | 1 | yeni | 1.00 / 0.00 / -2 | 1.34 / -0.10 / -3 | 0.358 | 3.449 | -1.3 | -1.3 |
+| straight | 1 | eski | 1.00 / 0.00 / -2 | 1.35 / -0.24 / -3 | 0.430 | 4.172 | -1.3 | -1.3 |
+| straight | 2 | yeni | 1.00 / -0.01 / -1 | 1.03 / -0.17 / -2 | 0.159 | 0.817 | -0.9 | -0.9 |
+| straight | 2 | eski | 1.00 / -0.01 / -1 | 1.32 / -0.29 / -2 | 0.424 | 2.778 | -0.9 | -0.9 |
+| straight | 3 | yeni | 1.00 / 0.01 / -1 | 1.20 / -0.10 / -2 | 0.224 | 4.276 | -0.6 | -0.6 |
+| straight | 3 | eski | 1.00 / 0.01 / -1 | 1.20 / -0.10 / -2 | 0.222 | 6.348 | -0.6 | -0.6 |
+| lturn | 1 | yeni | 1.03 / 1.01 / 89 | 1.23 / 1.27 / 89 | 0.332 | 1.676 | -0.2 | -0.1 |
+| lturn | 1 | eski | 1.03 / 1.01 / 89 | 1.11 / 1.01 / 89 | 0.081 | 13.941 | -0.3 | -0.1 |
+| lturn | 2 | yeni | 1.02 / 1.01 / 89 | 1.83 / 1.15 / 90 | 0.823 | 10.011 | +0.9 | +1.0 |
+| lturn | 2 | eski | 1.02 / 1.01 / 89 | 1.30 / 0.86 / 90 | 0.316 | 18.726 | +0.9 | +1.1 |
+| lturn | 3 | yeni | 1.03 / 1.04 / 90 | 0.95 / 2.08 / 93 | 1.044 | 14.560 | +3.5 | +3.7 |
+| lturn | 3 | eski | 1.03 / 1.04 / 90 | 2.79 / 2.09 / 93 | 2.048 | 21.202 | +3.3 | +3.7 |
+| rotate360 | 1 | yeni | 0.00 / 0.00 / 360 | 16.72 / -9.61 / 354 | 19.279 | 33.113 | -6.0 | -8.1 |
+| rotate360 | 1 | eski | 0.00 / 0.00 / 360 | 17.12 / -8.36 / 354 | 19.051 | 30.185 | -6.0 | -8.2 |
+| rotate360 | 2 | yeni | 0.00 / 0.00 / -359 | 0.48 / -0.49 / -360 | 0.685 | 0.902 | -1.0 | -1.0 |
+| rotate360 | 2 | eski | 0.00 / 0.00 / -359 | 0.23 / -0.18 / -360 | 0.294 | 0.683 | -1.0 | -1.0 |
+| rotate360 | 3 | yeni | 0.00 / 0.00 / 358 | 0.37 / 0.22 / 357 | 0.432 | 1.737 | -1.0 | -0.8 |
+| rotate360 | 3 | eski | 0.00 / 0.00 / 358 | 0.11 / -0.13 / 357 | 0.171 | 0.663 | -1.1 | -0.8 |
+| **static** | ortalama mutlak, n=3 | yeni | | | 0.000 | 4.553 | 0.0 | 0.2 |
+| **static** | ortanca mutlak | yeni | | | 0.000 | 5.420 | 0.0 | 0.2 |
+| **static** | min–maks mutlak | yeni | | | 0.000–0.000 | 1.853–6.384 | 0.0–0.0 | 0.2–0.2 |
+| **static** | ortalama mutlak, n=3 | eski | | | 0.000 | 3.193 | 0.0 | 0.2 |
+| **static** | ortanca mutlak | eski | | | 0.000 | 3.413 | 0.0 | 0.2 |
+| **static** | min–maks mutlak | eski | | | 0.000–0.000 | 1.870–4.297 | 0.0–0.0 | 0.2–0.2 |
+| **straight** | ortalama mutlak, n=3 | yeni | | | 0.247 | 2.847 | 0.9 | 0.9 |
+| **straight** | ortanca mutlak | yeni | | | 0.224 | 3.449 | 0.9 | 0.9 |
+| **straight** | min–maks mutlak | yeni | | | 0.159–0.358 | 0.817–4.276 | 0.6–1.3 | 0.6–1.3 |
+| **straight** | ortalama mutlak, n=3 | eski | | | 0.358 | 4.433 | 0.9 | 0.9 |
+| **straight** | ortanca mutlak | eski | | | 0.424 | 4.172 | 0.9 | 0.9 |
+| **straight** | min–maks mutlak | eski | | | 0.222–0.430 | 2.778–6.348 | 0.6–1.3 | 0.6–1.3 |
+| **lturn** | ortalama mutlak, n=3 | yeni | | | 0.733 | 8.749 | 1.5 | 1.6 |
+| **lturn** | ortanca mutlak | yeni | | | 0.823 | 10.011 | 0.9 | 1.0 |
+| **lturn** | min–maks mutlak | yeni | | | 0.332–1.044 | 1.676–14.560 | 0.2–3.5 | 0.1–3.7 |
+| **lturn** | ortalama mutlak, n=3 | eski | | | 0.815 | 17.956 | 1.5 | 1.6 |
+| **lturn** | ortanca mutlak | eski | | | 0.316 | 18.726 | 0.9 | 1.1 |
+| **lturn** | min–maks mutlak | eski | | | 0.081–2.048 | 13.941–21.202 | 0.3–3.3 | 0.1–3.7 |
+| **rotate360** | ortalama mutlak, n=3 | yeni | | | 6.799 | 11.917 | 2.7 | 3.3 |
+| **rotate360** | ortanca mutlak | yeni | | | 0.685 | 1.737 | 1.0 | 1.0 |
+| **rotate360** | min–maks mutlak | yeni | | | 0.432–19.279 | 0.902–33.113 | 1.0–6.0 | 0.8–8.1 |
+| **rotate360** | ortalama mutlak, n=3 | eski | | | 6.505 | 10.510 | 2.7 | 3.3 |
+| **rotate360** | ortanca mutlak | eski | | | 0.294 | 0.683 | 1.1 | 1.0 |
+| **rotate360** | min–maks mutlak | eski | | | 0.171–19.051 | 0.663–30.185 | 1.0–6.0 | 0.8–8.2 |
 
-Test tarihi: ______  Yer / zemin: ______  `--accel-dlpf`: ______  Kullanılan eşikler: ______
+Test tarihi: 9 Aralık 2026 (static, straight), 10 Aralık 2026 (lturn, rotate360).  Yer / zemin: ______ (kayıtlarda yazmıyor).  `--accel-dlpf`: 3 (12 kaydın hepsinde `ACCEL_CONFIG2 0x03` geri okundu).  Kullanılan eşikler: varsayılan (`odometry.Params`); hiçbiri bu kayıtlara göre ayarlanmadı.
+
+Kayıtlar (`data/`): `static_r1_20261209_203139`, `static_r2_20261209_203726`, `static_r3_20261209_203926`, `straight_r1_20261209_210252`, `straight_r2_20261209_210559`, `straight_r3_20261209_205853`, `lturn_r1_20261210_163416`, `lturn_r2_20261210_164706`, `lturn_r3_20261210_165158`, `rotate360_r1_20261210_170041`, `rotate360_r2_20261210_170322`, `rotate360_r3_20261210_170513`.
+
+- İki bitiş değeri kayıttan sonra elle düzeltildi (JSON'daki `note`): lturn r3'te y (yanlış girilen 89,8 yerine ölçülen 1,04 m) ve rotate360 r2'de yaw işareti (araç sağa döndü: −358,8°).
+- lturn r3 için `analyze.py` "kayıt, IMU durmadan ... bitmiş" uyarısı veriyor (son hız 0,02 m/s).
+- Tabloya girmeyenler (`data/eski/`, silinmedi): `static_r3_20261209_205655` (boş CSV, eski biçim) ve `straight_r1_20261209_204436` (bitiş gerçekte ölçülmedi, JSON'daki değerler planlananla aynı; `analyze.py` sensör sınırına ulaşıldığını bildiriyor). `data/eski/` içindeki diğer kayıtlar daha önce ayrılmıştı.
 
 `data/` Git'e girmez; kayıtları ekip Drive'ına yükle.
 
-### Durma düzeltmesi: 9 Aralık akşam kayıtları
+### Durma düzeltmesi: bitişi ölçülmüş 9 kayıt
 
-Bitişi ölçülmüş dört düz kayıt (`ACCEL_CONFIG2 0x03`). Konum hatası ZUPT'lu, metre. Varsayılan eşikler; hiçbir eşik bu kayıtlara göre ayarlanmadı. İki ayrı r1 kaydı var. Hangisinin yukarıdaki tabloya gireceğine sen karar ver; burada ikisi de var.
+Aynı komuttan. Konum hatası ZUPT'lu, metre. Varsayılan düzeltme artık `both`, yani (a)+(b) (bkz. [9](#9-durma-düzeltmesi-9-aralık-2026)).
 
-| Kayıt | Algoritma | Ölçülen x / y | Nedensel (eski davranış) | (a) geri sarma | (b) sabit ivme | (a)+(b) |
+| Kayıt | Algoritma | Ölçülen x / y | nedensel | (a) geri sarma | (b) sabit ivme | (a)+(b) |
 |---|---|---|---|---|---|---|
-| straight_r1_20261209_204436 | yeni | 1.000 / 0.000 | 0.033 | 0.057 | 0.147 | 0.101 |
 | straight_r1_20261209_210252 | yeni | 1.000 / 0.000 | 0.358 | 0.232 | 0.146 | 0.122 |
-| straight_r2_20261209_210559 | yeni | 1.000 / −0.010 | 0.159 | 0.098 | 0.080 | 0.072 |
+| straight_r1_20261209_210252 | eski | 1.000 / 0.000 | 0.430 | 0.281 | 0.151 | 0.128 |
+| straight_r2_20261209_210559 | yeni | 1.000 / -0.010 | 0.159 | 0.098 | 0.080 | 0.072 |
+| straight_r2_20261209_210559 | eski | 1.000 / -0.010 | 0.424 | 0.276 | 0.156 | 0.132 |
 | straight_r3_20261209_205853 | yeni | 1.005 / 0.005 | 0.224 | 0.105 | 0.234 | 0.194 |
-| **ortalama, n=4** | yeni | | **0.193** | **0.123** | **0.152** | **0.122** |
-| **ortalama, n=4** | eski (yalnız yaw) | | 0.582 | 0.395 | 0.160 | 0.130 |
+| straight_r3_20261209_205853 | eski | 1.005 / 0.005 | 0.222 | 0.105 | 0.261 | 0.212 |
+| lturn_r1_20261210_163416 | yeni | 1.030 / 1.010 | 0.332 | 0.198 | 0.169 | 0.132 |
+| lturn_r1_20261210_163416 | eski | 1.030 / 1.010 | 0.081 | 0.043 | 0.242 | 0.187 |
+| lturn_r2_20261210_164706 | yeni | 1.020 / 1.010 | 0.823 | 0.569 | 0.200 | 0.171 |
+| lturn_r2_20261210_164706 | eski | 1.020 / 1.010 | 0.316 | 0.197 | 0.100 | 0.083 |
+| lturn_r3_20261210_165158 | yeni | 1.030 / 1.040 | 1.044 | 0.857 | 0.224 | 0.258 |
+| lturn_r3_20261210_165158 | eski | 1.030 / 1.040 | 2.048 | 1.690 | 0.607 | 0.494 |
+| rotate360_r1_20261210_170041 | yeni | 0.000 / 0.000 | 19.279 | 17.954 | 2.391 | 2.229 |
+| rotate360_r1_20261210_170041 | eski | 0.000 / 0.000 | 19.051 | 17.890 | 3.405 | 3.162 |
+| rotate360_r2_20261210_170322 | yeni | 0.000 / 0.000 | 0.685 | 0.538 | 0.054 | 0.065 |
+| rotate360_r2_20261210_170322 | eski | 0.000 / 0.000 | 0.294 | 0.236 | 0.107 | 0.068 |
+| rotate360_r3_20261210_170513 | yeni | 0.000 / 0.000 | 0.432 | 0.352 | 0.661 | 0.637 |
+| rotate360_r3_20261210_170513 | eski | 0.000 / 0.000 | 0.171 | 0.139 | 0.053 | 0.079 |
+| **straight, ortalama, n=3** | yeni | | 0.247 | 0.145 | 0.153 | 0.129 |
+| **straight, ortanca** | yeni | | 0.224 | 0.105 | 0.146 | 0.122 |
+| **straight, min–maks** | yeni | | 0.159–0.358 | 0.098–0.232 | 0.080–0.234 | 0.072–0.194 |
+| **straight, ortalama, n=3** | eski | | 0.358 | 0.221 | 0.189 | 0.158 |
+| **straight, ortanca** | eski | | 0.424 | 0.276 | 0.156 | 0.132 |
+| **straight, min–maks** | eski | | 0.222–0.430 | 0.105–0.281 | 0.151–0.261 | 0.128–0.212 |
+| **lturn, ortalama, n=3** | yeni | | 0.733 | 0.541 | 0.198 | 0.187 |
+| **lturn, ortanca** | yeni | | 0.823 | 0.569 | 0.200 | 0.171 |
+| **lturn, min–maks** | yeni | | 0.332–1.044 | 0.198–0.857 | 0.169–0.224 | 0.132–0.258 |
+| **lturn, ortalama, n=3** | eski | | 0.815 | 0.643 | 0.316 | 0.254 |
+| **lturn, ortanca** | eski | | 0.316 | 0.197 | 0.242 | 0.187 |
+| **lturn, min–maks** | eski | | 0.081–2.048 | 0.043–1.690 | 0.100–0.607 | 0.083–0.494 |
+| **rotate360, ortalama, n=3** | yeni | | 6.799 | 6.281 | 1.035 | 0.977 |
+| **rotate360, ortanca** | yeni | | 0.685 | 0.538 | 0.661 | 0.637 |
+| **rotate360, min–maks** | yeni | | 0.432–19.279 | 0.352–17.954 | 0.054–2.391 | 0.065–2.229 |
+| **rotate360, ortalama, n=3** | eski | | 6.505 | 6.088 | 1.188 | 1.103 |
+| **rotate360, ortanca** | eski | | 0.294 | 0.236 | 0.107 | 0.079 |
+| **rotate360, min–maks** | eski | | 0.171–19.051 | 0.139–17.890 | 0.053–3.405 | 0.068–3.162 |
+| **hepsi, ortalama, n=9** | yeni | | 2.593 | 2.323 | 0.462 | 0.431 |
+| **hepsi, ortanca** | yeni | | 0.432 | 0.352 | 0.200 | 0.171 |
+| **hepsi, min–maks** | yeni | | 0.159–19.279 | 0.098–17.954 | 0.054–2.391 | 0.065–2.229 |
+| **hepsi, ortalama, n=9** | eski | | 2.560 | 2.317 | 0.565 | 0.505 |
+| **hepsi, ortanca** | eski | | 0.316 | 0.236 | 0.156 | 0.132 |
+| **hepsi, min–maks** | eski | | 0.081–19.051 | 0.043–17.890 | 0.053–3.405 | 0.068–3.162 |
 
-**Kanıt zayıf.** Dört kayıt, tek test türü (düz), tek zemin, tek gün. Sıralama kayıttan kayda değişiyor: (a) dört kaydın üçünde, (b) ikisinde, (a)+(b) üçünde düzeltmesizden iyi. En iyi kayıtta (204436) üçü de kötüleştiriyor. (a) ile (a)+(b) arasındaki ortalama fark (1 mm), kayıtlar arasındaki farkın çok altında. Dönüş kaydı yok. Değerlendirmeye girmeyenler:
+### Değerlendirme ve sınırlamalar
 
-- `straight_r1_20261209_210212`: bitiş ölçülmemiş, tahmin 0 m (yarıda kalmış).
-- `static_r2_20261209_205234`: sabit test, ama 9,5–14 s arasında 1 m/s'ye varan hareket var ve 28,7 s sürüyor.
-- Diğer sabit testler: bitiş ölçülmemiş (planlanan 0, 0 kullanılır). Düzeltme bunlarda hatayı artırmadı (0 veya 0,049 → 0,017 m).
-- `data/eski/straight_r1_20261209_172746` (ivmeölçer süzgeci ayarlanmadan, karşılaştırılamaz): yeni algoritma 1,165 / 0,920 / 0,180 / 0,175 m.
+- **Elle itme ve döndürme.** Hareketin hızı, süresi ve yolu tekrardan tekrara değişiyor. Örneğin hareket süresi (durma algılanmayan aralık) rotate360 r1'de 13,9 s, r2'de 7,9 s, r3'te 9,8 s. Sonuçlar bu el hareketlerini ölçer, bir robot sürüşünü değil.
+- **Her testte 3 tekrar.** n = 3 ile ortalama ve ortanca kabadır; tek bir tekrar sonucu çok değiştirir, güven aralığı verilmedi. Static ve straight 9 Aralık'ta, lturn ve rotate360 10 Aralık'ta kaydedildi.
+- **rotate360 r1 aykırı değer.** Uzun ve yavaş bir dönüş: yaklaşık 14 s, ortalama ~26 °/s ([3](#3-testler) yaklaşık 8 s istiyor). ZUPT'lu nedensel hata 19,279 m, diğer iki tekrar 0,432 ve 0,685 m. rotate360'ın ortalaması 6,799 m, ortancası 0,685 m. 9 kaydın (a)+(b) hatası da ortalamada 0,431 m, ortancada 0,171 m.
+- **Eski ve yeni algoritma, düzeltmeli sonuçta istatistiksel olarak ayırt edilemiyor.** (a)+(b) ile yeni, 9 kaydın 7'sinde daha iyi, ama işaret testi (iki yönlü) p = 0,18 ve eşli farkların ortancası yalnız 0,018 m. Ortanca hata yeni 0,171 m, eski 0,132 m; rotate360 r1 hariç ortalama 0,206 / 0,173 m.
+- **Yeni algoritmanın avantajı düzeltmesiz sapmada, yani ZUPT'suz hatada, ve yalnız itişli testlerde.** ZUPT'suz konum hatasında straight ve lturn'ün 6 kaydının 6'sında yeni daha iyi (ortanca yeni / eski: straight 3,449 / 4,172 m, lturn 10,011 / 18,726 m). rotate360'ta 3 kaydın 3'ünde (1,737 / 0,683 m) ve static'te 3 kaydın 2'sinde (5,420 / 3,413 m) eski daha iyi. ZUPT'lu ama durma düzeltmesiz (nedensel) hatada yeni, 9 kaydın yalnız 3'ünde daha iyi (ortanca 0,432 / 0,316 m). 3 kayıtta 3 bile işaret testinde p = 0,25'tir: bunlar eğilimdir, kanıt değil.
+- **Durma düzeltmesi.** (a)+(b), nedensel hatayı iki algoritmada da 9 kaydın 8'inde küçültüyor (işaret testi p = 0,039). Büyüttüğü kayıtlar: yenide rotate360 r3 (0,432 → 0,637 m), eskide lturn r1 (0,081 → 0,187 m). Yeni algoritmada (a)+(b), (a)'dan 9 kaydın 7'sinde iyi (p = 0,18).
+- **Teşhis (yalnız bilgi; varsayılanlar buna göre değiştirilmedi):** rotate360 r1'de 5–15 s arasındaki sahte yatay ivme dünya çerçevesinde yaklaşık sabit yönlüdür (ortalama 26 mg, −18°; 1 s'lik ortalamalar −49° ile +6° arasında, sensöre göre yönü ise +172°'den +19°'ye döndü) ve eğim tahmini bu sürenin %85'inde `--turn-rate` kuralıyla donmuştur (roll ve pitch yalnız üç kısa aralıkta, en çok 0,29° ve 0,35° değişti), ama kural tek başına sebep görünmüyor, çünkü `--turn-rate 0` ile hata 20,5 m, eğim tahmini olmayan eski algoritmayla 19,1 m kalıyor ve kural r2 ile r3'te de benzer oranda (%73–74) devredeyken onlarda sabit bileşen yalnız 2–4 mg.
+- **Canlı değil.** Bütün sayılar PC'de yeniden hesaptır; `both` varsayılanı Pi'de çalıştırılmadı.
 
 ### Eski kayıtlar (9 Aralık 2026, ivmeölçer süzgeci ayarlanmadan): karşılaştırılamaz
 
@@ -269,7 +353,7 @@ Eski algoritma düz testte ancak `--acc-max 0.05` ve üstüyle durmayı görür;
 | `recording.py` | CSV + JSON kayıt biçimi ve test listesi |
 | `analyze.py` | Kayıttan yeniden hesap, grafik, hata, karşılaştırma |
 | `simulate.py` | Sentetik kayıt üretir; hareket sırasında eğim değişimi, başlangıç eğimi, duruşta sallantı (`shake`) ve gyro'nun görmediği eğim (`tilt_rates=False`) de verilebilir |
-| `test_imu_odometry.py` | Otomatik testler (43 test) |
+| `test_imu_odometry.py` | Otomatik testler (47 test) |
 
 Donanımsız denemek için:
 
@@ -320,10 +404,10 @@ python -m unittest
 **Yapılanlar:** Durma onaylanınca konum geriye dönük düzeltilir. Hız zaten sıfırlanıyor; geçmiş durumlar yalnız bu iş için tutulur. Düzeltme canlı ekranda bir sıçrama olarak görünür. Düzeltmesiz (nedensel) konum her zaman ayrıca hesaplanır ve kaydedilir.
 
 - **(a) `rewind`, geri sarma:** Konum, sessiz aralığın başındaki değerine döner. Sessiz aralık, onayla biten kesintisiz düşük titreşimli pencereler dizisidir: titreşim `--acc-std` ve `--gyro-std` altında. Başı, bunlardan ilkinin ilk örneğidir. Gerekçe: durma kararı pencerenin tamamı hakkındadır, yalnız son örneği hakkında değil. Son durma anından öteye gidilmez. Bu kayıtlarda sessiz aralık hep onaydan 0,5 s (bir pencere) önce başladı; (a) yalnız bu kadarını geri alabildi. Pencere standart sapması ortalama aldığı için aralık, titreşimin son ~0,1–0,2 s'sine taşabilir.
-- **(b) `debias`, sabit ivme:** Son durmadan onaya kadarki hareket boyunca sabit bir yatay artık ivme (dünya çerçevesinde) varsayılır ve son hızı sıfırlayacak kadarı çıkarılır. Konum −v·T/2 kadar düzelir (v: onaydaki hız, T: hareket süresi). Hata hareketin sonlarında birikmişse fazla düzeltir. Örneğin eğim gecikmesi itişin ortasında başlıyor; 204436'da konum 0,11 m kötüleşti. Dönüşte sensör çerçevesindeki bir sapma dünya çerçevesinde sabit kalmaz; dönüş kaydı olmadığı için denenmedi.
+- **(b) `debias`, sabit ivme:** Son durmadan onaya kadarki hareket boyunca sabit bir yatay artık ivme (dünya çerçevesinde) varsayılır ve son hızı sıfırlayacak kadarı çıkarılır. Konum −v·T/2 kadar düzelir (v: onaydaki hız, T: hareket süresi). Hata hareketin sonlarında birikmişse fazla düzeltir. Örneğin eğim gecikmesi itişin ortasında başlıyor; 204436'da konum 0,11 m kötüleşti. Dönüşte sensör çerçevesindeki bir sapma dünya çerçevesinde sabit kalmaz. 9 Aralık'ta dönüş kaydı yoktu; 10 Aralık dönüş kayıtlarındaki sonuç için bkz. [5](#5-sonuç-tablosu).
 - **(a)+(b) `both`:** (a), ardından hareketin başından sessiz aralığın başına kadar (b).
-- **Varsayılan `rewind`.** Dedektörün kendi "duruyor" dediği pencerenin dışına çıkmaz ve ek bir varsayım yapmaz. Ortalaması (a)+(b) ile aynı (0,123 / 0,122 m). Kanıt bu ikisi arasında seçim yapmaya yetmiyor. `--stop-correction off` önceki davranıştır.
+- **Varsayılan `both` (10 Aralık 2026'dan beri; önce `rewind`).** 9 Aralık'ta dört düz kayıtla `rewind` seçilmişti: ek varsayım yapmıyordu ve ortalaması (a)+(b) ile aynıydı (0,123 / 0,122 m). 12 kayıttan sonra kullanıcı kararıyla `both` oldu. Bitişi ölçülmüş 9 kayıtta (yeni algoritma) (a)+(b), (a)'dan 7 kayıtta, nedensel sonuçtan 8 kayıtta iyi; ortanca 0,171 m, (a) 0,352 m, nedensel 0,432 m (bkz. [5](#5-sonuç-tablosu)). (b)'nin sabit ivme varsayımı yine doğrulanmadı; dönüşlü 6 kaydın 5'inde de (a)'dan iyi olması bir gözlemdir, açıklaması değil. `--stop-correction off` önceki, nedensel davranıştır; `rewind` seçilebilir.
 
 **Sentetik** (20 tohum, varsayılan `Errors`, ortalama konum hatası m; nedensel / (a) / (b) / (a)+(b)): düz 0,070 / 0,050 / 0,029 / 0,029; lturn 0,129 / 0,093 / 0,045 / 0,042; rotate360 0,280 / 0,252 / 0,189 / 0,163. Titreşimsiz, 4 s'lik yavaş itişte hepsi başarısız: 0,986 / 1,000 / 1,002 / 1,000. Program yavaş hareketi durma sanıyor; düzeltme bunu biraz kötüleştiriyor. Test senaryosu: gyro'nun görmediği 0,4° eğimli 1 m itiş, ardından 1,5 s sallantı. Yalnız titreşimle, 20 tohumda gecikme 0,36–0,38° ve hatalar 0,382 / 0,281 / 0,108 / 0,091. Sentetik hata modeli (sapma kayması) (b)'nin varsayımına uyuyor; bu yüzden sentetik veri (b)'yi gerçek kayıtlardan daha iyi gösteriyor.
 
-**Bilinen sınırlar:** Eşikler değişmedi. Sallantı sırasında biriken kaymayı (salınım 1–1,5 s) yalnız (b) hedefliyor, o da sabit ivme varsayımıyla. Dönüş testleri (lturn, rotate360) kaydedilince karşılaştırma tekrarlanmalı.
+**Bilinen sınırlar:** Eşikler değişmedi. Sallantı sırasında biriken kaymayı (salınım 1–1,5 s) yalnız (b) hedefliyor, o da sabit ivme varsayımıyla. Dönüş testleriyle (lturn, rotate360) karşılaştırma 10 Aralık'ta tekrarlandı, bkz. [5](#5-sonuç-tablosu).

@@ -2,6 +2,62 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-10 - Analyze the 12 IMU odometry runs and make tilt and the both correction the defaults
+- **Record ID:** maa-2026-12-10-imu-12-run-analysis
+- **Source:** Claude Code; user request of 2026-12-10; local recordings in `imu_odometry/data/` made by the user on 2026-12-09 (static, straight) and 2026-12-10 (lturn, rotate360); follows maa-2026-12-09-imu-stop-correction and maa-2026-12-10-imu-readme-review.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:**
+  - Ran `python analyze.py data/*.csv` in `imu_odometry/` on the 12 runs: static r1-r3 (`static_r1_20261209_203139`, `static_r2_20261209_203726`, `static_r3_20261209_203926`), straight r1-r3 (`straight_r1_20261209_210252`, `straight_r2_20261209_210559`, `straight_r3_20261209_205853`), lturn r1-r3 (`lturn_r1_20261210_163416`, `lturn_r2_20261210_164706`, `lturn_r3_20261210_165158`), rotate360 r1-r3 (`rotate360_r1_20261210_170041`, `rotate360_r2_20261210_170322`, `rotate360_r3_20261210_170513`). The glob does not enter `data/eski/`; straight has n=3.
+  - `analyze.py`: the summary of each test now has mean, median and min-max rows (absolute errors). The stop-correction table has the same three rows per test and for all tests together (`hepsi`); median and range only from two runs on. Its rows follow the test order of the results table. Default `--algorithm` changed from `both` to `tilt`; `both` and `yaw` stay selectable.
+  - `odometry.py`: `Params.stop_correction` default `rewind` -> `both`; `live.py` and `analyze.py` take their default from it. `live.py` already defaulted to `tilt` (Params default since maa-2026-12-09-imu-tilt-orientation); only its usage text changed. No threshold changed.
+  - Tests: 47 (4 new: the summary helper, summary rows against the per-run rows, analyze defaults with the old algorithm still selectable, live defaults); one updated for the new default jump-list label.
+  - `imu_odometry/README.md` (Turkish): status note, option tables, section 4, section 5 filled from the analyze output (results table, stop-correction table, limitations, diagnosis sentence), sections 7 and 9. `README.md`: IMU status line.
+  - Diagnosis of rotate360 r1 with a scratch script outside the repository (method under Observed); defaults not changed by it.
+- **Decisions:**
+  - **Decision:** Default stop correction `both`, (a)+(b). **Alternatives considered:** keep `rewind` (default since maa-2026-12-09-imu-stop-correction); `off`; `debias`. **Reason:** User decision after the 12 runs. On the 9 runs with a measured end, new algorithm: (a)+(b) is below `rewind` in 7 of 9 and below causal in 8 of 9 (exact sign test, two-sided, p = 0.18 and 0.039); medians 0.171 / 0.352 / 0.432 m. The constant-residual assumption of (b) is still unverified.
+  - **Decision:** `analyze.py` default `--algorithm tilt` (was `both`). **Alternatives considered:** keep `both` as the default. **Reason:** User request to make the new algorithm the default in analyze.py and live.py; the comparison stays available with `--algorithm both`, which section 5 uses.
+  - **Decision:** Summary rows with median and min-max next to the mean, per test also in the stop-correction table. **Alternatives considered:** mean only; dropping rotate360 r1; a trimmed mean. **Reason:** User request: rotate360 r1 alone moves the mean (rotate360 causal mean 6.799 m, median 0.685 m). Median and range show this without discarding a measured run; per-test rows keep straight pushes, L turns and rotations apart.
+  - **Decision:** No threshold changed, `turn_rate` included, after the rotate360 r1 diagnosis. **Alternatives considered:** `turn_rate` 0. **Reason:** User instruction; `--turn-rate 0` did not lower the r1 error (20.495 m against 19.279 m).
+  - **Decision (user):** Leave `static_r3_20261209_205655.*` (empty CSV, old format) and `straight_r1_20261209_204436.*` (end not measured, sensor limit) in `data/eski/`, not deleted, outside the analysis. **Alternatives considered:** keep 204436 as straight r1. **Reason:** User decision; it closes the two-r1 question of maa-2026-12-09-imu-stop-correction. Its JSON lists (1, 0, 0) as measured, equal to the nominal end; `analyze.py` confirms the sensor-limit warning.
+- **Results / measurements:**
+  - **Observed:**
+    - No hardware test in this session; the Pi was not accessed. Recordings by the user: Pi 4, MPU6500 (WHO_AM_I 0x70), 100 Hz, ACCEL_CONFIG2 0x03 read back in all 12. Replayed on Windows, Python 3.11.4, default thresholds. Commands: `python analyze.py data/*.csv` and `python analyze.py data/*.csv --algorithm both --no-plot`. The per-run rows (42) were identical before and after the code change.
+    - End-position error, causal (no stop correction), new / old, median [min-max], m. With ZUPT: straight 0.224 [0.159-0.358] / 0.424 [0.222-0.430]; lturn 0.823 [0.332-1.044] / 0.316 [0.081-2.048]; rotate360 0.685 [0.432-19.279] / 0.294 [0.171-19.051]; static 0 by construction (end not measured, nominal 0). Without ZUPT: static 5.420 [1.853-6.384] / 3.413 [1.870-4.297]; straight 3.449 [0.817-4.276] / 4.172 [2.778-6.348]; lturn 10.011 [1.676-14.560] / 18.726 [13.941-21.202]; rotate360 1.737 [0.902-33.113] / 0.683 [0.663-30.185]. Yaw error with ZUPT, median: straight 0.9, lturn 0.9, rotate360 1.0 / 1.1 deg.
+    - With (a)+(b), 9 measured runs: new mean 0.431, median 0.171, range 0.065-2.229 m; old 0.505, 0.132, 0.068-3.162 m. Median per test, new / old: straight 0.122 / 0.132, lturn 0.171 / 0.187, rotate360 0.637 / 0.079 m. Without rotate360 r1: mean 0.206 / 0.173 m.
+    - Paired comparisons (exact two-sided sign test on the printed per-run values, scratch script): new below old with (a)+(b) in 7 of 9 (p = 0.18, median paired difference -0.018 m); causal with ZUPT in 3 of 9 (p = 0.51); without ZUPT in 3/3 straight, 3/3 lturn, 0/3 rotate360, 1/3 static. (a)+(b) below causal in 8 of 9 for both algorithms (p = 0.039); it increased the error in new rotate360 r3 (0.432 -> 0.637 m) and old lturn r1 (0.081 -> 0.187 m).
+    - The user's statement that the new algorithm's advantage is in the uncorrected drift holds only for the no-ZUPT error of the push tests (straight, lturn); not for rotate360, static, or the causal error with ZUPT. README section 5 states this.
+    - rotate360 r1 diagnosis, 5-15 s, new algorithm, default thresholds (scratch script replicating `TiltOdometry.update`; its end state matched `replay` exactly): turn hold (moving and window mean rate about the vertical above `turn_rate`) active in 845 of 999 moving samples; roll and pitch exactly constant inside hold runs (largest change 2e-15 deg) and changed only in three gaps (7.15-7.75, 9.34-9.84, 12.14-12.61 s), by at most 0.29 and 0.35 deg. World-frame horizontal acceleration: mean 26.0 mg at -18 deg; 1 s block means between -49 and +6 deg, 0.09-0.43 m/s^2, resultant ratio 0.95; in the heading frame the angle turned from +172 to +19 deg (ratio 0.71). Least-squares fits to 0.5 s block means, share of the sum of squares explained: world-fixed vector 0.76, sensor-fixed vector 0.43, start-tilt model (I - Rz(yaw)) A 0.85 with |A| 16.8 mg. Mean yaw rate 26 deg/s; moving 13.9 s (r2 7.9 s, r3 9.8 s). Same analysis for r2 (3-10 s) and r3 (2-11 s): hold active 74 % and 73 % of moving samples, world-fixed part 4.2 and 2.3 mg, explained 0.03 and 0.01. `--turn-rate 0` on r1: 20.495 m; old algorithm 19.051 m.
+    - Warnings from `analyze.py`: lturn r3 ended before a stop was detected (end speed 0.02 m/s); static runs have no measured end. Two JSON ends were corrected by hand after recording (notes in the JSON): lturn r3 y, rotate360 r2 yaw sign.
+    - `python -m unittest` in `imu_odometry/`: 47 passed (43 before the change).
+  - **Simulation:** No new benchmark; the unit tests use synthetic data.
+  - **Theoretical expectations:** With the turn hold, the attitude estimate turns about the world vertical. If the rotation axis is tilted against gravity at calibration and the "start is level" assumption takes that tilt as accelerometer offset, the gravity leak during a turn of yaw psi is (I - Rz(psi)) g t, where t is the horizontal tilt vector. Its world-fixed part t does not average out over a turn. The yaw-only algorithm has the same leak under this model, which agrees with its similar r1 error. 16.8 mg corresponds to about 1.0 deg. This is a hypothesis, not a verified cause.
+  - **Unverified imported claims:** The user's reasons for the two exclusions (end of 204436 not measured) and that the motions were by hand. Location and floor were not recorded.
+- **Problems / open questions:**
+  - Three runs per test, moved by hand, two days; no confidence intervals. The ranking of the algorithms changes from run to run.
+  - The cause of the rotate360 r1 outlier is not established; why only r1 has a large world-fixed leak (r2, r3: 2-4 mg) is unknown.
+  - The `both` default has not been copied to or run on the Pi; the live displays of lturn r2-r3 and rotate360 used `rewind`, the others had no stop correction.
+  - (b) increased the error in new rotate360 r3; its assumption is unverified in turns.
+  - The diagnosis script is not in the repository; the method is described above.
+  - Location / floor field in README section 5 is still blank.
+- **Next steps:**
+  - Copy `odometry.py`, `live.py` and `recording.py` to the Pi and check the live display with `both`.
+  - Repeat rotate360 at about 8 s per turn and record location and floor; consider more than three runs per test.
+  - Test the start-tilt hypothesis, for example by turning on a deliberately tilted board or comparing the leak with an independently levelled start.
+
+### 2026-12-10 - Review IMU odometry before continuing the guide
+- **Record ID:** maa-2026-12-10-imu-readme-review
+- **Source:** Codex; local source, README, metadata and recorded-data inspection; work date 2026-12-10.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Reviewed imu_odometry README, implementation, recording and analysis workflow, synthetic generator and test coverage. Ran the existing unit suite and checked the recorded straight-push results.
+- **Decisions:** No engineering decision made; implementation and thresholds unchanged.
+- **Results / measurements:**
+  - **Observed:** python -m unittest -q in imu_odometry passed all 43 tests. No Pi connection or new hardware experiment was performed.
+  - **Simulation:** Existing synthetic cases exercised by the unit suite; no new benchmark campaign.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** Live operation of the stop correction remains unverified on the physical Pi.
+- **Problems / open questions:** No lturn or rotate360 recordings in the local data folder. README section 8 contains historical hardware-status statements superseded by the opening status note. git pull --ff-only failed with Permission denied opening .git/FETCH_HEAD; Git metadata is read-only in this environment, so commit and push cannot be completed.
+- **Next steps:** Continue through README with the user; verify current Pi deployment before live correction tests and collect missing turn recordings. Synchronize and commit this review record from a Git-writable environment.
+
 ### 2026-12-09 - Create a local-only localization study curriculum
 - **Record ID:** maa-2026-12-09-private-localization-curriculum
 - **Source:** Claude (project chat linked to the local folder through the desktop app; not Claude Code, no shell on the computer); user request of 2026-12-09; not an import.

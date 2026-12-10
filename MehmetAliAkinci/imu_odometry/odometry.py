@@ -80,7 +80,7 @@ class Params:
     turn_rate: float = 10.0    # deg/s, tilt: hold roll/pitch while the window mean rate about the vertical
                                # is above this (a turn); 0: roll/pitch follow the gyro also in turns
     zupt: bool = True          # False: plain integration, the stationary flag changes nothing
-    stop_correction: str = "rewind"   # State.cx, cy: "off" (causal), "rewind", "debias" or "both"; see
+    stop_correction: str = "both"     # State.cx, cy: "off" (causal), "rewind", "debias" or "both"; see
                                       # StopCorrection. State.x, y are causal whatever this is
 
     def __post_init__(self):

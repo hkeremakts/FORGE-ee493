@@ -504,14 +504,62 @@ class ReplayTest(FileTest):
         simulate.write_recording(path, "straight", 1, *lag_push())
         _, output = self.quiet(analyze.main, [str(path), "--no-plot", "--algorithm", "tilt"])
         for text in ("konum hatası, (a) geri sarma", "konum hatası, (b) sabit ivme", "konum hatası, (a)+(b)",
-                     "durma düzeltmesi (a) geri sarma, yeni: ", "| lag | yeni | 1.000 / 0.000 |", "ortalama, n=1"):
+                     "durma düzeltmesi (a)+(b), yeni: ", "| lag | yeni | 1.000 / 0.000 |",
+                     "| **straight, ortalama, n=1** | yeni |"):
             self.assertIn(text, output)
+        # One run: no median or range row, no row for all tests together.
+        for text in ("ortanca", "min–maks", "hepsi"):
+            self.assertNotIn(text, output)
         meta = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
         meta["truth"]["measured"] = ["yaw_deg"]
         path.with_suffix(".json").write_text(json.dumps(meta), encoding="utf-8")
         _, output = self.quiet(analyze.main, [str(path), "--no-plot", "--stop-correction", "off"])
         self.assertIn("ölçülmüş bitiş konumu olan kayıt yok", output)
         self.assertNotIn("durma düzeltmesi (", output)
+
+    def test_summary_gives_mean_median_and_range(self):
+        (name, mean), (_, median), (_, span) = analyze.summary([[0.1, 0.2, 10.0], [3, 1]], (".3f", ".1f"))
+        self.assertEqual((name, mean, median, span), ("ortalama", ["3.433", "2.0"], ["0.200", "2.0"],
+                                                       ["0.100–10.000", "1.0–3.0"]))
+
+    def test_summary_rows_match_the_runs(self):
+        for run in (1, 2, 3):
+            simulate.write_recording(self.folder / f"s{run}.csv", "straight", run,
+                                     *generate(MOTIONS["straight"], seed=run))
+        simulate.write_recording(self.folder / "l1.csv", "lturn", 1, *generate(MOTIONS["lturn"], seed=1))
+        _, output = self.quiet(analyze.main, [str(self.folder / "*.csv"), "--no-plot"])
+        lines = output.splitlines()
+        errors = sorted(float(line.split("|")[6]) for line in lines if line.startswith("| straight | "))
+        self.assertEqual(len(errors), 3)
+        mean_row, = [line for line in lines if line.startswith("| **straight** | ortalama mutlak, n=3 | yeni |")]
+        median_row, = [line for line in lines if line.startswith("| **straight** | ortanca mutlak | yeni |")]
+        range_row, = [line for line in lines if line.startswith("| **straight** | min–maks mutlak | yeni |")]
+        # The mean is taken before rounding, so it may differ from the mean of the printed values in the last digit.
+        self.assertAlmostEqual(float(mean_row.split("|")[6]), sum(errors) / 3, delta=0.0011)
+        self.assertEqual(median_row.split("|")[6].strip(), f"{errors[1]:.3f}")
+        self.assertEqual(range_row.split("|")[6].strip(), f"{errors[0]:.3f}–{errors[2]:.3f}")
+        # Stop correction table: per test, then all tests together.
+        for text in ("| **straight, ortalama, n=3** | yeni |", "| **straight, ortanca** | yeni |",
+                     "| **straight, min–maks** | yeni |", "| **lturn, ortalama, n=1** | yeni |",
+                     "| **hepsi, ortalama, n=4** | yeni |", "| **hepsi, ortanca** | yeni |"):
+            self.assertIn(text, output)
+        self.assertNotIn("| **lturn, ortanca**", output)
+        self.assertLess(output.index("| **lturn, ortalama"), output.index("| **hepsi, ortalama"))
+
+    def test_new_algorithm_and_both_corrections_are_the_default_and_the_old_stays_selectable(self):
+        self.assertEqual((Params().algorithm, Params().stop_correction), ("tilt", "both"))
+        path, _, _ = self.make()
+        _, output = self.quiet(analyze.main, [str(path), "--no-plot"])
+        self.assertIn("yeni ZUPT'lu", output)
+        self.assertNotIn("eski ZUPT'lu", output)
+        # The jump list shows the correction that the plot draws.
+        self.assertIn("durma düzeltmesi (a)+(b), yeni: ", output)
+        _, output = self.quiet(analyze.main, [str(path), "--no-plot", "--algorithm", "both"])
+        self.assertIn("yeni ZUPT'lu", output)
+        self.assertIn("eski ZUPT'lu", output)
+        _, output = self.quiet(analyze.main, [str(path), "--no-plot", "--algorithm", "yaw"])
+        self.assertNotIn("yeni ZUPT'lu", output)
+        self.assertIn("eski ZUPT'lu", output)
 
     def test_plot_is_written(self):
         try:
@@ -693,6 +741,18 @@ class LiveTest(FileTest):
         end = replay(recording.calibration, recording.samples, Params(**meta["live"]["params"]))[-1]
         self.assertEqual(end._asdict(), state)
         self.assertTrue(imu.closed)
+
+    def test_live_defaults_to_the_new_algorithm_and_both_corrections(self):
+        self.run_live("--truth", "0", "0", "0")
+        _, meta = self.files()
+        self.assertEqual((meta["live"]["params"]["algorithm"], meta["live"]["params"]["stop_correction"]),
+                         ("tilt", "both"))
+        for path in self.folder.iterdir():
+            path.unlink()
+        self.run_live("--truth", "0", "0", "0", "--algorithm", "yaw", "--stop-correction", "off")
+        _, meta = self.files()
+        self.assertEqual((meta["live"]["params"]["algorithm"], meta["live"]["params"]["stop_correction"]),
+                         ("yaw", "off"))
 
     def test_analysis_flags_recordings_made_before_the_filter_setting(self):
         self.run_live("--truth", "0", "0", "0", bus=FakeBus(who_am_i=0x70))

@@ -1,10 +1,11 @@
-"""Recompute recorded IMU odometry tests: new (tilt) and old (yaw only) algorithm, with and without ZUPT,
-and with ZUPT also with each stop correction (see odometry.StopCorrection).
+"""Recompute recorded IMU odometry tests with the new (tilt, default) or also the old (yaw only) algorithm,
+with and without ZUPT, and with ZUPT also with each stop correction (see odometry.StopCorrection).
+Summary rows give the mean, the median and the min-max range of each test.
 
     python analyze.py data/*.csv
     python analyze.py data/straight_r1_....csv --acc-std 0.012
-    python analyze.py data/*.csv --algorithm tilt
-    python analyze.py data/*.csv --stop-correction both     # the correction drawn in the plots
+    python analyze.py data/*.csv --algorithm both            # old (yaw only) as well, for comparison
+    python analyze.py data/*.csv --stop-correction rewind    # the correction drawn in the plots (default both)
 
 Plots need matplotlib; --no-plot runs without it. Console output is Turkish, plot text English.
 """
@@ -14,6 +15,7 @@ from dataclasses import fields, replace
 import glob
 import math
 from pathlib import Path
+from statistics import mean, median
 import sys
 
 from odometry import ALGORITHMS, STOP_CORRECTIONS, Params, calibrate, replay, stop_corrected
@@ -126,6 +128,16 @@ def number(value, format_spec):
     return "-" if value is None else format(value, format_spec)
 
 
+def summary(columns, formats):
+    """(name, cells) of the mean, median and min-max rows; one value list and one format per column.
+
+    The median and the range are there because one bad run (for example a slow turn) can move the mean far.
+    """
+    return (("ortalama", [format(mean(c), f) for c, f in zip(columns, formats)]),
+            ("ortanca", [format(median(c), f) for c, f in zip(columns, formats)]),
+            ("min–maks", [f"{min(c):{f}}–{max(c):{f}}" for c, f in zip(columns, formats)]))
+
+
 def report(recording, runs, results, warnings, start, algorithms, corrected, mode):
     meta, samples = recording.meta, recording.samples
     print(f"\n{recording.path.name}" + ("   [SENTETİK VERİ]" if meta.get("synthetic") else ""))
@@ -160,7 +172,8 @@ def report(recording, runs, results, warnings, start, algorithms, corrected, mod
 
 
 def markdown(rows):
-    """Results table in the column order of README.md, then the mean of each test and algorithm."""
+    """Results table in the column order of README.md, then the mean, median and range of the absolute errors
+    of each test and algorithm."""
     print("\n| Test | Tekrar | Algoritma | Ölçülen x / y / yaw | Tahmin x / y / yaw | Konum hatası ZUPT'lu (m) "
           "| Konum hatası ZUPT'suz (m) | Yaw hatası ZUPT'lu (°) | Yaw hatası ZUPT'suz (°) |")
     print("|---|---|---|---|---|---|---|---|---|")
@@ -175,14 +188,19 @@ def markdown(rows):
     for (test, algorithm), errors in groups.items():
         errors = [e for e in errors if e[0] is not None]
         if len(errors) > 1:
-            means = [sum(map(abs, column)) / len(errors) for column in zip(*errors)]
-            print(f"| **{test}** | ort. mutlak, n={len(errors)} | {NAMES[algorithm][0]} | | | "
-                  + " | ".join(f"{m:.3f}" if i < 2 else f"{m:.1f}" for i, m in enumerate(means)) + " |")
+            columns = [[abs(e) for e in column] for column in zip(*errors)]
+            for name, cells in summary(columns, (".3f", ".3f", ".1f", ".1f")):
+                label = f"{name} mutlak" + (f", n={len(errors)}" if name == "ortalama" else "")
+                print(f"| **{test}** | {label} | {NAMES[algorithm][0]} | | | " + " | ".join(cells) + " |")
 
 
 def stop_table(rows):
-    """Old (causal) against the stop corrections, recordings with a measured end position only."""
-    rows = [row for row in rows if measured(row[1])]
+    """Old (causal) against the stop corrections, recordings with a measured end position only.
+
+    rows: (test, name, truth, algorithm, results, sensor set-up), in table order. Summary rows per test, and
+    for all tests together when there are several: mean always, median and min-max range from two runs on.
+    """
+    rows = [row for row in rows if measured(row[2])]
     if not rows:
         print("\nDurma düzeltmesi tablosu: ölçülmüş bitiş konumu olan kayıt yok.")
         return
@@ -190,18 +208,25 @@ def stop_table(rows):
     print("| Kayıt | Algoritma | Ölçülen x / y | " + " | ".join(CORRECTION_NAMES[m][0] for m in STOP_CORRECTIONS) + " |")
     print("|---|---|---|" + "---|" * len(STOP_CORRECTIONS))
     groups = {}
-    for name, truth, algorithm, results, sensor_setup in rows:
+    tests = list(dict.fromkeys(row[0] for row in rows))
+    for test, name, truth, algorithm, results, sensor_setup in rows:
         errors = [results[algorithm, True]["stop"][m] for m in STOP_CORRECTIONS]
-        groups.setdefault((algorithm, sensor_setup), []).append(errors)
+        for group in [test] + (["hepsi"] if len(tests) > 1 else []):
+            groups.setdefault((group, algorithm, sensor_setup), []).append(errors)
         print(f"| {name} | {NAMES[algorithm][0]} | {truth['x_m']:.3f} / {truth['y_m']:.3f} | "
               + " | ".join(f"{e:.3f}" for e in errors) + " |")
-    several = len({sensor_setup for _, sensor_setup in groups}) > 1
-    for (algorithm, sensor_setup), errors in groups.items():
-        means = [sum(column) / len(errors) for column in zip(*errors)]
-        label = f"ortalama, n={len(errors)}" + (f", {sensor_setup}" if several else "")
-        print(f"| **{label}** | {NAMES[algorithm][0]} | | " + " | ".join(f"{m:.3f}" for m in means) + " |")
+    several = len({sensor_setup for _, _, sensor_setup in groups}) > 1
+    order = tests + ["hepsi"]
+    for group, algorithm, sensor_setup in sorted(groups, key=lambda k: (order.index(k[0]), ALGORITHMS.index(k[1]))):
+        errors = groups[group, algorithm, sensor_setup]
+        for name, cells in summary(list(zip(*errors)), [".3f"] * len(STOP_CORRECTIONS)):
+            if name != "ortalama" and len(errors) < 2:
+                continue
+            label = f"{group}, {name}" + (f", n={len(errors)}" if name == "ortalama" else "")
+            label += f", {sensor_setup}" if several else ""
+            print(f"| **{label}** | {NAMES[algorithm][0]} | | " + " | ".join(cells) + " |")
     if several:
-        print("\nOrtalamalar sensör ayarına göre ayrı: farklı ayarla yapılan kayıtlar karşılaştırılamaz.")
+        print("\nÖzetler sensör ayarına göre ayrı: farklı ayarla yapılan kayıtlar karşılaştırılamaz.")
 
 
 def plot(recording, runs, results, truth, start, path, plt, algorithms, corrected, mode):
@@ -308,10 +333,11 @@ def main(argv=None):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")     # old Windows code pages
     parser = argparse.ArgumentParser(
-        description="Kayıtları yeni (eğimli) ve eski (yalnız yaw) algoritmayla, ZUPT'lu ve ZUPT'suz yeniden hesaplar.")
+        description="Kayıtları yeni (eğimli) algoritmayla, istenirse eski (yalnız yaw) ile de, ZUPT'lu ve ZUPT'suz "
+                    "yeniden hesaplar.")
     parser.add_argument("files", nargs="+", help="kayıt CSV dosyaları, örneğin data/*.csv")
-    parser.add_argument("--algorithm", choices=("both",) + ALGORITHMS, default="both",
-                        help="both: ikisi (varsayılan); tilt: yeni; yaw: eski")
+    parser.add_argument("--algorithm", choices=ALGORITHMS + ("both",), default=Params().algorithm,
+                        help="tilt: yeni (varsayılan); yaw: eski; both: ikisi, karşılaştırma için")
     for field in fields(Params):
         if field.name == "stop_correction":
             parser.add_argument("--stop-correction", choices=STOP_CORRECTIONS, default=field.default,
@@ -359,7 +385,8 @@ def main(argv=None):
                corrected, params.stop_correction)
         rows += [(recording.meta.get("test", recording.path.stem), recording.meta.get("run", "-"), run_truth, a, results)
                  for a in algorithms]
-        stop_rows += [(recording.path.stem, run_truth, a, results, setup(recording.meta)) for a in algorithms]
+        stop_rows += [(recording.meta.get("test", recording.path.stem), recording.path.stem, run_truth, a, results,
+                       setup(recording.meta)) for a in algorithms]
         if plt:
             folder = Path(args.out) if args.out else recording.path.parent
             folder.mkdir(parents=True, exist_ok=True)
@@ -375,8 +402,12 @@ def main(argv=None):
             print(f"  {description}: {', '.join(names)}")
     if rows:
         order = list(TESTS)      # the order of the README table
-        rows.sort(key=lambda row: (order.index(row[0]) if row[0] in order else len(order), row[0],
-                                   str(row[1]), ALGORITHMS.index(row[3])))
+
+        def place(test):
+            return order.index(test) if test in order else len(order), test
+
+        rows.sort(key=lambda row: (place(row[0]), str(row[1]), ALGORITHMS.index(row[3])))
+        stop_rows.sort(key=lambda row: (place(row[0]), row[1], ALGORITHMS.index(row[3])))
         markdown(rows)
         stop_table(stop_rows)
     if plt and args.show:

@@ -1,9 +1,9 @@
 """Run one IMU odometry test on the Raspberry Pi and save its raw data.
 
     python3 live.py straight 1
-    python3 live.py straight 1 --algorithm yaw     # old yaw-only algorithm for the live display
+    python3 live.py straight 1 --algorithm yaw     # old yaw-only algorithm for the live display (default tilt)
     python3 live.py straight 1 --accel-dlpf off    # leave the MPU6500 accelerometer filter at reset
-    python3 live.py straight 1 --stop-correction both   # stop correction shown next to the causal position
+    python3 live.py straight 1 --stop-correction rewind   # another stop correction (default both); off: causal only
 
 Needs python3-smbus. See README.md (Turkish) for the test procedure.
 """
