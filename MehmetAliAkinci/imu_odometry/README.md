@@ -1,5 +1,7 @@
 # IMU ile 2B odometri testleri
 
+> **Altı yön kalibrasyonu:** adım adım [AKSAM_REHBERI.md](AKSAM_REHBERI.md) (`calibrate_record.py`). **LIS2DW12** ham kaydı ve MPU ile karşılaştırma: [LIS2DW12.md](LIS2DW12.md). İkisi de yalnız benzetimle sınandı, gerçek sensörle henüz çalıştırılmadı.
+
 > **11 Aralık 2026:** Varsayılan yine `tilt`. Üçüncü, **deneysel** algoritma `--algorithm strapdown`: eğimi yalnız gyro ile izler, duruşu kendisi algılamaz, ölçülmüş ivmeölçer sapması ister (`--accel-bias-g X Y Z`). Aşağıdaki kayıtlarda `tilt`'ten kötüdür; sayılar [DRIFT_AUDIT_20261211.md](../fusion/DRIFT_AUDIT_20261211.md) içinde.
 >
 > Sapmayı ölçmek için: `python calibrate_spin.py data/rotate360_r*.csv` (düz zeminde yerinde yavaş tam tur) ya da `python calibrate_faces.py --session ../fusion/data/sessions/OTURUM` (altı yüz). `analyze.py --algorithm both` iki eski algoritmayı, `all` üçünü karşılaştırır.
@@ -22,7 +24,7 @@ PC'de, PowerShell:
 ```powershell
 cd $HOME\FORGE-ee493\MehmetAliAkinci\imu_odometry
 ssh -i $HOME\.ssh\raptor_logger raptor@100.67.246.121 "mkdir -p raptor/imu_odometry"
-scp -i $HOME\.ssh\raptor_logger odometry.py recording.py live.py raptor@100.67.246.121:raptor/imu_odometry/
+scp -i $HOME\.ssh\raptor_logger odometry.py recording.py live.py i2c_guard.py raptor@100.67.246.121:raptor/imu_odometry/
 ```
 
 Pi'ye bağlan ve sensörü kontrol et:
@@ -339,6 +341,8 @@ Eski algoritma düz testte ancak `--acc-max 0.05` ve üstüyle durmayı görür;
 | `smbus yok` | `sudo apt install python3-smbus` (smbus2 bu Pi'de çöküyor) |
 | `IMU açılamadı ... Permission denied` | `sudo usermod -aG i2c $USER`, çık ve yeniden bağlan |
 | `IMU açılamadı ... Remote I/O error` | Kabloları ve beslemeyi kontrol et |
+| `sensör ... başka bir programda açık` | Aynı IMU'yu füzyon, `live.py` ya da kalibrasyon okuyor; onu kapat |
+| `No module named 'i2c_guard'` | `i2c_guard.py` Pi'ye kopyalanmamış ([1](#1-piye-kopyala-bir-kez)) |
 | `UYARI: bilinmeyen sensör (WHO_AM_I ...)` | Sensör MPU6050 (0x68), MPU6500 (0x70) veya MPU9255 (0x73) değil; ivmeölçer süzgeci ayarlanmadı. Bu kaydı kullanma, sensörü sor |
 | `UYARI: ACCEL_CONFIG2 yazılan 0x03, okunan ...` (veya başka bir yazmaç) | Ayar tutmadı. Testi tekrarla; yine çıkarsa kayıtları kullanma, kabloları ve sensör modelini kontrol et |
 | `analyze.py`: `sensör yazmaçları kayıtta yok` | Kayıt bu değişiklikten önce yapılmış; testi yeni `live.py` ile tekrarla |
@@ -356,8 +360,15 @@ Eski algoritma düz testte ancak `--acc-max 0.05` ve üstüyle durmayı görür;
 | `live.py` | Pi'de sensör ayarı (geri okumalı), kalibrasyon, kayıt ve canlı sonuç |
 | `recording.py` | CSV + JSON kayıt biçimi ve test listesi |
 | `analyze.py` | Kayıttan yeniden hesap, grafik, hata, karşılaştırma |
+| `i2c_guard.py` | Sensör başına tek okuyucu kilidi |
+| `calibrate_record.py` | Pi'de altı yön + eğik kontrol pozu kaydı (Türkçe, sürdürülebilir) |
+| `calibrate_faces.py` | Pozlardan ofset/ölçek, profil dosyası, bağımsız doğrulama |
+| `accel_profile.py` | Profil dosyası: sensör kimliği denetimi, eksen dönüşümü |
+| `lis2dw12.py`, `raw_recording.py`, `record_sensors.py` | LIS2DW12 sürücüsü, ham kayıt biçimi, MPU + LIS ortak kaydı |
+| `compare_sensors.py` | PC'de çevrimdışı MPU–LIS karşılaştırması (numpy, matplotlib) |
+| `sim_sensors.py` | Testler ve prova için benzetilmiş iki sensör |
 | `simulate.py` | Sentetik kayıt üretir; hareket sırasında eğim değişimi, başlangıç eğimi, duruşta sallantı (`shake`) ve gyro'nun görmediği eğim (`tilt_rates=False`) de verilebilir |
-| `test_imu_odometry.py` | Otomatik testler (47 test) |
+| `test_*.py` | Otomatik testler (122 test) |
 
 Donanımsız denemek için:
 

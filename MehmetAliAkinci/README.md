@@ -13,6 +13,7 @@ Develop and validate robot pose, velocity, and sensor-state estimation using UWB
 ## Current status
 
 - [IMU-only odometry tests](imu_odometry/README.md) (guide in Turkish): recording on the Pi, replay, plots and results of the 12 hand-pushed runs (MPU6500). Default: the `tilt` algorithm with the `both` stop correction; median end-position error over the 9 measured runs 0.171 m, with one 2.2 m outlier (a slow turn). `yaw` (old) and `strapdown` (experimental, worse on these runs) are selectable.
+- **Prepared, not yet run on hardware:** guided six-face accelerometer calibration of the MPU6500 ([evening guide](imu_odometry/AKSAM_REHBERI.md), Turkish), a raw-data driver for the LIS2DW12 accelerometer, a common MPU + LIS recording and an offline comparison ([LIS2DW12 notes](imu_odometry/LIS2DW12.md)). Tested with simulated registers only. LIS data does not enter localization. State of the work and next command: [DEVAM_NOTU.md](DEVAM_NOTU.md).
 - [Test document v3](Ders_Gereklilikleri/RAPTOR_2D_Localization_Test_Document_v3.docx) (test board, hand-pushed wheeled vehicle for the motion test, MPU6050, four tests, no anchor-fault test) is the current submission draft; it supersedes v2.
 - [Test document v2](Ders_Gereklilikleri/RAPTOR_2D_Localization_Test_Document_v2.docx) with native equations and the provisional module-test limits is the current full draft for section-by-section review.
 - A complete draft of the [2D localization test document](Ders_Gereklilikleri/RAPTOR_2D_Localization_Test_Document.docx) (UWB-only and UWB–IMU, T-LOC1 to T-LOC7) awaits review; no physical results yet. It supersedes the pending Sections 5–8 of the earlier working plan.
@@ -46,6 +47,7 @@ Launch Codex or Claude Code from `MehmetAliAkinci/` and follow WORKFLOW.md to re
 
 ## Open problems and next steps
 
+- Record the six faces and the tilted check poses of the MPU6500; identify the LIS2DW12 board (photo or model) before wiring it.
 - Verify FR mappings against the Proposal Report.
 - Confirm sensor hardware, interfaces, coordinate frames, timestamp synchronization, calibration procedures, and available datasets with the team.
 - Define accuracy, latency, robustness, and fault-detection acceptance criteria.

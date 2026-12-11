@@ -3,6 +3,7 @@
     python3 calibrate_record.py --sensor-id MPU-A                     six faces, then four tilted check poses
     python3 calibrate_record.py --resume data/calibration/MPU-A_...   carry on after an interruption
     python3 calibrate_record.py --resume FOLDER --redo +x             take one pose again
+    python3 calibrate_record.py --sensor-id MPU-A --only-checks       tilted poses alone, to check an older profile
     python3 calibrate_record.py --sensor-id DENEME --synthetic        rehearsal without hardware
 
 Each pose: put it down, wait until it is quiet, record 5 s of register values, check, accept or repeat. Every
@@ -52,9 +53,9 @@ class Session:
 
     # ---- progress file
     @staticmethod
-    def create(folder, sensors, synthetic=False):
+    def create(folder, sensors, synthetic=False, only_checks=False):
         """sensors: {"mpu": {"id", "axes"}, ...}; axes: which of its axes is x, y, z of the MPU."""
-        progress = {"schema": calibrate_faces.SCHEMA, "synthetic": synthetic, "hold_s": HOLD_S,
+        progress = {"schema": calibrate_faces.SCHEMA, "synthetic": synthetic, "hold_s": HOLD_S, "only_checks": only_checks,
                     "started_local": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
                     "faces": "name = the axis of the MPU board that points up",
                     "sensors": {name: dict(entry, identity=None) for name, entry in sensors.items()}, "poses": {}}
@@ -193,15 +194,15 @@ class Session:
             self.say("  REDDEDİLDİ: " + "; ".join(reasons) + ". Ham kayıt saklandı, poz tekrar alınacak.")
 
     def run(self, redo=()):
-        """All poses that are still missing. Returns True if the six faces are complete."""
-        for name in redo:                       # the earlier recording stays until a new one is accepted
-            self._title(name, "YENİDEN")
-        names = FACES + CHECKS
+        """All poses that are still missing. Returns True if the six faces (--only-checks: the tilted ones) are there."""
+        names = CHECKS if self.progress.get("only_checks") else FACES + CHECKS
         try:
+            for name in redo:                   # the earlier recording stays until a new one is accepted
+                self._title(name, "YENİDEN")
             for i, name in enumerate(names, start=1):
                 if not self.accepted(name) and name not in redo:
                     if name == CHECKS[0]:
-                        self.say("\nAltı yön bitti. Şimdi kalibrasyonda KULLANILMAYACAK eğik kontrol pozları. Sensörü "
+                        self.say("\nŞimdi kalibrasyonda KULLANILMAYACAK eğik kontrol pozları. Sensörü "
                                  "kitap ya da kama ile sabit destekle, elde tutma. Açıyı ölçmek gerekmez.")
                     self._title(name, f"{i}/{len(names)}")
         except (Stop, EOFError, KeyboardInterrupt):
@@ -218,6 +219,10 @@ class Session:
         missing = [f for f in FACES if not self.accepted(f)]
         checks = sum(self.accepted(c) for c in CHECKS)
         self.say(f"\nKlasör: {self.folder}")
+        if self.progress.get("only_checks"):
+            self.say(f"Eğik kontrol pozu: {checks} (en az {MIN_CHECK_POSES}).\nBir profili bunlarla sınamak için: "
+                     f"python3 calibrate_faces.py --poses {self.folder} --verify PROFIL.json")
+            return checks >= MIN_CHECK_POSES
         self.say(f"Altı yön: {6 - len(missing)}/6" + (f", eksik: {', '.join(missing)}" if missing else "")
                  + f". Eğik kontrol pozu: {checks} (en az {MIN_CHECK_POSES}).")
         if missing:
@@ -280,6 +285,7 @@ def main(argv=None):
     parser.add_argument("--resume", type=Path, metavar="FOLDER")
     parser.add_argument("--redo", action="append", default=[], choices=FACES + CHECKS, metavar="POSE",
                         help="with --resume: take this pose again, e.g. --redo=-x")
+    parser.add_argument("--only-checks", action="store_true", help="new session with the tilted check poses only")
     parser.add_argument("--sensors", choices=("mpu", "mpu,lis"), default="mpu")
     parser.add_argument("--out", type=Path, default=HERE / "data" / "calibration")
     parser.add_argument("--synthetic", action="store_true", help="simulated sensors; everything is marked as synthetic")
@@ -287,6 +293,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if bool(args.sensor_id) == bool(args.resume):
         parser.error("give --sensor-id for a new session or --resume FOLDER")
+    if args.only_checks and args.resume:
+        parser.error("--only-checks is for a new session")
     if args.redo and not args.resume:
         parser.error("--redo needs --resume")
     if hasattr(sys.stdout, "reconfigure"):
@@ -304,8 +312,8 @@ def main(argv=None):
             except ValueError as error:
                 sys.exit(str(error))
             sensors["lis"] = {"id": args.lis_id, "axes": axes, "bus": args.lis_bus, "address": args.lis_address}
-        folder = new_folder(args.out, args.sensor_id)
-        progress = Session.create(folder, sensors, args.synthetic)
+        folder = new_folder(args.out, args.sensor_id + ("_kontrol" if args.only_checks else ""))
+        progress = Session.create(folder, sensors, args.synthetic, args.only_checks)
     lis = progress["sensors"].get("lis")
     options = dict(wanted=tuple(progress["sensors"]), lis=lis and {"bus": lis["bus"], "address": lis["address"]})
     print(f"Kalibrasyon klasörü: {folder}")

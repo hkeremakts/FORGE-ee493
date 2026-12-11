@@ -72,6 +72,7 @@ class FlowTest(SensorTest):
             self.assertLess(profile["validation"]["max_calibrated_error_g"], 0.001)
             self.assertGreater(profile["validation"]["max_raw_error_g"], 0.02)
             self.assertTrue(profile["synthetic"])
+            self.assertEqual(profile["temperature_c"], {"mpu": [24.0, 24.0], "lis": [27.0, 27.0]}[name])
             self.assertEqual(len({s["sha256"] for s in profile["sources"]}), 6)
             self.assertIn("NOT solved", " ".join(profile["notes"]))
 
@@ -193,10 +194,12 @@ class FlowTest(SensorTest):
         self.script = {"+x": [lambda: "a"]}
         session.run(["+x"])
         self.assertEqual(session.progress["poses"]["+x"]["accepted"], "arti_x_1")
+        self.script = {"+x": [lambda: "q"]}
+        self.assertTrue(session.run(["+x"]))                              # leaving is not an error here either
         session.run(["+x"])
         self.assertEqual(session.progress["poses"]["+x"]["accepted"], "arti_x_2")
         self.assertEqual(sorted(p.name for p in session.folder.glob("profile*")),
-                         ["profile_mpu.json", "profile_mpu_2.json", "profile_mpu_3.json"])
+                         [f"profile_mpu{n}.json" for n in ("", "_2", "_3", "_4")])
 
     def test_second_sensor_never_costs_an_mpu_pose(self):
         rig = self.rig(lis=False)
@@ -244,6 +247,21 @@ class FlowTest(SensorTest):
         with self.assertRaises(SystemExit):                               # an existing profile is never replaced
             with contextlib.redirect_stdout(io.StringIO()):
                 calibrate_faces.main(["--poses", str(folder), "--profile", str(new)])
+
+    def test_check_poses_alone(self):
+        self.assertTrue(self.begin(self.rig(), folder="a").run())
+        profile = self.session.folder / "profile_mpu.json"
+        for reader in self.session.readers:
+            reader.stop()
+        path = self.folder / "b"
+        path.mkdir()
+        progress = Session.create(path, {"mpu": {"id": "MPU-A", "axes": ["+x", "+y", "+z"]}}, True, only_checks=True)
+        session = self.begin(self.rig(), folder="b", progress=progress)
+        self.assertTrue(session.run())
+        self.assertEqual(self.asked, list(CHECKS))
+        self.assertEqual(calibrate_faces.verify_file(profile, path)["status"], "geçti")
+        with self.assertRaisesRegex(ValueError, "eksik"):
+            calibrate_faces.build_profile(path)
 
     def test_changed_raw_file_is_checked_again(self):
         session = self.begin(self.rig())

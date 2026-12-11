@@ -2,6 +2,26 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-11 - Prepare six-face MPU calibration and the LIS2DW12 comparison without hardware
+- **Record ID:** maa-2026-12-11-calibration-lis-preparation
+- **Source:** Claude Code; user request; follows maa-2026-12-11-resume-calibration-gate (reviewed and committed here as 0054b7f). ST datasheet DS11811 Rev 9 and AN5038 Rev 6, ST driver lis2dw12-pid, Linux driver inv_mpu6050, MPU-9250 register map.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** In `imu_odometry/`: guided, resumable pose recording (`calibrate_record.py`); `calibrate_faces.py` extended with pose checks, profiles and independent verification; sensor lock (`i2c_guard.py`); LIS2DW12 driver; raw recorder for one or two sensors (`raw_recording.py`, `record_sensors.py`); offline comparison (`compare_sensors.py`); simulated devices and tests; Turkish guides `AKSAM_REHBERI.md` and `LIS2DW12.md`. In `fusion/`: opt-in `--imu-profile`, and the station now copies the new modules. No algorithm parameter was changed; `tilt` stays the default.
+- **Decisions:**
+  - **Decision:** Keep a separate raw recorder for calibration and LIS data. **Alternatives considered:** new event kinds in fusion sessions. **Reason:** Fusion rejects unknown kinds and must replay old sessions; LIS data must stay away from the EKF; a stopped estimator must not stop a raw recording. Cost: it cannot run together with fusion.
+  - **Decision:** One advisory lock per I2C address, taken before the first register write, plus a search for older programs by name. **Alternatives considered:** documentation only. **Reason:** Two readers would reconfigure the same sensor unnoticed.
+  - **Decision:** Read the LIS2DW12 through its FIFO, with the count of unread samples. **Alternatives considered:** polling data-ready. **Reason:** No duplicates, and loss is reported by the sensor instead of being silent.
+  - **Decision:** LIS at 200 Hz, 50 Hz bandwidth, +-2 g. **Alternatives considered:** other rates and filters. **Reason:** Closest setting to the 41 Hz of the MPU; differences are computed in a common band only.
+  - **Decision:** Fit the six faces with their own tilt removed; accept up to 5 degrees. **Alternatives considered:** the earlier 0.03 g limit (1.7 degrees). **Reason:** A hand-placed board is rarely that square; 4 degrees would otherwise put 2.4 mg into the offset and scale.
+  - **Decision:** A profile is used only when named, and only for its own part, recognised by the factory offset registers or the user's label. **Alternatives considered:** WHO_AM_I; automatic loading. **Reason:** WHO_AM_I names the model, not the part.
+- **Results / measurements:**
+  - **Observed:** No hardware access, deployment or new physical measurement. On existing MPU6500 recordings the pose limits accept 39 of 39 five-second windows of the three static runs (largest acceleration std 2.38 mg) and 0 of 34 windows of the three rotation runs. Replay of the three 2026-12-10 sessions is identical between 1a11fd0 and this version; both differ from the Pi's output by at most 3.6e-13, as known before. Software tests on the PC (Python 3.11): imu_odometry 122, fusion 116, tools 7, all passed.
+  - **Simulation:** Simulated registers: offsets and scales put in are found within 0.5 mg / 0.0005 for both sensors, also with faces 4 degrees off; moving, incomplete, saturated and mislabelled poses are refused; a lost sensor leaves a hole in its own file only; a 4.3 ms delay difference is found within 0.7 ms.
+  - **Theoretical expectations:** Still poses cannot show the angle between accelerometer and gyro axes. The 10 mg limit of the independent check is an assumption, not a requirement.
+  - **Unverified imported claims:** The factory offset registers 0x77-0x7E come from the MPU-9250 map and the Linux driver; they have not been read from this MPU6500.
+- **Problems / open questions:** Nothing here has run on the Pi (Python 3.14, SSH terminal, file locks, real I2C timing). The LIS board is known only as "V1.1": pins and supply are unknown. The LIS filter delay is not in the datasheet. Lift and turn drift are not fixed. `worklog_guard.py check` reports the three known local J-Link files above 50 MB (not staged).
+- **Next steps:** Follow `AKSAM_REHBERI.md`: copy the files, record the six faces and four check poses, verify the profile on the PC. Wire the LIS2DW12 only after its board is identified.
+
 ### 2026-12-11 - Resume drift audit and reject disturbed fusion initialization
 - **Record ID:** maa-2026-12-11-resume-calibration-gate
 - **Source:** Codex; current checkout 1a11fd0, local recorded sessions and user-provided handover; follows maa-2026-12-11-imu-drift-second-pass.

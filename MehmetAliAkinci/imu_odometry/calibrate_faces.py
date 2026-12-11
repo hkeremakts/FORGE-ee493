@@ -198,7 +198,7 @@ def load_poses(folder, sensor="mpu"):
     for name, pose in progress["poses"].items():
         if not pose.get("accepted"):
             continue
-        meta, sensors, _ = raw_recording.load(folder / pose["accepted"])
+        meta, sensors, events = raw_recording.load(folder / pose["accepted"])
         data = sensors.get(sensor)
         if sensor != "mpu" and evaluate(data)[1]["samples"] == 0:
             continue                                    # the second sensor may be absent from a pose
@@ -214,6 +214,8 @@ def load_poses(folder, sensor="mpu"):
             raise ValueError(f"{name}: " + "; ".join(reasons))
         if face is None:
             means.append(quality["mean_g"])
+        temperatures = [e["temp_c"] for e in events if e["sensor"] == sensor and e.get("temp_c") is not None]
+        quality["temp_c"] = round(sum(temperatures) / len(temperatures), 1) if temperatures else None
         path = folder / pose["accepted"] / f"{sensor}.csv"
         poses[face or name] = {"samples": data.acc_g, "quality": quality, "face": face, "source": {
             "pose": name, "file": f"{folder.name}/{pose['accepted']}/{sensor}.csv", "sha256": file_sha256(path),
@@ -267,6 +269,8 @@ def build_profile(folder, sensor="mpu"):
         "quality": {f: dict(poses[f]["quality"], tilt_deg=round(up_face(correct(poses[f]["quality"]["mean_g"]))[1], 2))
                     for f in FACES},
         "notes": NOTES}
+    temperatures = [q["temp_c"] for q in profile["quality"].values() if q["temp_c"] is not None]
+    profile["temperature_c"] = [min(temperatures), max(temperatures)] if temperatures else None
     profile["validation"] = verify(profile, poses)
     return profile
 

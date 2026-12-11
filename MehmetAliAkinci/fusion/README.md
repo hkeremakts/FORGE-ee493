@@ -25,7 +25,7 @@ PC'de, PowerShell, bu klasörden (`MehmetAliAkinci/fusion`):
 Başlatınca ne olur:
 
 1. Sayfa hemen açılır; Pi'ye ulaşılamasa da açılır ve **ne olduğunu yazar** (ör. "Raspberry Pi'ye bağlanılamıyor: ağ üzerinden yanıt gelmedi (zaman aşımı)…", "SSH anahtarı kabul edilmedi"). Ağ hatası hiçbir zaman "Pi kapalı" diye yorumlanmaz. 2, 4, 8, 15, 30 s aralıklarla kendisi yeniden dener; "Yeniden dene" düğmesi beklemeden dener.
-2. Pi'de eski UWB canlı haritası (`uwb_cli.py map live`) ya da IMU kayıt programı (`live.py`) çalışıyorsa seri portu/IMU'yu iki program okumasın diye **başlatmaz, onları kapatmaz**; ne yapılacağını yazar (`..\raptor\UWB\live_map.ps1 -Stop`) ve 10 s'de bir yeniden bakar.
+2. Pi'de eski UWB canlı haritası (`uwb_cli.py map live`) ya da bir IMU kayıt programı (`live.py`, `calibrate_record.py`, `record_sensors.py`) çalışıyorsa seri portu/IMU'yu iki program okumasın diye **başlatmaz, onları kapatmaz**; ne yapılacağını yazar (`..\raptor\UWB\live_map.ps1 -Stop`) ve 10 s'de bir yeniden bakar.
 3. PC'deki alan dosyası (`raptor/UWB/config/arena_live.yaml`) haritanın kendi kontrolünden geçmezse program kopyalanmaz; sayfa "Alan ve Anchor Ayarları"nı gösterir.
 4. Kod Pi'ye kopyalanır ve program SSH'tan bağımsız başlatılır (`setsid nohup`): ağ koparsa Pi'de hesap ve kayıt sürer, sayfa yeniden bağlanınca kesik süreyi söyler. Program hemen durursa son log satırları sayfada gösterilir; kendi kendine yeniden başlatılmaz.
 5. Bağlanınca UWB konumu hemen görünür (IMU'yu beklemez). IMU ve füzyon "Başlangıç Konumu" girilince başlar.
@@ -50,6 +50,7 @@ Eski canlı haritanın sadeliğiyle: üstte üç büyük konum, ortada geniş ha
 |---|---|---|
 | **Gerçek sistem (normal kullanım)** | PC, PowerShell | `.\fusion_live.ps1` → `http://127.0.0.1:8090/` |
 | Gerçek sistem, IMU okuyucusu olmadan | PC | `.\fusion_live.ps1 -NoImu` |
+| Ölçülmüş ivmeölçer profiliyle (yalnız deneysel `strapdown` kullanır) | PC | `.\fusion_live.ps1 -ImuProfile ..\imu_odometry\profiles\MPU-A_....json -Set 'imu.algorithm=strapdown'`. Profil adı verilmezse hiçbiri kullanılmaz; başka bir sensöre aitse IMU açılmaz. Hazırlama: [AKSAM_REHBERI.md](../imu_odometry/AKSAM_REHBERI.md) |
 | Pi'deki programı durdur / oturumları kopyala | PC | `.\fusion_live.ps1 -Stop` / `.\fusion_live.ps1 -Fetch` |
 | **Kayıt inceleme (CANLI DEĞİL)** | PC | `python fusion_cli.py review` → `http://127.0.0.1:8091/`; hiçbir şey kendiliğinden oynamaz, "Kayıt Aç" ile füzyon oturumu ya da `imu_odometry/data` IMU-only kaydı seçilir |
 | Demo (yalnız geliştirici; sentetik sensör ve anchor) | PC | `python fusion_cli.py demo` → `http://127.0.0.1:8092/` |
