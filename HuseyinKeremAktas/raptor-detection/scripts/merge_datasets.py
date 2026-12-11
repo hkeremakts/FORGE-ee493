@@ -6,6 +6,7 @@
 - Caps training images per dataset with max_train.
 - Optional per dataset: `crop` (cut fixed borders such as a video-player toolbar off every image)
   and `box_top_to_edge` (extend every box up to the top image edge, for leg-only labels).
+- Sources: coco_person, the `roboflow` list and the `local` list (our own converted sets) of the config.
 - Writes <out>/raptor.yaml and results/merge_report.md (results/merge_report_<out folder>.md for --out).
 
 Usage:
@@ -150,7 +151,7 @@ def main():
     if cfg.get("coco_person", {}).get("enabled", True):
         datasets.append({"name": cfg["coco_person"]["name"], "map": {"person": "person"},
                          "max_train": None, "has_person_labels": True})
-    datasets += cfg.get("roboflow", [])
+    datasets += cfg.get("roboflow", []) + (cfg.get("local") or [])
 
     if not args.dry_run:
         if out_dir.exists():

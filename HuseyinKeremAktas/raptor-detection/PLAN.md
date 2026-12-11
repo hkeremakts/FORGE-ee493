@@ -184,20 +184,27 @@ Then: `git pull`, `git add HuseyinKeremAktas/`, check `git status` shows only fi
 | 1 | 7 public datasets (steps 1–9) | YOLO11s, YOLO26s, 100 epochs | Done, YOLO26s recommended (`results/first_model_report.md`) |
 | 2 | + F1TENTH RC cars (low camera) | YOLO26s, 65 epochs | Done 2026-12-01 (`runs/yolo26s_f1tenth_e65`). Same val images as round 1: mAP50-95 0.741 vs 0.704, rc_car 0.733 vs 0.630, person/rover equal (`results/round2_report.md`) |
 | 3 | + ASL Jackal (second rover type), legs-finder and human-lower-limb (low-camera legs), synthetic lower-body crops | YOLO26s, 65 epochs | Done 2026-12-02, **current model** (`runs/yolo26s_round3`). Same round-3 val images as round 2: mAP50-95 0.754 vs 0.700, person 0.685 vs 0.602, rover 0.840 vs 0.766, rc_car equal. Lower-body test: hips + legs 76.0 % vs 71.4 %, legs only 54.4 % vs 52.5 % (`results/round3_report.md`) |
-| 4 | Proposal: 2,000–3,000 more synthetic crops from COCO train2017 (deep cuts), own Pi-camera recordings | YOLO26s (optionally YOLO26m) | Not started (`results/round3_report.md`, section 8) |
+| 4 | Focus on the lower half of people seen from ground level: + InOutDoorPeople (robot camera, people walking, split by sequence), 2,500 synthetic crops from COCO train2017 people with visible legs, 444 crops of InOutDoorPeople; new crops cut as a 0.10–0.40 m camera sees a person 0.4–1.8 m away (20–70 % of the person cut away, mostly 40–70 %) | YOLO26s, 65 epochs | Data ready 2026-12-12 (`data/merged_v4`, 19,659 / 3,829 / 1,906 images); training not started (`results/merge_report_merged_v4.md`, `results/dataset_search_2026-11-30.md`, third search) |
 
 Why round 3: with a low camera at 1–2 m only the legs/hips of a person are visible. Both round 1 and round 2 find only
 about half of the people whose legs alone are visible (`scripts/eval_lowerbody.py`, `results/lowerbody_test.md`).
 Rover data is mostly one robot type.
 Candidates and verdicts: `results/dataset_search_2026-11-30.md`. Speed headroom: `results/fps_benchmark.md`.
 
-Build a round into its own folder, so earlier rounds stay comparable (data/merged = round 2):
+Build a round into its own folder, so earlier rounds stay comparable (data/merged = round 2, data/merged_v3 = round 3).
+The config now builds round 4; round 3 was built with the config of commit `be1898e`. Round 4 needs two local sources
+first (no Roboflow; downloads described in the script headers):
 ```powershell
-python scripts/merge_datasets.py --out data/merged_v3 --clean
-python scripts/add_person_labels.py --data-dir data/merged_v3 --device 0
-python scripts/make_lowerbody_crops.py --data-dir data/merged_v3
-python scripts/train.py --model yolo26s.pt --name yolo26s_round3 --epochs 65 --data data/merged_v3/raptor.yaml
+python scripts/prepare_inoutdoor.py --src data/raw/candidates/inoutdoor_people/InOutDoorPeopleRGBD
+python scripts/prepare_coco_legs.py --max-images 4399
+python scripts/merge_datasets.py --out data/merged_v4 --clean
+python scripts/add_person_labels.py --data-dir data/merged_v4 --device 0
+python scripts/make_lowerbody_crops.py --data-dir data/merged_v4
+python scripts/train.py --model yolo26s.pt --name yolo26s_round4 --epochs 65 --data data/merged_v4/raptor.yaml
 ```
+Old sources keep their splits in every round, so round 3 and round 4 can be compared on the round-4 val/test images
+(they contain all round-3 val/test images). For round 4 also run the robot-view lower-body test on the held-out
+InOutDoorPeople sequence: `eval_lowerbody.py <weights...> --data-dir data/merged_v4 --sources person_inoutdoor --split test`.
 Compare models on the **same** split (`evaluate.py --data ...`) and always run `scripts/eval_lowerbody.py`.
 `evaluate.py` overwrites `results/comparison.md` (the round-1 table), so rename its output to
 `results/round<N>_comparison_<split>.md` and restore the original with `git checkout -- results/comparison.md`.

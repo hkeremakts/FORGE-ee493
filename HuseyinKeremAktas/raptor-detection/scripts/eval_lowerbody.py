@@ -8,6 +8,8 @@ can be compared.
 
 Usage:
     python scripts/eval_lowerbody.py runs/yolo26s_baseline/weights/best.pt runs/<other>/weights/best.pt
+Robot-view variant (round 4): people of the held-out InOutDoorPeople sequence, seen by a robot camera:
+    python scripts/eval_lowerbody.py <weights...> --data-dir data/merged_v4 --sources person_inoutdoor --split test
 Appends a table to results/lowerbody_test.md.
 """
 import argparse
@@ -29,9 +31,9 @@ def iou(a, b):
     return inter / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter + 1e-9)
 
 
-def collect(data_dir: Path, sources, person_id: int, min_height: float):
+def collect(data_dir: Path, sources, person_id: int, min_height: float, split: str = "val"):
     samples = []
-    for lb in sorted((data_dir / "labels" / "val").glob("*.txt")):
+    for lb in sorted((data_dir / "labels" / split).glob("*.txt")):
         if lb.stem.split("__")[0] not in sources:
             continue
         for line in lb.read_text(encoding="utf-8").splitlines():
@@ -40,7 +42,7 @@ def collect(data_dir: Path, sources, person_id: int, min_height: float):
                 continue
             x, y, w, h = map(float, p[1:])
             if h >= min_height and y - h / 2 > 0.02 and y + h / 2 < 0.98:
-                img = next((data_dir / "images" / "val").glob(lb.stem + ".*"))
+                img = next((data_dir / "images" / split).glob(lb.stem + ".*"))
                 samples.append((img, (x - w / 2, y - h / 2, x + w / 2, y + h / 2)))
     return samples
 
@@ -52,13 +54,14 @@ def main():
     p.add_argument("--sources", nargs="+", default=["coco_person", "rover_turtlebot_liam"],
                    help="datasets whose people are labelled by hand (no pseudo-labels)")
     p.add_argument("--min-height", type=float, default=0.4, help="only people at least this tall (fraction of image)")
+    p.add_argument("--split", default="val", help="val (default) or test")
     p.add_argument("--device", default="0")
     args = p.parse_args()
 
     from ultralytics import YOLO
 
     person_id = load_config()["classes"].index("person")
-    samples = collect(Path(args.data_dir), set(args.sources), person_id, args.min_height)
+    samples = collect(Path(args.data_dir), set(args.sources), person_id, args.min_height, args.split)
     print(f"{len(samples)} people from {args.sources}")
     cache = {}
     rows = []
@@ -78,7 +81,7 @@ def main():
         rows.append((w, {k: v / max(1, len(samples)) for k, v in hits.items()}))
         print(w, "  ".join(f"{k}: {v / max(1, len(samples)):.1%}" for k, v in hits.items()))
 
-    lines = [f"\n## {date.today()} – {len(samples)} people from {', '.join(args.sources)} (val split)\n",
+    lines = [f"\n## {date.today()} – {len(samples)} people from {', '.join(args.sources)} ({args.split} split)\n",
              "| Model | " + " | ".join(CUTS) + " |", "|---|" + "---|" * len(CUTS)]
     lines += [f"| {w} | " + " | ".join(f"{r[k]:.1%}" for k in CUTS) + " |" for w, r in rows]
     out = RESULTS_DIR / "lowerbody_test.md"

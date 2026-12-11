@@ -17,18 +17,71 @@ coco_person:
 # --- Synthetic lower-body persons (scripts/make_lowerbody_crops.py, run after the merge) ---
 # Crops of hand-labelled person images with the head/torso cut off, as a low robot camera sees a person
 # at 1–2 m. Sources must have ALL people labelled (no pseudo-labels; not the overhead CCTV set).
+# A list of crop sets; each set writes its own file prefix (= name).
 lowerbody_synth:
-  enabled: true
-  name: lowerbody_synth
-  sources: [coco_person, rover_turtlebot_liam]
-  max_train: 1500
-  max_val: 250
-  min_person_height: 0.3      # only large, fully visible people (fraction of the image height)
-  min_aspect: 1.8             # standing/walking people only: box height >= 1.8 x width (in pixels)
-  cut_range: [0.3, 0.8]       # cut this fraction of the person's height away from the top
-  min_visible: 0.15           # drop OTHER boxes that keep less than 15 % of their height/width in the crop
+  # Round 3 set (unchanged, so its crops are the same as in data/merged_v3).
+  - name: lowerbody_synth
+    sources: [coco_person, rover_turtlebot_liam]
+    max_train: 1500
+    max_val: 250
+    min_person_height: 0.3    # only large, fully visible people (fraction of the image height)
+    min_aspect: 1.8           # standing/walking people only: box height >= 1.8 x width (in pixels)
+    cut_range: [0.3, 0.8]     # cut this fraction of the person's height away from the top
+    min_visible: 0.15         # drop OTHER boxes that keep less than 15 % of their height/width in the crop
                               # (keep below 1 - cut_range max, or people beside the chosen one lose their box
                               # while their legs stay visible; the chosen person is always kept)
+
+  # Round 4: COCO train2017 people with visible knees and ankles (scripts/prepare_coco_legs.py), crops only.
+  # Low-camera framing: cut depth from our camera geometry instead of a uniform random cut
+  # (planned camera height about 0.25 m, not measured yet; Pi camera v2 vertical FOV 48.8 deg; following
+  # distance 1-2 m, FR3.3). At h = 0.25 m and d = 1-2 m the camera sees the person up to 0.7-1.15 m.
+  # Ranges chosen so that most crops show the legs up to the hips (40-70 % of the person cut away).
+  - name: lowerbody_coco_legs
+    raw_source: coco_legs_train
+    target: first             # prepare_coco_legs.py writes the checked person first
+    max_train: 2500
+    max_val: 0
+    framing: low_camera
+    camera_height: [0.10, 0.40]
+    distance: [0.4, 1.8]
+    vfov: 48.8
+    person_height: 1.7
+    cut_range: [0.2, 0.7]     # allowed cut (fraction of the person's height); other draws are repeated.
+                              # Mix (simulated): 13 % cut 20-40 %, 49 % 40-55 %, 38 % 55-70 %; deeper cuts
+                              # (shins/feet only) are not needed (Hüseyin, 2026-12-12)
+    x_jitter: 0.2             # person not always in the centre of the crop
+    min_crop_height: 160      # px; smaller crops would be blown up and blurry at 640 (15 % of the COCO crops)
+    min_visible: 0.15
+
+  # Round 4: InOutDoorPeople frames (robot camera at about 1 m) cut down to the low-camera view. Exception to the
+  # "no pseudo-labels" rule above: the hand labels miss some people, which yolo11x pseudo-labels fill in.
+  - name: lowerbody_inoutdoor
+    sources: [person_inoutdoor]
+    max_train: 800
+    max_val: 150
+    min_person_height: 0.4
+    min_aspect: 1.8
+    framing: low_camera
+    camera_height: [0.10, 0.40]
+    distance: [0.4, 1.8]
+    vfov: 48.8
+    person_height: 1.7
+    cut_range: [0.2, 0.7]
+    x_jitter: 0.2
+    min_crop_height: 160
+    min_visible: 0.15
+
+# --- Local datasets (prepared by our own scripts into data/raw/<name>, Roboflow layout; no API key) ---
+# Same keys as the Roboflow entries below.
+local:
+  # Freiburg InOutDoorPeople: Kinect v2 on a mobile robot (about 1 m high), indoors -> outdoors, people walking,
+  # often from behind. Split by sequence (scripts/prepare_inoutdoor.py). Research use only (no commercial use).
+  - name: person_inoutdoor
+    max_train: null
+    # Not every person is boxed: yolo11x (conf 0.5) found 878 unboxed people in 541 of 1,615 frames, mostly far
+    # away (about 10 % of the image height) or close and cut off by the image edge -> pseudo-labels.
+    has_person_labels: false
+    map: {person: person}
 
 # --- Roboflow Universe datasets (need ROBOFLOW_API_KEY) ---
 # version: an integer, or "latest" to take the newest published version.

@@ -95,3 +95,46 @@ legs-finder and human-lower-limb adding the real low viewpoint.
 - Next training round: ASL Jackal + legs-finder + human-lower-limb + synthetic crops, then repeat the lower-body test.
 - Own recordings with the Pi Camera v2 at the planned height remain the most valuable data (person from behind, legs only,
   the real rover).
+
+## Third search: people seen from ground level (2026-12-12, round 4)
+
+**Goal:** people filmed from a camera near the ground, as on our robot. The camera height is planned at about 0.25 m (not
+measured yet). With the Pi camera v2 (vertical FOV 48.8°) and a level camera, a person 1–2 m away (FR3.3) is visible from
+the floor up to about 0.7–1.15 m, i.e. legs up to the hips (table in
+[`FurkanOnur/dataset_candidates.md`](../../../FurkanOnur/dataset_candidates.md)).
+
+**Method:** web search for robot, person-following, quadruped and low-viewpoint pedestrian datasets and for Roboflow
+Universe projects. Roboflow candidates were checked with API metadata and a 16-image preview sheet; the research datasets
+on their own pages and sample figures.
+
+| Candidate | Unique images | What it really shows | Verdict |
+|---|---|---|---|
+| [InOutDoorPeople](https://adaptivefusion.cs.uni-freiburg.de/) (Freiburg, IROS 2016) | 8,305 annotated frames, 4 video sequences | Kinect v2 on a **mobile robot** (about 1 m high) driving from a lab hall through corridors to outdoors among walking people, often seen from behind, midday and dusk. Class `person`. **Not every person is boxed**: yolo11x (conf 0.5) found 878 unboxed people in 541 of the 1,615 frames we kept, mostly far away or close and cut off by the image edge. Research use only (no commercial use; fine for the course). 29 GB zip, but the 960×540 RGB frames (5.2 GB) can be fetched alone | ✅ **Add** (with pseudo-labels for the missing people) |
+| [JRDB](https://jrdb.erc.monash.edu/) | 60 k frames, 2.4 M 2D boxes | Robot cameras, all people boxed | ⚠️ Needs an account (registration by the team), CC BY-NC-SA 3.0, very large. Not needed for round 4 |
+| [DobotTrack](https://arxiv.org/html/2611.09041v1) (quadruped person following) | 596 k frames | Only the followed person has a mask; no public data release found | ❌ |
+| QuadTrack (quadruped, omnidirectional MOT) | – | 360° panoramic annular lens, not a normal camera | ❌ |
+| [humans_data](https://universe.roboflow.com/phd-y7rfl/humans_data) (Roboflow) | 8,283 | Ordinary photos at eye height plus thermal images; many people not boxed | ❌ |
+| [Vacuum Challenge](https://universe.roboflow.com/mapulder/vacuum-challenge-zmwmy) (Roboflow, two copies) | 755 | Classes porter / robot / vacuum; no person class | ❌ |
+| [legdetect](https://universe.roboflow.com/narens/legdetect) (Roboflow) | 50 | Too small | ❌ |
+| LowLoc, TRNT, NSV, HRBUST-LLPED | – | Localisation / multispectral / drone / wearable datasets, no low person boxes | ❌ |
+
+**Conclusion:**
+- One new real low-viewpoint source: **InOutDoorPeople**. Its camera (about 1 m) is higher than ours, so its frames are
+  also cut down to our camera's view (synthetic crops, below).
+- The scalable source stays **synthetic crops**, now from **COCO train2017** with a stricter selection
+  (`scripts/prepare_coco_legs.py`): of 64,115 train images with people, 4,399 show a large upright person whose ankles and a
+  knee are marked *visible* in the COCO keypoints, with no crowd region, at most 4 people and no bicycle, motorcycle,
+  horse, skis, snowboard, skateboard or surfboard overlapping the person. 3,000 were downloaded.
+- **Low-camera framing** for the new crops: each crop draws its own camera height (0.10–0.40 m) and distance (0.4–1.8 m);
+  with the vertical FOV of 48.8° and a 1.7 m person this gives how much of the person a level camera sees. Cuts are
+  limited to 20–70 % of the person's height: about 13 % of the crops cut 20–40 %, 49 % cut 40–55 % and 38 % cut 55–70 %
+  (legs up to the hips, what the robot sees at the following distance). Deeper cuts (shins and feet only) are left out
+  on purpose (decision 2026-12-12). A first try with 0.15–0.45 m / 0.4–2.5 m gave only about 10 % of crops with
+  60 % or more cut away.
+- Our own Pi-camera recordings at robot height are still the most valuable data, and the only true test set.
+- **Round-4 set** (`data/merged_v4`, see [`merge_report_merged_v4.md`](merge_report_merged_v4.md)): InOutDoorPeople
+  846 / 267 / 502 images (train / val / test, split by video sequence), 2,500 COCO legs crops, 444 + 150 InOutDoor crops
+  (train + val), round-3 sources and crops unchanged. Measured cut depth: 78 % (COCO) and 80 % (InOutDoor) of the new crops
+  cut 40–70 % of the person away, none deeper. Notes: InOutDoorPeople frames have a 4–5 px black strip at the top and
+  bottom (under 1 %), left in. Its held-out test sequence gives a **robot-view lower-body test** (808 people, 744
+  hand-labelled, 64 pseudo-labelled): `eval_lowerbody.py ... --data-dir data/merged_v4 --sources person_inoutdoor --split test`.

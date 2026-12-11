@@ -2,6 +2,45 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-12 – Round-4 data: people seen from ground level (lower half)
+- **What I did:** (with Claude Code) FR4.2, FR4.3. Third dataset search, aimed at people filmed from a camera near the
+  ground, and built the round-4 training set `data/merged_v4` (not in Git):
+  - New source **InOutDoorPeople** (Freiburg): Kinect on a mobile robot (about 1 m), people walking, often from behind,
+    indoors and outdoors. Only the 960×540 frames (5.2 GB of the 29 GB zip) were fetched. `scripts/prepare_inoutdoor.py`
+    splits it by video sequence (train seq0 + seq2, val seq3, test seq1), keeps every 4th–6th frame and cuts the frames
+    to 4:3 like our camera stream: 846 / 267 / 502 images.
+  - **COCO train2017 legs set** (`scripts/prepare_coco_legs.py`): 4,399 of 64,115 images show a large upright person
+    whose ankles and a knee are marked visible in the COCO keypoints (no crowd, at most 4 people, no riders/sports gear).
+  - **Low-camera crops** (`scripts/make_lowerbody_crops.py`, now several crop sets): each crop draws a camera height
+    (0.10–0.40 m) and a distance (0.4–1.8 m) and cuts the image as a level camera with the Pi camera's vertical FOV
+    (48.8°) would see the person. 2,500 COCO crops and 444 + 150 InOutDoor crops (train + val); the round-3 crops are
+    kept and identical.
+  - Small script changes: `merge_datasets.py` and `add_person_labels.py` read a new `local` dataset list;
+    `eval_lowerbody.py` has `--split` for a robot-view lower-body test on the held-out InOutDoor sequence.
+- **Decisions:**
+  - **Decision:** add InOutDoorPeople with yolo11x pseudo-labels. **Alternatives considered:** use only its hand labels;
+    leave it out. **Reason:** it is the only public RGB set from a robot camera, but yolo11x found 878 unboxed people in
+    541 of 1,615 frames (far away or cut off by the image edge); unlabelled people would teach "person = background".
+    Measured on hand-labelled val sets, 89–98 % of yolo11x's conf-0.5 boxes are real people (78 % in the Liam lab).
+  - **Decision:** cut depth from the camera geometry, limited to 20–70 % of the person's height (measured: 78–80 % of
+    the new crops cut 40–70 %). **Alternatives considered:** uniform random cut (round 3); camera 0.15–0.45 m and
+    distance 0.4–2.5 m (first try: only about 10 % of crops cut 60 % or more); deeper cuts up to 85 %.
+    **Reason:** at the following distance (1–2 m) a 0.25 m camera sees the legs up to the hips; shins/feet-only views
+    are not needed (my decision).
+  - **Decision:** no JRDB. **Alternatives considered:** register for it. **Reason:** account needed, CC BY-NC-SA, very
+    large; InOutDoorPeople covers the robot viewpoint for this round.
+- **Results / measurements:** `data/merged_v4`: 19,659 train / 3,829 val / 1,906 test images (round 3: 15,869 / 3,412 /
+  1,404). Val/test contain all round-3 val/test images unchanged, so rounds 3 and 4 can be compared directly. All 25,394
+  label files checked (0 problems); 1-epoch smoke test ran without errors. Robot-view test: 808 people (744 hand-labelled,
+  64 pseudo-labelled). Reports: `results/dataset_search_2026-11-30.md` (third search), `results/merge_report_merged_v4.md`.
+- **Problems / open questions:**
+  - InOutDoorPeople frames have a 4–5 px black strip at the top and bottom (under 1 %), left in.
+  - InOutDoorPeople's camera (about 1 m) is higher than ours; the crops imitate our view only by cutting.
+  - The camera height on our robot is still not measured (0.25 m assumed).
+  - Training will take about 6 h (about 24 % more images than round 3).
+- **Next steps:** train round 4 (`yolo26s_round4`, 65 epochs) in a separate PowerShell window; compare with round 3 on the
+  round-4 val/test split, the lower-body test and the new robot-view test.
+
 ### 2026-12-04 – Test Document: object detection part
 - **What I did:** (with Claude) FR4.2. Wrote our part of the Test Document for the critical subsystem "object detection
   using the camera only, saved images allowed". Target: a person. It follows the Test Document assessment guidelines:

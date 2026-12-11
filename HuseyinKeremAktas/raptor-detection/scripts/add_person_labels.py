@@ -43,7 +43,8 @@ def main():
 
     cfg = load_config()
     person_id = cfg["classes"].index("person")
-    targets = [d["name"] for d in cfg.get("roboflow", []) if not d.get("has_person_labels", False)]
+    targets = [d["name"] for d in cfg.get("roboflow", []) + (cfg.get("local") or [])
+               if not d.get("has_person_labels", False)]
     model = YOLO(args.model)  # COCO class 0 = person
 
     added, touched, scanned = 0, 0, 0
