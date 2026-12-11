@@ -39,6 +39,14 @@ pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126
 #   pip install torch torchvision
 pip install "ultralytics==8.4.220"
 ```
+If `activate` fails with *"running scripts is disabled on this system"*, Windows blocks PowerShell scripts. Either:
+- allow them for this window only (nothing changes permanently), then activate again:
+  ```powershell
+  Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+  .venv\Scripts\activate
+  ```
+- or skip activation and call the environment's Python directly, e.g. `.venv\Scripts\python.exe -m pip install ...` and
+  `.venv\Scripts\python.exe scripts/demo.py ...` instead of `pip ...` and `python ...`.
 
 **Linux / macOS:**
 ```bash
