@@ -1,5 +1,7 @@
 # UWB + IMU füzyon çalışma alanı
 
+> Startup validation update (2026-12-11): fusion now rejects a calibration disturbed on any accelerometer or gyro axis. This does not fix lift/turn drift. See [resumed investigation](RESUME_AUDIT_20261211.md). No Pi deployment has been performed.
+
 > **Durum (11 Aralık 2026, sürüm 0.2.0):** Varsayılan IMU algoritması `tilt` (önceki davranış; eski kayıtlar aynı sonucu verir). Düzeneği kaldırınca ya da eğince duruşta görülen 3–4 m'lik sıçrama **varsayılan algoritmada sürüyor**; nedenleri ve sayılar [DRIFT_AUDIT_20261211.md](DRIFT_AUDIT_20261211.md) içinde. 0.2.0 Pi'de henüz çalıştırılmadı.
 >
 > Deneysel seçenek: `.\fusion_live.ps1 -Set 'imu.algorithm=strapdown'`. Sıçramaz ama ölçülmüş ivmeölçer sapması (`imu.accel_bias_g`) olmadan, özellikle dönüşlerde, çok daha fazla sürüklenir. Hızı yalnız **Gelişmiş** panelindeki "Araç duruyor: onayla" ile sıfırlar; hareketten önce onayı kaldırın.

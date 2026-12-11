@@ -31,7 +31,7 @@ import math
 from . import paths  # noqa: F401
 from livemap.state import pose_message
 
-from odometry import clipped
+from odometry import calibrate, clipped
 
 from .ekf import FilterError
 from .estimators import Fused, ImuOnly, Sample, attitude_for
@@ -275,6 +275,15 @@ class FusionCore:
             imu_only_probe = len(self.calibration) >= cfg.imu.window
             if not imu_only_probe:
                 raise ValueError(f'only {len(self.calibration)} IMU samples during the calibration')
+            # Legacy odometry only warned about a disturbed calibration (and its
+            # still flag checks gyro Z only). A live start must validate all six
+            # channels before accepting their means as offsets. Keep the legacy
+            # odometry equations unchanged for standalone historical analysis.
+            calibration = calibrate(self.calibration, cfg.imu)
+            spread = calibration.std
+            if (max(spread.ax, spread.ay, spread.az) >= cfg.imu.acc_std
+                    or max(spread.gx, spread.gy, spread.gz) >= cfg.imu.gyro_std):
+                raise ValueError('calibration moved: repeat at confirmed rest')
             if init['mode'] == 'manual':
                 x0, y0 = float(init['x0_m']), float(init['y0_m'])
                 sigma, source, details = cfg.init.position_sigma_m, 'manual', {}

@@ -2,6 +2,22 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-11 - Resume drift audit and reject disturbed fusion initialization
+- **Record ID:** maa-2026-12-11-resume-calibration-gate
+- **Source:** Codex; current checkout 1a11fd0, local recorded sessions and user-provided handover; follows maa-2026-12-11-imu-drift-second-pass.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Verified that the second pass was already committed and tilt was default; reran fusion/IMU tests and both session replays. Added all-axis calibration disturbance rejection to fusion/core.py and regression tests in fusion/tests/test_start_calibration.py. Findings and remaining work are in fusion/RESUME_AUDIT_20261211.md. Preserved the user's arena edits and original recordings.
+- **Decisions:**
+  - **Decision:** Reject a disturbed initial calibration before creating either estimator, using existing acceleration and gyro spread thresholds on all axes. **Alternatives considered:** Warn and continue as legacy tilt/yaw did, or increase calibration duration. **Reason:** Averaging moving measurements into offsets produces an invalid initial condition; duration alone does not establish rest.
+  - **Decision:** Keep tilt default and do not tune offsets from the lift recordings. **Alternatives considered:** Deploy strapdown or fit these particular trials. **Reason:** Replay still shows substantial regression and the user confirmed that independent six-face calibration has not been recorded.
+- **Results / measurements:**
+  - **Observed:** Before changes: fusion 106 tests and IMU 68 tests passed. Nine disturbed-start subcases failed the new rejection expectations before the fix. After the fix: fusion 109 tests passed. Original non-summary session outputs reproduced (2470/1250 records; maximum numeric differences 3.33e-16/8.88e-16). Strapdown replay final distance from start: lift 7.036 m, tilt 75.493 m; no ground truth, so these are not endpoint accuracy measurements. No Pi access, deployment or new physical test in this session.
+  - **Simulation:** New tests disturb each accelerometer axis and each gyro axis in tilt/yaw, verify failed initialization with continued UWB processing, and verify a quiet start still succeeds.
+  - **Theoretical expectations:** Variance checks cannot prove zero velocity or reject every constant-rate motion. Independent offset/scale and alignment evidence remains necessary.
+  - **Unverified imported claims:** Prior handover was superseded by the checked-in second-pass record. Hardware motion descriptions remain operator-provided.
+- **Problems / open questions:** Lift/turn drift and default stop jumps are not fixed. Six-face data absent; rest UI hardware validation and stop/fetch messaging remain pending. Tool-side git pull failed because .git/FETCH_HEAD is not writable; user ran git pull --ff-only and reported Already up to date. Explicit staging failed on .git/index.lock (Permission denied), so no commit or push was performed. Worklog guard reports only the three pre-existing local J-Link files above 50 MB; git diff --check passed.
+- **Next steps:** Acquire six stationary face records plus independent tilted validation poses, fit offset/scale and rerun held-out movement records. Validate before Pi deployment; do not present this startup guard as an accuracy fix.
+
 ### 2026-12-11 - Finish the drift work: tilt default again, rest confirmation, clipping and spin calibration
 - **Record ID:** maa-2026-12-11-imu-drift-second-pass
 - **Source:** Claude Code; continues maa-2026-12-11-imu-drift-reproduction, which Codex left unfinished at its usage limit.
