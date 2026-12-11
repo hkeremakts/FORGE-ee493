@@ -21,6 +21,7 @@ without the Pi it writes the PC file only. Never while recording.
 The SSH key stays in this process: the browser never sees it. There is no password anywhere.
 """
 from collections import deque
+import io
 import json
 import re
 import subprocess
@@ -36,7 +37,7 @@ from . import arena_edit, paths
 from livemap.state import SCHEMA, arena_message
 from localization.coordinate_system import load_config
 
-from .config import load as load_params
+from .imu_profile import packed, select
 from .runtime import RECORDING_REFUSES_ARENA
 from .status import ORDER, TITLES, unknown_rows
 from .web import GAP_S, TrailHub, empty_arena, params_sha
@@ -48,9 +49,10 @@ REMOTE = 'raptor/fusion_root'        # on the Pi, separate from raptor/uwb_cal a
 SSH_OPTIONS = ['-o', 'IdentitiesOnly=yes', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10',
                '-o', 'ServerAliveInterval=5', '-o', 'ServerAliveCountMax=3']
 CODE = ['fusion', 'imu_odometry/odometry.py', 'imu_odometry/recording.py', 'imu_odometry/live.py',
-        'imu_odometry/simulate.py', 'raptor/UWB/communication', 'raptor/UWB/localization', 'raptor/UWB/ranging',
+        'imu_odometry/i2c_guard.py', 'imu_odometry/accel_profile.py', 'imu_odometry/simulate.py', 'raptor/UWB/communication', 'raptor/UWB/localization', 'raptor/UWB/ranging',
         'raptor/UWB/livemap', 'raptor/UWB/uwb_cli.py', 'raptor/UWB/config/calibration/ACTIVE_PROFILE',
         'raptor/UWB/config/calibration/models', 'raptor/UWB/config/calibration/profiles']
+PI_PROFILE = 'fusion/imu_profile.json'   # the profile chosen with --imu-profile, as copied to the Pi
 SAFE_NAME = re.compile(r'^[A-Za-z0-9_.-]+$')
 SAFE_SET = re.compile(r"^[A-Za-z0-9_.]+=[^'\\\n\r]*$")      # goes into the Pi's shell inside single quotes
 
@@ -62,7 +64,8 @@ BLOCKED = {
     'PAGE': ('Eski UWB haritasının sayfasında girilen alan değerleri henüz PC’ye kopyalanmadı '
              '(Pi’de raptor/uwb_cal/config/{name}.page). Önce PC’de: ..\\raptor\\UWB\\live_map.ps1 -Stop, '
              'sonra “Yeniden dene”.'),
-    'IMUREC': ('Pi’de IMU kayıt programı (imu_odometry/live.py) çalışıyor; IMU’yu iki program aynı anda okumamalı. '
+    'IMUREC': ('Pi’de IMU kayıt ya da kalibrasyon programı (imu_odometry: live.py, calibrate_record.py, '
+               'record_sensors.py) çalışıyor; IMU’yu iki program aynı anda okumamalı. '
                'Onu kendi terminalinde Ctrl+C ile durdurun, sonra “Yeniden dene”.'),
 }
 
@@ -72,11 +75,11 @@ def probe_command(arena_name):
     # [x] keeps pgrep from matching the shell that runs this very command.
     return ("pgrep -f '[u]wb_cli.py map live' >/dev/null && echo MAP; "
             f"test -f raptor/uwb_cal/config/{arena_name}.page && echo PAGE; "
-            "pgrep -f '[l]ive[.]py' >/dev/null && echo IMUREC; "
+            "pgrep -f '[l]ive[.]py|[c]alibrate_record[.]py|[r]ecord_sensors[.]py' >/dev/null && echo IMUREC; "
             "pgrep -f '[f]usion_cli.py live' >/dev/null && echo FUSION; true")
 
 
-def start_command(arena_name, host, port, assignments=(), no_imu=False, no_uwb=False):
+def start_command(arena_name, host, port, assignments=(), no_imu=False, no_uwb=False, imu_profile=False):
     """Unpack the copied code and start the program detached from this SSH session (it keeps running, and
     recording, if the network drops). Prints STARTED, or EXITED and the end of its log."""
     args = ['python3', '-u', 'fusion/fusion_cli.py', 'live', '--host', host, '--port', str(int(port)),
@@ -87,6 +90,8 @@ def start_command(arena_name, host, port, assignments=(), no_imu=False, no_uwb=F
         args.append('--no-imu')
     if no_uwb:
         args.append('--no-uwb')
+    if imu_profile:
+        args += ['--imu-profile', PI_PROFILE]
     return (f'mkdir -p {REMOTE} && cd {REMOTE} && tar xmf ~/fusion_live.tar && rm ~/fusion_live.tar && '
             'mkdir -p fusion/data && echo "=== start $(date -Is)" >> fusion/data/live.log && '
             f"(setsid nohup {' '.join(args)} >> fusion/data/live.log 2>&1 < /dev/null &) ; sleep 4; "
@@ -179,7 +184,7 @@ def deploy_stamp(root=paths.ROOT):
             'deployed_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'from': 'station.py'}
 
 
-def pack(archive, arena_path, root=paths.ROOT, stamp=None):
+def pack(archive, arena_path, root=paths.ROOT, stamp=None, imu_profile=None):
     """The code only (no data, no caches), in the same relative layout, so fusion/paths.py holds on the Pi."""
     def keep(info):
         parts = info.name.split('/')
@@ -194,11 +199,13 @@ def pack(archive, arena_path, root=paths.ROOT, stamp=None):
         for name in CODE:
             tar.add(Path(root) / name, arcname=name, filter=keep)
         tar.add(arena_path, arcname=f'raptor/UWB/config/{Path(arena_path).name}', filter=keep)
-        data = json.dumps(stamp or deploy_stamp(root), indent=2).encode()
-        info = tarfile.TarInfo('fusion/DEPLOYED_VERSION.json')
-        info.size, info.mtime = len(data), int(time.time())
-        import io
-        tar.addfile(info, io.BytesIO(data))
+        made = {'fusion/DEPLOYED_VERSION.json': json.dumps(stamp or deploy_stamp(root), indent=2).encode()}
+        if imu_profile:
+            made[PI_PROFILE] = packed(imu_profile)
+        for name, data in made.items():
+            info = tarfile.TarInfo(name)
+            info.size, info.mtime = len(data), int(time.time())
+            tar.addfile(info, io.BytesIO(data))
 
 
 class Station:
@@ -208,7 +215,7 @@ class Station:
 
     def __init__(self, pi_address, port=8090, arena_path=paths.LIVE_ARENA, assignments=(), transport=None,
                  no_imu=False, no_uwb=False, key=None, sessions_dir=paths.SESSIONS, base_url=None,
-                 retry_s=RETRY_S, blocked_retry_s=BLOCKED_RETRY_S, clock=time.monotonic):
+                 retry_s=RETRY_S, blocked_retry_s=BLOCKED_RETRY_S, clock=time.monotonic, imu_profile=None):
         self.address, self.port = pi_address, int(port)
         self.arena_path = Path(arena_path)
         if not SAFE_NAME.match(self.arena_path.name):
@@ -217,7 +224,9 @@ class Station:
         for item in self.assignments:
             if not SAFE_SET.match(item):
                 raise ValueError(f'--set {item!r}: NAME=VALUE without quotes or backslashes')
-        self.expected_sha = params_sha(load_params(None, self.assignments))     # also refuses a bad --set
+        self.imu_profile = imu_profile
+        # also refuses a bad --set and an unusable profile
+        self.expected_sha = params_sha(select(imu_profile, None, self.assignments)[0])
         self.transport = transport or SshTransport(pi_address, key=key)
         self.no_imu, self.no_uwb, self.key = no_imu, no_uwb, key
         self.sessions_dir = Path(sessions_dir)
@@ -339,14 +348,15 @@ class Station:
         self._set('deploying', 'wait', 'Program Pi’ye kopyalanıyor…')
         with tempfile.TemporaryDirectory(prefix='fusion_station_') as folder:
             archive = Path(folder) / 'fusion_live.tar'
-            pack(archive, self.arena_path)
+            pack(archive, self.arena_path, imu_profile=self.imu_profile)
             code, err = self.transport.copy_to(archive, 'fusion_live.tar')
         if code != 0:
             self._set('deploy_failed', 'error', 'Program Pi’ye kopyalanamadı: ' + ssh_problem(code, err, self.key))
             return 'retry'
         self._set('starting', 'wait', 'Program Pi’de başlatılıyor…')
         code, out, err = self.transport.run(start_command(self.arena_path.name, self.address, self.port,
-                                                          self.assignments, self.no_imu, self.no_uwb), timeout=90)
+                                                          self.assignments, self.no_imu, self.no_uwb,
+                                                          bool(self.imu_profile)), timeout=90)
         if code != 0:
             self._set('start_failed', 'error', 'Pi’de başlatma komutu çalışmadı: ' + ssh_problem(code, err, self.key))
             return 'retry'

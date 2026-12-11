@@ -23,6 +23,7 @@ param(
     [ValidateRange(1024,65535)][int]$PagePort = 8090,    # the page on this PC (127.0.0.1)
     [string]$PiAddress = '100.67.246.121',
     [string]$Key = "$HOME\.ssh\raptor_logger",
+    [string]$ImuProfile = '',                            # calibration profile of this very IMU; none by default
     [switch]$NoImu,
     [switch]$NoUwb,
     [switch]$NoBrowser,
@@ -34,6 +35,7 @@ $root = Split-Path -Parent $PSScriptRoot                 # MehmetAliAkinci
 $arguments = @((Join-Path $PSScriptRoot 'fusion_cli.py'), 'station', '--pi', $PiAddress, '--key', $Key,
                '--port', $Port, '--page-port', $PagePort, '--arena', (Join-Path $root "raptor/UWB/$Arena"))
 foreach ($item in $Set) { $arguments += @('--set', $item) }
+if ($ImuProfile) { $arguments += @('--imu-profile', $ImuProfile) }
 if ($NoImu) { $arguments += '--no-imu' }
 if ($NoUwb) { $arguments += '--no-uwb' }
 if ($NoBrowser) { $arguments += '--no-browser' }

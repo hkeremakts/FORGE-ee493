@@ -24,6 +24,12 @@ def _params(parser):
                         help='change one parameter, e.g. --set timing.reorder_hold_s=0.2 (repeatable)')
 
 
+def _profile_option(parser):
+    parser.add_argument('--imu-profile', metavar='FILE',
+                        help='accelerometer calibration profile of this very sensor (imu_odometry/calibrate_faces.py); '
+                             'used by the experimental strapdown only, never chosen by itself')
+
+
 def _test_fields(parser):
     parser.add_argument('--test', required=True, help='test name, e.g. static, straight, lturn, rotate360')
     parser.add_argument('--repeat', type=int, required=True, help='repeat number 1, 2, 3 ...')
@@ -53,17 +59,25 @@ def init_request(args):
     return init
 
 
+def _imu_profile(args):
+    from .imu_profile import notice, select
+    config, profile = select(args.imu_profile, args.params, args.set)
+    if profile is not None:
+        print(notice(profile, config), flush=True)
+    return config, profile
+
+
 def cmd_record(args):
     """Terminal-only recording of IMU + UWB (no browser). A fallback when the map page is not wanted."""
     from livemap.server import Hub
     from .acquisition import LiveAcquisition, mpu_opener
     from .runtime import Runtime
 
-    config = load_config(args.params, args.set)
+    config, profile = _imu_profile(args)
     init = init_request(args)
     runtime = Runtime(config, args.arena, 'live', Hub(), sessions_root=args.sessions)
-    acquisition = LiveAcquisition(runtime, None if args.no_imu else mpu_opener(args.accel_dlpf),
-                                  None if args.no_uwb else args.serial)
+    acquisition = LiveAcquisition(runtime, None if args.no_imu else mpu_opener(args.accel_dlpf, profile),
+                                  None if args.no_uwb else args.serial, imu_profile=profile)
     for name in ('SIGTERM', 'SIGHUP'):
         if hasattr(signal, name):
             signal.signal(getattr(signal, name), _stop)
@@ -116,10 +130,10 @@ def cmd_live(args):
     from .runtime import Runtime
     from .web import FusionServer, LiveApp, TrailHub
 
-    config = load_config(args.params, args.set)
+    config, profile = _imu_profile(args)
     runtime = Runtime(config, args.arena, 'live', TrailHub(), sessions_root=args.sessions)
-    acquisition = LiveAcquisition(runtime, None if args.no_imu else mpu_opener(args.accel_dlpf),
-                                  None if args.no_uwb else args.serial)
+    acquisition = LiveAcquisition(runtime, None if args.no_imu else mpu_opener(args.accel_dlpf, profile),
+                                  None if args.no_uwb else args.serial, imu_profile=profile)
     app = LiveApp(runtime, acquisition)
     server = FusionServer((args.host, args.port), app)
     for name in ('SIGTERM', 'SIGHUP'):
@@ -191,7 +205,7 @@ def cmd_station(args):
         print('\n'.join(lines))
         return 0
     station = Station(args.pi, args.port, args.arena, args.set, no_imu=args.no_imu, no_uwb=args.no_uwb,
-                      key=args.key, sessions_dir=args.sessions)
+                      key=args.key, sessions_dir=args.sessions, imu_profile=args.imu_profile)
     server = _bind(FusionServer, ('127.0.0.1', args.page_port), station)
     station.start()
     last = [None]
@@ -313,6 +327,7 @@ def build_parser():
     p.add_argument('--no-uwb', action='store_true')
     p.add_argument('--accel-dlpf', type=int, default=3, choices=range(8), help='MPU6500 A_DLPF_CFG (default 3, as imu_odometry)')
     p.add_argument('--sessions', default=str(paths.SESSIONS))
+    _profile_option(p)
     _params(p)
     p.set_defaults(func=cmd_record)
 
@@ -325,6 +340,7 @@ def build_parser():
     p.add_argument('--no-uwb', action='store_true')
     p.add_argument('--accel-dlpf', type=int, default=3, choices=range(8), help='MPU6500 A_DLPF_CFG (default 3, as imu_odometry)')
     p.add_argument('--sessions', default=str(paths.SESSIONS))
+    _profile_option(p)
     _params(p)
     p.set_defaults(func=cmd_live)
 
@@ -338,6 +354,7 @@ def build_parser():
     p.add_argument('--no-imu', action='store_true', help='start the Pi program without the IMU reader')
     p.add_argument('--no-uwb', action='store_true', help='start the Pi program without the UWB reader')
     p.add_argument('--sessions', default=str(paths.SESSIONS), help='where sessions are copied on this PC')
+    _profile_option(p)
     p.add_argument('--no-browser', action='store_true')
     p.add_argument('--stop', action='store_true', help='only stop the program on the Pi (SIGTERM) and exit')
     p.add_argument('--fetch', action='store_true', help='only copy new sessions from the Pi and exit')

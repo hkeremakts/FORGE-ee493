@@ -17,6 +17,7 @@ import sys
 import threading
 import time
 
+from i2c_guard import Claim
 from odometry import ALGORITHMS, STOP_CORRECTIONS, Params, Sample, create
 from recording import (COLUMNS, SENSOR_NAMES, TESTS, calibration_warnings, make_truth, new_path, sensor_name,
                        write_meta)
@@ -50,6 +51,10 @@ REGISTER_NAMES = {CONFIG: "CONFIG", GYRO_CONFIG: "GYRO_CONFIG", ACCEL_CONFIG: "A
 #
 # Sensors with the separate accelerometer filter register ACCEL_CONFIG2 (0x1D): MPU6500, MPU9255.
 ACCEL_CONFIG2_SENSORS = (0x70, 0x73)
+# Accelerometer offset registers, which the sensor loads from its factory memory: XA_OFFSET_H/L 0x77-0x78,
+# YA 0x7A-0x7B, ZA 0x7D-0x7E (MPU-9250 register map, sec. 4.39; the Linux driver inv_mpu6050 uses the same start
+# 0x77 for the MPU6500). Only read here, to tell two sensors of the same model apart; WHO_AM_I cannot do that.
+FACTORY_OFFSETS = (0x77, 0x78, 0x7A, 0x7B, 0x7D, 0x7E)
 DEFAULT_ACCEL_DLPF = 3      # 41 Hz, near the 41 Hz of the gyro, below the 50 Hz Nyquist limit of 100 Hz polling
 
 
@@ -68,7 +73,16 @@ class MPU:
 
     def __init__(self, accel_filter=DEFAULT_ACCEL_DLPF):
         from smbus import SMBus      # python3-smbus; smbus2 0.5.0 crashes on this Pi
-        self.bus = SMBus(self.BUS)   # no "with": smbus.SMBus does not support it
+        self.claim = Claim(self.BUS, self.ADDRESS)     # before any write: one program per sensor
+        self.bus = None
+        try:
+            self.bus = SMBus(self.BUS)   # no "with": smbus.SMBus does not support it
+            self._configure(accel_filter)
+        except BaseException:
+            self.close()
+            raise
+
+    def _configure(self, accel_filter):
         self._write(PWR_MGMT_1, 0x01)   # wake up, clock from the gyro
         self.who_am_i = self.bus.read_byte_data(self.ADDRESS, WHO_AM_I)
         self.name = sensor_name(self.who_am_i)
@@ -90,7 +104,18 @@ class MPU:
             if self.readback[register] != value:
                 self.warnings.append(f"{REGISTER_NAMES[register]} yazılan {value:#04x}, okunan "
                                      f"{self.readback[register]:#04x}")
+        self.factory_offsets = self._factory_offsets()
         time.sleep(0.5)
+
+    def _factory_offsets(self):
+        """The factory offset registers as hex text, or None if they cannot tell sensors apart."""
+        if self.who_am_i not in ACCEL_CONFIG2_SENSORS:
+            return None
+        try:
+            values = [self.bus.read_byte_data(self.ADDRESS, register) for register in FACTORY_OFFSETS]
+        except OSError:
+            return None
+        return bytes(values).hex() if any(values) else None
 
     def _write(self, register, value):
         self.bus.write_byte_data(self.ADDRESS, register, value)
@@ -104,16 +129,21 @@ class MPU:
             "model": self.name, "who_am_i": f"{self.who_am_i:#04x}", "bus": self.BUS, "address": hex(self.ADDRESS),
             "accel_dlpf": "off" if self.accel_filter is None else self.accel_filter,
             "written": registers(self.written), "readback": registers(self.readback),
-            "setup_warnings": self.warnings,
+            "setup_warnings": self.warnings, "factory_offsets": self.factory_offsets,
         }
 
+    def read_counts(self):
+        """The registers as they are: ax, ay, az, temperature, gx, gy, gz (signed 16 bit)."""
+        return struct.unpack(">7h", bytes(self.bus.read_i2c_block_data(self.ADDRESS, 0x3B, 14)))
+
     def read(self):
-        data = self.bus.read_i2c_block_data(self.ADDRESS, 0x3B, 14)
-        ax, ay, az, _, gx, gy, gz = struct.unpack(">7h", bytes(data))
+        ax, ay, az, _, gx, gy, gz = self.read_counts()
         return ax / 16384, ay / 16384, az / 16384, gx / 131, gy / 131, gz / 131
 
     def close(self):
-        self.bus.close()
+        if self.bus is not None:
+            self.bus.close()
+        self.claim.release()
 
 
 def stream(imu, stop, stats):

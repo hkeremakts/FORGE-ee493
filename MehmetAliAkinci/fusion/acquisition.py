@@ -4,18 +4,22 @@ The tag's serial port is opened once, by communication.serial_source.SerialSourc
 UWB live map and this program cannot both run: stop the map first (live_map.ps1 -Stop).
 """
 from . import paths  # noqa: F401
+from .imu_profile import checked, summary
 from .sensors import ImuReader, UwbReader
 from .timebase import to_ns
 
 DEFAULT_SERIAL = '/dev/serial/by-id/usb-SEGGER_J-Link_000760231265-if00'   # as uwb_cli.py
 
 
-def mpu_opener(accel_dlpf=3):
-    """The MPU6500/MPU6050 driver of imu_odometry/live.py, with its register set-up and read-back."""
+def mpu_opener(accel_dlpf=3, profile=None):
+    """The MPU6500/MPU6050 driver of imu_odometry/live.py, with its register set-up and read-back.
+
+    profile: the calibration profile in use, if any; another sensor than its own is refused.
+    """
     def open_mpu():
         from live import MPU   # imu_odometry/live.py; needs python3-smbus (only on the Pi)
         return MPU(accel_dlpf)
-    return open_mpu
+    return checked(open_mpu, profile)
 
 
 def serial_opener(port, stats):
@@ -26,11 +30,12 @@ def serial_opener(port, stats):
 
 
 class LiveAcquisition:
-    def __init__(self, runtime, imu_opener=None, serial=None, capture_stats=None):
+    def __init__(self, runtime, imu_opener=None, serial=None, capture_stats=None, imu_profile=None):
         """imu_opener None: no IMU reader. serial None: no UWB reader."""
         from communication.capture import CaptureStats
         timing = runtime.config.timing
         self.runtime = runtime
+        self.imu_profile = imu_profile
         self.capture = capture_stats or CaptureStats()
         self.imu = None if imu_opener is None else ImuReader(
             imu_opener, runtime.inbox.emit, timing.imu_period_s, latency_ns=to_ns(timing.imu_latency_s))
@@ -47,6 +52,7 @@ class LiveAcquisition:
 
     def info(self):
         return {'imu_sensor': None if self.imu is None else self.imu.description,
+                'imu_profile': summary(self.imu_profile),
                 'imu_reader': None if self.imu is None else {'period_s': self.imu.period_s},
                 'uwb_serial_port': self.serial, 'uwb_reader': self.uwb is not None, 'readers_at_start': self.status()}
 
