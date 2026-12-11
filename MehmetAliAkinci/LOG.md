@@ -2,6 +2,72 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-12 - Long-duration raw MPU acquisition for IMU-only localization research
+- **Record ID:** maa-2026-12-12-imu-long-static-acquisition
+- **Source:** Claude Code; work date 2026-12-12; user task "RAPTOR IMU Research - MPU6050 Long-Duration Data Acquisition" (pasted task document). Register facts: InvenSense RM-MPU-6000A-00 rev 4.0; RM-MPU-9250A-00 rev 1.4 used for the MPU6500 because the TDK MPU-6500 documents returned HTTP 503; Linux `inv_mpu6050` driver (FIFO size, temperature constants).
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Created `raptor/IMU/` for the IMU-only localization research (roadmap: long static characterization, Allan deviation, calibration, dynamic data, baseline INS, RINS-W, AI-IMU, comparison, hybrid, optional dual IMU; only step 1 is implemented). Built a FIFO-based raw recorder (`acquisition/`): register-level MPU6050/MPU6500 driver with read-back, timestamp manager, FIFO reader with overflow/misalignment/stall/I2C-error handling, separate CSV writer thread, event log, sensor lock shared with `imu_odometry/i2c_guard.py`, preflight, status/stop. Added validation, manifest, catalog and basic statistics (`analysis/`), a register simulator and 69 unit tests, Pi scripts (`setup.sh`, `preflight.sh`, `record.sh`, `status.sh`, `stop.sh`, `hw_check.sh`) and PC scripts (`deploy.ps1`, `download.ps1`). Docs: `README.md` (Turkish operating guide), `RESEARCH.md`, `datasets/README.md` (format, units, frame, timestamp limits), placeholders for `calibration/` and `algorithms/{baseline_ins,rins_w,ai_imu,hybrid}`. Deployed to forge-pi `~/raptor/IMU` and ran pre-tests A-D. The 5 h recording was **not** started (the user starts it).
+- **Decisions:**
+  - **Decision:** Read the sensor FIFO (accel, temperature, gyro; 14-byte packets) instead of polling the data registers. **Alternatives considered:** register polling as in `imu_odometry/live.py`. **Reason:** Each sample is delivered exactly once and in order, independent of Python scheduling, and losses are visible through the overflow flag instead of silent duplicates or skips.
+  - **Decision:** Take the sensor constants and the model in the experiment id from WHO_AM_I (here 0x70, MPU6500: `ALLAN_MPU6500_5H_...`); the config keeps `expected_model: MPU6050` and preflight warns. **Alternatives considered:** refuse anything but 0x68; force MPU6050 constants. **Reason:** The connected board is the one in the task's wiring. MPU6050 constants would give a wrong temperature (340 vs 333.87 LSB/C, offset 36.53 vs 21 C) and a wrong FIFO size (1024 vs 512 B), so overflows could go unnoticed.
+  - **Decision:** On the MPU6500, also set ACCEL_CONFIG2 = 3 (accelerometer 41 Hz). **Alternatives considered:** leave its reset value 0 (about 460 Hz accelerometer bandwidth). **Reason:** DLPF_CFG = 3 is meant to band-limit both sensors near 42 Hz; a 460 Hz accelerometer bandwidth would alias at 100 Hz sampling.
+  - **Decision:** DEVICE_RESET before configuration, read back every written register, and require zero gyro offset registers. **Alternatives considered:** write only the needed registers. **Reason:** Other programs (fusion, calibration) may have left settings or hardware offsets. Raw data must carry no hidden correction.
+  - **Decision:** After an overflow, a lost packet alignment or an I2C error inside a FIFO read: reset the FIFO and start a new segment. Lost samples are estimated from the Pi clock and listed. **Alternatives considered:** FIFO stop-when-full mode; interpolating or repeating samples. **Reason:** The task forbids fabricated data. The reset restores packet alignment, and the jump in `t_nominal_ns` together with `summary.timing.gaps` makes every loss visible.
+  - **Decision:** Run the recording in a tmux session under the user account, with no systemd unit. **Alternatives considered:** a system service, or `systemd-run --user` with linger. **Reason:** No system configuration change is needed (the access guide requires separate authorization for service changes). logind has `KillUserProcesses=no`, and the test below confirmed survival without SSH.
+  - **Decision:** Accept the thermal label `cold` only with a given sensor power-on time, power-on register values and at most 300 s from power-on to start; otherwise refuse. Without a power-on time the label is `unknown`, and the metadata says the interval is unknown. **Alternatives considered:** a user flag alone. **Reason:** The task forbids labelling a warmed sensor as cold-start.
+  - **Decision:** Keep raw recordings out of Git (folder-local `.gitignore`). Track id, location, size, SHA-256 and validation in `datasets/manifest.json`. **Alternatives considered:** Git LFS; team Drive now. **Reason:** About 250 MB per 5 h run, and the task allows no new paid storage without approval. Drive upload remains open.
+  - **Decision:** A refused start writes only `run/refused.json`. `--recover-interrupted` refuses a live folder (run state, or files changed in the last 30 s). The recorder never replaces a `summary.json`/`checksums.sha256` created by another program. **Alternatives considered:** rely on the tmux-session check of `record.sh`. **Reason:** The Stage D stop test showed the failure (below); a direct second start bypasses `record.sh`.
+  - **Decision:** Operating guide in Turkish; RESEARCH, dataset format, logs and console messages in English. **Alternatives considered:** all Turkish or all English. **Reason:** The user's guides are Turkish, the records must be English (AGENTS.md), and ASCII console output avoids terminal encoding issues.
+- **Results / measurements:**
+  - **Observed:** Pi forge-pi: Ubuntu 26.04.1, kernel 7.0.0-1024-raspi, Python 3.14.4, I2C bus 1 at 100 kHz (device tree), NTP synchronized.
+    - Software: 69 tests passed on the Pi. On the PC (Windows, Python 3.11), 66 passed and 3 POSIX signal tests were skipped.
+    - Stage B (`scripts/hw_check.sh`):
+      - i2cdetect 0x68; WHO_AM_I 0x70; registers at power-on values before the first configuration.
+      - All written registers read back equal.
+      - FIFO full at 512 B after 0.55 s with the overflow flag set; flag and count cleared by a FIFO reset.
+      - 10 s live: 1001 samples, 99.86 Hz, 0 overflows, 0 I2C errors.
+    - Stage C (60 s, `SMOKE_MPU6500_1M_20261212_010026`):
+      - 6005 samples, effective 100.0906 Hz; 0 missing, 0 overflows, 0 I2C errors; checksums OK.
+      - Board on the desk, z up: |a| 10.311 m/s^2 (1.051 g; validator warning: uncalibrated).
+      - Gyro mean (+0.94, +0.02, -0.93) deg/s, std 0.045-0.054 deg/s; die temperature 29.4-29.5 C.
+    - Stage D (5 min via tmux, `SMOKE_MPU6500_5M_20261212_010149`):
+      - The SSH session that started it was closed; the recorder ran for about 60 s with no SSH session at all and ended by itself.
+      - 30028 samples, 100.0897 Hz; 0 missing, gaps, overflows or I2C errors; maximum FIFO fill 70/512 B; validation PASS.
+      - Downloaded with `download.ps1`: checksums verified on Pi and PC, manifest entry written, a second run did not overwrite.
+    - Concurrency: a second `record.sh`, a second recorder started directly and `hw_check.sh` were all refused while recording.
+    - `stop.sh` (`SMOKE_MPU6500_10M_20261212_011433`): SIGTERM after 10 s; 1051 rows; `incomplete`, `signal:SIGTERM`; checksums valid.
+    - Bug found in the first stop test (`SMOKE_MPU6500_10M_20261212_010853`):
+      - The refused direct start deleted `run/current.json` of the running recording.
+      - `--recover-interrupted` then wrote summary and checksums into the live folder, and the recorder could not close it (exit 1, checksum mismatch).
+      - Fixed as in the decision above, with tests; repeated test passed. The folder is kept on the Pi as evidence.
+  - **Simulation:** Register simulator with an 8 kHz internal rate when DLPF is off, oldest-byte loss on overflow, and fault injection.
+    - Overflows of 1.0 s (MPU6500) and 1.5 s (MPU6050): missing-sample estimate within +-1 of the true loss.
+    - Stray byte and 2-byte shift: detected and the FIFO reset.
+    - I2C error inside a FIFO read: first block kept, gap recorded.
+    - Power glitch: detected by register check and reconfigured.
+    - Writer backlog: rows dropped visibly, never silently.
+    - SIGTERM/SIGINT give a closed incomplete recording; kill -9 followed by recovery gives `complete=false, recovered=true`.
+  - **Theoretical expectations:**
+    - 5 h at 100.09 Hz is about 1.80 M rows, about 251 MB at the measured 139 B/row.
+    - The 512 B FIFO holds 36 packets = 360 ms, so the reader can stall about 290 ms beyond the largest observed fill before data are lost.
+    - A 5 h run supports Allan deviation to roughly tau = 30 min.
+  - **Unverified imported claims:**
+    - MPU6500 register details (ACCEL_CONFIG2, FIFO_MODE, reset values) come from the MPU-9250 map and the Linux driver, not from the MPU-6500 document; the FIFO size was measured.
+    - The temperature constants (333.87 LSB/C, 21 C) were not independently calibrated.
+- **Problems / open questions:**
+  - The 5 h ALLAN recording has not been made.
+  - The sensor is uncalibrated: |a| = 1.051 g and gyro offsets of about +-1 deg/s at rest.
+  - Tonight's sensor is already warm, so a run without unplugging the Pi is `unknown`/`warm`, not cold.
+  - No UPS: a power cut leaves an incomplete folder that has lost up to the last 10 s.
+  - Raw data exist only on the Pi and the PC (no Drive link yet).
+  - `unattended-upgrades` is enabled on the Pi (its automatic reboot setting is not enabled).
+  - `worklog_guard.py check` reports only the three known local J-Link files above 50 MB (not staged).
+- **Next steps:** The user starts `cd ~/raptor/IMU && ./scripts/record.sh --hours 5` and downloads in the morning with `.\MehmetAliAkinci\raptor\IMU\scripts\download.ps1`. Then:
+  - write the Allan deviation, PSD and temperature analysis;
+  - make a cold-start run (Pi unplugged for 60 min);
+  - port six-face calibration to this raw format;
+  - upload raw recordings to the team Drive and link them.
+
 ### 2026-12-11 - Prepare six-face MPU calibration and the LIS2DW12 comparison without hardware
 - **Record ID:** maa-2026-12-11-calibration-lis-preparation
 - **Source:** Claude Code; user request; follows maa-2026-12-11-resume-calibration-gate (reviewed and committed here as 0054b7f). ST datasheet DS11811 Rev 9 and AN5038 Rev 6, ST driver lis2dw12-pid, Linux driver inv_mpu6050, MPU-9250 register map.

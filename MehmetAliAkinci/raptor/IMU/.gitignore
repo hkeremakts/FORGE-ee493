@@ -1,0 +1,19 @@
+# Raw recordings are large (a 5 h recording is about 250 MB): never commit them. Their identity, location and
+# checksums are tracked in datasets/manifest.json instead.
+# The repository root ignores every "datasets/" folder; re-include this one for its README and manifest only.
+!/datasets/
+/datasets/raw/*/*
+!/datasets/raw/*/.gitkeep
+/datasets/processed/*
+!/datasets/processed/.gitkeep
+# A download in progress
+*.partial/
+# Per-sample analysis outputs can be large; small JSON reports in results/ are kept.
+/results/**/*.csv
+# Pi runtime state, virtual environment, deploy stamp
+/run/
+/.venv/
+/BUILD_INFO.json
+__pycache__/
+*.pyc
+*.tmp

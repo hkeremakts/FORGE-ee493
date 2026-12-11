@@ -1,0 +1,83 @@
+{
+  "format": "raptor-imu-dataset-manifest/1",
+  "description": "Raw IMU recordings: location, identity, checksums, validation. Raw data are not in Git (see datasets/README.md).",
+  "datasets": [
+    {
+      "experiment_id": "SMOKE_MPU6500_5M_20261212_010149",
+      "kind": "static",
+      "tag": "SMOKE",
+      "location": "local",
+      "path": "datasets/raw/static/SMOKE_MPU6500_5M_20261212_010149",
+      "start_utc": "2026-12-11T22:01:49.638114+00:00",
+      "end_utc": "2026-12-11T22:06:50.018280+00:00",
+      "requested_duration_s": 300.0,
+      "recorded_duration_s": 300.015,
+      "samples": 30028,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "unknown",
+      "effective_rate_hz": 100.08974393917788,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "e30a14a5957c3d0d894138832c76049e5b9a133a",
+        "dirty": true
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 4183746,
+          "sha256": "10abda1db9e2a6c0ad0ad74e162fc20dfe43c37ba697030187090f254f5f606f"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12982,
+          "sha256": "fe9264297fd863ef1b821efc6d1076f174bfbfbf1f03b7b6571e61d6df8ce5c6"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6959,
+          "sha256": "89c68cc929dbeae639a93372f2def8836a3bc6ed0cf4ae00fe04fd0a65e9d3b4"
+        },
+        {
+          "name": "events.log",
+          "bytes": 4179,
+          "sha256": "9b66175f60e1b0e328170da7edb7b1f8ec07a4f27a0ee7f80e2b635be7472dd6"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1777,
+          "sha256": "b385a982c4ba9e82513ee5e05da7293ac35bc484b04d6098d1b27aa7e82d0d41"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 4210036,
+      "simulated": false,
+      "validation": {
+        "status": "pass",
+        "validated_utc": "2026-12-11T22:17:56+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/SMOKE_MPU6500_5M_20261212_010149/validation.json",
+        "failed_checks": [],
+        "warnings": []
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/SMOKE_MPU6500_5M_20261212_010149",
+        "downloaded_utc": "2026-12-11T22:15:12+00:00"
+      }
+    }
+  ],
+  "updated_utc": "2026-12-11T22:18:02+00:00"
+}

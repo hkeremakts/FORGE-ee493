@@ -1,0 +1,7 @@
+# Python 3.9+. The recorder and the analysis tools use the standard library plus:
+PyYAML>=5.3          # configs/*.yaml (Ubuntu: python3-yaml)
+# Raspberry Pi only, from apt, not pip (the venv is created with --system-site-packages):
+#   python3-smbus     I2C access (smbus2 0.5.0 crashed on this Pi, see imu_odometry notes)
+#   tmux              keeps the recording independent of the SSH session
+#   i2c-tools         i2cdetect for wiring checks
+# No numpy is needed for acquisition, validation or the basic statistics.

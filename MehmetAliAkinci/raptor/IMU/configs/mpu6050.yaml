@@ -1,0 +1,64 @@
+# MPU6050-family acquisition configuration for long static recordings (format raptor-imu-config/1).
+# Register facts and their sources: drivers/mpu6050.py. Changing a value here changes the recorded data;
+# every value used is copied into each recording's metadata.json together with the register read-back.
+format: raptor-imu-config/1
+
+sensor:
+  label: IMU-A                 # physical label of THIS board; write it on the board. Goes into metadata.
+  expected_model: MPU6050      # what the team calls the part
+  # Identities the recorder accepts. The board on forge-pi answers WHO_AM_I = 0x70 (MPU6500 die),
+  # checked 2026-12-12; the model actually found is always what the metadata and the experiment id report.
+  accepted_who_am_i:
+    0x68: MPU6050
+    0x70: MPU6500
+  bus: 1
+  address: 0x68                # AD0 = GND
+
+sampling:
+  smplrt_div: 9                # 1 kHz / (1 + 9) = 100 Hz nominal (DLPF on)
+  dlpf_cfg: 3                  # CONFIG.DLPF_CFG; MPU6050: accel 44 Hz, gyro 42 Hz; MPU6500: gyro 41 Hz
+  accel_dlpf_cfg_mpu6500: 3    # MPU6500 only (ACCEL_CONFIG2): accel 41 Hz, so both sensors are band-limited
+  gyro_fs_sel: 0               # +-250 deg/s, 131 LSB/(deg/s)
+  accel_afs_sel: 0             # +-2 g, 16384 LSB/g
+  clock_source: 1              # PLL with X-axis gyro reference (recommended over the internal oscillator)
+
+fifo:
+  enabled: true
+  accel: true
+  gyro_xyz: true
+  temperature: true
+  poll_interval_ms: 20         # 2 samples per poll; the FIFO holds 36 (MPU6500) or 73 (MPU6050) samples
+  packets_per_block: 2         # 28 bytes per SMBus block read (limit 32)
+  stall_timeout_s: 0.5         # no data this long -> registers are checked
+  temp_jump_counts: 500        # |dT| between consecutive samples above this -> packet alignment lost
+
+# The recorder refuses to start if any of these is true: it records raw data only.
+processing:
+  software_filtering: false
+  calibration_correction: false
+  bias_correction: false
+  gravity_compensation: false
+
+recording:
+  out_root: datasets/raw
+  kind: static
+  default_tag: ALLAN
+  flush_interval_s: 1
+  fsync_interval_s: 10
+  progress_interval_s: 60
+  status_interval_s: 2
+  register_check_interval_s: 60
+  clock_anchor_interval_s: 60
+  writer_queue_batches: 6000   # about 120 s of data at 2 samples per batch: bounded memory
+  writer_put_timeout_s: 0.1
+  bytes_per_row_estimate: 200
+  disk_safety_factor: 3        # need free space >= factor x expected size + min_free_bytes
+  min_free_bytes: 1000000000
+  stop_free_bytes: 300000000   # stop cleanly if free space falls below this while recording
+  startup_check_s: 3           # abort if, after this time, fewer than 80 % of the expected samples arrived
+  max_duration_s: 172800       # 48 h
+
+mounting:
+  description: unspecified     # overwrite per run with record.sh --mounting "..."
+  frame_note: >-
+    Sensor axes as printed on the board (right-handed, MPU convention). No rotation is applied to the data.

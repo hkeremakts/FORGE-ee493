@@ -1,0 +1,51 @@
+# raptor/IMU - technical log
+
+Newest first. Short technical notes for this folder; the authoritative project record (decisions, evidence,
+Git outcome) is `MehmetAliAkinci/LOG.md`, Record ID given per entry.
+
+## 2026-12-12 - Long-duration raw acquisition built, deployed and pre-tested
+
+Main record: `maa-2026-12-12-imu-long-static-acquisition`.
+
+**Built:** FIFO-based raw recorder (`acquisition/`), register-level driver for MPU6050 and MPU6500 with a
+register simulator (`drivers/`), validation, manifest, catalog and basic statistics (`analysis/`), Pi
+scripts (`scripts/*.sh`), PC scripts (`scripts/deploy.ps1`, `scripts/download.ps1`), 69 unit tests.
+
+**Pi:** forge-pi, Ubuntu 26.04.1, kernel 7.0.0-1024-raspi, Python 3.14.4, installed in `~/raptor/IMU` with
+`.venv --system-site-packages` (python3-smbus, PyYAML from apt; no pip). I2C bus 1 at 100 kHz.
+
+**Hardware facts measured on this sensor (2026-12-12):**
+- i2cdetect shows 0x68; WHO_AM_I = 0x70 (MPU6500 die on the board sold as MPU6050).
+- Power-on register state: PWR_MGMT_1 = 0x01, all configuration registers 0 (MPU6500 reset values).
+- FIFO capacity 512 B: full after 0.55 s at 100 Hz x 14 B; INT_STATUS 0x11 (overflow bit set); after FIFO
+  reset INT_STATUS 0x00 and count 0. Reading INT_STATUS once more did not clear the overflow bit while the FIFO
+  stayed full (the bit is set again as long as data keep being dropped).
+- Effective sample rate 100.09 Hz in Pi CLOCK_MONOTONIC units (+0.09 %; same in 60 s and 5 min runs).
+- At rest on the desk, z up: |a| = 10.30-10.31 m/s^2 (1.051 g), gyro mean (+0.92, 0.00, -1.04) deg/s,
+  gyro std about 0.05 deg/s per axis at 100 Hz, die temperature 29.4-29.7 C. Uncalibrated.
+- Largest FIFO fill seen: 70 of 512 bytes (5 packets) with 20 ms polling: about 290 ms of margin.
+
+**Pre-tests:** see README "Ön test sonuçları". Recordings on the Pi (all tag SMOKE, kept):
+`SMOKE_MPU6500_1M_20261212_010026` (60 s, clean), `SMOKE_MPU6500_5M_20261212_010149` (5 min via tmux with SSH
+closed, clean; downloaded to the PC), `SMOKE_MPU6500_40S_20261212_010955` (debug, clean),
+`SMOKE_MPU6500_10M_20261212_010853` (stop test that exposed the run-file bug: its checksums.sha256 was written
+by `--recover-interrupted` while it was recording and does not match; kept as evidence),
+`SMOKE_MPU6500_10M_20261212_011433` (stop test after the fix: stopped by SIGTERM after 10 s, incomplete, valid).
+
+**Bugs found on the Pi and fixed the same day:**
+1. A refused second recorder removed `run/current.json` of the running one, so for up to 2 s tools saw no
+   recording; `--recover-interrupted` then wrote summary and checksums into a live folder. Fix: refusals
+   write `run/refused.json` only; `run/last.json`/`current.json` are touched only by the recorder that owns
+   them; `--recover-interrupted` also refuses when the CSV or events changed in the last 30 s; the
+   recorder never replaces a `summary.json`/`checksums.sha256` someone else created (writes
+   `summary.recorder.json` / `checksums.recorder.sha256` beside it and logs an error). Tests added.
+2. `validate_dataset` called a live folder "not closed (power cut / kill)"; it now reports `IN_PROGRESS`.
+3. `hw_check` re-read INT_STATUS after an overflow and expected the bit to clear while the FIFO was still
+   full; it now resets the FIFO and checks that the flag and count are cleared.
+4. Under-voltage and I2C clock were "not readable" on Ubuntu: now read from hwmon `rpi_volt` and the device
+   tree (`/proc/device-tree/soc/i2c@7e804000/clock-frequency`).
+5. `deploy.ps1` picked up Git's GNU tar when started from Git Bash (drive-letter path error); it now calls
+   Windows' own `tar.exe`.
+
+**Open:** the 5 h ALLAN recording itself (to be started by the user); cold-start run; MPU6500 register map
+not obtained (MPU-9250 map used); no UPS.
