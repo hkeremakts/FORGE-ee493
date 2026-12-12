@@ -31,7 +31,7 @@ in the camera image, and tracks the target across frames so the robot can follow
   - person 0.602 → 0.685, rover 0.766 → 0.840, rc_car unchanged; same speed;
   - lower-body test: hips + legs 71.4 % → 76.0 %, but legs only just 52.5 % → 54.4 %.
 
-  In Git as `raptor-detection/weights/raptor_yolo26s_round3.pt`. Report:
+  In Git as `raptor-detection/weights/raptor_yolo26s_round3.pt` (kept for the Test Document). Report:
   [raptor-detection/results/round3_report.md](raptor-detection/results/round3_report.md).
 - **Round 4 (2026-12-12):** focus on the lower half of people seen from ground level. Added InOutDoorPeople (people
   filmed from a mobile robot), 2,500 crops of COCO people with visible legs and 444 crops of InOutDoorPeople, cut as our
@@ -40,7 +40,7 @@ in the camera image, and tracks the target across frames so the robot can follow
   - lower-body test (unseen scenes): legs only 54.4 % → 59.4 %, hips + legs 76.0 % → 78.3 %;
   - new robot-view test: legs only 70.5 % → 88.0 %, hips + legs 87.6 % → 95.0 % (same dataset as part of the training).
 
-  **Best model: `runs/yolo26s_round4`** (the file in Git is still round 3). Report:
+  **Current model: `runs/yolo26s_round4`, in Git as `raptor-detection/weights/raptor_yolo26s_round4.pt`.** Report:
   [raptor-detection/results/round4_report.md](raptor-detection/results/round4_report.md).
 - **Speed:** the model is fast enough, but Ultralytics' default BoT-SORT tracker gives only about 19 FPS on 1080p frames. Use
   720p frames (about 30 FPS); 20–25 FPS is enough.
@@ -51,7 +51,6 @@ in the camera image, and tracks the target across frames so the robot can follow
   - fill in the expected recall values in the Test Document; measure `h_cam`; write the evaluation script for the
     test images;
   - run the object detection tests for the Module Test Demo;
-  - decide whether the round-4 weights replace round 3 in Git (the Test Document names the round-3 file);
   - live detection + tracking demo (step 10) with the round-4 model;
   - our own Pi-camera recordings at robot height (independent test set), see the rounds table in
     [raptor-detection/PLAN.md](raptor-detection/PLAN.md);
@@ -69,6 +68,6 @@ in the camera image, and tracks the target across frames so the robot can follow
 - **Roboflow limit:** the free account may download only 20 datasets per week from other workspaces until it is 30 days old.
 
 ## Large files (Google Drive links)
-- **Round-3 model is in Git:** [raptor-detection/weights/raptor_yolo26s_round3.pt](raptor-detection/weights/)
+- **Current model (round 4) and the round-3 model are in Git:** [raptor-detection/weights/](raptor-detection/weights/)
   (20 MB, exception to RULEBOOK rule 5; see [raptor-detection/weights/README.md](raptor-detection/weights/README.md)).
 - _Older weights (round 1 YOLO11s/YOLO26s, round 2): only on my laptop; Google Drive link to be added here if needed._

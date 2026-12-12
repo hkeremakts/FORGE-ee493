@@ -8,8 +8,9 @@
 > **For Claude Code:** this file is your task description. Work through the steps in order.
 > Stop at every **🛑 CHECKPOINT** and show the user what is asked there before continuing.
 > Rules: never ask the user to paste the Roboflow API key into the chat; never commit
-> `data/`, `runs/` or `*.pt` files to Git (only exception: the current best model in `weights/`, force-added one file at a
-> time, Hüseyin's decision 2026-12-03, see `weights/README.md`); do not delete anything outside `data/` and `runs/`
+> `data/`, `runs/` or `*.pt` files to Git (only exception: the current best model and the round-3 model of the Test
+> Document in `weights/`, force-added one file at a time, Hüseyin's decisions 2026-12-03 and 2026-12-12, see
+> `weights/README.md`); do not delete anything outside `data/` and `runs/`
 > without asking; if a step fails twice, stop and report instead of improvising.
 > This folder lives in the team repository at `FORGE-ee493/HuseyinKeremAktas/raptor-detection/`.
 > Follow `../../RULEBOOK.md`: change files only inside `HuseyinKeremAktas/`, stage with
@@ -184,7 +185,7 @@ Then: `git pull`, `git add HuseyinKeremAktas/`, check `git status` shows only fi
 | 1 | 7 public datasets (steps 1–9) | YOLO11s, YOLO26s, 100 epochs | Done, YOLO26s recommended (`results/first_model_report.md`) |
 | 2 | + F1TENTH RC cars (low camera) | YOLO26s, 65 epochs | Done 2026-12-01 (`runs/yolo26s_f1tenth_e65`). Same val images as round 1: mAP50-95 0.741 vs 0.704, rc_car 0.733 vs 0.630, person/rover equal (`results/round2_report.md`) |
 | 3 | + ASL Jackal (second rover type), legs-finder and human-lower-limb (low-camera legs), synthetic lower-body crops | YOLO26s, 65 epochs | Done 2026-12-02 (`runs/yolo26s_round3`); its weights are in Git (`weights/`). Same round-3 val images as round 2: mAP50-95 0.754 vs 0.700, person 0.685 vs 0.602, rover 0.840 vs 0.766, rc_car equal. Lower-body test: hips + legs 76.0 % vs 71.4 %, legs only 54.4 % vs 52.5 % (`results/round3_report.md`) |
-| 4 | Focus on the lower half of people seen from ground level: + InOutDoorPeople (robot camera, people walking, split by sequence), 2,500 synthetic crops from COCO train2017 people with visible legs, 444 crops of InOutDoorPeople; new crops cut as a 0.10–0.40 m camera sees a person 0.4–1.8 m away (20–70 % of the person cut away, mostly 40–70 %) | YOLO26s, 65 epochs | Done 2026-12-12, **best model** (`runs/yolo26s_round4`, `data/merged_v4`, 19,659 / 3,829 / 1,906 images). Same round-4 val images as round 3: person 0.658 vs 0.614, rc_car/rover equal; test person 0.712 vs 0.581 (gain from the robot-view sequence; old test equal). Lower-body test: legs only 59.4 % vs 54.4 %, hips + legs 78.3 % vs 76.0 %; robot-view test: legs only 88.0 % vs 70.5 % (`results/round4_report.md`) |
+| 4 | Focus on the lower half of people seen from ground level: + InOutDoorPeople (robot camera, people walking, split by sequence), 2,500 synthetic crops from COCO train2017 people with visible legs, 444 crops of InOutDoorPeople; new crops cut as a 0.10–0.40 m camera sees a person 0.4–1.8 m away (20–70 % of the person cut away, mostly 40–70 %) | YOLO26s, 65 epochs | Done 2026-12-12, **current model** (`runs/yolo26s_round4`, in Git as `weights/raptor_yolo26s_round4.pt`; `data/merged_v4`, 19,659 / 3,829 / 1,906 images). Same round-4 val images as round 3: person 0.658 vs 0.614, rc_car/rover equal; test person 0.712 vs 0.581 (gain from the robot-view sequence; old test equal). Lower-body test: legs only 59.4 % vs 54.4 %, hips + legs 78.3 % vs 76.0 %; robot-view test: legs only 88.0 % vs 70.5 % (`results/round4_report.md`) |
 
 Why round 3: with a low camera at 1–2 m only the legs/hips of a person are visible. Both round 1 and round 2 find only
 about half of the people whose legs alone are visible (`scripts/eval_lowerbody.py`, `results/lowerbody_test.md`).

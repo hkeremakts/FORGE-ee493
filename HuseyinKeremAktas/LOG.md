@@ -46,8 +46,12 @@ Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
   - InOutDoorPeople's camera (about 1 m) is higher than ours; the crops imitate our view only by cutting.
   - The camera height on our robot is still not measured (0.25 m assumed).
   - Training will take about 6 h (about 24 % more images than round 3).
-- **Next steps:** decide whether `raptor_yolo26s_round4.pt` replaces the round-3 file in Git (the Test Document names the
-  round-3 file and its SHA-256); live demo (step 10) with round 4; own Pi-camera recordings at robot height.
+  - **Decision:** add the round-4 weights to Git as `weights/raptor_yolo26s_round4.pt` (current model) and keep the
+    round-3 file. **Alternatives considered:** replace round 3; keep round 4 only on the laptop until the demo.
+    **Reason:** my decision; the Test Document and Ömer's 2026-12-03 test name the round-3 file and its SHA-256.
+    `SETUP.md` now uses round 4 (quick test: 3 people on `bus.jpg`; round 3 also finds the man cut off at the edge).
+- **Next steps:** tell the team that `raptor_yolo26s_round4.pt` is the new current model (the Test Document keeps round
+  3 unless we change it); live demo (step 10) with round 4; own Pi-camera recordings at robot height.
 
 ### 2026-12-04 – Test Document: object detection part
 - **What I did:** (with Claude) FR4.2. Wrote our part of the Test Document for the critical subsystem "object detection

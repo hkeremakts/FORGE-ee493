@@ -3,7 +3,8 @@
 This guide is for **running** the trained model (detection + tracking) on any computer. Training a model or rebuilding the
 datasets is a different job and needs much more: see [`PLAN.md`](PLAN.md).
 
-- **Model:** [`weights/raptor_yolo26s_round3.pt`](weights/) (YOLO26s, round 3). Classes: `0 person`, `1 rc_car`, `2 rover`.
+- **Model:** [`weights/raptor_yolo26s_round4.pt`](weights/) (YOLO26s, round 4, current). Classes: `0 person`, `1 rc_car`,
+  `2 rover`. The round-3 file next to it is kept for the Test Document; use round 4 otherwise.
   Details and scores: [`weights/README.md`](weights/README.md).
 - **The `.pt` file is self-contained:** it holds the network, the trained weights and the class names.
 - **Not needed:** datasets, `runs/`, a Roboflow key, or the config files.
@@ -68,17 +69,18 @@ If it prints `False` although the computer has an NVIDIA GPU:
 ## 3. Quick test (no camera needed)
 
 Ultralytics ships a sample photo with people in it (`bus.jpg`). This command should list several `person` detections
-(in my test: `[('person', 0.9), ('person', 0.9), ('person', 0.79), ('person', 0.43)]`):
+(in my test with round 4: `[('person', 0.88), ('person', 0.87), ('person', 0.78)]`; round 3 also lists the man cut off
+at the left edge with 0.43):
 ```powershell
-python -c "from ultralytics import YOLO; from ultralytics.utils import ASSETS; m = YOLO('weights/raptor_yolo26s_round3.pt'); r = m(ASSETS / 'bus.jpg', device='cpu', verbose=False)[0]; print([(m.names[int(c)], round(float(s), 2)) for c, s in zip(r.boxes.cls, r.boxes.conf)])"
+python -c "from ultralytics import YOLO; from ultralytics.utils import ASSETS; m = YOLO('weights/raptor_yolo26s_round4.pt'); r = m(ASSETS / 'bus.jpg', device='cpu', verbose=False)[0]; print([(m.names[int(c)], round(float(s), 2)) for c, s in zip(r.boxes.cls, r.boxes.conf)])"
 ```
 
 ## 4. Live demo (detection + tracking)
 
 ```powershell
-python scripts/demo.py --weights weights/raptor_yolo26s_round3.pt                       # webcam 0, NVIDIA GPU
-python scripts/demo.py --weights weights/raptor_yolo26s_round3.pt --device cpu          # no NVIDIA GPU
-python scripts/demo.py --weights weights/raptor_yolo26s_round3.pt --source video.mp4 --save
+python scripts/demo.py --weights weights/raptor_yolo26s_round4.pt                       # webcam 0, NVIDIA GPU
+python scripts/demo.py --weights weights/raptor_yolo26s_round4.pt --device cpu          # no NVIDIA GPU
+python scripts/demo.py --weights weights/raptor_yolo26s_round4.pt --source video.mp4 --save
 ```
 A window shows the boxes with class, confidence and track ID. Press **q** in the window to quit.
 On the first run Ultralytics installs `lap` and prints `Restart runtime or rerun command for updates to take effect`.
@@ -101,7 +103,7 @@ On large frames (1080p), BoT-SORT limits the speed to about 19 FPS. Use 720p or 
 ```python
 from ultralytics import YOLO
 
-model = YOLO("weights/raptor_yolo26s_round3.pt")
+model = YOLO("weights/raptor_yolo26s_round4.pt")
 # source: webcam number, video file or image; device: 0 (NVIDIA GPU), "cpu" or "mps"
 for r in model.track(source=0, stream=True, persist=True, conf=0.4, device=0, tracker="botsort.yaml"):
     if r.boxes.id is None:          # no tracked object in this frame
