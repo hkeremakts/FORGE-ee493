@@ -1,0 +1,1108 @@
+{
+ "experiment_id": "ALLAN_MPU6500_5H_20261212_025715",
+ "analysis": "analysis.characterize 1.0",
+ "total_duration_min": 300.00045,
+ "temperature_c": {
+  "first_10s": 25.268595,
+  "max_10s": 29.738262,
+  "time_of_max_min": 36.253153,
+  "last_10s": 28.520658
+ },
+ "settling": {
+  "criterion": "|dT/dt| over 10 min <= 0.05 degC/min for at least 10 min (die temperature)",
+  "first_settled_min": 15.584689,
+  "last_exceedance_min": 48.254197,
+  "sensitivity": [
+   {
+    "threshold_c_per_min": 0.02,
+    "first_settled_min": 18.751631,
+    "last_exceedance_min": 275.44062
+   },
+   {
+    "threshold_c_per_min": 0.03,
+    "first_settled_min": 17.251501,
+    "last_exceedance_min": 245.93806
+   },
+   {
+    "threshold_c_per_min": 0.05,
+    "first_settled_min": 15.584689,
+    "last_exceedance_min": 48.254197
+   },
+   {
+    "threshold_c_per_min": 0.1,
+    "first_settled_min": 13.417834,
+    "last_exceedance_min": 13.251153
+   }
+  ],
+  "criterion_threshold_c_per_min": 0.05
+ },
+ "warmup_region_min": [
+  0.0,
+  15.584689
+ ],
+ "steady_region_min": [
+  53.254197,
+  300.00045
+ ],
+ "steady_region_reason": "after the last time the temperature slope exceeded the threshold",
+ "temperature_exponential": {
+  "fit_range_min": [
+   0.0,
+   31.169378
+  ],
+  "unit_tau": "min",
+  "level": 29.787906,
+  "amplitude": -4.8132845,
+  "tau": 6.0478938,
+  "t0": 0.083340582,
+  "r_squared": 0.99300531,
+  "residual_rms": 0.10014814,
+  "tau_at_grid_edge": false
+ },
+ "steady_temperature_c": {
+  "mean": 28.864293,
+  "min": 28.424327,
+  "max": 29.328886
+ },
+ "axes": {
+  "ax": {
+   "quantity": "static accelerometer output (gravity + bias + scale error + tilt; NOT a bias)",
+   "unit": "m/s^2",
+   "initial_10s": 0.069392981,
+   "initial_60s": 0.068937159,
+   "warmup_end_value": 0.023888375,
+   "steady_mean": 0.029475378,
+   "steady_std_of_1min_means": 0.0026998787,
+   "steady_peak_to_peak_of_1min_means": 0.012240431,
+   "steady_drift_per_hour": 0.001879216,
+   "warmup_change": -0.045048785,
+   "warmup_peak_to_peak": 0.044318148,
+   "initial_minus_steady": 0.039461781,
+   "change_from_warmup_end_to_first_steady_hour": 0.0022682918,
+   "warmup_exponential": {
+    "level": 0.018478396,
+    "amplitude": 0.056104385,
+    "tau": 6.8198651,
+    "t0": 0.083340582,
+    "r_squared": 0.98978237,
+    "residual_rms": 0.0014425246,
+    "tau_at_grid_edge": false,
+    "unit_tau": "min"
+   },
+   "regression": {
+    "warmup": {
+     "blocks": 16,
+     "temperature_range_c": [
+      25.470893,
+      29.550623
+     ],
+     "correlation": -0.9983761,
+     "correlation_temperature_time": 0.96822507,
+     "slope_per_c": -0.011323497,
+     "slope_standard_error_hac": 0.00013199761,
+     "slope_standard_error_naive": 0.00017267926,
+     "slope_ci95": [
+      -0.011582212,
+      -0.011064782
+     ],
+     "significant_hac_95": true,
+     "reference_temperature_c": 28.10018,
+     "value_at_reference": 0.04016786,
+     "residual_rms": 0.00082728843,
+     "rms_before_fit": 0.014522425,
+     "r_squared": 0.99675484,
+     "with_time_term": {
+      "slope_per_c": -0.011977481,
+      "slope_standard_error_hac": 0.00063154348,
+      "drift_per_hour": 0.0112577,
+      "drift_standard_error_hac": 0.010049164,
+      "residual_rms": 0.00079851591
+     }
+    },
+    "steady": {
+     "blocks": 247,
+     "temperature_range_c": [
+      28.424327,
+      29.328886
+     ],
+     "correlation": -0.9086253,
+     "correlation_temperature_time": -0.93155847,
+     "slope_per_c": -0.011409938,
+     "slope_standard_error_hac": 0.0007349408,
+     "slope_standard_error_naive": 0.00033503388,
+     "slope_ci95": [
+      -0.012850422,
+      -0.0099694537
+     ],
+     "significant_hac_95": true,
+     "reference_temperature_c": 28.864293,
+     "value_at_reference": 0.029475378,
+     "residual_rms": 0.001125218,
+     "rms_before_fit": 0.0026944078,
+     "r_squared": 0.82559993,
+     "with_time_term": {
+      "slope_per_c": -0.012973917,
+      "slope_standard_error_hac": 0.001765329,
+      "drift_per_hour": -0.00030315773,
+      "drift_standard_error_hac": 0.00037864651,
+      "residual_rms": 0.0011175689
+     }
+    },
+    "full": {
+     "blocks": 300,
+     "temperature_range_c": [
+      25.470893,
+      29.721692
+     ],
+     "correlation": -0.97775968,
+     "correlation_temperature_time": -0.38762757,
+     "slope_per_c": -0.011851887,
+     "slope_standard_error_hac": 0.00019641823,
+     "slope_standard_error_naive": 0.00014726669,
+     "slope_ci95": [
+      -0.012236867,
+      -0.011466908
+     ],
+     "significant_hac_95": true,
+     "reference_temperature_c": 28.909003,
+     "value_at_reference": 0.029040622,
+     "residual_rms": 0.0011855205,
+     "rms_before_fit": 0.0056526461,
+     "r_squared": 0.956014,
+     "with_time_term": {
+      "slope_per_c": -0.012096294,
+      "slope_standard_error_hac": 0.00015749197,
+      "drift_per_hour": -0.00020372878,
+      "drift_standard_error_hac": 9.4029903e-05,
+      "residual_rms": 0.0011541205
+     }
+    }
+   },
+   "holdout": [
+    {
+     "split": "fit on warm-up, test on steady region",
+     "fit_blocks": 16,
+     "test_blocks": 247,
+     "fit_temperature_c": [
+      25.470893,
+      29.550623
+     ],
+     "test_temperature_c": [
+      28.424327,
+      29.328886
+     ],
+     "rms_constant_mean": 0.01102674,
+     "rms_constant_last_5_blocks": 0.0044984496,
+     "rms_temperature_model": 0.0023298652,
+     "rms_time_model": 0.54609774,
+     "slope_per_c": -0.011323497,
+     "temperature_model_better_than_constant": true
+    },
+    {
+     "split": "fit on first half of steady region, test on second half",
+     "fit_blocks": 124,
+     "test_blocks": 123,
+     "fit_temperature_c": [
+      28.748905,
+      29.328886
+     ],
+     "test_temperature_c": [
+      28.424327,
+      28.991066
+     ],
+     "rms_constant_mean": 0.0039566995,
+     "rms_constant_last_5_blocks": 0.0025156197,
+     "rms_temperature_model": 0.0015385308,
+     "rms_time_model": 0.0019029429,
+     "slope_per_c": -0.014010249,
+     "temperature_model_better_than_constant": true
+    },
+    {
+     "split": "fit on everything before the middle of the steady region, test on the rest",
+     "fit_blocks": 177,
+     "test_blocks": 123,
+     "fit_temperature_c": [
+      25.470893,
+      29.721692
+     ],
+     "test_temperature_c": [
+      28.424327,
+      28.991066
+     ],
+     "rms_constant_mean": 0.0041507194,
+     "rms_constant_last_5_blocks": 0.0025156197,
+     "rms_temperature_model": 0.0011529965,
+     "rms_time_model": 0.0033655729,
+     "slope_per_c": -0.012124276,
+     "temperature_model_better_than_constant": true
+    }
+   ]
+  },
+  "ay": {
+   "quantity": "static accelerometer output (gravity + bias + scale error + tilt; NOT a bias)",
+   "unit": "m/s^2",
+   "initial_10s": 0.23909309,
+   "initial_60s": 0.23910729,
+   "warmup_end_value": 0.23678874,
+   "steady_mean": 0.2341114,
+   "steady_std_of_1min_means": 0.0016978081,
+   "steady_peak_to_peak_of_1min_means": 0.0088096056,
+   "steady_drift_per_hour": 0.0002979755,
+   "warmup_change": -0.0023185481,
+   "warmup_peak_to_peak": 0.0027985845,
+   "initial_minus_steady": 0.0049958802,
+   "change_from_warmup_end_to_first_steady_hour": -0.004496642,
+   "warmup_exponential": {
+    "level": 0.22523063,
+    "amplitude": 0.014549664,
+    "tau": 62.005393,
+    "t0": 0.083340582,
+    "r_squared": 0.63650037,
+    "residual_rms": 0.0012530998,
+    "tau_at_grid_edge": true,
+    "unit_tau": "min"
+   },
+   "regression": {
+    "warmup": {
+     "blocks": 16,
+     "temperature_range_c": [
+      25.470893,
+      29.550623
+     ],
+     "correlation": -0.62197478,
+     "correlation_temperature_time": 0.96822507,
+     "slope_per_c": -0.00042794332,
+     "slope_standard_error_hac": 0.00012901708,
+     "slope_standard_error_naive": 0.00014398985,
+     "slope_ci95": [
+      -0.00068081679,
+      -0.00017506986
+     ],
+     "significant_hac_95": true,
+     "reference_temperature_c": 28.10018,
+     "value_at_reference": 0.23810249,
+     "residual_rms": 0.00068984044,
+     "rms_before_fit": 0.00088098034,
+     "r_squared": 0.38685263,
+     "with_time_term": {
+      "slope_per_c": 0.00068075147,
+      "slope_standard_error_hac": 0.0003638419,
+      "drift_per_hour": -0.019085114,
+      "drift_standard_error_hac": 0.0056555964,
+      "residual_rms": 0.00058432648
+     }
+    },
+    "steady": {
+     "blocks": 247,
+     "temperature_range_c": [
+      28.424327,
+      29.328886
+     ],
+     "correlation": -0.23242069,
+     "correlation_temperature_time": -0.93155847,
+     "slope_per_c": -0.0018353445,
+     "slope_standard_error_hac": 0.001535031,
+     "slope_standard_error_naive": 0.00049068285,
+     "slope_ci95": [
+      -0.0048440051,
+      0.0011733162
+     ],
+     "significant_hac_95": false,
+     "reference_temperature_c": 28.864293,
+     "value_at_reference": 0.2341114,
+     "residual_rms": 0.0016479681,
+     "rms_before_fit": 0.0016943678,
+     "r_squared": 0.054019376,
+     "with_time_term": {
+      "slope_per_c": -0.0022549412,
+      "slope_standard_error_hac": 0.0035111327,
+      "drift_per_hour": -8.1333584e-05,
+      "drift_standard_error_hac": 0.00069066718,
+      "residual_rms": 0.0016475934
+     }
+    },
+    "full": {
+     "blocks": 300,
+     "temperature_range_c": [
+      25.470893,
+      29.721692
+     ],
+     "correlation": -0.27199374,
+     "correlation_temperature_time": -0.38762757,
+     "slope_per_c": -0.0010981235,
+     "slope_standard_error_hac": 0.00052532224,
+     "slope_standard_error_naive": 0.00022505785,
+     "slope_ci95": [
+      -0.002127755,
+      -6.8491861e-05
+     ],
+     "significant_hac_95": true,
+     "reference_temperature_c": 28.909003,
+     "value_at_reference": 0.23434875,
+     "residual_rms": 0.0018117518,
+     "rms_before_fit": 0.0018827327,
+     "r_squared": 0.073980595,
+     "with_time_term": {
+      "slope_per_c": -0.0014508822,
+      "slope_standard_error_hac": 0.00023176086,
+      "drift_per_hour": -0.00029404723,
+      "drift_standard_error_hac": 0.00023565779,
+      "residual_rms": 0.0017690121
+     }
+    }
+   },
+   "holdout": [
+    {
+     "split": "fit on warm-up, test on steady region",
+     "fit_blocks": 16,
+     "test_blocks": 247,
+     "fit_temperature_c": [
+      25.470893,
+      29.550623
+     ],
+     "test_temperature_c": [
+      28.424327,
+      29.328886
+     ],
+     "rms_constant_mean": 0.0043358546,
+     "rms_constant_last_5_blocks": 0.0035165507,
+     "rms_temperature_model": 0.0040289611,
+     "rms_time_model": 0.021307274,
+     "slope_per_c": -0.00042794332,
+     "temperature_model_better_than_constant": true
+    },
+    {
+     "split": "fit on first half of steady region, test on second half",
+     "fit_blocks": 124,
+     "test_blocks": 123,
+     "fit_temperature_c": [
+      28.748905,
+      29.328886
+     ],
+     "test_temperature_c": [
+      28.424327,
+      28.991066
+     ],
+     "rms_constant_mean": 0.0010970325,
+     "rms_constant_last_5_blocks": 0.0010656346,
+     "rms_temperature_model": 0.0033849458,
+     "rms_time_model": 0.0045615444,
+     "slope_per_c": -0.0093078039,
+     "temperature_model_better_than_constant": false
+    },
+    {
+     "split": "fit on everything before the middle of the steady region, test on the rest",
+     "fit_blocks": 177,
+     "test_blocks": 123,
+     "fit_temperature_c": [
+      25.470893,
+      29.721692
+     ],
+     "test_temperature_c": [
+      28.424327,
+      28.991066
+     ],
+     "rms_constant_mean": 0.001080357,
+     "rms_constant_last_5_blocks": 0.0010656346,
+     "rms_temperature_model": 0.0013451009,
+     "rms_time_model": 0.0010511765,
+     "slope_per_c": -0.0015109229,
+     "temperature_model_better_than_constant": false
+    }
+   ]
+  },
+  "az": {
+   "quantity": "static accelerometer output (gravity + bias + scale error + tilt; NOT a bias)",
+   "unit": "m/s^2",
+   "initial_10s": 10.355559,
+   "initial_60s": 10.351074,
+   "warmup_end_value": 10.294878,
+   "steady_mean": 10.289835,
+   "steady_std_of_1min_means": 0.0024732382,
+   "steady_peak_to_peak_of_1min_means": 0.010749786,
+   "steady_drift_per_hour": -0.0016325325,
+   "warmup_change": -0.056195445,
+   "warmup_peak_to_peak": 0.056329525,
+   "initial_minus_steady": 0.061238592,
+   "change_from_warmup_end_to_first_steady_hour": -0.0024827067,
+   "warmup_exponential": {
+    "level": 10.287955,
+    "amplitude": 0.068439218,
+    "tau": 7.6903732,
+    "t0": 0.083340582,
+    "r_squared": 0.98963765,
+    "residual_rms": 0.0017985428,
+    "tau_at_grid_edge": false,
+    "unit_tau": "min"
+   },
+   "regression": {
+    "warmup": {
+     "blocks": 16,
+     "temperature_range_c": [
+      25.470893,
+      29.550623
+     ],
+     "correlation": -0.99575044,
+     "correlation_temperature_time": 0.96822507,
+     "slope_per_c": -0.013424894,
+     "slope_standard_error_hac": 0.00043948794,
+     "slope_standard_error_naive": 0.00033183442,
+     "slope_ci95": [
+      -0.01428629,
+      -0.012563498
+     ],
+     "significant_hac_95": true,
+     "reference_temperature_c": 28.10018,
+     "value_at_reference": 10.316888,
+     "residual_rms": 0.0015897843,
+     "rms_before_fit": 0.017262874,
+     "r_squared": 0.99151894,
+     "with_time_term": {
+      "slope_per_c": -0.0092051302,
+      "slope_standard_error_hac": 0.00083912492,
+      "drift_per_hour": -0.072639171,
+      "drift_standard_error_hac": 0.013509922,
+      "residual_rms": 0.0007614883
+     }
+    },
+    "steady": {
+     "blocks": 247,
+     "temperature_range_c": [
+      28.424327,
+      29.328886
+     ],
+     "correlation": 0.60664853,
+     "correlation_temperature_time": -0.93155847,
+     "slope_per_c": 0.006978423,
+     "slope_standard_error_hac": 0.0014701834,
+     "slope_standard_error_naive": 0.00058423548,
+     "slope_ci95": [
+      0.0040968635,
+      0.0098599824
+     ],
+     "significant_hac_95": true,
+     "reference_temperature_c": 28.864293,
+     "value_at_reference": 10.289835,
+     "residual_rms": 0.0019621665,
+     "rms_before_fit": 0.0024682266,
+     "r_squared": 0.36802244,
+     "with_time_term": {
+      "slope_per_c": -0.010921038,
+      "slope_standard_error_hac": 0.0022035619,
+      "drift_per_hour": -0.0034695865,
+      "drift_standard_error_hac": 0.00033877634,
+      "residual_rms": 0.0012661064
+     }
+    },
+    "full": {
+     "blocks": 300,
+     "temperature_range_c": [
+      25.470893,
+      29.721692
+     ],
+     "correlation": -0.55237585,
+     "correlation_temperature_time": -0.38762757,
+     "slope_per_c": -0.0090426856,
+     "slope_standard_error_hac": 0.0054475748,
+     "slope_standard_error_naive": 0.00079051445,
+     "slope_ci95": [
+      -0.019719932,
+      0.001634561
+     ],
+     "significant_hac_95": false,
+     "reference_temperature_c": 28.909003,
+     "value_at_reference": 10.29151,
+     "residual_rms": 0.0063637681,
+     "rms_before_fit": 0.007634123,
+     "r_squared": 0.30511908,
+     "with_time_term": {
+      "slope_per_c": -0.014586413,
+      "slope_standard_error_hac": 0.00023190402,
+      "drift_per_hour": -0.0046210558,
+      "drift_standard_error_hac": 0.00024933946,
+      "residual_rms": 0.0016433728
+     }
+    }
+   },
+   "holdout": [
+    {
+     "split": "fit on warm-up, test on steady region",
+     "fit_blocks": 16,
+     "test_blocks": 247,
+     "fit_temperature_c": [
+      25.470893,
+      29.550623
+     ],
+     "test_temperature_c": [
+      28.424327,
+      29.328886
+     ],
+     "rms_constant_mean": 0.027165391,
+     "rms_constant_last_5_blocks": 0.0086507987,
+     "rms_temperature_model": 0.017466669,
+     "rms_time_model": 0.64882792,
+     "slope_per_c": -0.013424894,
+     "temperature_model_better_than_constant": true
+    },
+    {
+     "split": "fit on first half of steady region, test on second half",
+     "fit_blocks": 124,
+     "test_blocks": 123,
+     "fit_temperature_c": [
+      28.748905,
+      29.328886
+     ],
+     "test_temperature_c": [
+      28.424327,
+      28.991066
+     ],
+     "rms_constant_mean": 0.0037836496,
+     "rms_constant_last_5_blocks": 0.003008412,
+     "rms_temperature_model": 0.0032736133,
+     "rms_time_model": 0.001579556,
+     "slope_per_c": 0.0016812777,
+     "temperature_model_better_than_constant": true
+    },
+    {
+     "split": "fit on everything before the middle of the steady region, test on the rest",
+     "fit_blocks": 177,
+     "test_blocks": 123,
+     "fit_temperature_c": [
+      25.470893,
+      29.721692
+     ],
+     "test_temperature_c": [
+      28.424327,
+      28.991066
+     ],
+     "rms_constant_mean": 0.0059753596,
+     "rms_constant_last_5_blocks": 0.003008412,
+     "rms_temperature_model": 0.011069986,
+     "rms_time_model": 0.0074599325,
+     "slope_per_c": -0.013909657,
+     "temperature_model_better_than_constant": false
+    }
+   ]
+  },
+  "gx": {
+   "quantity": "gyroscope bias (zero-rate output)",
+   "unit": "rad/s",
+   "initial_10s": 0.016792593,
+   "initial_60s": 0.016796499,
+   "warmup_end_value": 0.016082342,
+   "steady_mean": 0.017266967,
+   "steady_std_of_1min_means": 0.00035069252,
+   "steady_peak_to_peak_of_1min_means": 0.0014229008,
+   "steady_drift_per_hour": 0.00028721,
+   "warmup_change": -0.00071415717,
+   "warmup_peak_to_peak": 0.00080715279,
+   "initial_minus_steady": -0.00047046747,
+   "change_from_warmup_end_to_first_steady_hour": 0.00072667196,
+   "warmup_exponential": {
+    "level": 0.016145521,
+    "amplitude": 0.00082859229,
+    "tau": 3.4698474,
+    "t0": 0.083340582,
+    "r_squared": 0.76587843,
+    "residual_rms": 9.7593044e-05,
+    "tau_at_grid_edge": false,
+    "unit_tau": "min"
+   },
+   "regression": {
+    "warmup": {
+     "blocks": 16,
+     "temperature_range_c": [
+      25.470893,
+      29.550623
+     ],
+     "correlation": -0.97738918,
+     "correlation_temperature_time": 0.96822507,
+     "slope_per_c": -0.00019306189,
+     "slope_standard_error_hac": 7.981576e-06,
+     "slope_standard_error_naive": 1.1162699e-05,
+     "slope_ci95": [
+      -0.00020870577,
+      -0.000177418
+     ],
+     "significant_hac_95": true,
+     "reference_temperature_c": 28.10018,
+     "value_at_reference": 0.016294222,
+     "residual_rms": 5.3479332e-05,
+     "rms_before_fit": 0.00025291918,
+     "r_squared": 0.95528961,
+     "with_time_term": {
+      "slope_per_c": -0.00026327357,
+      "slope_standard_error_hac": 3.5447751e-05,
+      "drift_per_hour": 0.0012086266,
+      "drift_standard_error_hac": 0.00061511036,
+      "residual_rms": 4.8175329e-05
+     }
+    },
+    "steady": {
+     "blocks": 247,
+     "temperature_range_c": [
+      28.424327,
+      29.328886
+     ],
+     "correlation": -0.93951603,
+     "correlation_temperature_time": -0.93155847,
+     "slope_per_c": -0.001532445,
+     "slope_standard_error_hac": 8.9780388e-05,
+     "slope_standard_error_naive": 3.5691475e-05,
+     "slope_ci95": [
+      -0.0017084145,
+      -0.0013564754
+     ],
+     "significant_hac_95": true,
+     "reference_temperature_c": 28.864293,
+     "value_at_reference": 0.017266967,
+     "residual_rms": 0.00011987053,
+     "rms_before_fit": 0.00034998189,
+     "r_squared": 0.88269036,
+     "with_time_term": {
+      "slope_per_c": -0.00038381479,
+      "slope_standard_error_hac": 0.00012281517,
+      "drift_per_hour": 0.00022264759,
+      "drift_standard_error_hac": 2.2692671e-05,
+      "residual_rms": 7.1523596e-05
+     }
+    },
+    "full": {
+     "blocks": 300,
+     "temperature_range_c": [
+      25.470893,
+      29.721692
+     ],
+     "correlation": -0.48729441,
+     "correlation_temperature_time": -0.38762757,
+     "slope_per_c": -0.00051334266,
+     "slope_standard_error_hac": 0.00037969722,
+     "slope_standard_error_naive": 5.3289334e-05,
+     "slope_ci95": [
+      -0.0012575492,
+      0.00023086389
+     ],
+     "significant_hac_95": false,
+     "reference_temperature_c": 28.909003,
+     "value_at_reference": 0.017097037,
+     "residual_rms": 0.00042898769,
+     "rms_before_fit": 0.00049126104,
+     "r_squared": 0.23745584,
+     "with_time_term": {
+      "slope_per_c": -0.00013922265,
+      "slope_standard_error_hac": 2.9911549e-05,
+      "drift_per_hour": 0.00031185324,
+      "drift_standard_error_hac": 1.9897417e-05,
+      "residual_rms": 0.00010905758
+     }
+    }
+   },
+   "holdout": [
+    {
+     "split": "fit on warm-up, test on steady region",
+     "fit_blocks": 16,
+     "test_blocks": 247,
+     "fit_temperature_c": [
+      25.470893,
+      29.550623
+     ],
+     "test_temperature_c": [
+      28.424327,
+      29.328886
+     ],
+     "rms_constant_mean": 0.0010337885,
+     "rms_constant_last_5_blocks": 0.0012646881,
+     "rms_temperature_model": 0.0011627363,
+     "rms_time_model": 0.010298656,
+     "slope_per_c": -0.00019306189,
+     "temperature_model_better_than_constant": false
+    },
+    {
+     "split": "fit on first half of steady region, test on second half",
+     "fit_blocks": 124,
+     "test_blocks": 123,
+     "fit_temperature_c": [
+      28.748905,
+      29.328886
+     ],
+     "test_temperature_c": [
+      28.424327,
+      28.991066
+     ],
+     "rms_constant_mean": 0.00062092868,
+     "rms_constant_last_5_blocks": 0.00040036529,
+     "rms_temperature_model": 0.00021627134,
+     "rms_time_model": 6.2793233e-05,
+     "slope_per_c": -0.0012074886,
+     "temperature_model_better_than_constant": true
+    },
+    {
+     "split": "fit on everything before the middle of the steady region, test on the rest",
+     "fit_blocks": 177,
+     "test_blocks": 123,
+     "fit_temperature_c": [
+      25.470893,
+      29.721692
+     ],
+     "test_temperature_c": [
+      28.424327,
+      28.991066
+     ],
+     "rms_constant_mean": 0.00081395039,
+     "rms_constant_last_5_blocks": 0.00040036529,
+     "rms_temperature_model": 0.00074235109,
+     "rms_time_model": 0.00019313125,
+     "slope_per_c": -0.00019160932,
+     "temperature_model_better_than_constant": true
+    }
+   ]
+  },
+  "gy": {
+   "quantity": "gyroscope bias (zero-rate output)",
+   "unit": "rad/s",
+   "initial_10s": 0.00049871874,
+   "initial_60s": 0.00047171181,
+   "warmup_end_value": -0.00069392288,
+   "steady_mean": -0.00087920439,
+   "steady_std_of_1min_means": 8.2592592e-05,
+   "steady_peak_to_peak_of_1min_means": 0.00043971856,
+   "steady_drift_per_hour": 4.6044257e-05,
+   "warmup_change": -0.0011656347,
+   "warmup_peak_to_peak": 0.0011622512,
+   "initial_minus_steady": 0.0013509162,
+   "change_from_warmup_end_to_first_steady_hour": -0.00025059491,
+   "warmup_exponential": {
+    "level": -0.0010025194,
+    "amplitude": 0.0016261461,
+    "tau": 9.6331699,
+    "t0": 0.083340582,
+    "r_squared": 0.97962263,
+    "residual_rms": 6.0837894e-05,
+    "tau_at_grid_edge": false,
+    "unit_tau": "min"
+   },
+   "regression": {
+    "warmup": {
+     "blocks": 16,
+     "temperature_range_c": [
+      25.470893,
+      29.550623
+     ],
+     "correlation": -0.98881145,
+     "correlation_temperature_time": 0.96822507,
+     "slope_per_c": -0.00030241505,
+     "slope_standard_error_hac": 1.5075695e-05,
+     "slope_standard_error_naive": 1.2192974e-05,
+     "slope_ci95": [
+      -0.00033196341,
+      -0.00027286669
+     ],
+     "significant_hac_95": true,
+     "reference_temperature_c": 28.10018,
+     "value_at_reference": -0.00021044379,
+     "residual_rms": 5.8415273e-05,
+     "rms_before_fit": 0.00039159998,
+     "r_squared": 0.97774808,
+     "with_time_term": {
+      "slope_per_c": -0.00019296192,
+      "slope_standard_error_hac": 4.1248461e-05,
+      "drift_per_hour": -0.0018841302,
+      "drift_standard_error_hac": 0.00068697169,
+      "residual_rms": 4.5848124e-05
+     }
+    },
+    "steady": {
+     "blocks": 247,
+     "temperature_range_c": [
+      28.424327,
+      29.328886
+     ],
+     "correlation": -0.70597201,
+     "correlation_temperature_time": -0.93155847,
+     "slope_per_c": -0.00027119568,
+     "slope_standard_error_hac": 5.6497188e-05,
+     "slope_standard_error_naive": 1.7381712e-05,
+     "slope_ci95": [
+      -0.00038193017,
+      -0.00016046119
+     ],
+     "significant_hac_95": true,
+     "reference_temperature_c": 28.864293,
+     "value_at_reference": -0.00087920439,
+     "residual_rms": 5.8376824e-05,
+     "rms_before_fit": 8.2425231e-05,
+     "r_squared": 0.49839647,
+     "with_time_term": {
+      "slope_per_c": -0.00025457995,
+      "slope_standard_error_hac": 0.00012626167,
+      "drift_per_hour": 3.220752e-06,
+      "drift_standard_error_hac": 2.1221175e-05,
+      "residual_rms": 5.8360237e-05
+     }
+    },
+    "full": {
+     "blocks": 300,
+     "temperature_range_c": [
+      25.470893,
+      29.721692
+     ],
+     "correlation": -0.75358308,
+     "correlation_temperature_time": -0.38762757,
+     "slope_per_c": -0.00031521518,
+     "slope_standard_error_hac": 7.6728027e-05,
+     "slope_standard_error_naive": 1.5928185e-05,
+     "slope_ci95": [
+      -0.00046560211,
+      -0.00016482824
+     ],
+     "significant_hac_95": true,
+     "reference_temperature_c": 28.909003,
+     "value_at_reference": -0.00084910803,
+     "residual_rms": 0.00012822444,
+     "rms_before_fit": 0.00019506187,
+     "r_squared": 0.56788745,
+     "with_time_term": {
+      "slope_per_c": -0.00038686229,
+      "slope_standard_error_hac": 2.3938055e-05,
+      "drift_per_hour": -5.9722507e-05,
+      "drift_standard_error_hac": 2.092671e-05,
+      "residual_rms": 0.0001006395
+     }
+    }
+   },
+   "holdout": [
+    {
+     "split": "fit on warm-up, test on steady region",
+     "fit_blocks": 16,
+     "test_blocks": 247,
+     "fit_temperature_c": [
+      25.470893,
+      29.550623
+     ],
+     "test_temperature_c": [
+      28.424327,
+      29.328886
+     ],
+     "rms_constant_mean": 0.00067382093,
+     "rms_constant_last_5_blocks": 0.00025268185,
+     "rms_temperature_model": 0.00044160809,
+     "rms_time_model": 0.014648794,
+     "slope_per_c": -0.00030241505,
+     "temperature_model_better_than_constant": true
+    },
+    {
+     "split": "fit on first half of steady region, test on second half",
+     "fit_blocks": 124,
+     "test_blocks": 123,
+     "fit_temperature_c": [
+      28.748905,
+      29.328886
+     ],
+     "test_temperature_c": [
+      28.424327,
+      28.991066
+     ],
+     "rms_constant_mean": 0.00011707765,
+     "rms_constant_last_5_blocks": 9.5607006e-05,
+     "rms_temperature_model": 7.1464724e-05,
+     "rms_time_model": 8.6415339e-05,
+     "slope_per_c": -0.00021571293,
+     "temperature_model_better_than_constant": true
+    },
+    {
+     "split": "fit on everything before the middle of the steady region, test on the rest",
+     "fit_blocks": 177,
+     "test_blocks": 123,
+     "fit_temperature_c": [
+      25.470893,
+      29.721692
+     ],
+     "test_temperature_c": [
+      28.424327,
+      28.991066
+     ],
+     "rms_constant_mean": 8.9691828e-05,
+     "rms_constant_last_5_blocks": 9.5607006e-05,
+     "rms_temperature_model": 0.00013072183,
+     "rms_time_model": 0.00030493827,
+     "slope_per_c": -0.00035751913,
+     "temperature_model_better_than_constant": false
+    }
+   ]
+  },
+  "gz": {
+   "quantity": "gyroscope bias (zero-rate output)",
+   "unit": "rad/s",
+   "initial_10s": -0.019005084,
+   "initial_60s": -0.019010445,
+   "warmup_end_value": -0.018921177,
+   "steady_mean": -0.019176965,
+   "steady_std_of_1min_means": 8.1659383e-05,
+   "steady_peak_to_peak_of_1min_means": 0.00044393404,
+   "steady_drift_per_hour": -4.3604125e-05,
+   "warmup_change": 8.9268259e-05,
+   "warmup_peak_to_peak": 0.00026311229,
+   "initial_minus_steady": 0.0001665194,
+   "change_from_warmup_end_to_first_steady_hour": -0.00017899578,
+   "warmup_exponential": {
+    "level": -0.018918765,
+    "amplitude": -0.00013996006,
+    "tau": 5.0506435,
+    "t0": 0.083340582,
+    "r_squared": 0.16037468,
+    "residual_rms": 7.6255619e-05,
+    "tau_at_grid_edge": false,
+    "unit_tau": "min"
+   },
+   "regression": {
+    "warmup": {
+     "blocks": 16,
+     "temperature_range_c": [
+      25.470893,
+      29.550623
+     ],
+     "correlation": 0.52098467,
+     "correlation_temperature_time": 0.96822507,
+     "slope_per_c": 2.7095335e-05,
+     "slope_standard_error_hac": 6.8052545e-06,
+     "slope_standard_error_naive": 1.1864315e-05,
+     "slope_ci95": [
+      1.3757036e-05,
+      4.0433634e-05
+     ],
+     "significant_hac_95": true,
+     "reference_temperature_c": 28.10018,
+     "value_at_reference": -0.018962801,
+     "residual_rms": 5.6840704e-05,
+     "rms_before_fit": 6.659204e-05,
+     "r_squared": 0.27142503,
+     "with_time_term": {
+      "slope_per_c": 5.4849548e-05,
+      "slope_standard_error_hac": 3.6241166e-05,
+      "drift_per_hour": -0.00047776206,
+      "drift_standard_error_hac": 0.00059744786,
+      "residual_rms": 5.6094702e-05
+     }
+    },
+    "steady": {
+     "blocks": 247,
+     "temperature_range_c": [
+      28.424327,
+      29.328886
+     ],
+     "correlation": 0.55954579,
+     "correlation_temperature_time": -0.93155847,
+     "slope_per_c": 0.0002125181,
+     "slope_standard_error_hac": 4.8530121e-05,
+     "slope_standard_error_naive": 2.0110677e-05,
+     "slope_ci95": [
+      0.00011739906,
+      0.00030763713
+     ],
+     "significant_hac_95": true,
+     "reference_temperature_c": 28.864293,
+     "value_at_reference": -0.019176965,
+     "residual_rms": 6.7542109e-05,
+     "rms_before_fit": 8.1493913e-05,
+     "r_squared": 0.31309149,
+     "with_time_term": {
+      "slope_per_c": -9.4054333e-05,
+      "slope_standard_error_hac": 0.00010460762,
+      "drift_per_hour": -5.9425231e-05,
+      "drift_standard_error_hac": 2.015434e-05,
+      "residual_rms": 6.2472055e-05
+     }
+    },
+    "full": {
+     "blocks": 300,
+     "temperature_range_c": [
+      25.470893,
+      29.721692
+     ],
+     "correlation": 0.39244189,
+     "correlation_temperature_time": -0.38762757,
+     "slope_per_c": 0.00010141505,
+     "slope_standard_error_hac": 8.7219449e-05,
+     "slope_standard_error_naive": 1.3768967e-05,
+     "slope_ci95": [
+      -6.953507e-05,
+      0.00027236517
+     ],
+     "significant_hac_95": false,
+     "reference_temperature_c": 28.909003,
+     "value_at_reference": -0.019135536,
+     "residual_rms": 0.00011084239,
+     "rms_before_fit": 0.0001205101,
+     "r_squared": 0.15401064,
+     "with_time_term": {
+      "slope_per_c": 2.7097771e-05,
+      "slope_standard_error_hac": 2.3243826e-05,
+      "drift_per_hour": -6.194826e-05,
+      "drift_standard_error_hac": 9.1753221e-06,
+      "residual_rms": 7.4118184e-05
+     }
+    }
+   },
+   "holdout": [
+    {
+     "split": "fit on warm-up, test on steady region",
+     "fit_blocks": 16,
+     "test_blocks": 247,
+     "fit_temperature_c": [
+      25.470893,
+      29.550623
+     ],
+     "test_temperature_c": [
+      28.424327,
+      29.328886
+     ],
+     "rms_constant_mean": 0.00022914509,
+     "rms_constant_last_5_blocks": 0.00025383429,
+     "rms_temperature_model": 0.00024760406,
+     "rms_time_model": 0.0014613616,
+     "slope_per_c": 2.7095335e-05,
+     "temperature_model_better_than_constant": false
+    },
+    {
+     "split": "fit on first half of steady region, test on second half",
+     "fit_blocks": 124,
+     "test_blocks": 123,
+     "fit_temperature_c": [
+      28.748905,
+      29.328886
+     ],
+     "test_temperature_c": [
+      28.424327,
+      28.991066
+     ],
+     "rms_constant_mean": 0.00010621982,
+     "rms_constant_last_5_blocks": 0.00013063882,
+     "rms_temperature_model": 7.0706019e-05,
+     "rms_time_model": 9.0460702e-05,
+     "slope_per_c": 0.00025056055,
+     "temperature_model_better_than_constant": true
+    },
+    {
+     "split": "fit on everything before the middle of the steady region, test on the rest",
+     "fit_blocks": 177,
+     "test_blocks": 123,
+     "fit_temperature_c": [
+      25.470893,
+      29.721692
+     ],
+     "test_temperature_c": [
+      28.424327,
+      28.991066
+     ],
+     "rms_constant_mean": 0.00015541799,
+     "rms_constant_last_5_blocks": 0.00013063882,
+     "rms_temperature_model": 0.00013849174,
+     "rms_time_model": 0.00014796593,
+     "slope_per_c": 5.2177918e-05,
+     "temperature_model_better_than_constant": true
+    }
+   ]
+  }
+ },
+ "causality_note": "Temperature, time since power-on, ageing of the offsets and (for the accelerometer) tilt of the mounting changed together in this single run. The regressions describe this recording; they do not prove that temperature causes the change, and no temperature calibration is derived for use on the robot."
+}

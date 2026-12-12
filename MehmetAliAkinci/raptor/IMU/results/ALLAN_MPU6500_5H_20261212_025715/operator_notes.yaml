@@ -1,0 +1,13 @@
+# What the operator did. Added after the recording; the raw folder (metadata.json included) is not changed.
+experiment_id: ALLAN_MPU6500_5H_20261212_025715
+added: 2026-12-12
+notes:
+  - text: "Before the recording the sensor was left to cool down physically and was then powered again."
+    source: "operator, Mehmet Ali Akinci, 2026-12-12"
+    status: "stated by the operator, not instrumented"
+  - text: "The time between power-on of the sensor and the first sample was not recorded: UNKNOWN. How long the sensor cooled is also not recorded."
+    source: "operator statement and metadata.json (power-on time empty, thermal label 'unknown')"
+    status: "open; cannot be recovered"
+  - text: "The recording supports a cold start: all sensor registers held their power-on values before the first write although the previous test run had configured them, the Pi had been up for 151 s, and the die temperature started at 25.3 degC and rose by 4.5 degC."
+    source: "metadata.json (thermal_start), imu_raw.csv"
+    status: "observed; consistent with the statement. It does not give the power-on time: if sensor and Pi were powered together, the sensor was on for at least about 2.5 min before the first sample, and the very first part of the warm-up is missing"

@@ -1,0 +1,324 @@
+# Candidate noise parameters from one static recording. NOT applied anywhere. See report.md, section 8.
+format: raptor-imu-noise-model/1.0
+status: CANDIDATE from one static recording; not validated in any filter; not used by any running program
+experiment_id: ALLAN_MPU6500_5H_20261212_025715
+sensor:
+  model: MPU6500
+  label: IMU-A
+  fingerprint: c1c9e55b5b77eb3c1794262c
+sample_rate_hz: 100.0913
+dt_s: 0.00999088
+source_region_min:
+- 53.254216
+- 300.00045
+axes_order:
+- x
+- y
+- z
+frame: sensor axes as printed on the board
+conventions:
+  continuous_white_N: two-sided PSD = N^2; discrete sigma = N*sqrt(fs)
+  datasheet_density: 'one-sided: sqrt(S1) = sqrt(2)*N'
+  bias_random_walk_K: var(b) grows by K^2 per second; increment per sample = K*sqrt(dt)
+  published_code_Q: 'RINS-W and AI-IMU use P + (G*dt) Q (G*dt)'': sigma_omega = N*sqrt(fs), sigma_b = K*sqrt(fs)'
+gyroscope:
+  measurement_noise_density_continuous:
+    symbol: N
+    value:
+    - 0.0001081
+    - 9.01e-05
+    - 0.0001051
+    unit: (rad/s)/sqrt(Hz)
+    time_base: continuous
+    source:
+    - Allan slope -1/2
+    - Allan slope -1/2
+    - Allan slope -1/2
+    cross_check_psd_over_sqrt2:
+    - 0.0001084
+    - 9.08e-05
+    - 0.0001066
+  measurement_noise_sigma_discrete:
+    value:
+    - 0.001081
+    - 0.0009015
+    - 0.001052
+    unit: rad/s
+    time_base: discrete, per sample at 100.0913 Hz
+    formula: N*sqrt(fs)
+  measured_sample_std:
+    value:
+    - 0.0008899
+    - 0.0007428
+    - 0.0008742
+    unit: rad/s
+    note: standard deviation of single samples (60 s block means removed, vibration intervals excluded if any were
+      found); contains the filter roll-off and flicker noise, so it is not N*sqrt(fs)
+  bias_process_noise_continuous:
+    symbol: K
+    value:
+    - 5.466e-06
+    - 2.705e-06
+    - 2.201e-06
+    unit: (rad/s)/sqrt(s)
+    time_base: continuous
+    identified_as_random_walk:
+    - false
+    - false
+    - false
+    meaning: 'upper bound where not identified: the largest random walk that the Allan curve allows (tau in tau_of_bound_s).
+      A conservative start value, not a measured sensor property'
+    tau_of_bound_s:
+    - 332.0
+    - 717.0
+    - 1280.0
+  bias_process_noise_step_discrete:
+    value:
+    - 5.463e-07
+    - 2.704e-07
+    - 2.2e-07
+    unit: rad/s
+    time_base: discrete, bias change per sample
+    formula: K*sqrt(dt)
+  bias_instability:
+    value:
+    - 6.164e-05
+    - 4.46e-05
+    - 6.343e-05
+    unit: rad/s
+    confidence:
+    - medium
+    - medium
+    - low
+    note: 'flicker floor B (Allan plateau / 0.664). Do not use it as process noise: it is not K'
+  allan_minimum:
+    sigma:
+    - 4.006e-05
+    - 2.69e-05
+    - 2.437e-05
+    unit: rad/s
+    tau_s:
+    - 126.0
+    - 591.0
+    - 1280.0
+  published_code_convention:
+    sigma_white:
+    - 0.001081
+    - 0.0009015
+    - 0.001052
+    sigma_white_unit: rad/s
+    sigma_bias_walk:
+    - 5.468e-05
+    - 2.706e-05
+    - 2.202e-05
+    sigma_bias_walk_unit: (rad/s)/s
+  initial_bias_estimate:
+    after_power_on_first_60s:
+    - 0.016796
+    - 0.00047171
+    - -0.01901
+    thermally_steady_mean:
+    - 0.017267
+    - -0.0008792
+    - -0.019177
+    unit: rad/s
+    use: 'fallback only: measure the bias again at standstill before every run'
+  initial_bias_uncertainty:
+    unit: rad/s
+    time_base: standard deviation of the initial state
+    after_60s_standstill_average:
+    - 5.82e-05
+    - 4.51e-05
+    - 5.92e-05
+    after_60s_standstill_average_meaning: 'sqrt(2) x Allan deviation at 60 s: rms difference between one minute''s
+      mean and the next minute''s'
+    held_for_30_min:
+    - 0.00019
+    - 8.63e-05
+    - 9.76e-05
+    held_for_30_min_meaning: rms change of the 1 min mean over 30 min in this recording
+    other_recordings_largest_difference:
+    - 0.00116
+    - 0.000847
+    - 0.00103
+    without_any_standstill: datasheet initial tolerance +-5 deg/s (0.087 rad/s); turn-on repeatability was not measured
+accelerometer:
+  measurement_noise_density_continuous:
+    symbol: N
+    value:
+    - 0.001138
+    - 0.001115
+    - 0.001862
+    unit: (m/s^2)/sqrt(Hz)
+    time_base: continuous
+    source:
+    - Allan slope -1/2
+    - Allan slope -1/2
+    - Allan slope -1/2
+    cross_check_psd_over_sqrt2:
+    - 0.00117
+    - 0.001156
+    - 0.001872
+  measurement_noise_sigma_discrete:
+    value:
+    - 0.01139
+    - 0.01116
+    - 0.01863
+    unit: m/s^2
+    time_base: discrete, per sample at 100.0913 Hz
+    formula: N*sqrt(fs)
+  measured_sample_std:
+    value:
+    - 0.01071
+    - 0.01085
+    - 0.01763
+    unit: m/s^2
+    note: standard deviation of single samples (60 s block means removed, vibration intervals excluded if any were
+      found); contains the filter roll-off and flicker noise, so it is not N*sqrt(fs)
+  bias_process_noise_continuous:
+    symbol: K
+    value:
+    - 8.668e-05
+    - 7.475e-05
+    - 8.311e-05
+    unit: (m/s^2)/sqrt(s)
+    time_base: continuous
+    identified_as_random_walk:
+    - false
+    - false
+    - false
+    meaning: 'upper bound where not identified: the largest random walk that the Allan curve allows (tau in tau_of_bound_s).
+      A conservative start value, not a measured sensor property'
+    tau_of_bound_s:
+    - 591.0
+    - 1050.0
+    - 1280.0
+  bias_process_noise_step_discrete:
+    value:
+    - 8.664e-06
+    - 7.471e-06
+    - 8.307e-06
+    unit: m/s^2
+    time_base: discrete, bias change per sample
+    formula: K*sqrt(dt)
+  bias_instability:
+    value:
+    - 0.00122
+    - 0.001112
+    - 0.001207
+    unit: m/s^2
+    confidence:
+    - high
+    - medium
+    - medium
+    note: 'flicker floor B (Allan plateau / 0.664). Do not use it as process noise: it is not K'
+  allan_minimum:
+    sigma:
+    - 0.000765
+    - 0.0007343
+    - 0.0007862
+    unit: m/s^2
+    tau_s:
+    - 70.9
+    - 70.9
+    - 86.0
+  published_code_convention:
+    sigma_white:
+    - 0.01139
+    - 0.01116
+    - 0.01863
+    sigma_white_unit: m/s^2
+    sigma_bias_walk:
+    - 0.0008672
+    - 0.0007478
+    - 0.0008315
+    sigma_bias_walk_unit: (m/s^2)/s
+  initial_bias_estimate:
+    value: null
+    unit: m/s^2
+    reason: 'not identifiable from one pose: the static output is gravity + bias + scale error + tilt'
+    static_output_for_information:
+    - 0.029475
+    - 0.23411
+    - 10.29
+  initial_bias_uncertainty:
+    unit: m/s^2
+    uncalibrated: 0.6
+    uncalibrated_meaning: datasheet initial zero-g tolerance 60 mg = 0.59 m/s^2 per axis; replace it after the six-face
+      calibration
+    static_norm_minus_standard_gravity: 0.4859
+    change_of_static_output_over_30_min:
+    - 0.00243
+    - 0.00228
+    - 0.00234
+measurement_noise_covariance_discrete:
+  order:
+  - ax
+  - ay
+  - az
+  - gx
+  - gy
+  - gz
+  units: (m/s^2)^2, (m/s^2)(rad/s), (rad/s)^2
+  time_base: discrete, single samples at 100.0913 Hz
+  matrix:
+  - - 0.0001148
+    - 1.266e-07
+    - 3.407e-07
+    - -5.08e-09
+    - -7.622e-09
+    - 5.57e-09
+  - - 1.266e-07
+    - 0.0001178
+    - 3.018e-07
+    - 6.762e-09
+    - 1.027e-08
+    - 1.017e-08
+  - - 3.407e-07
+    - 3.018e-07
+    - 0.0003108
+    - -5.601e-09
+    - -1.249e-08
+    - -3.225e-09
+  - - -5.08e-09
+    - 6.762e-09
+    - -5.601e-09
+    - 7.918e-07
+    - 2.056e-08
+    - 8.893e-09
+  - - -7.622e-09
+    - 1.027e-08
+    - -1.249e-08
+    - 2.056e-08
+    - 5.518e-07
+    - 1.261e-08
+  - - 5.57e-09
+    - 1.017e-08
+    - -3.225e-09
+    - 8.893e-09
+    - 1.261e-08
+    - 7.643e-07
+  source: steady region, 60 s block means removed, vibration intervals excluded
+published_values_for_comparison:
+  RINS-W (iekf.py, init_cov):
+    url: https://github.com/mbrossar/RINS-W/blob/master/iekf.py
+    sigma_omega_rad_s: 0.002
+    sigma_acc_m_s2: 0.07
+    sigma_b_omega_rad_s2: 5.0e-05
+    sigma_b_acc_m_s3: 4.0e-05
+    initial_b_omega_rad_s: 0.001
+    initial_b_acc_m_s2: 0.02
+  AI-IMU (main_kitti.py, covariances before learning; square roots):
+    url: https://github.com/mbrossar/ai-imu-dr/blob/master/src/main_kitti.py
+    sigma_omega_rad_s: 0.0141
+    sigma_acc_m_s2: 0.0316
+    sigma_b_omega_rad_s2: 0.0001
+    sigma_b_acc_m_s3: 0.001
+    initial_b_omega_rad_s: 0.0001
+    initial_b_acc_m_s2: 0.0316
+limits_of_use:
+- 'Noise floor of a resting sensor. On a moving robot vibration, scale factor, misalignment and timing errors are
+  larger: start from these values and inflate them on dynamic data (consistency test), never below them.'
+- 'The accelerometer is uncalibrated: calibrate bias and scale (six faces) before using any accelerometer value.'
+- One sensor, one power-on, one pose, one night.
+- No running RAPTOR program reads this file.

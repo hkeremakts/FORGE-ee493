@@ -1,0 +1,242 @@
+{
+ "experiment_id": "ALLAN_MPU6500_5H_20261212_025715",
+ "analysis": "analysis.characterize 1.0",
+ "methods": [
+  {
+   "name": "A",
+   "bias_correction": "raw",
+   "initial_attitude": "level"
+  },
+  {
+   "name": "B",
+   "bias_correction": "constant",
+   "initial_attitude": "level"
+  },
+  {
+   "name": "B2",
+   "bias_correction": "recent",
+   "initial_attitude": "level"
+  },
+  {
+   "name": "C",
+   "bias_correction": "warmup",
+   "initial_attitude": "level"
+  },
+  {
+   "name": "D",
+   "bias_correction": "temperature",
+   "initial_attitude": "level"
+  },
+  {
+   "name": "E",
+   "bias_correction": "recent",
+   "initial_attitude": "aligned"
+  },
+  {
+   "name": "E_raw",
+   "bias_correction": "raw",
+   "initial_attitude": "aligned"
+  },
+  {
+   "name": "E_constant",
+   "bias_correction": "constant",
+   "initial_attitude": "aligned"
+  },
+  {
+   "name": "E_warmup",
+   "bias_correction": "warmup",
+   "initial_attitude": "aligned"
+  },
+  {
+   "name": "E_temperature",
+   "bias_correction": "temperature",
+   "initial_attitude": "aligned"
+  }
+ ],
+ "alignment_s": 60,
+ "regimes": {
+  "steady_holdout": {
+   "calibration_min": [
+    0.0,
+    90
+   ],
+   "constant_bias_from_min": [
+    53.254197,
+    90
+   ],
+   "evaluation_min": [
+    90,
+    300.00045
+   ],
+   "windows": {
+    "1": 3000,
+    "10": 1259,
+    "30": 419,
+    "60": 210,
+    "300": 42,
+    "1800": 7
+   },
+   "constant_gyro_bias_rad_s": [
+    0.016721285,
+    -0.00096119564,
+    -0.019074206
+   ],
+   "warmup_model": {
+    "ax": {
+     "level": 0.023168732,
+     "amplitude": 0.054616927,
+     "tau": 5.1158851,
+     "t0": 0.083340582,
+     "r_squared": 0.90376571,
+     "residual_rms": 0.0028747472,
+     "tau_at_grid_edge": false
+    },
+    "ay": {
+     "level": 0.23156952,
+     "amplitude": 0.0084050496,
+     "tau": 28.766561,
+     "t0": 0.083340582,
+     "r_squared": 0.63144442,
+     "residual_rms": 0.0016556336,
+     "tau_at_grid_edge": false
+    },
+    "az": {
+     "level": 10.291764,
+     "amplitude": 0.066997527,
+     "tau": 6.4082963,
+     "t0": 0.083340582,
+     "r_squared": 0.95741403,
+     "residual_rms": 0.002501058,
+     "tau_at_grid_edge": false
+    },
+    "gx": {
+     "level": 0.017863371,
+     "amplitude": -0.0017630319,
+     "tau": 179.6823,
+     "t0": 0.083340582,
+     "r_squared": 0.57513864,
+     "residual_rms": 0.00017208147,
+     "tau_at_grid_edge": true
+    },
+    "gy": {
+     "level": -0.00097782148,
+     "amplitude": 0.0016265428,
+     "tau": 9.0518223,
+     "t0": 0.083340582,
+     "r_squared": 0.96277973,
+     "residual_rms": 6.468917e-05,
+     "tau_at_grid_edge": false
+    },
+    "gz": {
+     "level": -0.019420838,
+     "amplitude": 0.00053933361,
+     "tau": 179.6823,
+     "t0": 0.083340582,
+     "r_squared": 0.30493812,
+     "residual_rms": 9.2469808e-05,
+     "tau_at_grid_edge": true
+    }
+   },
+   "temperature_slope_per_c": {
+    "ax": -0.012067264,
+    "ay": -0.0013701072,
+    "az": -0.015260479,
+    "gx": -0.00010026502,
+    "gy": -0.00038419376,
+    "gz": 2.9666893e-05
+   },
+   "reference_temperature_c": 29.137783,
+   "calibration_blocks_10s": 540,
+   "meaning": "parameters from earlier data of the same run, evaluation on later data: independent samples, but the same power-on, sensor, pose and room"
+  },
+  "warmup_interleaved": {
+   "region_min": [
+    0.0,
+    48
+   ],
+   "block_min": 6,
+   "calibration_blocks": "even",
+   "evaluation_blocks": "odd",
+   "windows": {
+    "1": 1200,
+    "10": 117,
+    "30": 37,
+    "60": 20,
+    "300": 4
+   },
+   "constant_gyro_bias_rad_s": [
+    0.016298487,
+    -0.00058446629,
+    -0.01893617
+   ],
+   "warmup_model": {
+    "ax": {
+     "level": 0.018980245,
+     "amplitude": 0.055337737,
+     "tau": 6.9187708,
+     "t0": 0.083340582,
+     "r_squared": 0.99143749,
+     "residual_rms": 0.0014847993,
+     "tau_at_grid_edge": false
+    },
+    "ay": {
+     "level": 0.23331316,
+     "amplitude": 0.0060977799,
+     "tau": 23.000921,
+     "t0": 0.083340582,
+     "r_squared": 0.57265815,
+     "residual_rms": 0.0014111704,
+     "tau_at_grid_edge": false
+    },
+    "az": {
+     "level": 10.288653,
+     "amplitude": 0.068436016,
+     "tau": 7.1297098,
+     "t0": 0.083340582,
+     "r_squared": 0.99138701,
+     "residual_rms": 0.0018510062,
+     "tau_at_grid_edge": false
+    },
+    "gx": {
+     "level": 0.016208308,
+     "amplitude": 0.00074907437,
+     "tau": 3.2655494,
+     "t0": 0.083340582,
+     "r_squared": 0.64315011,
+     "residual_rms": 0.00013120684,
+     "tau_at_grid_edge": false
+    },
+    "gy": {
+     "level": -0.0010317791,
+     "amplitude": 0.0016358321,
+     "tau": 10.223197,
+     "t0": 0.083340582,
+     "r_squared": 0.98526612,
+     "residual_rms": 6.019656e-05,
+     "tau_at_grid_edge": false
+    },
+    "gz": {
+     "level": -0.018885583,
+     "amplitude": -0.00016206468,
+     "tau": 12.241769,
+     "t0": 0.083340582,
+     "r_squared": 0.28930155,
+     "residual_rms": 7.6402947e-05,
+     "tau_at_grid_edge": false
+    }
+   },
+   "temperature_slope_per_c": {
+    "ax": -0.011933068,
+    "ay": -0.0010541371,
+    "az": -0.014830822,
+    "gx": -0.00012864335,
+    "gy": -0.00035998719,
+    "gz": 3.5710396e-05
+   },
+   "reference_temperature_c": 28.858539,
+   "calibration_blocks_10s": 144,
+   "meaning": "calibration and evaluation blocks alternate inside one warm-up: they test how well a model interpolates this warm-up, not whether it predicts the next power-on"
+  }
+ },
+ "note": "Static error growth only. It says nothing about accuracy while driving: scale factor, misalignment, vibration and motion-dependent errors do not act on a sensor at rest."
+}

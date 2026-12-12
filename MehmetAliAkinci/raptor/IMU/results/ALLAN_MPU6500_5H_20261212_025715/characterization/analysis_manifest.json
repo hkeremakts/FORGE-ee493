@@ -1,0 +1,286 @@
+{
+ "experiment_id": "ALLAN_MPU6500_5H_20261212_025715",
+ "analysis": "analysis.characterize 1.0",
+ "created_utc": "2026-12-12T09:36:03+00:00",
+ "run_time_s": 61.6,
+ "command": "python -m analysis.characterize datasets/raw/static/ALLAN_MPU6500_5H_20261212_025715",
+ "input": {
+  "folder": "datasets/raw/static/ALLAN_MPU6500_5H_20261212_025715",
+  "checksums_before": {
+   "imu_raw.csv": {
+    "expected": "5d4fa366b0d39e6ff7bf84f905b8bef46b5d88e2c35236ed44fcc24d39346405",
+    "actual": "5d4fa366b0d39e6ff7bf84f905b8bef46b5d88e2c35236ed44fcc24d39346405",
+    "ok": true,
+    "bytes": 257946903,
+    "read_only": true
+   },
+   "metadata.json": {
+    "expected": "337e91118c41da6aaf7af3b4cad4da33a7d3d59c8c1c762c95dbf1085be3c905",
+    "actual": "337e91118c41da6aaf7af3b4cad4da33a7d3d59c8c1c762c95dbf1085be3c905",
+    "ok": true,
+    "bytes": 12796,
+    "read_only": true
+   },
+   "summary.json": {
+    "expected": "a631d00ddba7dd49cff9f3c1d24b6c6b32c26bceeb7c41c70b908213214f42ea",
+    "actual": "a631d00ddba7dd49cff9f3c1d24b6c6b32c26bceeb7c41c70b908213214f42ea",
+    "ok": true,
+    "bytes": 7126,
+    "read_only": true
+   },
+   "events.log": {
+    "expected": "d891ba39aa84f3645dbee4db4644bf4dc0bc1068754d4dd1ff79b8c17c4882be",
+    "actual": "d891ba39aa84f3645dbee4db4644bf4dc0bc1068754d4dd1ff79b8c17c4882be",
+    "ok": true,
+    "bytes": 140824,
+    "read_only": true
+   },
+   "recorder.log": {
+    "expected": "65861d936a748a809b36fb5cbd699bd5eb53d9a4a364346a90bbcf6de8947268",
+    "actual": "65861d936a748a809b36fb5cbd699bd5eb53d9a4a364346a90bbcf6de8947268",
+    "ok": true,
+    "bytes": 54401,
+    "read_only": true
+   }
+  },
+  "read_only": true,
+  "unchanged_after_analysis": true
+ },
+ "hand_written_inputs": {
+  "results/ALLAN_MPU6500_5H_20261212_025715/operator_notes.yaml": "8d671e9efac3ec8335b5bd1268e59a9e8c4a122714d19b2bd1bd5f226b92c60a",
+  "results/ALLAN_MPU6500_5H_20261212_025715/interpretation.md": "cc04378d8173d73c7acf315d57c126dce8a74bca71f69ab5daa3cfa49d23b63d"
+ },
+ "code": {
+  "commit": "934e8aef859ac09e7a4abfb822640a786ebc0d4c",
+  "analysis_code_modified": false,
+  "source_digest": {
+   "sha256": "60c24c220e2c18e057554029503094e613d8f2f6054e249f33404a71d18cf932",
+   "files": 11
+  }
+ },
+ "environment": {
+  "python": "3.11.4",
+  "numpy": "1.24.3",
+  "pandas": "2.2.3",
+  "matplotlib": "3.10.1",
+  "platform": "Windows-10-10.0.26300-SP0"
+ },
+ "configuration": {
+  "format": "raptor-imu-characterization-config/1",
+  "windows_s": [
+   60,
+   300,
+   1800
+  ],
+  "thermal": {
+   "slope_window_min": 10,
+   "slope_threshold_c_per_min": 0.05,
+   "hold_min": 10,
+   "sensitivity_thresholds_c_per_min": [
+    0.02,
+    0.03,
+    0.05,
+    0.1
+   ],
+   "regression_block_s": 60,
+   "hac_lag_min": 30,
+   "steady_start_min": null,
+   "max_steady_start_fraction": 0.5
+  },
+  "allan": {
+   "points_per_decade": 12,
+   "max_tau_fraction": 0.333,
+   "reliable_tau_fraction": 0.1,
+   "min_tau_fit_s": 0.1,
+   "slope_half_window_decades": 0.2,
+   "confidence": 0.683,
+   "bound_confidence": 0.99,
+   "slope_tolerance": {
+    "white": 0.1,
+    "flicker": 0.1,
+    "random_walk": 0.15,
+    "ramp": 0.15,
+    "quantization": 0.1
+   },
+   "min_region_decades": {
+    "white": 0.5,
+    "flicker": 0.25,
+    "random_walk": 0.4,
+    "ramp": 0.3,
+    "quantization": 0.4
+   }
+  },
+  "spectral": {
+   "nperseg_fine": 4096,
+   "nperseg_long": 262144,
+   "density_band_hz": [
+    1.0,
+    10.0
+   ],
+   "line_threshold_db": 10,
+   "vibration_block_s": 10
+  },
+  "noise": {
+   "detrend_block_s": 60,
+   "percentiles": [
+    0.1,
+    1,
+    5,
+    25,
+    50,
+    75,
+    95,
+    99,
+    99.9
+   ],
+   "autocorrelation_short_s": 1.0,
+   "autocorrelation_long_s": 3600
+  },
+  "events": {
+   "block_s": 1,
+   "median_window_s": 121,
+   "threshold_sigma": 5.0,
+   "min_duration_s": 3
+  },
+  "drift": {
+   "durations_s": [
+    1,
+    10,
+    30,
+    60,
+    300,
+    1800
+   ],
+   "holdout_calibration_min": 90,
+   "alignment_s": 60,
+   "warmup_block_min": 6,
+   "max_windows": 3000
+  }
+ },
+ "outputs": {
+  "report.md": {
+   "sha256": "32afa9ed39cc4730a19d6f446dec20957b60ed3a1657e29bbfb1cbed25a5ed46",
+   "bytes": 46029
+  },
+  "statistics.json": {
+   "sha256": "58e536546a328224c3c67e11221dc45854972831dab9243ce217bde592329d5c",
+   "bytes": 48446
+  },
+  "allan_parameters.json": {
+   "sha256": "6d8a87b3b5051c96acf3d4e49fba551044375522430c21618db25329f6606117",
+   "bytes": 108859
+  },
+  "temperature_analysis.json": {
+   "sha256": "3ec008d70d30b1bdd817dbd749bcc480d95a9472b1859bc398059b0a9fa0a7f1",
+   "bytes": 31999
+  },
+  "noise_model.yaml": {
+   "sha256": "69f51ade192b0d0df6b6224bdcf3446a822b2ae6b5e9cde85b4b089dc6ec4933",
+   "bytes": 8476
+  },
+  "drift_comparison.csv": {
+   "sha256": "d82b8003635b0ac92d1c310461118a6c879bfa2f189db64261d029513dd424ff",
+   "bytes": 27929
+  },
+  "drift_setup.json": {
+   "sha256": "4eda4d1319ea430d81f44fd3304e61fac4eb94a74afe3c7cff305ce8075e7226",
+   "bytes": 5553
+  },
+  "figures/accel_xyz_time.png": {
+   "sha256": "14bb5a1392204ebb2ca12da31969b5bbe30717341669d021a0f00654c0471a3e",
+   "bytes": 189698
+  },
+  "figures/gyro_xyz_time.png": {
+   "sha256": "908862d946a9c2deb28e75c4a8a774aede8d4a5872ca36953771192a04cdbf61",
+   "bytes": 207150
+  },
+  "figures/accel_magnitude_time.png": {
+   "sha256": "02e5b206edbaf89076ca257e90fb055902863706b66689d4708f8296bd427460",
+   "bytes": 63043
+  },
+  "figures/gyro_magnitude_time.png": {
+   "sha256": "4c9111c5ebee68a74ab85dd36b8b5ab7a29ed233dabfe9c955c7b52fc1039a27",
+   "bytes": 91983
+  },
+  "figures/temperature_time.png": {
+   "sha256": "68c8feeee81dbefd56892d72d86d42cb53905f881b814de2d1b10940cdadbc8b",
+   "bytes": 75672
+  },
+  "figures/rolling_mean_accel.png": {
+   "sha256": "a136cdc5c481093ebd3ec8620ca9dd78b4a8baf2b762d55cec64811e30b4d497",
+   "bytes": 153524
+  },
+  "figures/rolling_mean_gyro.png": {
+   "sha256": "aa414c60395b9a64b327c76d40e8440acdd8a5d9bb400a42da9c0733324ab482",
+   "bytes": 163950
+  },
+  "figures/rolling_std_accel.png": {
+   "sha256": "500202682fd156392059d1d5bf3f8b24db9bdc3ccf86e9d52044bf141b4425c7",
+   "bytes": 185346
+  },
+  "figures/rolling_std_gyro.png": {
+   "sha256": "8422211885471ca749fc2323264d63321291820dedd83c4128380a6ca5d4f6b5",
+   "bytes": 260625
+  },
+  "figures/bias_variation_time.png": {
+   "sha256": "a3fb3e7449d9383f21f6ef3e1e2a4e05ea557038473268a552196caa9580103c",
+   "bytes": 155876
+  },
+  "figures/output_vs_temperature.png": {
+   "sha256": "bd1938b766a859572a7b6040e8569a2ec0a7d58c1457d0b51c7fc8e39996fadc",
+   "bytes": 155024
+  },
+  "figures/allan_accel.png": {
+   "sha256": "74ac2b7e4368f5cffd9cf67793b4d4ea506fd565e010cb54e8077097c0340f0d",
+   "bytes": 79729
+  },
+  "figures/allan_gyro.png": {
+   "sha256": "83d7726b286d38253bfd295db0d04573486292f37050b7777c7962cbb7fc4495",
+   "bytes": 85116
+  },
+  "figures/allan_slope.png": {
+   "sha256": "4a4922919866314ee3c495b6d3da24119118e4664721ac2828da36c097d34586",
+   "bytes": 79469
+  },
+  "figures/psd_accel.png": {
+   "sha256": "56d1d06143317b8e9e5f8bfa961d73d65783621e48c343dfe4ada0da18ce9782",
+   "bytes": 69005
+  },
+  "figures/psd_gyro.png": {
+   "sha256": "70974ed59e83ce378be3e5c21b5352867922e206988b176aaa0cc7408bc912a4",
+   "bytes": 69984
+  },
+  "figures/autocorrelation.png": {
+   "sha256": "dccbd9f467fbba665aa7710040237bf7439862628614e7e228bb8f5a356454a9",
+   "bytes": 125667
+  },
+  "figures/cross_axis_correlation.png": {
+   "sha256": "873a85843c39044499bfc364ddfc034813a7c12fc1ba227bdad57e9fabd1dd93",
+   "bytes": 54430
+  },
+  "figures/histograms.png": {
+   "sha256": "b8cb1767700cdefd18bde9742b948284aa95cb5d5d366cefc694a74d8cd62895",
+   "bytes": 108232
+  },
+  "figures/vibration_band_time.png": {
+   "sha256": "7511adb597e7601e5070851e52b833417013876c2674baf33113e8c0f851f477",
+   "bytes": 105904
+  },
+  "figures/step_events.png": {
+   "sha256": "51a52ee0dc03f8ebe38b9eb19b2f8f46e1ca2c5ab64994d8a7137f492e60aa11",
+   "bytes": 93934
+  },
+  "figures/timing.png": {
+   "sha256": "3a72267ebb73abbb660bfbbe1f0086cc960e9445b6c4c92c9d64d33bf6e7f27e",
+   "bytes": 57344
+  },
+  "figures/drift_steady.png": {
+   "sha256": "45d259ac35f72cf13e58fc386d31c8d67521989f8a819f66a2012dbe943dc06c",
+   "bytes": 106754
+  },
+  "figures/drift_warmup.png": {
+   "sha256": "31c291ad5dab99150bcef9be95a28fc85a70e65be211dd0b5d0706e8b31db1ce",
+   "bytes": 97450
+  }
+ }
+}
