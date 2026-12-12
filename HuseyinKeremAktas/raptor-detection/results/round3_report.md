@@ -4,6 +4,7 @@
 **Date:** 2026-12-02
 **Related requirements:** FR4.2 (detect the target ≤ 2 s), FR4.3 (keep target in FOV ≥ 90 %), FR4.4 (reacquire ≤ 3 s)
 **Builds on:** [`round2_report.md`](round2_report.md) (round 2) · plan: [`../PLAN.md`](../PLAN.md), "Training rounds"
+**Update 2026-12-12:** round 4 is better for partly visible people, see [`round4_report.md`](round4_report.md).
 
 ---
 

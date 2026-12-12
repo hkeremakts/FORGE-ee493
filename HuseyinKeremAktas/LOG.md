@@ -2,7 +2,7 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
-### 2026-12-12 – Round-4 data: people seen from ground level (lower half)
+### 2026-12-12 – Round 4: people seen from ground level (lower half), trained and evaluated
 - **What I did:** (with Claude Code) FR4.2, FR4.3. Third dataset search, aimed at people filmed from a camera near the
   ground, and built the round-4 training set `data/merged_v4` (not in Git):
   - New source **InOutDoorPeople** (Freiburg): Kinect on a mobile robot (about 1 m), people walking, often from behind,
@@ -33,13 +33,21 @@ Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
   1,404). Val/test contain all round-3 val/test images unchanged, so rounds 3 and 4 can be compared directly. All 25,394
   label files checked (0 problems); 1-epoch smoke test ran without errors. Robot-view test: 808 people (744 hand-labelled,
   64 pseudo-labelled). Reports: `results/dataset_search_2026-11-30.md` (third search), `results/merge_report_merged_v4.md`.
+  - Trained `yolo26s_round4` (65 epochs, 5.9 h, best epoch 54) in a separate PowerShell window overnight.
+  - Same images for both models: val person mAP50-95 0.614 → 0.658, test person 0.581 → 0.712 (from the new robot-view
+    test sequence; on the old round-3 test split both models score 0.772); rc_car/rover equal; same speed.
+  - Lower-body test (217 people, unseen scenes): legs only 54.4 → 59.4 %, hips + legs 76.0 → 78.3 %. Robot-view test
+    (808 people): legs only 70.5 → 88.0 %, hips + legs 87.6 → 95.0 % (not fully independent: same dataset as training).
+  - Per source: TurtleBot2 person −0.095 checked by hand: one seated person, both models find all 51 boxes; yolo11x
+    pseudo boxes include the chair. Cranfield rc_car −0.024. Report: `results/round4_report.md`.
+  - Added the PowerShell "running scripts is disabled" workaround to `SETUP.md` (hit when starting the training).
 - **Problems / open questions:**
   - InOutDoorPeople frames have a 4–5 px black strip at the top and bottom (under 1 %), left in.
   - InOutDoorPeople's camera (about 1 m) is higher than ours; the crops imitate our view only by cutting.
   - The camera height on our robot is still not measured (0.25 m assumed).
   - Training will take about 6 h (about 24 % more images than round 3).
-- **Next steps:** train round 4 (`yolo26s_round4`, 65 epochs) in a separate PowerShell window; compare with round 3 on the
-  round-4 val/test split, the lower-body test and the new robot-view test.
+- **Next steps:** decide whether `raptor_yolo26s_round4.pt` replaces the round-3 file in Git (the Test Document names the
+  round-3 file and its SHA-256); live demo (step 10) with round 4; own Pi-camera recordings at robot height.
 
 ### 2026-12-04 – Test Document: object detection part
 - **What I did:** (with Claude) FR4.2. Wrote our part of the Test Document for the critical subsystem "object detection
