@@ -10,6 +10,8 @@
 *.partial/
 # Per-sample analysis outputs can be large; small JSON reports in results/ are kept.
 /results/**/*.csv
+# The drift summary of a characterization is small (one row per method and duration).
+!/results/*/characterization/drift_comparison.csv
 # Pi runtime state, virtual environment, deploy stamp
 /run/
 /.venv/

@@ -77,7 +77,83 @@
         "path": "/home/raptor/raptor/IMU/datasets/raw/static/SMOKE_MPU6500_5M_20261212_010149",
         "downloaded_utc": "2026-12-11T22:15:12+00:00"
       }
+    },
+    {
+      "experiment_id": "ALLAN_MPU6500_5H_20261212_025715",
+      "kind": "static",
+      "tag": "ALLAN",
+      "location": "local",
+      "path": "datasets/raw/static/ALLAN_MPU6500_5H_20261212_025715",
+      "start_utc": "2026-12-11T23:57:15.946899+00:00",
+      "end_utc": "2026-12-12T04:57:16.385506+00:00",
+      "requested_duration_s": 18000.0,
+      "recorded_duration_s": 18000.014,
+      "samples": 1801647,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "unknown",
+      "effective_rate_hz": 100.0912932078914,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 257946903,
+          "sha256": "5d4fa366b0d39e6ff7bf84f905b8bef46b5d88e2c35236ed44fcc24d39346405"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12796,
+          "sha256": "337e91118c41da6aaf7af3b4cad4da33a7d3d59c8c1c762c95dbf1085be3c905"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 7126,
+          "sha256": "a631d00ddba7dd49cff9f3c1d24b6c6b32c26bceeb7c41c70b908213214f42ea"
+        },
+        {
+          "name": "events.log",
+          "bytes": 140824,
+          "sha256": "d891ba39aa84f3645dbee4db4644bf4dc0bc1068754d4dd1ff79b8c17c4882be"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 54401,
+          "sha256": "65861d936a748a809b36fb5cbd699bd5eb53d9a4a364346a90bbcf6de8947268"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 258162443,
+      "simulated": false,
+      "validation": {
+        "status": "pass",
+        "validated_utc": "2026-12-12T08:35:54+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/ALLAN_MPU6500_5H_20261212_025715/validation.json",
+        "failed_checks": [],
+        "warnings": []
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/ALLAN_MPU6500_5H_20261212_025715",
+        "downloaded_utc": "2026-12-12T08:36:22+00:00"
+      }
     }
   ],
-  "updated_utc": "2026-12-11T22:18:02+00:00"
+  "updated_utc": "2026-12-12T08:36:22+00:00"
 }

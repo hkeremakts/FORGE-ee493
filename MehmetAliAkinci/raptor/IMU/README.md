@@ -1,9 +1,10 @@
-# RAPTOR IMU araştırması: uzun süreli ham MPU veri toplama
+# RAPTOR IMU araştırması: ham MPU veri toplama ve statik karakterizasyon
 
 Bu klasör, yalnızca IMU (ivmeölçer + jiroskop) ile konumlandırma araştırmasının (RINS-W, AI-IMU, hibrit;
 yol haritası [RESEARCH.md](RESEARCH.md)) **veri toplama** temelidir. Şu anda çalışan kısım: tek MPU ile
-uzun süreli **statik** ham kayıt, kayıt doğrulama ve PC'ye aktarma. Konumlandırma algoritması, füzyon,
-kalibrasyon veya sinir ağı **henüz yok**; `algorithms/` ve `calibration/` yalnız yer tutucudur.
+uzun süreli **statik** ham kayıt, kayıt doğrulama, PC'ye aktarma ve PC'de statik hata karakterizasyonu
+(Allan sapması, ısınma, gürültü, statik drift). Konumlandırma algoritması, füzyon, kalibrasyon veya sinir
+ağı **henüz yok**; `algorithms/` ve `calibration/` yalnız yer tutucudur.
 
 Kayıt formatı, birimler, eksenler ve zaman damgası sınırları: [datasets/README.md](datasets/README.md).
 Teknik geçmiş: [LOG.md](LOG.md) ve üst klasördeki `MehmetAliAkinci/LOG.md`.
@@ -31,6 +32,45 @@ cd ~/raptor/IMU && ./scripts/stop.sh
 "RECORDING STARTED" yazar ve çıkar. Kayıt Pi üzerinde `raptor-imu` adlı tmux oturumunda kendi başına sürer:
 SSH'yi kapatabilir, PC'yi kapatabilirsin. 5 saat dolunca kendisi durur, `summary.json` ve
 `checksums.sha256` yazar.
+
+## Karakterizasyon (PC'de, tek komut)
+
+```powershell
+python -m pip install -r MehmetAliAkinci\raptor\IMU\requirements-analysis.txt    # yalnız ilk sefer
+.\MehmetAliAkinci\raptor\IMU\scripts\characterize.ps1                            # en yeni ALLAN kaydı
+.\MehmetAliAkinci\raptor\IMU\scripts\characterize.ps1 -Recording <deney kimliği veya klasör> -Open
+```
+
+Aynısı Python ile: `raptor/IMU` içinde `python -m analysis.characterize [<deney kimliği>] [--config ...] [--out ...]
+[--no-figures]`. 5 saatlik kayıt yaklaşık 70 s sürer. Pi'ye bağlanmaz, ham klasöre yazmaz; checksum'ları analizden
+önce ve sonra doğrular, tutmuyorsa çalışmaz. Bütün ayarlar (pencereler, termal eşik, Allan kuralları, drift
+bölmeleri): [configs/characterization.yaml](configs/characterization.yaml).
+
+Çıktı `results/<id>/characterization/`: `report.md` (yöntem, formül, kaynak, sınırlama, grafikler), `statistics.json`,
+`allan_parameters.json`, `temperature_analysis.json`, `drift_comparison.csv`, `drift_setup.json`, `noise_model.yaml`,
+`figures/`, `analysis_manifest.json` (checksum'lar, ayarlar, sürümler). Bu klasör her çalıştırmada yeniden yazılır; elle
+yazılan iki dosya bir üst klasördedir ve rapora eklenir: `operator_notes.yaml` (deneyde ne yapıldı) ve
+`interpretation.md` (yorum).
+
+### İlk 5 saatlik kaydın sonucu
+
+Rapor: [ALLAN_MPU6500_5H_20261212_025715](results/ALLAN_MPU6500_5H_20261212_025715/characterization/report.md)
+
+| Büyüklük | X | Y | Z |
+|---|---|---|---|
+| Gyro bias, ısınmış ortalama (°/s) | +0.989 | −0.050 | −1.099 |
+| Açısal rastgele yürüyüş N (°/√h) | 0.37 | 0.31 | 0.36 |
+| Gyro bias kararsızlığı B (°/h) | 12.7 | 9.2 | 13.1 (düşük güven) |
+| Hız rastgele yürüyüşü N (m/s/√h) | 0.068 | 0.067 | 0.112 |
+| İvme bias kararsızlığı B (µg) | 124 | 113 | 123 |
+| Bias rastgele yürüyüşü K | belirlenemedi | belirlenemedi | belirlenemedi |
+
+- Isınma: ilk örnekten yaklaşık 16 dk sonra. **Ölçümden önce 20 dk bekle.**
+- Duruşta yeniden ölçülen bias, 60 s'lik statik açı hatasını 88.9°'den 0.27°'ye indirdi; eski sabit bias 2.2°'ye.
+  **Bias'ı her kullanımdan önce duruşta ölç**, dosyadaki değeri kullanma.
+- Gyro için sıcaklık düzeltmesi kalıcı fayda göstermedi; sisteme uygulanmadı.
+- `noise_model.yaml` yalnız **aday** filtre parametreleridir: hiçbir çalışan program onu okumaz.
+- Bunlar durağan sensörün sonuçlarıdır; hareket halindeki konum doğruluğu hakkında bir şey söylemez.
 
 ## Donanım
 
@@ -218,8 +258,11 @@ tutmuyor ve bilerek silinmedi (bir test kaydı, veri değil).
 - Sensör kalibre edilmedi: hareketsiz |a| ≈ 1.051 g (önceki bağımsız kayıtlarda da aynı), gyro bias ≈ ±1 °/s.
 - MPU'nun donanım zaman damgası yok; `t_nominal_ns` örnek sayısıdır, `t_host_read_ns` okuma zamanıdır.
   Boşluk büyüklükleri Pi saatinden tahmindir (±1 örnek).
-- MPU6500 register ayrıntıları MPU-9250 belgesinden ve Linux sürücüsünden doğrulandı (MPU-6500 belgesi
-  indirilemedi); FIFO boyutu donanımda ölçüldü.
+- MPU6500 register ayrıntıları MPU-9250 belgesinden ve Linux sürücüsünden doğrulandı (MPU-6500 register
+  haritası indirilemedi); FIFO boyutu donanımda ölçüldü. Elektriksel değerler için MPU-6500 ürün belgesi
+  (rev 1.3) karakterizasyon raporunda kullanıldı.
+- İlk 5 saatlik kayıtta sensör önceden soğutulup yeniden enerjilendirildi, ama enerjilenme saati yazılmadı:
+  ilk örneğe kadar geçen süre **bilinmiyor**. Sonraki kayıtlarda `--sensor-power-on` kullan.
 - Pi'nin gücü kesilirse kayıt eksik kalır; son ~10 s ve kesik son satır kaybolabilir. UPS yok.
 - Ham veri Git'te değil; uzun süreli yedek (Drive/LFS) henüz yok: tek kopyalar Pi ve PC'dedir.
 - Gece `unattended-upgrades` çalışabilir (Pi'de etkin; otomatik yeniden başlatma ayarı kapalı); disk/CPU

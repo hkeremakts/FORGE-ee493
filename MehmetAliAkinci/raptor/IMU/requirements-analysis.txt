@@ -1,0 +1,6 @@
+# PC only: python -m analysis.characterize (tested with Python 3.11.4 and the versions in the comments).
+numpy>=1.22          # 1.24.3
+pandas>=1.5          # 2.2.3
+matplotlib>=3.6      # 3.10.1
+PyYAML>=5.3          # 6.0.3
+# Optional: allantools, only for the cross-check in tests/test_characterization.py.

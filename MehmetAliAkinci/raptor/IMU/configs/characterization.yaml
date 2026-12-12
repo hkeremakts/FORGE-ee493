@@ -1,0 +1,52 @@
+# Settings of the static IMU characterization (python -m analysis.characterize).
+# Every value is copied into analysis_manifest.json. None of them changes raw data or a running estimator.
+format: raptor-imu-characterization-config/1
+
+windows_s: [60, 300, 1800]          # rolling mean / standard deviation: 1, 5, 30 min
+
+thermal:
+  slope_window_min: 10              # the die temperature slope is a least-squares fit over this window
+  slope_threshold_c_per_min: 0.05   # "approximately stable" below this (3 degC/h)
+  hold_min: 10                      # ... for at least this long
+  sensitivity_thresholds_c_per_min: [0.02, 0.03, 0.05, 0.1]
+  regression_block_s: 60            # regressions use means over this block
+  hac_lag_min: 30                   # Newey-West lag: neighbouring blocks are correlated
+  steady_start_min: null            # null: from the data; a number overrides it
+  max_steady_start_fraction: 0.5    # if the last temperature disturbance is later than this, use the first settling
+
+allan:
+  points_per_decade: 12
+  max_tau_fraction: 0.333           # longest tau = fraction x duration (shown)
+  reliable_tau_fraction: 0.1        # longest tau used for parameters
+  min_tau_fit_s: 0.1                # shorter taus are shaped by the 41 Hz low-pass filters and by vibration
+  slope_half_window_decades: 0.2
+  confidence: 0.683                 # two-sided interval from chi-squared with noise-dependent edf
+  bound_confidence: 0.99            # one-sided limit for "not larger than" statements (minimum over many taus)
+  slope_tolerance: {white: 0.10, flicker: 0.10, random_walk: 0.15, ramp: 0.15, quantization: 0.10}
+  min_region_decades: {white: 0.5, flicker: 0.25, random_walk: 0.4, ramp: 0.3, quantization: 0.4}
+
+spectral:
+  nperseg_fine: 4096                # line detection, noise density
+  nperseg_long: 262144              # low-frequency end
+  density_band_hz: [1.0, 10.0]      # median PSD here = white noise density
+  line_threshold_db: 10             # a narrowband line must exceed the local median by this
+  vibration_block_s: 10
+
+noise:
+  detrend_block_s: 60               # "short-term noise" = samples minus their 60 s block mean
+  percentiles: [0.1, 1, 5, 25, 50, 75, 95, 99, 99.9]
+  autocorrelation_short_s: 1.0
+  autocorrelation_long_s: 3600
+
+events:
+  block_s: 1
+  median_window_s: 121
+  threshold_sigma: 5.0              # robust sigma of the smoothed 1 s means
+  min_duration_s: 3                 # shorter excursions are ignored
+
+drift:
+  durations_s: [1, 10, 30, 60, 300, 1800]
+  holdout_calibration_min: 90       # [0, this] gives the parameters, the rest is evaluated
+  alignment_s: 60                   # stationary interval directly before a window (methods B2 and E)
+  warmup_block_min: 6               # warm-up part: alternating calibration / evaluation blocks
+  max_windows: 3000                 # per duration (evenly thinned above this)

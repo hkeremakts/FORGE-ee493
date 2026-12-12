@@ -2,6 +2,43 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-12 - MPU6500 static error characterization from the 5 h recording
+- **Record ID:** maa-2026-12-12-mpu6500-characterization
+- **Source:** Claude Code; work date 2026-12-12; user task "MPU6500 Experimental Error Characterization" (pasted task document). Follows maa-2026-12-12-imu-long-static-acquisition. Data: `ALLAN_MPU6500_5H_20261212_025715` (recorded and downloaded by the user). References: MPU-6500 Product Specification PS-MPU-6500A-01 rev 1.3; NIST SP 1065 (Table 5); source code of RINS-W and AI-IMU on GitHub; full list in the report.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Wrote a reusable PC analysis, `raptor/IMU/analysis/characterize.py` with the package `analysis/characterization/` (checksums and integrity, time base, rolling statistics, warm-up and temperature regression, overlapping Allan deviation, PSD, correlation, vibration and step events, static drift, candidate noise model, figures, report), its configuration, a PowerShell wrapper (`scripts/characterize.ps1`) and 30 tests. Ran it on the full-rate CSV; results are in `raptor/IMU/results/ALLAN_MPU6500_5H_20261212_025715/characterization/` (start with `report.md`). Added the operator's statement to `operator_notes.yaml` and a hand-written `interpretation.md`. No new data were recorded, the Pi was not used, raw data were not changed, and no parameter of a running estimator was changed. Command: `python -m analysis.characterize ALLAN_MPU6500_5H_20261212_025715` in `raptor/IMU`.
+- **Decisions:**
+  - **Decision:** Use the effective rate (slope of the FIFO read time against the sample index, 100.0913 Hz) for every averaging time, frequency and integration; state that sampling jitter was not measured. **Alternatives considered:** nominal 100 Hz; statistics of `t_nominal_ns` steps. **Reason:** The nominal column is a sample counter with a constant step by construction; its spread is zero whatever the sensor does.
+  - **Decision:** Report a noise parameter only where the local Allan slope matches its theory over a minimum range of tau; otherwise "not identifiable", with an upper bound where one exists. **Alternatives considered:** a least-squares fit of all five components to every curve. **Reason:** The fit always returns numbers, also for components that are not there. It is kept as a cross-check only.
+  - **Decision:** Bound the random walk K with one-sided 99 % limits. **Alternatives considered:** the 68 % interval used at first. **Reason:** On 40 synthetic signals the first version excluded the true K in 28 %; the new one in none.
+  - **Decision:** Start the steady region at 53.3 min (after the last time that the temperature slope exceeded 0.05 C/min), not at the first settling (15.6 min). **Alternatives considered:** 15.6 min; a fixed 60 min. **Reason:** A temperature drop of about 0.5 C at 45-50 min would otherwise be inside the steady data.
+  - **Decision:** Drift test on later data than the calibration (parameters from 0-90 min, evaluation on 90-300 min); warm-up separately with alternating blocks, labelled as interpolation. **Alternatives considered:** fit and test on the whole record. **Reason:** Testing on the fitted data would overstate every correction.
+  - **Decision:** Add method B2 (bias from the 60 s at rest before each window) and aligned variants of every bias method to the requested A-E. **Alternatives considered:** only A-E. **Reason:** A-D assume a level board and have position errors of about 900 m after 60 s from the uncalibrated accelerometer alone; the effect of the gyro correction is visible only with an aligned start.
+  - **Decision:** Store candidates in `noise_model.yaml` with units and the continuous and discrete forms, and apply nothing. **Alternatives considered:** updating `fusion/` or `imu_odometry/` parameters. **Reason:** The task forbids it, and static noise is a lower limit for a moving robot.
+- **Results / measurements:**
+  - **Observed** (one sensor, one pose, one power-on, at rest):
+    - Integrity: all 5 checksums OK before and after; files still read-only; 1,801,647 rows, no gap, no saturated sample.
+    - Temperature: 25.27 C in the first 10 s, maximum 29.74 C at 36 min, 28.52 C at the end. Settled after 15.6 min (13.4-18.8 min for thresholds of 0.1-0.02 C/min), time constant 6.0 min.
+    - Gyro bias, steady mean: +0.989 / -0.050 / -1.099 deg/s. Change in the first 16 min: -0.041 / -0.067 / +0.005 deg/s. Trend afterwards: +0.0165 / +0.0026 / -0.0025 deg/s per h.
+    - Angle random walk 0.371 / 0.310 / 0.361 deg/sqrt(h); velocity random walk 0.068 / 0.067 / 0.112 m/s/sqrt(h). Allan and PSD agree within 4 %.
+    - Bias instability: gyro 12.7 / 9.2 / 13.1 deg/h (z: low confidence); accelerometer 124 / 113 / 123 ug. Random walk K, quantization and ramp: not identifiable on any axis.
+    - |f| = 10.293 m/s^2, 0.49 m/s^2 above standard gravity. Bias and scale error cannot be separated from one pose.
+    - Temperature slopes of the gyro are not transferable between warm-up and steady region (x: -11 and -88 mdeg/s/C; z: sign change). Accelerometer x is consistent (-11 to -13 mm/s^2/C).
+    - A 49.4 Hz vibration is on 23 % of the time (about 16 min on, 55 min off). Gyro y has four offsets of about -0.03 deg/s lasting 8-14 s; the accelerometer excludes a real rotation.
+  - **Simulation** (integration of the recorded static samples; median of 210 held-out windows of 60 s):
+    - Attitude error: raw 88.9 deg; constant bias 2.20 deg; bias re-measured before the window 0.27 deg; warm-up model 0.62 deg; temperature model 2.97 deg.
+    - 3D position error with aligned start: raw 6164 m, constant bias 238 m, re-measured bias 21 m.
+    - These are static error-growth figures, not positioning accuracy.
+  - **Theoretical expectations:** The datasheet's typical noise (gyro 0.01 deg/s/sqrt(Hz), accelerometer 300 ug/sqrt(Hz)) is not exceeded (7.4-8.8 mdeg/s/sqrt(Hz), 167-270 ug/sqrt(Hz)). Its gyro scale tolerance of +-3 % would allow up to 10.8 deg of heading error per full turn; not measured.
+  - **Verification of the analysis:** 30 new tests with known answers (1 skipped without allantools). On the full recording the Allan deviation equals allantools 2024.06 and the PSD equals scipy 1.17.1 within 1e-13 relative. Also run on the 5 min `SMOKE_MPU6500_5M_20261212_010149` recording to check reuse.
+  - **Unverified imported claims:** The operator states that the sensor was cooled and powered again before the recording. Registers at power-on values and the 4.5 C rise are consistent with it. RINS-W and AI-IMU parameter values were read from their repositories, not tested.
+- **Problems / open questions:**
+  - The time from power-on to the first sample was not recorded and is unknown; the first part of the warm-up may be missing.
+  - Temperature and time are strongly correlated (r = -0.93 in the steady region), so the temperature coefficients do not show causality.
+  - Turn-on repeatability is unknown: gyro z differed by 0.17 deg/s from a 60 s pre-test of the same night.
+  - The source of the vibration is not known (hypothesis: a compressor). The raw recording has no Drive copy yet.
+- **Next steps:** One session after a 20 min warm-up with a recorded power-on time: gyro scale factor by full turns against a fixed edge (z first), then six accelerometer faces. Afterwards at least five cold power-ons of 20 min, and a driving recording with ground truth to tune the filter noise.
+
 ### 2026-12-12 - Long-duration raw MPU acquisition for IMU-only localization research
 - **Record ID:** maa-2026-12-12-imu-long-static-acquisition
 - **Source:** Claude Code; work date 2026-12-12; user task "RAPTOR IMU Research - MPU6050 Long-Duration Data Acquisition" (pasted task document). Register facts: InvenSense RM-MPU-6000A-00 rev 4.0; RM-MPU-9250A-00 rev 1.4 used for the MPU6500 because the TDK MPU-6500 documents returned HTTP 503; Linux `inv_mpu6050` driver (FIFO size, temperature constants).

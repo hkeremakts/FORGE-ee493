@@ -3,6 +3,25 @@
 Newest first. Short technical notes for this folder; the authoritative project record (decisions, evidence,
 Git outcome) is `MehmetAliAkinci/LOG.md`, Record ID given per entry.
 
+## 2026-12-12 - First 5 h recording characterized
+
+Main record: `maa-2026-12-12-mpu6500-characterization`.
+
+**Built:** `analysis/characterize.py` (one command) and `analysis/characterization/` (data access and integrity, Allan deviation,
+spectra, thermal analysis, descriptive statistics, static drift, noise model, figures, report), `configs/characterization.yaml`,
+`scripts/characterize.ps1`, `requirements-analysis.txt` (PC only), `tests/test_characterization.py` (30 tests, skipped without numpy).
+
+**Result:** `results/ALLAN_MPU6500_5H_20261212_025715/characterization/report.md`. Summary in RESEARCH.md, step 1.
+
+**Bugs found while testing:**
+1. The upper bound of the random walk K was the minimum over many 68 % limits. On 40 synthetic signals with known K it fell below the
+   true value in 28 % of them, and a real random walk was then rejected as a transient. Now a one-sided 99 % limit
+   (`allan.bound_confidence`): true K inside the bound in 40 of 40 and identified in 40 of 40.
+2. N was read directly from the slope -1/2 region and was inflated by the flicker floor. Now a fit of sigma^2 = N^2/tau + c0.
+3. Warm-up windows of 300 s were lost to rounding at the block edges (1 instead of 4).
+
+**Open:** `datasets/raw/static/` holds the only PC copy of the 5 h run; no Drive copy yet.
+
 ## 2026-12-12 - Long-duration raw acquisition built, deployed and pre-tested
 
 Main record: `maa-2026-12-12-imu-long-static-acquisition`.

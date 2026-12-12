@@ -5,3 +5,4 @@ PyYAML>=5.3          # configs/*.yaml (Ubuntu: python3-yaml)
 #   tmux              keeps the recording independent of the SSH session
 #   i2c-tools         i2cdetect for wiring checks
 # No numpy is needed for acquisition, validation or the basic statistics.
+# The characterization on the PC needs requirements-analysis.txt.

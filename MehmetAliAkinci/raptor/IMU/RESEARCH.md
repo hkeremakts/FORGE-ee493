@@ -19,8 +19,8 @@ taken), **not started**.
 
 | # | Step | Status | Output |
 |---|---|---|---|
-| 1 | Long static characterization | ready | `ALLAN_*` raw recordings, 5 h at 100 Hz |
-| 2 | Allan deviation analysis | not started | ARW, VRW, bias instability, RRW per axis |
+| 1 | Long static characterization | **done** (one 5 h run; repeats open) | `ALLAN_MPU6500_5H_20261212_025715`, `analysis/characterize.py` |
+| 2 | Allan deviation analysis | **done** for that run | N and B per axis; K not identifiable, bounded |
 | 3 | Accelerometer six-position calibration | not started | bias, scale, misalignment |
 | 4 | Gyroscope calibration | not started | bias (and temperature dependence), scale from turntable or known rotations |
 | 5 | Dynamic dataset | not started | IMU + reference trajectory (UWB / arena markers / wheel) |
@@ -31,7 +31,33 @@ taken), **not started**.
 | 10 | Hybrid | not started | combined detector + adaptive covariance |
 | 11 | Optional dual IMU | not started | second sensor, redundancy / averaging study |
 
-## 1. Long static characterization (ready)
+## 1. Long static characterization (one run done)
+
+**Result of the first run** (2026-12-12, 5 h, 1,801,647 samples, none lost;
+[report](results/ALLAN_MPU6500_5H_20261212_025715/characterization/report.md)). Static data of one sensor, one pose, one power-on:
+
+| Quantity | x | y | z | Unit |
+|---|---|---|---|---|
+| Gyro bias, steady mean | +0.989 | -0.050 | -1.099 | deg/s |
+| Gyro bias change in the first 16 min | -0.041 | -0.067 | +0.005 | deg/s |
+| Gyro trend after 53 min | +0.0165 | +0.0026 | -0.0025 | deg/s per h |
+| Angle random walk N | 0.371 | 0.310 | 0.361 | deg/sqrt(h) |
+| Gyro bias instability B | 12.7 | 9.2 | 13.1 (low confidence) | deg/h |
+| Velocity random walk N | 0.068 | 0.067 | 0.112 | m/s/sqrt(h) |
+| Accelerometer bias instability B | 124 | 113 | 123 | ug |
+
+What it changes for the next steps:
+- Warm up for 20 min before calibrations and runs (die temperature settles after 16 min, time constant 6 min).
+- Initialize the gyro bias at standstill directly before each run. A stored bias differed by up to 0.17 deg/s between sessions.
+- No temperature compensation of the gyro: on held-out data it was worse than re-measuring the bias.
+- Filter process noise: candidates with units and conventions in `noise_model.yaml`. The bias random walk K is an upper bound, not a
+  measurement. Values for a moving robot will be larger.
+- The accelerometer offset/scale error (0.49 m/s^2 in |f|) and the unknown gyro scale factor (datasheet +-3 %) are now the largest
+  unknowns: steps 3 and 4 come next, in one session.
+
+Still open in this step: a cold-start run with a known power-on time, repeated power-ons (turn-on repeatability), a quieter table (a 49.4 Hz
+vibration was present 23 % of the time).
+
 
 Sensor fixed, untouched, at constant ambient temperature, for 5 h at 100 Hz (`./scripts/record.sh --hours 5`).
 Raw counts and SI values with no processing; the format supports every analysis below (datasets/README.md).
@@ -41,7 +67,10 @@ up to about tau = 30 min with useful confidence (about 9 independent clusters at
 instability of MEMS gyros typically shows at tau = 10-1000 s, rate random walk beyond that, so longer runs
 (10-24 h) may follow if the 5 h curve has not turned up.
 
-## 2. Allan deviation (not started)
+## 2. Allan deviation (done for the first run)
+
+Implemented in `analysis/characterization/` as described below; run it on any recording with
+`python -m analysis.characterize <id>`. The plan was:
 
 Overlapping Allan deviation per axis (IEEE Std 952 / IEEE Std 1293 for accelerometers) from the raw counts,
 with tau0 = 1 / effective rate, segments split at gaps (summary.timing.gaps) rather than bridged. Outputs:
@@ -113,4 +142,4 @@ redundancy, fault detection and noise averaging. Requires its own characterizati
 ## What is deliberately not here yet
 
 No filter, network, calibration or fusion code exists in this folder. `algorithms/*` and `calibration/` hold
-only README placeholders. Nothing in this roadmap past step 1 has results.
+only README placeholders. Nothing in this roadmap past step 2 has results.
