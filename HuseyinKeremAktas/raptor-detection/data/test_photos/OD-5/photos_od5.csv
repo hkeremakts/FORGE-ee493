@@ -1,0 +1,16 @@
+file,original,time,configuration,k,set,orientation,persons_left_to_right,rear_persons,approx_hidden_pct,exposure_ms,gain,camera_lux_estimate,notes
+one/od5_one_set1_side.jpg,0001.jpg,2026-12-12T22:59:08,one,1,1,side,p2,,,46.87,4.0,188,
+one/od5_one_set1_front.jpg,0002.jpg,2026-12-12T22:59:19,one,1,1,front,p2,,,46.87,4.0,188,
+one/od5_one_set1_back.jpg,0003.jpg,2026-12-12T22:59:24,one,1,1,back,p2,,,46.87,4.0,187,
+two_apart/od5_two_apart_set1_front.jpg,0004.jpg,2026-12-12T22:59:56,two_apart,2,1,front,p1 p2,,,52.55,4.0,169,0.5 m gap
+two_apart/od5_two_apart_set1_side.jpg,0005.jpg,2026-12-12T23:00:09,two_apart,2,1,side,p1 p2,,,50.16,4.0,179,0.5 m gap; shoe of another person at left edge
+two_apart/od5_two_apart_set1_back.jpg,0006.jpg,2026-12-12T23:00:20,two_apart,2,1,back,p1 p2,,,51.05,4.0,172,0.5 m gap
+two_overlap/od5_two_overlap_set1_front.jpg,0007.jpg,2026-12-12T23:01:08,two_overlap,2,1,front,p1 p2,p1,p1 about 40,50.14,4.0,178,
+two_overlap/od5_two_overlap_set1_side.jpg,0008.jpg,2026-12-12T23:01:31,two_overlap,2,1,side,p1 p2,p1,p1 about 20,49.25,4.0,181,
+two_overlap/od5_two_overlap_set1_back.jpg,0009.jpg,2026-12-12T23:01:48,two_overlap,2,1,back,p1 p2,p1,p1 about 20,49.25,4.0,179,
+three_apart/od5_three_apart_set1_front.jpg,0010.jpg,2026-12-12T23:02:11,three_apart,3,1,front,p1 p4 p2,,,51.74,4.0,175,"about 0.5 m and 0.7 m between centres, plan 0.8 m"
+three_apart/od5_three_apart_set1_side.jpg,0011.jpg,2026-12-12T23:02:19,three_apart,3,1,side,p1 p4 p2,,,50.79,4.0,177,"about 0.5 m and 0.7 m between centres, plan 0.8 m"
+three_apart/od5_three_apart_set1_back.jpg,0012.jpg,2026-12-12T23:02:25,three_apart,3,1,back,p1 p4 p2,,,50.79,4.0,173,"about 0.5 m and 0.7 m between centres, plan 0.8 m"
+three_overlap/od5_three_overlap_set1_front.jpg,0013.jpg,2026-12-12T23:02:48,three_overlap,3,1,front,p1 p4 p2,p1 p2,"p1 0, p2 about 20",49.69,4.0,177,rear persons hidden less than planned
+three_overlap/od5_three_overlap_set1_side.jpg,0014.jpg,2026-12-12T23:02:57,three_overlap,3,1,side,p1 p4 p2,p1 p2,"p1 0, p2 about 10",49.69,4.0,180,rear persons hidden less than planned
+three_overlap/od5_three_overlap_set1_back.jpg,0015.jpg,2026-12-12T23:03:12,three_overlap,3,1,back,p1 p4 p2,p1 p2,"p1 0, p2 about 15",50.1,4.0,176,rear persons hidden less than planned

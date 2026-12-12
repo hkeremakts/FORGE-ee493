@@ -1,0 +1,13 @@
+file,original,time,person,orientation,target_hidden_pct,approx_measured_hidden_pct,d_m_target,d_m_estimated,exposure_ms,gain,camera_lux_estimate,notes
+0pct/p2_od3_0pct_front.jpg,0001.jpg,2026-12-12T22:03:39,p2,front,0,0,4,4.6,46.26,4.0,172,other person at left edge
+25pct/p2_od3_25pct_front.jpg,0002.jpg,2026-12-12T22:03:50,p2,front,25,19,4,4.6,46.26,4.0,176,
+50pct/p2_od3_50pct_front.jpg,0003.jpg,2026-12-12T22:03:56,p2,front,50,29,4,4.6,46.26,4.0,176,
+75pct/p2_od3_75pct_front.jpg,0004.jpg,2026-12-12T22:04:03,p2,front,75,46,4,4.6,46.26,4.0,177,
+0pct/p2_od3_0pct_side.jpg,0005.jpg,2026-12-12T22:04:11,p2,side,0,0,4,4.6,45.83,4.0,177,
+25pct/p2_od3_25pct_side.jpg,0006.jpg,2026-12-12T22:04:21,p2,side,25,18,4,4.6,45.83,4.0,177,
+50pct/p2_od3_50pct_side.jpg,0007.jpg,2026-12-12T22:04:28,p2,side,50,34,4,4.6,45.83,4.0,178,
+75pct/p2_od3_75pct_side.jpg,0008.jpg,2026-12-12T22:04:32,p2,side,75,46,4,4.6,45.83,4.0,178,
+0pct/p2_od3_0pct_back.jpg,0009.jpg,2026-12-12T22:04:42,p2,back,0,0,4,4.6,45.83,4.0,175,
+25pct/p2_od3_25pct_back.jpg,0010.jpg,2026-12-12T22:04:49,p2,back,25,23,4,4.6,45.83,4.0,174,other person at left edge
+50pct/p2_od3_50pct_back.jpg,0011.jpg,2026-12-12T22:04:55,p2,back,50,41,4,4.6,45.83,4.0,175,other person at left edge
+75pct/p2_od3_75pct_back.jpg,0012.jpg,2026-12-12T22:05:00,p2,back,75,59,4,4.6,45.83,4.0,176,other person at left edge

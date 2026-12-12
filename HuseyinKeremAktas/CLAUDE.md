@@ -7,5 +7,6 @@ It only points to the real rules. Don't duplicate them here.
 2. Read `README.md` and `LOG.md` in this folder for the current state of my work.
 3. Change files only inside `HuseyinKeremAktas/`.
 
-Current task: training the first detection model. Follow `raptor-detection/PLAN.md` step by step,
-and stop at every checkpoint it marks.
+Current task: the object detection module test (OD-1 to OD-7,
+`../documents/RAPTOR_Subsystem_Test_Documents.pdf`, pages 26–39).
+For model training, follow `raptor-detection/PLAN.md` step by step, and stop at every checkpoint it marks.

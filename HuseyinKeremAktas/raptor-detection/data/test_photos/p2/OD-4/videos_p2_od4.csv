@@ -1,0 +1,7 @@
+file,start,person,v_target_mps,direction,d_m,frames,duration_s,fps,max_gap_ms,exposure_ms,gain,camera_lux_estimate,rotate
+p2_od4_0mps_facing_right.h264,2026-12-12T22:48:46,p2,0.0,facing_right,4,190,6.3,30.01,33.3,33.24,5.56,191,180
+p2_od4_0mps_facing_left.h264,2026-12-12T22:49:02,p2,0.0,facing_left,4,195,6.47,30.01,33.3,33.24,5.51,192,180
+p2_od4_0.5mps_to_right.h264,2026-12-12T22:49:30,p2,0.5,to_right,4,153,5.07,30.01,33.3,33.24,5.64,186,180
+p2_od4_0.5mps_to_left.h264,2026-12-12T22:49:40,p2,0.5,to_left,4,152,5.03,30.01,33.3,33.24,5.66,187,180
+p2_od4_1mps_to_right.h264,2026-12-12T22:49:49,p2,1.0,to_right,4,106,3.5,30.01,33.3,33.24,5.66,186,180
+p2_od4_1mps_to_left.h264,2026-12-12T22:49:55,p2,1.0,to_left,4,117,3.87,30.01,33.3,33.24,5.69,185,180

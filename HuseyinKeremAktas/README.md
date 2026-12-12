@@ -50,9 +50,14 @@ in the camera image, and tracks the target across frames so the robot can follow
   **Use the team document:** [RAPTOR_Subsystem_Test_Documents.pdf](../documents/RAPTOR_Subsystem_Test_Documents.pdf)
   (all three subsystems; object detection on pages 26–39). It has the expected values and newer pass criteria, and names
   the round-3 model.
+- **Module test (2026-12-12), in progress:** OD-1, OD-3 and OD-4 recorded, OD-5 half done. Photos, videos and lists:
+  [raptor-detection/data/test_photos/](raptor-detection/data/test_photos/). The deviations from the plan are in
+  [LOG.md](LOG.md). No results yet.
+  - Photos: `python scripts/quick_photos.py --rotate`. Walking clips: `python scripts/od4_video.py --rotate`.
+  - The `.h264` clips are stored upside down, rotate them by 180° when reading.
 - **Next:**
   - before the module test: measure `h_cam`; write the evaluation script for the test images;
-  - run the object detection tests for the Module Test Demo;
+  - finish the recordings: repeat OD-4 clips, second set of OD-5, OD-6, OD-2; then label the images by hand;
   - live detection + tracking demo (step 10) with the round-4 model;
   - our own Pi-camera recordings at robot height (independent test set), see the rounds table in
     [raptor-detection/PLAN.md](raptor-detection/PLAN.md);
@@ -72,4 +77,6 @@ in the camera image, and tracks the target across frames so the robot can follow
 ## Large files (Google Drive links)
 - **Current model (round 4) and the round-3 model are in Git:** [raptor-detection/weights/](raptor-detection/weights/)
   (20 MB, exception to RULEBOOK rule 5; see [raptor-detection/weights/README.md](raptor-detection/weights/README.md)).
+- **Module test photos and videos are in Git** (63 MB, exception to RULEBOOK rule 5). The rest of `raptor-detection/data/` is
+  ignored, so new test photos must be added with `git add -f raptor-detection/data/test_photos`.
 - _Older weights (round 1 YOLO11s/YOLO26s, round 2): only on my laptop; Google Drive link to be added here if needed._

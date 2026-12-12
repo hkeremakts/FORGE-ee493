@@ -2,6 +2,32 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-12 – Object detection module test: OD-1, OD-3, OD-4 and OD-5 recorded (first part)
+- **What I did:** (with Claude Code) FR4.2. Recorded test photos and videos with the Pi camera at robot height (640×480),
+  sorted them by test, distance and arrangement in `raptor-detection/data/test_photos/`, and wrote a CSV list for each set.
+  New scripts in `raptor-detection/scripts/`: `quick_photos.py` (photos), `od4_video.py` (walking clips),
+  `od_capture.py` (guided photos, cannot rotate the picture yet), `pi_address.py` (finds the Pi's current address).
+- **Decisions:**
+  - **Decision:** keep the OD-3 photos and report the measured hidden share.
+    **Alternatives considered:** take them again with a larger board. **Reason:** the recall can be given against the
+    measured share instead of the planned one.
+  - **Decision:** commit the test photos and videos (63 MB) to Git, an exception to RULEBOOK rule 5.
+    **Alternatives considered:** team Google Drive with a link in the README. **Reason:** choice of the folder owner.
+- **Results / measurements:** no recall yet, the model has not been run on these images.
+  - OD-1: 135 of 162 photos. OD-3: 36 photos. OD-4: 18 clips, 30 fps, no missing frames. OD-5: 15 of 30 photos.
+  - Light about 120–195 lux (estimate of the camera), the plan asks for 300–600 lux.
+- **Problems / open questions:**
+  - OD-1: 5 m right, 6 m left and 6 m right are missing. Left/right are at about 11–22°, not 25°. Exposure data of
+    person 1 are missing.
+  - OD-3: hidden share about 16 / 33 / 54 % (by eye) instead of 25 / 50 / 75 %, distance about 4.6 m instead of 4 m.
+  - OD-4: only 1 of 12 walking clips is within ±10 % of the planned speed (`od4_speed_check.csv`, accurate to about
+    10 %). No timing marks are visible.
+  - OD-5: only the first set of positions. In "three overlapping" the rear persons are hidden too little (0–20 %).
+    A fourth person took the place of person 3.
+  - The Test Document names the round-3 model, the current model is round 4.
+- **Next steps:** repeat the OD-4 walking clips of persons 1 and 2; second set of OD-5; OD-6 (no persons) and OD-2 (light);
+  label the images by hand; write the evaluation script.
+
 ### 2026-12-12 – Team Test Document added to `documents/`
 - **What I did:** (with Claude Code) FR4.2. Added the merged team document `documents/RAPTOR_Subsystem_Test_Documents.pdf`
   (39 pages: vehicle motion, 2D localization, object detection on pages 26–39). Updated the notes in `README.md` and

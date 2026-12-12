@@ -1,0 +1,46 @@
+file,original,time,person,d_m,side,orientation,exposure_ms,gain,camera_lux_estimate,notes
+1m/p2_1m_left_front.jpg,0001_d1_left.jpg,2026-12-12T22:26:41,p2,1,left,front,56.23,4.0,140,
+1m/p2_1m_centre_front.jpg,0002_d1_centre.jpg,2026-12-12T22:26:45,p2,1,centre,front,59.98,4.06,151,
+1m/p2_1m_right_front.jpg,0003_d1_right.jpg,2026-12-12T22:26:48,p2,1,right,front,59.98,4.19,148,
+2m/p2_2m_right_front.jpg,0004_d2_right.jpg,2026-12-12T22:26:53,p2,2,right,front,52.07,4.0,171,
+2m/p2_2m_centre_front.jpg,0005_d2_centre.jpg,2026-12-12T22:26:55,p2,2,centre,front,52.07,4.0,175,
+2m/p2_2m_left_front.jpg,0006_d2_left.jpg,2026-12-12T22:26:58,p2,2,left,front,53.74,4.0,160,
+3m/p2_3m_left_front.jpg,0007_d3_left.jpg,2026-12-12T22:27:03,p2,3,left,front,49.16,4.0,167,
+3m/p2_3m_centre_front.jpg,0008_d3_centre.jpg,2026-12-12T22:27:08,p2,3,centre,front,48.19,4.0,187,
+3m/p2_3m_right_front.jpg,0009_d3_right.jpg,2026-12-12T22:27:12,p2,3,right,front,48.19,4.0,183,
+4m/p2_4m_right_front.jpg,0010_d4_right.jpg,2026-12-12T22:27:17,p2,4,right,front,48.19,4.0,184,
+4m/p2_4m_centre_front.jpg,0011_d4_centre.jpg,2026-12-12T22:27:20,p2,4,centre,front,47.13,4.0,189,
+4m/p2_4m_left_front.jpg,0012_d4_left.jpg,2026-12-12T22:27:25,p2,4,left,front,48.73,4.0,177,
+5m/p2_5m_left_front.jpg,0013_d5_left.jpg,2026-12-12T22:27:30,p2,5,left,front,47.45,4.0,184,
+5m/p2_5m_centre_front.jpg,0014_d5_centre.jpg,2026-12-12T22:27:35,p2,5,centre,front,46.91,4.0,191,
+6m/p2_6m_centre_front.jpg,0015_d5_centre.jpg,2026-12-12T22:27:40,p2,6,centre,front,46.02,4.0,193,tool label was 5 m; size shows 6 m
+1m/p2_1m_right_side.jpg,0016_d1_right.jpg,2026-12-12T22:29:24,p2,1,right,side,58.05,4.0,145,
+1m/p2_1m_centre_side.jpg,0017_d1_centre.jpg,2026-12-12T22:29:29,p2,1,centre,side,59.98,4.31,154,
+1m/p2_1m_left_side.jpg,0018_d1_centre.jpg,2026-12-12T22:29:36,p2,1,left,side,47.11,4.0,156,tool label was 1 m centre; picture shows left
+2m/p2_2m_left_side.jpg,0019_d2_left.jpg,2026-12-12T22:29:40,p2,2,left,side,47.28,4.0,171,
+2m/p2_2m_centre_side.jpg,0020_d2_centre.jpg,2026-12-12T22:29:42,p2,2,centre,side,53.91,4.0,180,other person barely visible at left edge
+2m/p2_2m_right_side.jpg,0021_d2_right.jpg,2026-12-12T22:29:45,p2,2,right,side,51.57,4.0,179,other person barely visible at left edge
+3m/p2_3m_right_side.jpg,0022_d3_right.jpg,2026-12-12T22:29:48,p2,3,right,side,49.23,4.0,185,
+3m/p2_3m_centre_side.jpg,0023_d3_centre.jpg,2026-12-12T22:29:51,p2,3,centre,side,48.3,4.0,185,other person partly visible at left edge
+3m/p2_3m_left_side.jpg,0024_d3_left.jpg,2026-12-12T22:29:58,p2,3,left,side,47.65,4.0,176,other person partly visible at left edge
+4m/p2_4m_left_side.jpg,0025_d4_left.jpg,2026-12-12T22:30:02,p2,4,left,side,47.65,4.0,178,other person partly visible at left edge
+4m/p2_4m_centre_side.jpg,0026_d4_centre.jpg,2026-12-12T22:30:05,p2,4,centre,side,47.65,4.0,189,other person partly visible at left edge
+4m/p2_4m_right_side.jpg,0027_d4_right.jpg,2026-12-12T22:30:09,p2,4,right,side,47.17,4.0,183,other person partly visible at left edge
+5m/p2_5m_centre_side.jpg,0028_d5_centre.jpg,2026-12-12T22:30:13,p2,5,centre,side,47.11,4.0,191,
+5m/p2_5m_left_side.jpg,0029_d5_centre.jpg,2026-12-12T22:30:22,p2,5,left,side,47.06,4.0,187,tool label was 5 m centre; picture shows left; other person partly visible at left edge
+6m/p2_6m_centre_side.jpg,0030_d6_centre.jpg,2026-12-12T22:30:27,p2,6,centre,side,45.66,4.0,194,
+1m/p2_1m_left_back.jpg,0031_d1_left.jpg,2026-12-12T22:30:43,p2,1,left,back,51.4,4.0,153,
+1m/p2_1m_centre_back.jpg,0032_d1_centre.jpg,2026-12-12T22:30:47,p2,1,centre,back,59.98,4.38,145,
+1m/p2_1m_right_back.jpg,0033_d1_right.jpg,2026-12-12T22:30:52,p2,1,right,back,59.16,4.0,145,
+2m/p2_2m_right_back.jpg,0034_d2_right.jpg,2026-12-12T22:30:55,p2,2,right,back,54.8,4.0,169,other person partly visible at left edge
+2m/p2_2m_centre_back.jpg,0035_d2_centre.jpg,2026-12-12T22:30:57,p2,2,centre,back,52.7,4.0,176,other person partly visible at left edge
+2m/p2_2m_left_back.jpg,0036_d2_left.jpg,2026-12-12T22:31:00,p2,2,left,back,54.56,4.0,162,other person barely visible at left edge
+3m/p2_3m_left_back.jpg,0037_d3_left.jpg,2026-12-12T22:31:02,p2,3,left,back,48.32,4.0,168,other person partly visible at left edge
+3m/p2_3m_centre_back.jpg,0038_d3_centre.jpg,2026-12-12T22:31:04,p2,3,centre,back,50.88,4.0,185,other person partly visible at left edge
+3m/p2_3m_right_back.jpg,0039_d3_right.jpg,2026-12-12T22:31:07,p2,3,right,back,48.56,4.0,182,other person partly visible at left edge
+4m/p2_4m_right_back.jpg,0040_d4_right.jpg,2026-12-12T22:31:10,p2,4,right,back,47.97,4.0,182,other person barely visible at left edge
+4m/p2_4m_centre_back.jpg,0041_d4_centre.jpg,2026-12-12T22:31:12,p2,4,centre,back,47.97,4.0,188,other person partly visible at left edge
+4m/p2_4m_left_back.jpg,0042_d4_left.jpg,2026-12-12T22:31:15,p2,4,left,back,48.04,4.0,175,other person partly visible at left edge
+5m/p2_5m_left_back.jpg,0043_d5_left.jpg,2026-12-12T22:31:18,p2,5,left,back,48.67,4.0,182,other person partly visible at left edge
+5m/p2_5m_centre_back.jpg,0044_d5_centre.jpg,2026-12-12T22:31:21,p2,5,centre,back,47.3,4.0,189,other person partly visible at left edge
+6m/p2_6m_centre_back.jpg,0045_d6_centre.jpg,2026-12-12T22:31:24,p2,6,centre,back,46.28,4.0,192,
