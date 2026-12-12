@@ -3,11 +3,15 @@
 Our part of the team Test Document, for the critical subsystem **object detection with the camera (human target)**.
 Detection runs on saved images from the robot camera (allowed for the Module Test Demo).
 
-- The section itself is in the root folder: [`documents/RAPTOR_Test_Document_Object_Detection.docx`](../../documents/RAPTOR_Test_Document_Object_Detection.docx)
-  / [`.pdf`](../../documents/RAPTOR_Test_Document_Object_Detection.pdf). It is ready to merge into the team document.
+- **Newer version:** the merged team document
+  [`documents/RAPTOR_Subsystem_Test_Documents.pdf`](../../documents/RAPTOR_Subsystem_Test_Documents.pdf) (all three
+  subsystems, object detection on pages 26–39). It has the expected recall values and changed pass criteria. Use it for
+  the test. The files and the generator below are the first version (2026-12-04) and do not contain these changes.
+- The first version of the section is in the root folder: [`documents/RAPTOR_Test_Document_Object_Detection.docx`](../../documents/RAPTOR_Test_Document_Object_Detection.docx)
+  / [`.pdf`](../../documents/RAPTOR_Test_Document_Object_Detection.pdf). It was the input for the team document.
 - This folder only holds the generator.
 - The Actual and Error columns are empty and are filled in on the test day.
-- The expected recall and count-accuracy cells are also left empty, to be decided by the team.
+- The expected recall and count-accuracy cells are also left empty here (filled in in the team document).
 
 Contents, following the Test Document assessment guidelines:
 - aim and pass criteria;

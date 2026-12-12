@@ -2,6 +2,20 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-12 – Team Test Document added to `documents/`
+- **What I did:** (with Claude Code) FR4.2. Added the merged team document `documents/RAPTOR_Subsystem_Test_Documents.pdf`
+  (39 pages: vehicle motion, 2D localization, object detection on pages 26–39). Updated the notes in `README.md` and
+  `test_document/README.md` that pointed to the first version of our section.
+- **Decisions:**
+  - **Decision:** keep the first version (`RAPTOR_Test_Document_Object_Detection.docx` / `.pdf`) next to it.
+    **Alternatives considered:** delete it. **Reason:** there is no .docx of the team document in the repository.
+- **Results / measurements:** no new measurements. Compared with our first version, the object detection part now has the
+  expected recall values (from the round-3 lower-body test) and five pass criteria: recall ≥ 90 % at 4–6 m; recall ≥ 70 %
+  at 1 m and at 2 m; bearing error ≤ 2°; ≤ 0.05 false detections per person-free image; ≤ 500 ms per image.
+- **Problems / open questions:** the document freezes the round-3 model; the current model is round 4. The generator in
+  `test_document/source/` still builds the first version.
+- **Next steps:** decide whether the module test stays with round 3; measure `h_cam`; write the evaluation script.
+
 ### 2026-12-12 – Round 4: people seen from ground level (lower half), trained and evaluated
 - **What I did:** (with Claude Code) FR4.2, FR4.3. Third dataset search, aimed at people filmed from a camera near the
   ground, and built the round-4 training set `data/merged_v4` (not in Git):

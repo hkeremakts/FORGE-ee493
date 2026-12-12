@@ -46,10 +46,12 @@ in the camera image, and tracks the target across frames so the robot can follow
   720p frames (about 30 FPS); 20–25 FPS is enough.
   [raptor-detection/results/fps_benchmark.md](raptor-detection/results/fps_benchmark.md).
 - **Test Document (2026-12-04):** object detection part written: procedure, device verification, empty test tables
-  OD-1 to OD-7, analysis methods. Document in [../documents/](../documents/); generator in [test_document/](test_document/).
+  OD-1 to OD-7, analysis methods. Generator of this first version in [test_document/](test_document/).
+  **Use the team document:** [RAPTOR_Subsystem_Test_Documents.pdf](../documents/RAPTOR_Subsystem_Test_Documents.pdf)
+  (all three subsystems; object detection on pages 26–39). It has the expected values and newer pass criteria, and names
+  the round-3 model.
 - **Next:**
-  - fill in the expected recall values in the Test Document; measure `h_cam`; write the evaluation script for the
-    test images;
+  - before the module test: measure `h_cam`; write the evaluation script for the test images;
   - run the object detection tests for the Module Test Demo;
   - live detection + tracking demo (step 10) with the round-4 model;
   - our own Pi-camera recordings at robot height (independent test set), see the rounds table in
