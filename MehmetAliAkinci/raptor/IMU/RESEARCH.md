@@ -27,7 +27,7 @@ taken), **not started**.
 | S1 | Quaternion strapdown INS baseline | **done** (offline; live runner implemented, not hardware-validated) | `algorithms/baseline_ins/`, `results/baseline_ins/` |
 | S2 | Stationary detection, ZUPT, ZARU | **done** (offline + synthetic; live runner implemented, not hardware-validated; no moving-robot validation) | `algorithms/zupt_zaru_ins/`, `results/zupt_zaru_ins/` |
 | S3 | Non-holonomic constraints (differential drive) | **done** (offline + synthetic; simulated live; not validated on a moving robot; Pi not measured) | `algorithms/nhc_ins/`, `results/nhc_ins/` |
-| S4 | RINS-W implementation or adaptation | partially implemented (S4.1: upstream integrated, no trained detector) | `algorithms/rins_w/` |
+| S4 | RINS-W implementation or adaptation | partially implemented (S4.1 integrated; S4.2 synthetic pilot detector failed acceptance, heuristic default) | `algorithms/rins_w/` |
 | S5 | AI-IMU dead-reckoning implementation or adaptation | not started | `algorithms/ai_imu/` |
 | S6 | Hybrid physics- and learning-based localization | not started | `algorithms/hybrid/` |
 | S7 | Comparative motion experiments with independent ground truth | not started | dynamic datasets, common evaluation |
@@ -238,6 +238,18 @@ refused; the released code does not train the covariance network (constant pseud
 The published KAIST results were NOT reproduced (the KAIST Urban data is not available here). Until a RAPTOR
 detector is trained (S4.2, `algorithms/rins_w/HANDOFF.md`), the pipeline runs with the S2 detector as a labelled
 heuristic fallback, which is not a RINS-W result.
+
+S4.2 (2026-12-13, LOG `maa-2026-12-13-rins-w-s4-2`, SYNTHETIC ONLY, `results/rins_w/report.md`): a pilot IMUNet
+(6 inputs) was trained with the upstream loss and normalisation on 64 synthetic trajectories (existing motion
+generator, measured MPU6500 noise, profile B), split by whole trajectories (64 / 16 / 16), early-stopped, 256 s CPU.
+It did not meet the acceptance rule fixed in advance: held-out F1 0.13 vs 0.34 for the heuristic at the upstream
+threshold 0.98 (precision 0.94, recall 0.07), and RINS-W with it was worse on 8 of 16 named scenarios. The heuristic
+stays the default. On identical raw inputs, median horizontal RMSE over 16 named scenarios: S1 20.5 m, S2 1.37 m,
+S3 0.32 m, S4 heuristic 1.45 m, S4 learned 5.4 m, S4 with truth stops 0.23 m. So in simulation the RINS-W filter
+is as good as S3 only with perfect stops; the detector is the open problem, and constant-velocity motion is
+indistinguishable from rest for any IMU-only detector. Also: numerically safe `SO3.from_2vectors`, `N_init` 200
+confirmed, pseudo std 1, 1, 1 m/s chosen on validation data (marginal). A synthetic pilot is not physical evidence;
+robot data are required before any claim about RINS-W on RAPTOR.
 
 ## Stage 5. AI-IMU dead reckoning (not started)
 

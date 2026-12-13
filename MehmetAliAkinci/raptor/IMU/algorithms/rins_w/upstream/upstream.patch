@@ -37,15 +37,30 @@
          K = Kt.t()
          self.xi = K.mv(self.r)
          self.state_update(i)
-@@ -291,7 +295,7 @@
+@@ -291,11 +295,20 @@
              """ Returns a Rotation matrix between vectors 'v1' and 'v2'    """
              v1 = v1/v1.norm()
              v2 = v2/v2.norm()
 -            v = torch.cross(v1, v2)
-+            v = torch.linalg.cross(v1, v2)  # [RAPTOR] torch.cross without dim is deprecated
++            # [RAPTOR] upstream Id + W + (1-cos)/sin^2 W^2 is 0/0 = NaN for parallel vectors and loses all accuracy
++            # near antiparallel. Same rotation (minimal angle), stable form: Id + W + W^2/(1+cos); near antiparallel
++            # (1+cos < 1e-6): a half turn about an axis normal to v1 first, then the stable form for the remainder.
              cosang = (v1*v2).sum()
-             sinang = v.norm()
+-            sinang = v.norm()
++            if 1 + cosang < 1e-6:
++                e = torch.zeros_like(v1)
++                e[int(torch.argmin(v1.abs()))] = 1.0
++                a = torch.linalg.cross(v1, e)
++                a = a/a.norm()
++                R_half = 2*torch.outer(a, a) - cls.Id
++                return cls.from_2vectors(R_half.mv(v1), v2).mm(R_half)
++            v = torch.linalg.cross(v1, v2)  # [RAPTOR] torch.cross without dim is deprecated
              W = cls.wedge(v)
+-            Rot = cls.Id + W + (1-cosang)/(sinang**2)*W.mm(W)
++            Rot = cls.Id + W + W.mm(W)/(1 + cosang)
+             return Rot
+ 
+ 
 --- upstream/src/networks.py
 +++ rins_w/upstream/networks.py
 @@ -1,7 +1,7 @@

@@ -29,9 +29,15 @@ stripped; that is the only other change). Every functional edit is marked `[RAPT
 - `torch.solve` -> `torch.linalg.solve` (removed in torch 1.13); `torch.cross` -> `torch.linalg.cross`;
 - `.cuda()` calls in the code paths used here -> CPU / device of the existing tensor (the Pi has no GPU);
 - `lie_algebra.py`: `ordering is 'xyzw'` -> `==` (string identity comparison, a latent bug);
-- `losses.py`: positive-class weight created on the CPU.
+- `losses.py`: positive-class weight created on the CPU;
+- `iekf.py` `SO3.from_2vectors` (S4.2, LOG `maa-2026-12-13-rins-w-s4-2`): upstream `Id + W + (1-c)/s^2 W^2` is 0/0 =
+  NaN for parallel vectors (exactly level gravity) and loses precision when nearly parallel, and the formula cannot
+  represent a half turn (antiparallel vectors). Replaced by the algebraically identical `Id + W + W^2/(1+c)` (no
+  division by `s^2`), with a half turn about an axis normal to `v1` first when `1 + c < 1e-6`. Same rotation as
+  upstream wherever upstream is finite (regression tests in `tests/test_rins_w.py`).
 
-The filter equations, the network architectures and all hyperparameters are unchanged. RAPTOR code wraps the
+The filter equations, the network architectures and all hyperparameters are unchanged (apart from that
+numerically safe form of the same rotation). RAPTOR code wraps the
 upstream classes instead of editing them (`filter.py`, `detector.py`, `navigator.py`).
 
 ## Upstream weights
@@ -39,7 +45,8 @@ upstream classes instead of editing them (`filter.py`, `detector.py`, `navigator
 | artifact | sha256 | size | status for RAPTOR |
 |---|---|---|---|
 | `results/Kaist/2020_08_06_14_17_25/weights.pt` (IMUNet, 77,139 parameters) | 82b0a16b16f591baa61a1e92f3dac417491f0f0798fb674fbca469d19dbed4ea | 314,827 B | **incompatible, refused**: 9 inputs (gyro, accelerometer and magnetometer of an Xsens MTi-300), trained on KAIST Urban cars. The MPU6500 has no magnetometer. |
-| BBBNet (covariance network) | - | - | **not released**: the upstream test script creates it untrained, which gives constant pseudo-measurement standard deviations (1, 2, 3) m/s. RAPTOR uses that same constant. |
+| BBBNet (covariance network) | - | - | **not released**: the upstream test script creates it untrained, which gives constant pseudo-measurement standard deviations (1, 2, 3) m/s. RAPTOR uses that same untrained network with its own constants (S4.2: 1, 1, 1 m/s, tuned on synthetic development data). |
 
-No weights are committed to this repository. `detector.KNOWN_UPSTREAM_WEIGHTS` recognises the KAIST file by
+No weights are committed to this repository. The S4.2 pilot RAPTOR IMUNet (synthetic training only) is stored
+outside Git; its model card, normalisation and SHA-256 sums are in `results/rins_w/`. `detector.KNOWN_UPSTREAM_WEIGHTS` recognises the KAIST file by
 hash and `python -m algorithms.rins_w check-weights FILE` reports it as incompatible (exit 2).

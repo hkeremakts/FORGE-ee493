@@ -1,11 +1,12 @@
-# RINS-W (stage S4) - partially implemented (S4.1 integration)
+# RINS-W (stage S4) - partially implemented (S4.1 integration, S4.2 synthetic pilot)
 
 M. Brossard, A. Barrau, S. Bonnabel, "RINS-W: Robust Inertial Navigation System on Wheels", IROS 2019
 (arXiv:1903.02210); code https://github.com/mbrossar/RINS-W. Roadmap: [../../RESEARCH.md](../../RESEARCH.md).
 Origin of every vendored file and every change: [PROVENANCE.md](PROVENANCE.md). Next steps: [HANDOFF.md](HANDOFF.md).
 
 **Status:** the upstream invariant EKF and the upstream IMUNet zero-velocity detector run on the RAPTOR calibrated
-MPU6500 stream, causally, in replay and in simulated live operation. **There is no trained RAPTOR detector.** By
+MPU6500 stream, causally, in replay and in simulated live operation. **There is no validated RAPTOR detector.** S4.2
+trained a pilot IMUNet on synthetic data only; it failed the acceptance rule (see below) and is not the default. By
 default the pipeline uses the S2 rule-based stationary detector as an explicitly labelled *heuristic fallback*.
 Outputs from that configuration are NOT RINS-W results. Not validated on a moving robot, not run on the Pi.
 
@@ -13,9 +14,9 @@ Outputs from that configuration are NOT RINS-W results. Not validated on a movin
 
 | part | source |
 |---|---|
-| invariant EKF (state, propagation, Jacobians, pseudo-measurement update, retraction, initial bias/attitude) | upstream `iekf.py`, unchanged except API fixes |
+| invariant EKF (state, propagation, Jacobians, pseudo-measurement update, retraction, initial bias/attitude) | upstream `iekf.py`, unchanged except API fixes and a numerically safe `from_2vectors` |
 | zero-velocity CNN (dilated causal convolutions, receptive field 511 samples = 5.1 s at 100 Hz) | upstream `networks.IMUNet`, unchanged; RAPTOR input width 6 (no magnetometer) |
-| covariance network | upstream `BBBNet`, untrained as in the upstream release: constant (1, 2, 3) m/s |
+| covariance network | upstream `BBBNet`, untrained as in the upstream release: constant std from the config (S4.2: 1, 1, 1 m/s; upstream 1, 2, 3) |
 | streaming wrapper (one sample at a time, same math as upstream `forward`) | `filter.py` (tested identical to upstream to 1e-12) |
 | lever-arm extension of the pseudo-measurement | `filter.py` (`update_lever`; identical to upstream for l = 0) |
 | calibration, mounting, timestamps, gaps | existing `calibration.ImuCalibrator`, `MountingTransform`, as in S1-S3 |
@@ -57,7 +58,11 @@ python -m algorithms.rins_w show-config
 python -m algorithms.rins_w replay RECORDING --out OUT_DIR   # raw recording; writes navigation.csv, metadata.json
 python -m algorithms.rins_w live --simulate --fast            # synthetic square path, paced or --fast
 python -m algorithms.rins_w check-weights FILE [--model-card CARD]
-python -m unittest tests.test_rins_w -v                      # 27 focused tests, about 20 s
+python -m unittest tests.test_rins_w -v                      # 29 focused tests, about 80 s
+python -m unittest tests.test_rins_w_evaluation -v           # S4.2 tooling, 5 tests
+python -m analysis.rins_w_evaluation train                    # S4.2 pilot training (synthetic; about 5 min CPU)
+python -m analysis.rins_w_evaluation.dev_tuning               # N_init / pseudo std on validation data (10 min)
+python -m analysis.rins_w_evaluation evaluate                 # detectors + S1-S4 (synthetic; about 16 min)
 ```
 
 ## Evidence so far (synthetic; PC)
@@ -71,9 +76,21 @@ python -m unittest tests.test_rins_w -v                      # 27 focused tests,
 - Heuristic fallback, upstream std (1, 2, 3) m/s: square 3.2 m, curves 2.4 m horizontal RMSE (scratch run, eval
   seeds), comparable to S2 combined (3.22 m on the square). The S2 rule marks constant-velocity cruising as
   stationary (2038 ZUPT steps vs 402 truly stationary on the curves), which is the known S2 limitation.
-- Simulated live (PC): mean 0.56 ms, p99 1.4 ms per sample, 0 overruns against the 10 ms budget.
+- Simulated live (PC, S4.1, heuristic): mean 0.56 ms, p99 1.4 ms per sample, 0 overruns against the 10 ms budget.
+
+## S4.2 pilot (synthetic only; `results/rins_w/report.md`, LOG `maa-2026-12-13-rins-w-s4-2`)
+
+- Pilot IMUNet (6 inputs, 77k parameters) trained on 64 synthetic trajectories, early-stopped on 16, tested on 16
+  others. Test, threshold 0.98: precision 0.94, recall 0.07, F1 0.13; heuristic F1 0.34 with 223 s of false stops.
+  The network is conservative to the point of uselessness: no ZUPT on 14 of 16 named scenarios.
+- Navigation, 16 named S2/S3 scenarios, identical raw inputs, median horizontal RMSE: S1 20.5 m, S2 1.37 m,
+  S3 0.32 m, S4 heuristic 1.45 m, S4 learned 5.4 m, S4 oracle 0.23 m. S3 (NHC with speed guard) remains the best
+  deployable stage in simulation; RINS-W with truth stops shows the filter could match it with a good detector.
+- Pseudo std tuned on validation data: 1, 1, 1 m/s (`configs/ins/rins_w.yaml` 0.2.0). `N_init` 200 confirmed.
+- Simulated live with the learned detector (PC): 4 ms mean per sample, 99 overruns in 2000 samples.
 
 ## Limitations
 
-No trained detector (no labelled RAPTOR data yet); pseudo-measurement std not tuned; torch on the Pi not installed
-or timed; no hardware live runner (`live` without `--simulate` exits 3); no moving-robot ground truth.
+No validated detector (no labelled RAPTOR data; the synthetic pilot failed); RINS-W covariance inconsistent under
+false ZUPTs; torch on the Pi not installed or timed; no hardware live runner (`live` without `--simulate` exits 3);
+no moving-robot ground truth.

@@ -236,8 +236,9 @@ class Windows(unittest.TestCase):
         self.assertAlmostEqual(event["mean_offset"], -0.1, delta=0.02)
 
 
-TRUE_N = np.array([2e-3, 2e-3, 3e-3, 2e-4, 2e-4, 2.5e-4])                 # m/s^2/sqrt(Hz), rad/s/sqrt(Hz)
-TRUE_MEAN = np.array([0.05, 0.2, 10.2, 0.015, -0.002, -0.02])
+# Guarded: without the analysis dependencies np is undefined and the module must still import (the classes skip).
+TRUE_N = np.array([2e-3, 2e-3, 3e-3, 2e-4, 2e-4, 2.5e-4]) if not MISSING else None  # m/s^2/sqrt(Hz), rad/s/sqrt(Hz)
+TRUE_MEAN = np.array([0.05, 0.2, 10.2, 0.015, -0.002, -0.02]) if not MISSING else None
 TRUE_RATE = 20.02                                                         # nominal 20 Hz, sensor clock 1000 ppm fast
 
 
@@ -350,6 +351,8 @@ class EndToEnd(unittest.TestCase):
         with self.assertRaises(SystemExit):
             characterize.run(self.folder, CONFIG, self.folder / "analysis", progress=lambda *_: None)
 
+    @unittest.skipIf(hasattr(os, "geteuid") and os.geteuid() == 0,
+                     "running as root: permission bits do not make a file read-only, the check is meaningless")
     def test_read_only_state_is_reported_not_changed(self):
         path = self.folder / schema.CSV_NAME
         mode = path.stat().st_mode

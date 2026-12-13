@@ -3,6 +3,22 @@
 Newest first. Short technical notes for this folder; the authoritative project record (decisions, evidence,
 Git outcome) is `MehmetAliAkinci/LOG.md`, Record ID given per entry.
 
+## 2026-12-13 - RINS-W pilot training and synthetic S1-S4 comparison (stage S4.2)
+
+Main record: `maa-2026-12-13-rins-w-s4-2`.
+
+**Built:** `analysis/rins_w_evaluation/` (synthetic labelled trajectories, bounded IMUNet training with upstream
+loss/normalisation/augmentation, detector metrics, development tuning, S1-S4 study, report), `tests/test_rins_w_evaluation.py`,
+`results/rins_w/`; stable `SO3.from_2vectors` (marked patch + tests); `configs/ins/rins_w.yaml` 0.2.0 (pseudo std
+1, 1, 1 m/s from the validation set); two test fixes (S3.2 status assertion; read-only check skipped as root).
+
+**Verified (synthetic, PC):** 29 + 5 focused tests; full suite 350 OK (44 skipped); streaming == batch and causal;
+model card loading; replay metadata. Pilot detector failed the acceptance rule (test F1 0.13 vs heuristic 0.34; no
+ZUPT on 14 of 16 named scenarios); heuristic stays default. Median RMSE: S2 1.37 m, S3 0.32 m, S4 heuristic 1.45 m,
+S4 oracle 0.23 m.
+
+**Not available:** robot data, Pi timing, consistent RINS-W covariance under false ZUPTs.
+
 ## 2026-12-13 - RINS-W integration (stage S4.1; S4 partially implemented)
 
 Main record: `maa-2026-12-13-rins-w-s4-1`.

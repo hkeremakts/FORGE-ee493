@@ -4,8 +4,8 @@
 # they are NOT tuned for RAPTOR (S4.2 tunes them on robot development data).
 format: raptor-imu-rins-w-config/1
 config_id: rins_w_stage4
-config_version: 0.1.0
-status: experimental     # S4.1: integration only; synthetic tests; no robot data, no trained RAPTOR detector
+config_version: 0.2.0
+status: experimental     # S4.2: pseudo std tuned on SYNTHETIC development data only; no robot data
 
 iekf:
   # Upstream iekf_params, unchanged except N_init.
@@ -19,6 +19,8 @@ iekf:
   zupt_acc_std: 0.4          # m/s^2
   # Upstream 1000 samples (10 s). RAPTOR: the calibrator already needs a 30 s stationary startup (profile B), so the
   # IEKF alignment uses the next 2 s of calibrated stationary samples (LOG decision maa-2026-12-13-rins-w-s4-1).
+  # S4.2 check (synthetic validation set): 200 gave the smallest gyro-bias and RMSE of 50/100/200; tilt error <= 0.31 deg
+  # for all three. The window is NOT checked for rest: the robot must stay still for 2 s after the 30 s startup.
   N_init: 200
   N_normalize: 10000         # SVD re-orthonormalization of the rotation every N samples
 
@@ -29,11 +31,15 @@ process_noise: mpu6500_noise_model
 
 # Pseudo-measurement standard deviations (m/s) of the upstream BBBNet at initialization (constant covariance; the
 # released upstream test script never loads trained BBBNet weights). Index 0: forward velocity during ZUPT (all three
-# body axes use it then); 1: lateral; 2: vertical. The S3 NHC tuning (0.02 m/s) is a candidate for S4.2, not adopted.
+# body axes use it then); 1: lateral; 2: vertical. Upstream 1, 2, 3. S4.2 (LOG maa-2026-12-13-rins-w-s4-2): staged
+# grid on the 16 SYNTHETIC validation trajectories with the heuristic detector, rule = lowest mean horizontal RMSE ->
+# 1, 1, 1 (2.19 m vs 2.26 m upstream; marginal). Tighter lateral/vertical (0.02-0.1, the S3 value) lowered the median
+# but raised the worst trajectories (false ZUPTs at constant velocity); tighter ZUPT values were worse. The position
+# covariance stays far from consistent with every value tried (results/rins_w/dev_tuning.json).
 pseudo_measurement_std_m_s:
   zupt_forward: 1.0
-  lateral: 2.0
-  vertical: 3.0
+  lateral: 1.0
+  vertical: 1.0
 
 # Constraint point relative to the IMU, body frame (x forward, y left, z up), metres. Zero = UNVERIFIED assumption,
 # same as S3. Upstream RINS-W has no lever arm; a non-zero value switches on the RAPTOR lever-arm update (filter.py).

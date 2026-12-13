@@ -140,6 +140,38 @@ class TestLieAndFilterMath(unittest.TestCase):
         R = self.SO3.from_2vectors(v1, v2)
         self.assertLess(float((R.mv(v1 / v1.norm()) - v2 / v2.norm()).abs().max()), 1e-12)
 
+    def test_from_2vectors_degenerate_cases(self):
+        """S4.2 regression: parallel, nearly parallel, antiparallel and nearly antiparallel vectors give a finite proper
+        rotation that maps v1 onto v2 (upstream returned NaN for parallel vectors)."""
+        import math as m
+        g = torch.tensor([0.0, 0.0, -9.80665], dtype=torch.float64)
+        cases = {"parallel": -g * 0.5, "level_accel": torch.tensor([0.0, 0.0, -9.8], dtype=torch.float64)}
+        for eps in (1e-12, 1e-9, 1e-6, 1e-3):
+            cases[f"near_parallel_{eps}"] = torch.tensor([m.sin(eps), 0.0, -m.cos(eps)], dtype=torch.float64)
+            cases[f"near_antiparallel_{eps}"] = torch.tensor([m.sin(eps), 0.0, m.cos(eps)], dtype=torch.float64)
+        cases["antiparallel"] = torch.tensor([0.0, 0.0, 9.80665], dtype=torch.float64)
+        cases["antiparallel_x"] = torch.tensor([3.0, 0.0, 0.0], dtype=torch.float64)
+        for name, v1 in cases.items():
+            for v2 in (g, torch.tensor([3.0, 0.0, 0.0], dtype=torch.float64), torch.tensor([0.2, -1.0, 0.4],
+                                                                                           dtype=torch.float64)):
+                with self.subTest(case=name, v2=v2.tolist()):
+                    R = self.SO3.from_2vectors(v1, v2)
+                    self.assertTrue(bool(torch.isfinite(R).all()))
+                    self.assertLess(float((R.t().mm(R) - torch.eye(3, dtype=torch.float64)).abs().max()), 1e-12)
+                    self.assertAlmostEqual(float(torch.det(R)), 1.0, places=12)
+                    self.assertLess(float((R.mv(v1 / v1.norm()) - v2 / v2.norm()).abs().max()), 1e-12)
+
+    def test_filter_start_on_exactly_level_gravity(self):
+        """S4.2 regression: alignment on noise-free gravity along z (parallel vectors) no longer gives NaN."""
+        from algorithms.rins_w.config import RinsWConfig
+        from algorithms.rins_w.filter import StreamingIEKF
+        kf = StreamingIEKF(RinsWConfig().iekf)
+        us = torch.zeros(50, 6, dtype=torch.float64)
+        us[:, 5] = 9.80665
+        kf.start(us)
+        self.assertTrue(bool(torch.isfinite(kf.Rot).all()))
+        self.assertLess(float((kf.Rot - torch.eye(3, dtype=torch.float64)).abs().max()), 1e-12)
+
     def test_vendored_batch_lie_algebra_roundtrip(self):
         from algorithms.rins_w.upstream.lie_algebra import SO3
         phi = torch.randn(5, 3) * 0.5
@@ -152,8 +184,8 @@ class TestLieAndFilterMath(unittest.TestCase):
         from algorithms.rins_w.filter import StreamingIEKF
         kf = StreamingIEKF(RinsWConfig().iekf, lever_arm_m=lever)
         us = torch.zeros(50, 6, dtype=torch.float64)
-        us[:, 3:6] = torch.tensor([0.05, -0.03, 9.8], dtype=torch.float64)   # upstream from_2vectors is NaN for
-        kf.start(us)                                                         # exactly parallel vectors
+        us[:, 3:6] = torch.tensor([0.05, -0.03, 9.8], dtype=torch.float64)   # tilted start (upstream from_2vectors was
+        kf.start(us)                                                         # NaN for parallel; fixed in S4.2)
         kf.Rot = self.SO3.exp(torch.tensor([0.05, -0.03, 0.8], dtype=torch.float64))
         kf.v = torch.tensor([0.6, 0.1, -0.02], dtype=torch.float64)
         kf.b_omega = torch.tensor([1e-3, -2e-3, 5e-4], dtype=torch.float64)
