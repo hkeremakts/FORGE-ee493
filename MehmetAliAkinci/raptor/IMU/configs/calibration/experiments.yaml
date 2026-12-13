@@ -1,0 +1,66 @@
+# Registry of the 2026-12-12/13 calibration and characterization recordings and the role of each one.
+# Read by analysis.calibration_study. A recording is referenced by its tag; the folder is found under
+# datasets/raw/*/<TAG>_<MODEL>_<DURATION>_<DATE>_<TIME> (the tag must match exactly one folder).
+#
+# Roles:
+#   fit          used to estimate coefficients
+#   validation   independent check; never used to estimate a coefficient (enforced in code)
+#   diagnostic   analysed and reported, not used to fit or validate
+#   excluded     failed or superseded; kept on disk, reported with its reason, never used for results
+# Changing a role changes the meaning of every result: record the reason in LOG.md.
+format: raptor-imu-calibration-experiments/1
+registry_version: 1.0.0
+recorded: 2026-12-12 to 2026-12-13 (Europe/Istanbul), sensor MPU6500 IMU-A on forge-pi, warm sensor
+
+accelerometer:
+  six_position:
+    # Pose label = the sensor axis that points vertically up. Reference specific force = +g along that axis.
+    sets:
+      SET01:
+        role: fit
+        poses: {+x: CALS01XPOS, -x: CALS01XNEG, +y: CALS01YPOS, -y: CALS01YNEG, +z: CALS01ZPOS, -z: CALS01ZNEG}
+      SET02:
+        role: fit
+        poses: {+x: CALS02XPOS, -x: CALS02XNEG, +y: CALS02YPOS, -y: CALS02YNEG, +z: CALS02ZPOS, -z: CALS02ZNEG}
+      SET03:
+        role: validation
+        poses: {+x: CALS03XPOS, -x: CALS03XNEG, +y: CALS03YPOS, -y: CALS03YNEG, +z: CALS03ZPOS, -z: CALS03ZNEG}
+  tilt:
+    # Inclined poses: only the norm has a justified reference (g); the nominal angles were set by hand.
+    validation:
+      CALTILT01R2: {nominal: +45 deg about x from z-up}
+      CALTILT02: {nominal: -45 deg about x from z-up}
+      CALTILT03: {nominal: +45 deg about y from z-up}
+      CALTILT04: {nominal: -45 deg about y from z-up}
+    excluded:
+      CALTILT01: incorrect initial placement (operator); repeated as CALTILT01R2. Kept as an excluded record.
+  static_validation:
+    IMUSTATICV1: {role: validation, use: samples with t_nominal >= startup_s of static_drift}
+
+gyroscope:
+  # Reference angles are signed rotations about the sensor axis that points up (right-hand rule), in degrees,
+  # as executed by hand against a mark. Their execution uncertainty is not quantified.
+  axes:
+    x:
+      fit: {GXCALP01: 360, GXCALP02: 360, GXCALN01: -360}
+      validation: {GXVALP90: 90, GXVALN90: -90}
+      diagnostic:
+        GXCALN02: {reference_deg: -360, reason: one saturated accelerometer x sample and large transverse motion; excluded from the scale fit}
+    y:
+      fit: {GYCALP01: 360, GYCALP02: 360, GYCALN01: -360, GYCALN02: -360}
+      validation: {GYVALP90: 90, GYVALN90: -90}
+    z:
+      fit: {GZCALP01: 360, GZCALP02: 360, GZCALP03: 360, GZCALN01: -360, GZCALN02: -360, GZCALN03R2: -360}
+      validation: {GZVALP90R2: 90, GZVALN90: -90, GZVALP180: 180, GZVALN180: -180}
+      diagnostic:
+        GZ360P01: {reference_deg: 360, reason: pilot with excessive transverse motion; diagnostic only}
+  # Recordings that exist on the Pi only and were superseded by a repeat; never used.
+  excluded:
+    GZVALP90: superseded by GZVALP90R2 (incorrect execution); not downloaded to the PC
+    GZCALN03: superseded by GZCALN03R2 (incorrect execution); not downloaded to the PC
+  scale_aggregation: direction_balanced   # mean of (mean of positive-turn scales, mean of negative-turn scales)
+
+static_drift:
+  experiment: IMUSTATICV1
+  startup_s: 30.0          # [0, 30 s) of nominal sensor time: startup bias and gravity direction only
+  checkpoints_s: [60, 120, 300, 570]   # elapsed time after the end of the startup window

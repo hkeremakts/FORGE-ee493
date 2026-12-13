@@ -14,22 +14,24 @@ UWB / wheel / visual fusion later. The work follows two published approaches and
 Both start from a correct strapdown INS and from well-characterized IMU noise. That is why the first steps
 are data, not algorithms.
 
-Status legend: **done** (implemented and tested on hardware), **ready** (tooling exists, data not yet
+Status legend: **done** (implemented and tested on hardware data), **ready** (tooling exists, data not yet
 taken), **not started**.
 
 | # | Step | Status | Output |
 |---|---|---|---|
 | 1 | Long static characterization | **done** (one 5 h run; repeats open) | `ALLAN_MPU6500_5H_20261212_025715`, `analysis/characterize.py` |
-| 2 | Allan deviation analysis | **done** for that run | N and B per axis; K not identifiable, bounded |
-| 3 | Accelerometer six-position calibration | not started | bias, scale, misalignment |
-| 4 | Gyroscope calibration | not started | bias (and temperature dependence), scale from turntable or known rotations |
-| 5 | Dynamic dataset | not started | IMU + reference trajectory (UWB / arena markers / wheel) |
-| 6 | Baseline INS | not started | strapdown mechanization, ZUPT, error growth |
-| 7 | RINS-W reproduction | not started | invariant EKF + motion-profile detector on RAPTOR data |
-| 8 | AI-IMU reproduction | not started | invariant EKF + learned covariance adapter |
-| 9 | Comparative evaluation | not started | common metrics on common data |
-| 10 | Hybrid | not started | combined detector + adaptive covariance |
-| 11 | Optional dual IMU | not started | second sensor, redundancy / averaging study |
+| 2 | Allan deviation analysis | **done** for that run | N and B per axis; K not identifiable, bounded; `configs/noise/` |
+| 3 | Accelerometer six-position calibration | **done** (validated) | diagonal bias + scale; [CALIBRATION.md](CALIBRATION.md) |
+| 4 | Gyroscope calibration | **done** (bias method validated; scale experimental) | startup bias; scale candidate in profile C only |
+| - | Shared calibration module | **done** (offline replay; not yet run in a live stream) | `calibration/`, profiles A/B/C, tests |
+| S1 | Quaternion strapdown INS baseline | not started | `algorithms/baseline_ins/` |
+| S2 | Stationary detection, ZUPT, ZARU | not started | `algorithms/baseline_ins/` |
+| S3 | Non-holonomic constraints (differential drive) | not started | `algorithms/baseline_ins/` |
+| S4 | RINS-W implementation or adaptation | not started | `algorithms/rins_w/` |
+| S5 | AI-IMU dead-reckoning implementation or adaptation | not started | `algorithms/ai_imu/` |
+| S6 | Hybrid physics- and learning-based localization | not started | `algorithms/hybrid/` |
+| S7 | Comparative motion experiments with independent ground truth | not started | dynamic datasets, common evaluation |
+| - | Optional dual IMU | not started | second sensor, redundancy study |
 
 ## 1. Long static characterization (one run done)
 
@@ -53,7 +55,7 @@ What it changes for the next steps:
 - Filter process noise: candidates with units and conventions in `noise_model.yaml`. The bias random walk K is an upper bound, not a
   measurement. Values for a moving robot will be larger.
 - The accelerometer offset/scale error (0.49 m/s^2 in |f|) and the unknown gyro scale factor (datasheet +-3 %) are now the largest
-  unknowns: steps 3 and 4 come next, in one session.
+  unknowns: steps 3 and 4 come next, in one session. (Done on 2026-12-12; see steps 3-4 below.)
 
 Still open in this step: a cold-start run with a known power-on time, repeated power-ons (turn-on repeatability), a quieter table (a 49.4 Hz
 vibration was present 23 % of the time).
@@ -81,65 +83,145 @@ correlation, 6x6 noise covariance and axis correlation (`analysis/basic_statisti
 warm-up transient from the cold-start runs. These parameters are the process-noise inputs of every filter
 below; they will be stored in `results/<experiment_id>/` and summarized in a sensor model file.
 
-## 3. Accelerometer six-position calibration (not started)
+## 3. Accelerometer six-position calibration (done, validated)
 
-Six orientations (each axis up and down) on a level reference, 1-2 min each, recorded as `calibration`
-kind. Estimate bias, scale factor and non-orthogonality by least squares on |a| = g. The board on forge-pi
-reads |a| = 1.051 g at rest: a large uncalibrated error to remove. The guided six-face procedure in
-`imu_odometry/calibrate_faces.py` (LOG maa-2026-12-11-calibration-lis-preparation; no six-face data recorded
-yet) is the starting point; it will be ported to this raw format so that calibration data share the same
-metadata and validation.
+Three six-position sets (each axis up and down, 120 s per pose), four inclined poses and a 10 min static recording.
+Diagonal model `a_cal = (a_raw - b) / s`, fitted on SET01 + SET02 only: b = (0.416504, 0.080752, 0.277667) m/s^2,
+s = (1.00174802, 1.00182631, 1.02279698). On independent data the norm error falls from 0.323 to 0.0145 m/s^2
+(SET03), from 0.360 to 0.0276 m/s^2 (inclined poses) and from 0.448 to 0.0182 m/s^2 (IMUSTATICV1, per sample).
+Validated quantity: the norm. Non-orthogonality was not identified (pose placement tilt of 1-3 deg), and no
+cross-axis terms are used. Details: [CALIBRATION.md](CALIBRATION.md), section 3.1.
 
-## 4. Gyroscope calibration (not started)
+## 4. Gyroscope calibration (done: bias method validated, scale experimental)
 
-Bias from static data (temperature dependent: fit against the die temperature of steps 1-2); scale factor
-and misalignment from known rotations (turntable, or multiple full turns against a fixed mark). The roughly
-+-1 deg/s zero-rate offsets seen in the pre-tests are within the MPU6500 datasheet tolerance and must be
-removed before any integration.
+- **Bias**: estimated in every session from a 30 s stationary startup window with stationarity checks; never
+  stored. On IMUSTATICV1 the residual mean rate over the following 570 s was below 0.006 deg/s per axis. Drift
+  of the bias-corrected z angle: 3.41 deg after 570 s (stationary).
+- **Scale**: per-axis candidates (0.991975, 1.004855, 1.003110) from manual 360 deg rotations. On independent
+  rotations they reduce the x error (1.18 -> 0.78 deg RMSE) but increase the y (0.95 -> 1.07) and z
+  (1.95 -> 2.19) errors. No recording passes all mechanical quality criteria. Default: unity scale. The
+  candidate is available only in the experimental profile C.
+- **Temperature**: no compensation (worse than re-measuring the bias on held-out data, step 1).
+- Not validated: the full intrinsic matrix (scale + cross-axis), g-sensitivity, dynamic behaviour. Physical
+  calibration experiments are concluded with these data; see [CALIBRATION.md](CALIBRATION.md), sections 4 and 6.
 
-## 5. Dynamic dataset (not started)
+## Localization architecture
 
-RAPTOR driving in the arena with the IMU mounted on the body (lever arm and axes recorded), reference
-position from UWB (and markers / wheel odometry where available), time synchronization documented. Needs:
-a defined body frame, a common time base between IMU and reference (the IMU has no hardware timestamp; the
-host read time and clock anchors of this recorder are the starting point), and recordings in `dynamic/`.
-Sequences: straight lines, turns, stops (zero-velocity periods), slopes if any.
+```text
+MPU6500
+  -> raw acquisition (acquisition/, scripts/record.sh)            done, unchanged
+  -> data integrity checks (checksums, summary, gaps)             done
+  -> calibration module (calibration/, profile B by default)      done (offline replay; live use with S1)
+  -> sensor-to-body transformation (configs/mounting/)            done; mounting itself only assumed
+  -> standardized calibrated IMU stream (CalibratedImuSample)     done
+       +-- classical strapdown INS                                S1
+       +-- INS + ZUPT + ZARU                                      S2
+       +-- INS + NHC                                              S3
+       +-- RINS-W                                                 S4
+       +-- AI-IMU dead reckoning                                  S5
+       +-- hybrid localization                                    S6
+  -> common evaluation infrastructure                             S7
+```
 
-## 6. Baseline INS (not started)
+Rules for every stage:
+- **Input.** The input is the `CalibratedImuSample` stream from `calibration/` (profile B unless a comparison
+  needs another one). Algorithms do not copy calibration constants and keep no calibration state of their own.
+  Each result stores `ImuCalibrator.metadata()`. UWB-IMU and visual-inertial fusion use the same module.
+- **Integration and initialization.** `dt_s` comes from the sensor time base (nominal 10 ms, longer after a gap).
+  Use only samples with `ready = True`. Initialization uses the startup window: roll and pitch from gravity,
+  the gyro bias from `ImuCalibrator`, and yaw set by convention (unobservable from the IMU).
+- **Process noise.** Noise parameters come from `calibration.NoiseModel`. Bias instability is not a process
+  noise, and the provisional values must be revisited on motion data.
+- **Data separation.** Training, tuning and evaluation data are separate sessions, and the split is fixed in a
+  registry like `configs/calibration/experiments.yaml` before any result is computed. Results that use future
+  samples (smoothing, offline bias) are labelled offline and are never reported as real-time performance.
+- No method is reported without a reproduction or a test. No pretrained network is assumed to fit RAPTOR
+  without verification.
 
-Strapdown mechanization (attitude, velocity, position) with the calibration of steps 3-4, plus zero-velocity
-updates at stops. Quantifies how fast IMU-only error grows on RAPTOR and is the reference all other methods
-must beat. An experimental, opt-in strapdown estimator exists in `fusion/estimators.py` (LOG
-maa-2026-12-11-imu-drift-second-pass); it is not validated against ground truth and is not reused as a result.
+## Stage 1. Quaternion strapdown INS baseline (not started)
 
-## 7. RINS-W (not started)
+Goal: the reference that every other method must beat, and a measurement of how fast IMU-only error grows on
+RAPTOR. Location `algorithms/baseline_ins/`.
 
-Reproduce the published pipeline on its own dataset first (check the code runs and the numbers match), then
-apply to RAPTOR: invariant EKF with the wheeled-vehicle pseudo-measurements; train or adapt the motion
-profile detector on RAPTOR dynamic data. License and dependency check of the reference code before use.
+1. Mechanization in the local-level nav frame (z up, `g = 9.80665 m/s^2` unless a local value is measured). The
+   attitude quaternion `q_nav_body` is propagated with the exact rotation-vector update
+   `q <- q x exp(w dt / 2)` (trapezoidal or two-sample coning correction). Velocity and position use trapezoidal
+   integration of `R(q) f + g_nav`. Earth rotation (0.0042 deg/s, the order of the residual bias after the startup
+   estimate) is neglected in the first version, and that is documented.
+2. Initialization from the startup window. Attitude from `frames.level_rotation` (roll, pitch; yaw = 0),
+   velocity 0, position 0. The startup result is stored with the run.
+3. Error-state covariance propagation (15 states: attitude, velocity, position, gyro bias, accel bias). Use the
+   discrete noise from `NoiseModel` (`gyro_sample_sigma`, `random_walk_step_sigma` with the K upper bounds as
+   provisional values), so that later stages can add measurement updates.
+4. Gap handling: `dt_s` larger than one period is integrated as one step up to a configurable limit (for
+   example 50 ms). Beyond it the run is flagged, never silently bridged.
+5. Tests: synthetic zero-rate / zero-acceleration input must give zero drift; constant rate about one axis must
+   give the exact angle; a coning-motion benchmark; static replay of IMUSTATICV1 (attitude error must match the
+   quaternion error of the calibration study, 4.59 deg after 570 s; position error growth reported); gap and
+   duplicate handling.
+6. Outputs: trajectory CSV, metadata (calibration, noise model, configuration, Git commit), metrics against a
+   reference when one exists (S7).
 
-## 8. AI-IMU (not started)
+## Stage 2. Stationary detection, ZUPT and ZARU (not started)
 
-Same approach: reproduce on KITTI as published, then adapt the covariance network to RAPTOR data. The
-published method assumes a car; RAPTOR's speed, vibration and turning differ, so retraining is expected.
+A stationary detector (accelerometer variance and gyro magnitude test, or a generalized likelihood-ratio test
+such as SHOE). Thresholds come from the noise model and are tuned on labelled sessions that are not used for
+evaluation. Zero-velocity updates (ZUPT) and zero-angular-rate updates (ZARU, which also observe the gyro bias)
+go into the error-state filter of S1. The startup estimator is a special case and stays unchanged. Measure
+false detections, and the drift reduction against S1 on the same data.
 
-## 9. Comparative evaluation (not started)
+## Stage 3. Non-holonomic constraints for differential drive (not started)
 
-Same sequences, same calibration, same initialization for baseline INS, RINS-W and AI-IMU. Metrics: absolute
-and relative trajectory error, final drift per distance travelled, heading error, consistency (NEES) where
-covariances exist, run time on the Pi.
+Pseudo-measurements: body lateral and vertical velocity are about 0, with a noise that covers wheel slip and
+turning. They need the **verified** sensor-to-body rotation and the lever arm, so the mounting must be measured on
+the robot first (status `measured`/`validated` in `configs/mounting/`). Evaluate the sensitivity to mounting
+errors and to slip during turns. Wheel odometry, when available, enters as a separate measurement, not by
+averaging outputs.
 
-## 10. Hybrid (not started)
+## Stage 4. RINS-W (not started)
 
-Combine the motion-profile detector (RINS-W) with adaptive measurement covariance (AI-IMU), and evaluate
-under step 9. Then the IMU-only estimator becomes one input of the multi-sensor fusion.
+A faithful implementation or adaptation of Brossard et al. (IROS 2019). First reproduce the published results
+on the authors' data with their code (license and dependency check), and only then adapt: an invariant EKF with
+the wheeled-vehicle pseudo-measurements, switched by a motion-profile detector. The detector must be trained on
+labelled RAPTOR data. No pretrained weights are assumed to transfer. Differences from the paper are documented.
 
-## 11. Optional dual IMU (not started)
+## Stage 5. AI-IMU dead reckoning (not started)
 
-A second sensor (for example the LIS2DW12 already in `imu_odometry/`, or a second MPU at 0x69) for
-redundancy, fault detection and noise averaging. Requires its own characterization (steps 1-4).
+A faithful implementation or adaptation of Brossard et al. (IEEE T-IV 2020): an invariant EKF whose
+pseudo-measurement covariances are adapted by a CNN. Reproduce it on KITTI as published, then retrain on RAPTOR
+sessions with ground truth (S7), with the training, validation and test split by session. RAPTOR's speed,
+vibration and turning differ from a car's, so a published network is not used without retraining and
+verification.
 
-## What is deliberately not here yet
+## Stage 6. Hybrid physics- and learning-based localization (not started)
 
-No filter, network, calibration or fusion code exists in this folder. `algorithms/*` and `calibration/` hold
-only README placeholders. Nothing in this roadmap past step 2 has results.
+Investigate learned motion-state detection (stationary, straight, turning, slipping) that switches the physically
+justified constraints of S2-S3. Add adaptive measurement covariances for those constraints, in one filter, with
+ablations against S1-S5 on the same data. **Never average two IMU-derived position estimates.** They share the
+same IMU errors and are strongly correlated, so averaging does not reduce the error and would understate the
+uncertainty. Combination happens at the measurement or constraint level inside one estimator, or with explicit
+cross-covariance.
+
+## Stage 7. Comparative motion experiments with independent ground truth (not started)
+
+Dynamic sessions on RAPTOR (straight lines, turns, stops, varying speed), with the IMU in its final mounting and
+an independent reference: UWB, arena markers or an external camera, with the accuracy of the reference itself
+stated. The time synchronization between the IMU host time and the reference must be documented. Training,
+tuning and test sessions are separated before evaluation. One common evaluation module reports absolute and
+relative trajectory error, final drift per distance, heading error, consistency (NEES) where covariances exist,
+and run time on the Pi. Every method uses the same calibration profile (B), and profile C is evaluated as a
+variant. These experiments also answer whether the gyro scale matters in motion (CALIBRATION.md, section 6).
+
+## Optional dual IMU (not started)
+
+A second sensor (for example the LIS2DW12 already in `imu_odometry/`, or a second MPU at 0x69) for redundancy,
+fault detection and noise studies. It needs its own characterization and calibration (steps 1-4) and its own
+profile. Its fusion follows the S6 rule: no naive averaging of correlated estimates.
+
+## What exists and what does not
+
+Exists: raw acquisition, integrity checks, static characterization, the calibration module (profiles,
+startup bias, frames, timestamps, noise model, offline replay), the reproducible calibration study and the tests.
+Not yet: any navigation filter, network or fusion code. `algorithms/*` hold only README placeholders. An
+experimental, opt-in strapdown estimator exists in `fusion/estimators.py` (LOG maa-2026-12-11-imu-drift-second-pass).
+It is not validated against ground truth and is not reused as a result.

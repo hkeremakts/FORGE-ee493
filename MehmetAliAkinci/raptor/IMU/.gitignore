@@ -12,6 +12,8 @@
 /results/**/*.csv
 # The drift summary of a characterization is small (one row per method and duration).
 !/results/*/characterization/drift_comparison.csv
+# The calibration study tables are small summaries (one row per recording or checkpoint).
+!/results/calibration_study/*.csv
 # Pi runtime state, virtual environment, deploy stamp
 /run/
 /.venv/

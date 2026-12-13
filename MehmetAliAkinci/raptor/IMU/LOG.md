@@ -3,6 +3,29 @@
 Newest first. Short technical notes for this folder; the authoritative project record (decisions, evidence,
 Git outcome) is `MehmetAliAkinci/LOG.md`, Record ID given per entry.
 
+## 2026-12-13 - Calibration module, profiles and reproducible calibration study
+
+Main record: `maa-2026-12-13-imu-calibration-infrastructure`.
+
+**Built:** `calibration/` (pure Python + PyYAML: profiles A/B/C, `ImuCalibrator`, startup gyro bias with
+stationarity checks, timestamp checker, frames and mounting, noise model, temperature interface (disabled),
+offline replay, CLI), `configs/calibration/` (profiles, experiment registry, study configuration),
+`configs/mounting/assumed_identity.yaml`, `configs/noise/mpu6500_noise_model.yaml`,
+`analysis/calibration_study/` (accelerometer fit and validation, rotation analysis, static drift, figures,
+report), `scripts/calibration.ps1`, `scripts/calibration.sh`, 73 tests (`tests/test_calibration_*.py`),
+`CALIBRATION.md`.
+
+**Result:** `results/calibration_study/report.md`; interpretation in `CALIBRATION.md`. The accelerometer and
+static-drift results were reproduced to the printed digits. The gyro scales differ from the historical values
+by at most 2e-4, inside the window sensitivity except z (4.8e-5 above the range). Validation conclusions are
+unchanged.
+
+**Bug found while testing:** the first rotation-window detector (one 2 deg/s threshold) put the slow start and
+end of a smooth synthetic turn into the stationary windows (0.05 deg lost on 180 deg). Fixed with a 0.3 deg/s
+release threshold. The old definition stays in the sensitivity grid and is reported as a variant.
+
+**Open:** not run on the Pi in this session; the mounting is only assumed; no dynamic data.
+
 ## 2026-12-12 - First 5 h recording characterized
 
 Main record: `maa-2026-12-12-mpu6500-characterization`.

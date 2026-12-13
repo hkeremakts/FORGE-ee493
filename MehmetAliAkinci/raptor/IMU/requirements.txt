@@ -4,5 +4,5 @@ PyYAML>=5.3          # configs/*.yaml (Ubuntu: python3-yaml)
 #   python3-smbus     I2C access (smbus2 0.5.0 crashed on this Pi, see imu_odometry notes)
 #   tmux              keeps the recording independent of the SSH session
 #   i2c-tools         i2cdetect for wiring checks
-# No numpy is needed for acquisition, validation or the basic statistics.
+# No numpy is needed for acquisition, validation, the basic statistics or the calibration module (calibration/).
 # The characterization on the PC needs requirements-analysis.txt.

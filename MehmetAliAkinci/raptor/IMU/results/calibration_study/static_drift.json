@@ -1,0 +1,254 @@
+{
+ "experiment_id": "IMUSTATICV1_MPU6500_10M_20261212_214555",
+ "provenance": {
+  "experiment_id": "IMUSTATICV1_MPU6500_10M_20261212_214555",
+  "csv_sha256": "527f0c577f21bfb5e0e34be15380c7122ebe66688b36095c958a009501909c1b",
+  "samples": 60056,
+  "duration_nominal_s": 600.55,
+  "effective_rate_hz": 100.09292,
+  "gaps": 0,
+  "checksums_ok": true,
+  "mounting": "Stationary horizontal Z-up on rigid support",
+  "complete": true,
+  "verdict": "clean"
+ },
+ "label": "stationary angular-rate integration; not dynamic heading or position validation",
+ "windows": {
+  "startup_samples": [
+   0,
+   3000
+  ],
+  "evaluation_samples": [
+   3000,
+   60056
+  ],
+  "startup_s_nominal": [
+   0.0,
+   30.0
+  ],
+  "evaluation_duration_nominal_s": 570.55,
+  "evaluation_duration_effective_s": 570.02035,
+  "rule": "t_nominal - t0 < startup_s is startup; the rest is evaluation"
+ },
+ "startup": {
+  "status": "succeeded",
+  "reasons": [],
+  "gyro_bias_rad_s": [
+   0.019604355,
+   0.0017916049,
+   -0.019970519
+  ],
+  "gyro_mean_rad_s": [
+   0.019604355,
+   0.0017916049,
+   -0.019970519
+  ],
+  "gyro_std_rad_s": [
+   0.00090432091,
+   0.00075620083,
+   0.00085807042
+  ],
+  "gyro_max_abs_deviation_rad_s": [
+   0.0031781868,
+   0.0025909923,
+   0.0029169204
+  ],
+  "accel_mean_m_s2": [
+   -1.4175834,
+   0.28085468,
+   9.6986665
+  ],
+  "accel_std_m_s2": [
+   0.01217679,
+   0.011672121,
+   0.01898376
+  ],
+  "accel_max_abs_deviation_m_s2": [
+   0.13644268,
+   0.071698498,
+   0.26912825
+  ],
+  "accel_norm_mean_m_s2": 9.805756,
+  "gravity_up_unit": [
+   -0.14456668,
+   0.028641863,
+   0.98908044
+  ],
+  "gravity_direction_change_deg": 0.0075484321,
+  "roll_pitch_deg": [
+   1.6587118,
+   8.3121874
+  ],
+  "temperature_c": null,
+  "samples_expected": 3000,
+  "samples_received": 3000,
+  "samples_accepted": 3000,
+  "rejected_non_finite": 0,
+  "rejected_saturated": 0,
+  "rejected_timestamp": 0,
+  "duplicates_ignored": 0,
+  "missing_by_timestamp": 0,
+  "t_first_ns": 0,
+  "t_last_ns": 29990000000,
+  "t_end_ns": 30000000000,
+  "settings": {
+   "duration_s": 30.0,
+   "min_valid_fraction": 0.95,
+   "max_rejected_fraction": 0.01,
+   "reject_on_saturation": true,
+   "max_gyro_std_deg_s": 0.15,
+   "max_gyro_abs_deviation_deg_s": 1.0,
+   "max_gyro_bias_magnitude_deg_s": 5.0,
+   "max_accel_std_m_s2": 0.05,
+   "max_accel_abs_deviation_m_s2": 0.5,
+   "max_accel_norm_error_m_s2": 0.15,
+   "max_gravity_direction_change_deg": 0.5
+  },
+  "gyro_bias_deg_s": [
+   1.1232468,
+   0.1026514,
+   -1.1442265
+  ],
+  "gyro_mean_deg_s": [
+   1.1232468,
+   0.1026514,
+   -1.1442265
+  ],
+  "gyro_std_deg_s": [
+   0.051813771,
+   0.043327116,
+   0.049163814
+  ],
+  "limits": "Stationarity checks are heuristics: slow constant rotation within the bias tolerance and constant-velocity motion cannot be distinguished from standstill by an IMU."
+ },
+ "startup_bias_deg_s": [
+  1.1232468,
+  0.1026514,
+  -1.1442265
+ ],
+ "gravity_up_unit": [
+  -0.14456668,
+  0.028641863,
+  0.98908044
+ ],
+ "residual_mean_deg_s": [
+  -0.0053863164,
+  -0.0003141484,
+  0.005969232
+ ],
+ "residual_std_deg_s": [
+  0.051223375,
+  0.042408448,
+  0.049554176
+ ],
+ "angles": {
+  "raw_z": {
+   "final_deg": -649.43244,
+   "rmse_deg": 375.09908,
+   "max_abs_deg": 649.43244,
+   "final_deg_effective_dt": -648.82957,
+   "rmse_deg_effective_dt": 374.75088
+  },
+  "bias_corrected_x": {
+   "final_deg": -3.0735109,
+   "rmse_deg": 1.7620818,
+   "max_abs_deg": 3.0824307,
+   "final_deg_effective_dt": -3.0706578,
+   "rmse_deg_effective_dt": 1.7604461
+  },
+  "bias_corrected_y": {
+   "final_deg": -0.1792827,
+   "rmse_deg": 0.40453246,
+   "max_abs_deg": 0.64116229,
+   "final_deg_effective_dt": -0.17911627,
+   "rmse_deg_effective_dt": 0.40415693
+  },
+  "bias_corrected_z": {
+   "final_deg": 3.4059658,
+   "rmse_deg": 1.8256702,
+   "max_abs_deg": 3.4119997,
+   "final_deg_effective_dt": 3.402804,
+   "rmse_deg_effective_dt": 1.8239754
+  },
+  "bias_corrected_projected": {
+   "final_deg": 3.8079664,
+   "rmse_deg": 2.0459378,
+   "max_abs_deg": 3.811679,
+   "final_deg_effective_dt": 3.8044314,
+   "rmse_deg_effective_dt": 2.0440385
+  }
+ },
+ "attitude_error_3d_deg": {
+  "final": 4.5876875,
+  "rmse": 2.5688159,
+  "method": "quaternion propagation of the bias-corrected 3-axis rate (true attitude constant)"
+ },
+ "checkpoints": [
+  {
+   "checkpoint_s": 60,
+   "available": true,
+   "elapsed_nominal_s": 60.0,
+   "elapsed_effective_s": 59.944301,
+   "sample_index": 9000,
+   "attitude_error_3d_deg": 0.55833278,
+   "raw_z_deg": -68.130802,
+   "bias_corrected_x_deg": -0.16625954,
+   "bias_corrected_y_deg": -0.10377863,
+   "bias_corrected_z_deg": 0.52278626,
+   "bias_corrected_projected_deg": 0.53814084
+  },
+  {
+   "checkpoint_s": 120,
+   "available": true,
+   "elapsed_nominal_s": 120.0,
+   "elapsed_effective_s": 119.8886,
+   "sample_index": 15000,
+   "attitude_error_3d_deg": 0.93489386,
+   "raw_z_deg": -136.53416,
+   "bias_corrected_x_deg": -0.36916031,
+   "bias_corrected_y_deg": -0.37423664,
+   "bias_corrected_z_deg": 0.77301527,
+   "bias_corrected_projected_deg": 0.80722373
+  },
+  {
+   "checkpoint_s": 300,
+   "available": true,
+   "elapsed_nominal_s": 300.0,
+   "elapsed_effective_s": 299.72151,
+   "sample_index": 33000,
+   "attitude_error_3d_deg": 2.3015349,
+   "raw_z_deg": -341.57122,
+   "bias_corrected_x_deg": -1.4707634,
+   "bias_corrected_y_deg": -0.50198473,
+   "bias_corrected_z_deg": 1.6967176,
+   "bias_corrected_projected_deg": 1.8764357
+  },
+  {
+   "checkpoint_s": 570,
+   "available": true,
+   "elapsed_nominal_s": 570.0,
+   "elapsed_effective_s": 569.47086,
+   "sample_index": 60000,
+   "attitude_error_3d_deg": 4.5870105,
+   "raw_z_deg": -648.8055,
+   "bias_corrected_x_deg": -3.0748855,
+   "bias_corrected_y_deg": -0.18316794,
+   "bias_corrected_z_deg": 3.4035878,
+   "bias_corrected_projected_deg": 3.8057018
+  }
+ ],
+ "accel_norm": {
+  "raw_mean_m_s2": 10.254104,
+  "calibrated_mean_m_s2": 9.8065678,
+  "raw_rmse_m_s2": 0.44784546,
+  "calibrated_rmse_m_s2": 0.018205501,
+  "samples": 57056,
+  "over": "evaluation samples (t_nominal >= startup_s)"
+ },
+ "temperature_c": {
+  "startup_mean": 28.376031,
+  "evaluation_min": 28.116542,
+  "evaluation_max": 28.610747
+ },
+ "available": true
+}

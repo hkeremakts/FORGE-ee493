@@ -1,0 +1,32 @@
+# Profile A - raw baseline for scientific comparisons. Every correction is off: the output equals the raw
+# measurement converted to SI units (a = counts / 16384 * 9.80665, w = counts / 131 * pi / 180).
+format: raptor-imu-calibration-profile/1
+profile_id: raw_baseline
+profile_letter: A
+config_version: 1.0.0
+status: baseline
+default: false
+description: Uncorrected SI measurements. Baseline for comparisons; not for navigation.
+sensor:
+  model: MPU6500
+  label: IMU-A
+  fingerprint: c1c9e55b5b77eb3c1794262c
+  accel_full_scale_g: 2
+  gyro_full_scale_dps: 250
+gravity_m_s2: 9.80665
+accelerometer:
+  model: diagonal
+  bias_correction: false
+  scale_correction: false
+  bias_m_s2: {x: 0.0, y: 0.0, z: 0.0}
+  scale: {x: 1.0, y: 1.0, z: 1.0}
+  cross_axis: none
+gyroscope:
+  bias:
+    method: none
+  scale_correction: false
+  scale: {x: 1.0, y: 1.0, z: 1.0}
+  cross_axis: none
+temperature_compensation:
+  enabled: false
+  model: none

@@ -1,0 +1,23 @@
+# Sensor-to-body mounting: ASSUMED identity. The final installation of the IMU on RAPTOR has not been measured
+# or validated. Replace this by a measured rotation (new file, status: measured) once the sensor is mounted;
+# promote to status: validated only after a documented check on the robot.
+#
+# Frames (right-handed):
+#   sensor: MPU axes as printed on the board (raw and calibrated sensor frame share these axes)
+#   body:   RAPTOR body frame, x forward, y left, z up (FLU, as in ROS REP 103)
+# v_body = R_body_from_sensor * v_sensor for both specific force and angular rate. The lever arm (sensor
+# position in the body frame) is recorded for future use; no lever-arm correction is applied.
+format: raptor-imu-mounting/1
+mounting_id: assumed_identity
+status: assumed
+source_frame: sensor
+target_frame: body
+# Give either rotation_matrix (row-major, 3x3) or quaternion_wxyz (Hamilton, unit norm, active rotation that maps
+# sensor-frame vectors to body-frame vectors). Both forms are checked: orthonormal with det +1 / unit norm.
+rotation_matrix:
+  - [1.0, 0.0, 0.0]
+  - [0.0, 1.0, 0.0]
+  - [0.0, 0.0, 1.0]
+lever_arm_m: null
+description: >-
+  Assumes the board is mounted with x forward, y left, z up. Not validated on the robot.

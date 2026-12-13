@@ -1,10 +1,11 @@
-# RAPTOR IMU araştırması: ham MPU veri toplama ve statik karakterizasyon
+# RAPTOR IMU araştırması: ham MPU veri toplama, karakterizasyon ve kalibrasyon
 
 Bu klasör, yalnızca IMU (ivmeölçer + jiroskop) ile konumlandırma araştırmasının (RINS-W, AI-IMU, hibrit;
-yol haritası [RESEARCH.md](RESEARCH.md)) **veri toplama** temelidir. Şu anda çalışan kısım: tek MPU ile
-uzun süreli **statik** ham kayıt, kayıt doğrulama, PC'ye aktarma ve PC'de statik hata karakterizasyonu
-(Allan sapması, ısınma, gürültü, statik drift). Konumlandırma algoritması, füzyon, kalibrasyon veya sinir
-ağı **henüz yok**; `algorithms/` ve `calibration/` yalnız yer tutucudur.
+yol haritası [RESEARCH.md](RESEARCH.md)) **veri ve kalibrasyon** temelidir. Çalışan kısımlar: tek MPU ile ham
+kayıt, kayıt doğrulama, PC'ye aktarma, statik hata karakterizasyonu (Allan sapması, ısınma, gürültü, statik
+drift) ve bütün algoritmaların ortak kullanacağı **kalibrasyon modülü** (`calibration/`, profil A/B/C,
+açılışta gyro bias kestirimi, eksen/montaj dönüşümü, zaman damgası denetimi). Konumlandırma algoritması,
+füzyon veya sinir ağı **henüz yok**; `algorithms/` yalnız yer tutucudur.
 
 Kayıt formatı, birimler, eksenler ve zaman damgası sınırları: [datasets/README.md](datasets/README.md).
 Teknik geçmiş: [LOG.md](LOG.md) ve üst klasördeki `MehmetAliAkinci/LOG.md`.
@@ -69,8 +70,47 @@ Rapor: [ALLAN_MPU6500_5H_20261212_025715](results/ALLAN_MPU6500_5H_20261212_0257
 - Duruşta yeniden ölçülen bias, 60 s'lik statik açı hatasını 88.9°'den 0.27°'ye indirdi; eski sabit bias 2.2°'ye.
   **Bias'ı her kullanımdan önce duruşta ölç**, dosyadaki değeri kullanma.
 - Gyro için sıcaklık düzeltmesi kalıcı fayda göstermedi; sisteme uygulanmadı.
-- `noise_model.yaml` yalnız **aday** filtre parametreleridir: hiçbir çalışan program onu okumaz.
+- `noise_model.yaml` yalnız **aday** filtre parametreleridir. Bu değerler kaynak bilgisiyle ve SI birimleriyle
+  `configs/noise/mpu6500_noise_model.yaml` içinde tutulur ve `calibration.NoiseModel` ile okunur; filtre için
+  önerilen değerler hâlâ geçicidir (tek sensör, tek statik kayıt).
 - Bunlar durağan sensörün sonuçlarıdır; hareket halindeki konum doğruluğu hakkında bir şey söylemez.
+
+## Kalibrasyon (PC'de ve Pi'de)
+
+Kalibrasyon ham veriye hiç yazılmaz; ham kayıt aynen kalır, kalibrasyon üstüne uygulanır. Ayrıntı:
+[calibration/README.md](calibration/README.md) (kullanım, profiller, eksenler, zaman damgası, açılış prosedürü)
+ve [CALIBRATION.md](CALIBRATION.md) (deneyler, yöntem, sonuçlar, sınırlamalar).
+
+| Profil | Ne yapar | Durum |
+|---|---|---|
+| A `raw_baseline` | hiçbir düzeltme yok (karşılaştırma için) | taban çizgisi |
+| B `validated_default` | ivmeölçer bias + ölçek (köşegen), her oturumda 30 s duruşta gyro bias; gyro ölçeği 1 | **varsayılan, doğrulandı** |
+| C `experimental_gyro_scale` | B + elle dönüşlerden gyro ölçek adayı (0.991975, 1.004855, 1.003110) | deneysel; yalnız açıkça seçilince |
+
+Bağımsız doğrulama: ivme normu hatası SET03'te 0.323 → 0.0145 m/s², eğik duruşlarda 0.360 → 0.0276 m/s²,
+IMUSTATICV1'de 0.448 → 0.0182 m/s². Açılış bias'ından sonra durağan z açısı 570 s'de +3.41° (ham: −649°).
+Gyro ölçek adayı X'i iyileştirdi, Y ve Z'yi kötüleştirdi; bu yüzden varsayılan ölçek 1.
+
+```powershell
+# PC, FORGE-ee493 klasöründe:
+.\MehmetAliAkinci\raptor\IMU\scripts\calibration.ps1 validate                 # profiller, montaj, gürültü modeli
+.\MehmetAliAkinci\raptor\IMU\scripts\calibration.ps1 startup-check IMUSTATICV1 # 30 s açılış bias'ı ve duruş denetimi
+.\MehmetAliAkinci\raptor\IMU\scripts\calibration.ps1 replay IMUSTATICV1        # -> datasets\processed\<id>\<profil>\
+.\MehmetAliAkinci\raptor\IMU\scripts\calibration.ps1 study -Open               # bütün kalibrasyon analizi + rapor
+.\MehmetAliAkinci\raptor\IMU\scripts\calibration.ps1 test                      # bütün testler
+```
+
+```bash
+# Pi, ~/raptor/IMU içinde (sensörü açmaz; kayıt çalışırken de güvenli):
+./scripts/calibration.sh validate
+./scripts/record.sh --seconds 60 --tag STARTUPCHK01 --mounting "<montaj>" --notes "duruşta açılış denetimi"
+./scripts/calibration.sh startup-check STARTUPCHK01      # çıkış kodu 2 = açılış penceresi reddedildi
+```
+
+Açılış prosedürü: sensörü besle, **20 dk ısınmasını bekle**, robotu **30 s hiç kıpırdatma**; kalibrasyon
+modülü bu pencerede üç eksen gyro bias'ını ölçer ve duruş denetimi geçmezse kalibrasyon vermez
+(`startup_failed`). Deney kayıtları ve rolleri (fit / doğrulama / tanı / dışlanan):
+`configs/calibration/experiments.yaml`. Fiziksel kalibrasyon deneyleri bu verilerle tamamlandı.
 
 ## Donanım
 
@@ -255,7 +295,9 @@ tutmuyor ve bilerek silinmedi (bir test kaydı, veri değil).
 
 ## Bilinen sınırlamalar
 
-- Sensör kalibre edilmedi: hareketsiz |a| ≈ 1.051 g (önceki bağımsız kayıtlarda da aynı), gyro bias ≈ ±1 °/s.
+- Ham kayıtlar kalibrasyonsuzdur (hareketsiz |a| ≈ 1.051 g, gyro bias ≈ ±1 °/s); kalibrasyon `calibration/` ile
+  sonradan uygulanır. Doğrulanmayanlar: tam gyro kalibrasyon matrisi, ivmeölçer eksenler arası duyarlılık,
+  robottaki montaj yönü (birim matris varsayıldı), hareket halindeki doğruluk ([CALIBRATION.md](CALIBRATION.md), bölüm 8).
 - MPU'nun donanım zaman damgası yok; `t_nominal_ns` örnek sayısıdır, `t_host_read_ns` okuma zamanıdır.
   Boşluk büyüklükleri Pi saatinden tahmindir (±1 örnek).
 - MPU6500 register ayrıntıları MPU-9250 belgesinden ve Linux sürücüsünden doğrulandı (MPU-6500 register

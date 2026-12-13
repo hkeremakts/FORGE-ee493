@@ -153,7 +153,3656 @@
         "path": "/home/raptor/raptor/IMU/datasets/raw/static/ALLAN_MPU6500_5H_20261212_025715",
         "downloaded_utc": "2026-12-12T08:36:22+00:00"
       }
+    },
+    {
+      "experiment_id": "CALS01ZPOS_MPU6500_2M_20261212_124208",
+      "kind": "static",
+      "tag": "CALS01ZPOS",
+      "location": "local",
+      "path": "datasets/raw/static/CALS01ZPOS_MPU6500_2M_20261212_124208",
+      "start_utc": "2026-12-12T09:42:08.390251+00:00",
+      "end_utc": "2026-12-12T09:44:08.766108+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12012,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09802646433823,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1642521,
+          "sha256": "8b22e6e9dcddda48d98b68d06e5d3479d822e4728fdc2bd075700ca9fb849f53"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12824,
+          "sha256": "ef8ddb7e072032e7fc8f172c9e2b569537d53e7b00d49ad79f084c09ffa62066"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6937,
+          "sha256": "f4dbc5fc7162b5ef53be16d3c1949f1c4e474de41fdd181556b3cb4fb93600be"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2339,
+          "sha256": "12887456c3ab306da78a3c6cd5bb847f285936d6e4f72a064329d2fb53667025"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1259,
+          "sha256": "dad29c516bdf1812343e689e1b0655599c779edf78c6595a1f9fb30b7641c1ca"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1666273,
+      "simulated": false,
+      "validation": {
+        "status": "pass_with_warnings",
+        "validated_utc": "2026-12-12T09:52:06+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/CALS01ZPOS_MPU6500_2M_20261212_124208/validation.json",
+        "failed_checks": [],
+        "warnings": [
+          "static_accel_norm_within_0.5"
+        ]
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/CALS01ZPOS_MPU6500_2M_20261212_124208",
+        "downloaded_utc": "2026-12-12T09:52:07+00:00"
+      }
+    },
+    {
+      "experiment_id": "CALS01ZNEG_MPU6500_2M_20261212_131046",
+      "kind": "static",
+      "tag": "CALS01ZNEG",
+      "location": "local",
+      "path": "datasets/raw/static/CALS01ZNEG_MPU6500_2M_20261212_131046",
+      "start_utc": "2026-12-12T10:10:46.467165+00:00",
+      "end_utc": "2026-12-12T10:12:46.834418+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12011,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.0897591936972,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1649307,
+          "sha256": "3e937cce228ca37e4188852db16130bca4a8ce714a0cba59d326867f27de4489"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12842,
+          "sha256": "20c786ef9a5aa33e9f7dd5f13c5db97279244cb994e4e37cd8b6f96f3c15e35c"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6943,
+          "sha256": "790ed62c88ed976ebfac04da74093b332be6719c62967e5ad3c18942c256029a"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2339,
+          "sha256": "433ef36c1eb49b3c14ad37658db57cc64a2c31d68232bb65c4743e8235f59433"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1259,
+          "sha256": "b8c397bab7bc28ed5aeefd0c40d38c66ee737ec01bf3c0e002c82d57a80cffe4"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1673083,
+      "simulated": false,
+      "validation": {
+        "status": "pass",
+        "validated_utc": "2026-12-12T09:52:15+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/CALS01ZNEG_MPU6500_2M_20261212_131046/validation.json",
+        "failed_checks": [],
+        "warnings": []
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/CALS01ZNEG_MPU6500_2M_20261212_131046",
+        "downloaded_utc": "2026-12-12T09:52:15+00:00"
+      }
+    },
+    {
+      "experiment_id": "CALS01XPOS_MPU6500_2M_20261212_144842",
+      "kind": "static",
+      "tag": "CALS01XPOS",
+      "location": "local",
+      "path": "datasets/raw/static/CALS01XPOS_MPU6500_2M_20261212_144842",
+      "start_utc": "2026-12-12T11:48:42.823268+00:00",
+      "end_utc": "2026-12-12T11:50:43.200279+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12012,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.10136672311727,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1654994,
+          "sha256": "b2b421d8f0ad319d41458221375298fba8ececcf3bd1c357309ccb4d37934ff2"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12843,
+          "sha256": "e4cdf3f9b8475d978f7490a90ca842499558c6ca25eb7d5541e8c139fb6b8d63"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6940,
+          "sha256": "f9629db6b0ab0d31e5723017f6afe8825902acc5ad6ad4488bb4f71132d36f12"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2339,
+          "sha256": "bda4fa3b387e4d84e1ba0d1f8ff5c643933a68507864fc0cd017f9dcbb2c05c2"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1259,
+          "sha256": "9c91258eb894cfcc0fc3e9f0def8292e0a4dfdb86a677f53cb25b3a1eaea8e28"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1678768,
+      "simulated": false,
+      "validation": {
+        "status": "pass",
+        "validated_utc": "2026-12-12T09:52:23+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/CALS01XPOS_MPU6500_2M_20261212_144842/validation.json",
+        "failed_checks": [],
+        "warnings": []
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/CALS01XPOS_MPU6500_2M_20261212_144842",
+        "downloaded_utc": "2026-12-12T09:52:23+00:00"
+      }
+    },
+    {
+      "experiment_id": "CALS01XNEG_MPU6500_2M_20261212_150824",
+      "kind": "static",
+      "tag": "CALS01XNEG",
+      "location": "local",
+      "path": "datasets/raw/static/CALS01XNEG_MPU6500_2M_20261212_150824",
+      "start_utc": "2026-12-12T12:08:24.642878+00:00",
+      "end_utc": "2026-12-12T12:10:25.011849+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12011,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09386677929326,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1716297,
+          "sha256": "ee893f47cd5e728f74edeadc704237eb7f89baeb81c0fa0257a5d4d2d79a8be6"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12848,
+          "sha256": "5c68d2a00fd108694e50a72ba43961277d2e20a1ef73438c6eba8f4a32bb740f"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6954,
+          "sha256": "caba3f98fe360b2ff297b80a1e69c6fc67963adcc179d558eb260c98936573ee"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2348,
+          "sha256": "0e6e53130d8d47673b92c843ab190e078ae74380bced2ae8b72db65e89ae9a78"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1259,
+          "sha256": "460fd406e7051e3159b39c0c849dea9fa34874b59394fd6f24907c84092aa442"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1740099,
+      "simulated": false,
+      "validation": {
+        "status": "pass",
+        "validated_utc": "2026-12-12T09:52:31+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/CALS01XNEG_MPU6500_2M_20261212_150824/validation.json",
+        "failed_checks": [],
+        "warnings": []
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/CALS01XNEG_MPU6500_2M_20261212_150824",
+        "downloaded_utc": "2026-12-12T09:52:31+00:00"
+      }
+    },
+    {
+      "experiment_id": "CALS01YPOS_MPU6500_2M_20261212_152105",
+      "kind": "static",
+      "tag": "CALS01YPOS",
+      "location": "local",
+      "path": "datasets/raw/static/CALS01YPOS_MPU6500_2M_20261212_152105",
+      "start_utc": "2026-12-12T12:21:05.408165+00:00",
+      "end_utc": "2026-12-12T12:23:05.767737+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12011,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09224989247446,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1666035,
+          "sha256": "15e5460fb22b3281f597195e08c5113ece8146432b4b334170e8a12f32bd836a"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12847,
+          "sha256": "231c926c0ac003845c486ac809e2918d824acc097936f15a42f08e895e06b866"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6944,
+          "sha256": "b69f1d9d95cc79869902674f916e9bc757a9a097abd9847c70b8e64e9ffed499"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2346,
+          "sha256": "509c3e82a0217d27a218bff6447a1355a2140b159ae2301e97d91613a935b16a"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1259,
+          "sha256": "0aa3f36ebc843d7e42611dd3cb53f5b0ff8ddaa7cd481fc09e37bffe8ef3cfc8"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1689824,
+      "simulated": false,
+      "validation": {
+        "status": "pass",
+        "validated_utc": "2026-12-12T09:52:39+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/CALS01YPOS_MPU6500_2M_20261212_152105/validation.json",
+        "failed_checks": [],
+        "warnings": []
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/CALS01YPOS_MPU6500_2M_20261212_152105",
+        "downloaded_utc": "2026-12-12T09:52:40+00:00"
+      }
+    },
+    {
+      "experiment_id": "CALS01YNEG_MPU6500_2M_20261212_153329",
+      "kind": "static",
+      "tag": "CALS01YNEG",
+      "location": "local",
+      "path": "datasets/raw/static/CALS01YNEG_MPU6500_2M_20261212_153329",
+      "start_utc": "2026-12-12T12:33:29.115662+00:00",
+      "end_utc": "2026-12-12T12:35:29.480011+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12012,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09501147379929,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1669032,
+          "sha256": "f3d1387118e79dc3f6d18656b00cca9bd0734d5b2f094de1bb7ab22fd3d92028"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12849,
+          "sha256": "110f80e89cc7b7147f3060fdd473a8a048cd24e2174fcc7bcdb9e081aa5061c7"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6923,
+          "sha256": "3c2a3cd76b2ae79807018902d207e2725f7f92aac719516a59bd28a53980716c"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2348,
+          "sha256": "d31ea216110a6dec00a7cff24487f258e16b784f7ac0b58aa6301df0123b7d5d"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1259,
+          "sha256": "e1f7212adc77feaea8a079473e9169d6c86c94b3f2f65f16e1ce5a6265f33414"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1692804,
+      "simulated": false,
+      "validation": {
+        "status": "pass",
+        "validated_utc": "2026-12-12T09:52:48+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/CALS01YNEG_MPU6500_2M_20261212_153329/validation.json",
+        "failed_checks": [],
+        "warnings": []
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/CALS01YNEG_MPU6500_2M_20261212_153329",
+        "downloaded_utc": "2026-12-12T09:52:48+00:00"
+      }
+    },
+    {
+      "experiment_id": "CALS02YNEG_MPU6500_2M_20261212_162804",
+      "kind": "static",
+      "tag": "CALS02YNEG",
+      "location": "local",
+      "path": "datasets/raw/static/CALS02YNEG_MPU6500_2M_20261212_162804",
+      "start_utc": "2026-12-12T13:28:04.157731+00:00",
+      "end_utc": "2026-12-12T13:30:04.528261+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12013,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.10030389697053,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1661887,
+          "sha256": "72dc5b8bb0a2251a7d89fcc5c0e55d23ce620a634b0c4340960c3dd1b3b9fc4a"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12843,
+          "sha256": "cc30d66b897a3ecc300ffb5fcbfe77d1b1b8c35bd4c99e1a581b4edab73ff534"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6944,
+          "sha256": "80774b329805fcc7409345bb17f171a549b7d6b8e140dc2f1742a12f08d4fda6"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2339,
+          "sha256": "d93b6f55ec9d608f4dc751cc4e26035d55e8aaa4d82e4bd9dbb159f42aa857a2"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1259,
+          "sha256": "5a640087666214598b2631079b3f41c65936f433178568a35864902cbe14c8a6"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1685665,
+      "simulated": false,
+      "validation": {
+        "status": "pass",
+        "validated_utc": "2026-12-12T11:39:42+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/CALS02YNEG_MPU6500_2M_20261212_162804/validation.json",
+        "failed_checks": [],
+        "warnings": []
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/CALS02YNEG_MPU6500_2M_20261212_162804",
+        "downloaded_utc": "2026-12-12T11:39:42+00:00"
+      }
+    },
+    {
+      "experiment_id": "CALS02YPOS_MPU6500_2M_20261212_164258",
+      "kind": "static",
+      "tag": "CALS02YPOS",
+      "location": "local",
+      "path": "datasets/raw/static/CALS02YPOS_MPU6500_2M_20261212_164258",
+      "start_utc": "2026-12-12T13:42:58.839912+00:00",
+      "end_utc": "2026-12-12T13:44:59.194702+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12012,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09492126609534,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1665207,
+          "sha256": "d03cd74eaf3214a79204a6887dd32342a5dd7f939874646fe429b04e0a852423"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12847,
+          "sha256": "1915d15e0c6060949bae33b0ecd3517cadfa8896855cfa3f55d1b702becf8cf3"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6946,
+          "sha256": "dd52a30307d572c07bcdbf010b039320bc505e54304cfeecacc7d081763ffee8"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2346,
+          "sha256": "30bcd19f90fcc492965c6838ce9171dc66b9b772ebdf3f3aaf2827e9d72749ae"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1259,
+          "sha256": "736dabb4043fb90889b3baa80c6a95ac5834fdf33ed9ab6d1225e52d95138895"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1688998,
+      "simulated": false,
+      "validation": {
+        "status": "pass",
+        "validated_utc": "2026-12-12T11:39:51+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/CALS02YPOS_MPU6500_2M_20261212_164258/validation.json",
+        "failed_checks": [],
+        "warnings": []
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/CALS02YPOS_MPU6500_2M_20261212_164258",
+        "downloaded_utc": "2026-12-12T11:39:51+00:00"
+      }
+    },
+    {
+      "experiment_id": "CALS02ZPOS_MPU6500_2M_20261212_164952",
+      "kind": "static",
+      "tag": "CALS02ZPOS",
+      "location": "local",
+      "path": "datasets/raw/static/CALS02ZPOS_MPU6500_2M_20261212_164952",
+      "start_utc": "2026-12-12T13:49:52.049811+00:00",
+      "end_utc": "2026-12-12T13:51:52.397782+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12011,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.0942818912811,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1682146,
+          "sha256": "04069a7574b045a4880afbf96be71ce3967eb7b507d591b13469653e0e6d96fc"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12845,
+          "sha256": "5609a88c3c49787936bf86362b141f6ab4e79d9d40f3f578881a46539d86b4f4"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6942,
+          "sha256": "9fd27d5714e3f2b54ed569c5c8c324bc5207dc5a7023f001e86f111d575c4140"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2348,
+          "sha256": "d819a8b3b899c9805a93ea8b91f6dd799aa9bcfce52448ea8fbc8f31a1b614b5"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1259,
+          "sha256": "e930298931be00958c52851e01e6ed97e83c4980d03d20b0bab22a75259a2dce"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1705933,
+      "simulated": false,
+      "validation": {
+        "status": "pass_with_warnings",
+        "validated_utc": "2026-12-12T11:39:59+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/CALS02ZPOS_MPU6500_2M_20261212_164952/validation.json",
+        "failed_checks": [],
+        "warnings": [
+          "static_accel_norm_within_0.5"
+        ]
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/CALS02ZPOS_MPU6500_2M_20261212_164952",
+        "downloaded_utc": "2026-12-12T11:39:59+00:00"
+      }
+    },
+    {
+      "experiment_id": "CALS02ZNEG_MPU6500_2M_20261212_165709",
+      "kind": "static",
+      "tag": "CALS02ZNEG",
+      "location": "local",
+      "path": "datasets/raw/static/CALS02ZNEG_MPU6500_2M_20261212_165709",
+      "start_utc": "2026-12-12T13:57:09.953976+00:00",
+      "end_utc": "2026-12-12T13:59:10.301796+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12011,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09667399721786,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1669577,
+          "sha256": "2ddb31d6c6ad229640196034ab5c562ea5ab742c47007533799bc91c0f494b72"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12846,
+          "sha256": "33b944c04cb496ce8960a0e1021d326f910f28dd121d13446930760894544732"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6924,
+          "sha256": "369ff86dc320f3872d192f2431b5ff6f19ec44843eafff207c8e9fdba5c3d3ef"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2348,
+          "sha256": "841f834f4d69c6932504f1d66ef32b168bf87b884f37626e027429b3d1fc2653"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1259,
+          "sha256": "f161e8096e5e1fc15f6901421b1abeb485f060ce34d1ae65cf1493cb19f6bf82"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1693347,
+      "simulated": false,
+      "validation": {
+        "status": "pass",
+        "validated_utc": "2026-12-12T11:40:07+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/CALS02ZNEG_MPU6500_2M_20261212_165709/validation.json",
+        "failed_checks": [],
+        "warnings": []
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/CALS02ZNEG_MPU6500_2M_20261212_165709",
+        "downloaded_utc": "2026-12-12T11:40:08+00:00"
+      }
+    },
+    {
+      "experiment_id": "CALS02XPOS_MPU6500_2M_20261212_170429",
+      "kind": "static",
+      "tag": "CALS02XPOS",
+      "location": "local",
+      "path": "datasets/raw/static/CALS02XPOS_MPU6500_2M_20261212_170429",
+      "start_utc": "2026-12-12T14:04:29.201048+00:00",
+      "end_utc": "2026-12-12T14:06:29.565989+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.016,
+      "samples": 12013,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09720273908238,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1667363,
+          "sha256": "a39d16e1701b716c28bca52c15ab423a19a9034c7e5abe9dc86b24617e385386"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12847,
+          "sha256": "def0fc643d9946297a0cd8b407743282aca8b4f781a273023dcd152bafc49901"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6967,
+          "sha256": "441d2688fee7f78aee037e2d179aff093694115198f9230ff534f83e77195a6e"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2347,
+          "sha256": "e3a4644fde740b8b3252f2c4b9f71f5ce224ca275e59c0ead2ad8a73724b955b"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1259,
+          "sha256": "90a0d8889827d3e04decb2d3b85b5772b65ed2b20ced49decf1ecb6ca26c8f8a"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1691176,
+      "simulated": false,
+      "validation": {
+        "status": "pass",
+        "validated_utc": "2026-12-12T11:40:16+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/CALS02XPOS_MPU6500_2M_20261212_170429/validation.json",
+        "failed_checks": [],
+        "warnings": []
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/CALS02XPOS_MPU6500_2M_20261212_170429",
+        "downloaded_utc": "2026-12-12T11:40:16+00:00"
+      }
+    },
+    {
+      "experiment_id": "CALS02XNEG_MPU6500_2M_20261212_171027",
+      "kind": "static",
+      "tag": "CALS02XNEG",
+      "location": "local",
+      "path": "datasets/raw/static/CALS02XNEG_MPU6500_2M_20261212_171027",
+      "start_utc": "2026-12-12T14:10:27.929519+00:00",
+      "end_utc": "2026-12-12T14:12:28.307369+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.02,
+      "samples": 12014,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.0963924928902,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1691508,
+          "sha256": "10768420a03bb8af950d20110a456186136fe9f1e4bac9b5fb3cc9844268a4ef"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12846,
+          "sha256": "7947071e69ad4d95afaf140571acb6132c3244845897eb16570371605d73bf23"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6949,
+          "sha256": "126864ec5c0df854d8bbf2fd57e82532552e2d19665bf81b91a9e6aba324b8b7"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2348,
+          "sha256": "1ad5db49e77c0de9379b3d568aff480b1bc7ddcd54d337d61504894d6c08ebc8"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1259,
+          "sha256": "0580fd58a1887c11a9b7989430e7b65dc7d5723dcf0ce9aea1df50de7bb69329"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1715303,
+      "simulated": false,
+      "validation": {
+        "status": "pass",
+        "validated_utc": "2026-12-12T11:40:25+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/CALS02XNEG_MPU6500_2M_20261212_171027/validation.json",
+        "failed_checks": [],
+        "warnings": []
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/CALS02XNEG_MPU6500_2M_20261212_171027",
+        "downloaded_utc": "2026-12-12T11:40:25+00:00"
+      }
+    },
+    {
+      "experiment_id": "CALS03XNEG_MPU6500_2M_20261212_175236",
+      "kind": "static",
+      "tag": "CALS03XNEG",
+      "location": "local",
+      "path": "datasets/raw/static/CALS03XNEG_MPU6500_2M_20261212_175236",
+      "start_utc": "2026-12-12T14:52:36.435074+00:00",
+      "end_utc": "2026-12-12T14:54:36.784497+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12011,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09413658539921,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1693472,
+          "sha256": "69e4ac0301754e61e83405f60d30477eec8d097d7890a930aeefe2d057aeff06"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12848,
+          "sha256": "2b1bb749c69af7dfb808757ce6be02b31983a71c77a681d24f8da4d2350b3af9"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6961,
+          "sha256": "8d574f8012249032ea6b4eae6eeb82a5844b5d56a82d503dc0a77968db91e342"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2348,
+          "sha256": "32ace8abb01449008ae1762c4a0ff4b7b2119b7fa3c5795e4d0cb632c2513ecb"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1259,
+          "sha256": "b9d5c534df50bb49514f9adfc22008c9b58e6933604b9a88558dbbf4cd6d7198"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1717281,
+      "simulated": false,
+      "validation": {
+        "status": "pass",
+        "validated_utc": "2026-12-12T12:26:14+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/CALS03XNEG_MPU6500_2M_20261212_175236/validation.json",
+        "failed_checks": [],
+        "warnings": []
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/CALS03XNEG_MPU6500_2M_20261212_175236",
+        "downloaded_utc": "2026-12-12T12:26:14+00:00"
+      }
+    },
+    {
+      "experiment_id": "CALS03XPOS_MPU6500_2M_20261212_175834",
+      "kind": "static",
+      "tag": "CALS03XPOS",
+      "location": "local",
+      "path": "datasets/raw/static/CALS03XPOS_MPU6500_2M_20261212_175834",
+      "start_utc": "2026-12-12T14:58:34.972424+00:00",
+      "end_utc": "2026-12-12T15:00:35.327551+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12011,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09510110609894,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1667957,
+          "sha256": "b9e8a25825988a06743deea7735fecdba85e5e93f0e5d3dde14b3e480e59d63d"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12848,
+          "sha256": "ee2e1c782e530ccb3adf5efe043709f30e636703acc6d24ee1370ca79bf27db2"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6957,
+          "sha256": "a4177797633ca4f7557516160421e3d1c60c4d9030a9d71b200f53b201276af5"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2348,
+          "sha256": "3bea02ba39702276bc6da41747092cd04391a21e484f3dfb186243243fa67167"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1259,
+          "sha256": "fe1d1d69e7a2a40cedb882c23438de5a154c98d8265c4b3c0ba71c940ebb09ea"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1691762,
+      "simulated": false,
+      "validation": {
+        "status": "pass",
+        "validated_utc": "2026-12-12T12:26:22+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/CALS03XPOS_MPU6500_2M_20261212_175834/validation.json",
+        "failed_checks": [],
+        "warnings": []
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/CALS03XPOS_MPU6500_2M_20261212_175834",
+        "downloaded_utc": "2026-12-12T12:26:22+00:00"
+      }
+    },
+    {
+      "experiment_id": "CALS03ZPOS_MPU6500_2M_20261212_180507",
+      "kind": "static",
+      "tag": "CALS03ZPOS",
+      "location": "local",
+      "path": "datasets/raw/static/CALS03ZPOS_MPU6500_2M_20261212_180507",
+      "start_utc": "2026-12-12T15:05:07.654526+00:00",
+      "end_utc": "2026-12-12T15:07:08.012040+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12011,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09542819165338,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1661471,
+          "sha256": "aced4f4ae69fcee24645bb31a5a4d8265c1cadce13b987c1d95cc02747cca206"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12848,
+          "sha256": "b0d217b8d6220d0d0b368176269855a180d7287ea348581852983f0716bdb490"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6949,
+          "sha256": "0048cbf7458d2848799c8a57374a2d44ca5fcfa7f7ea186939ced3a9a4f1738c"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2347,
+          "sha256": "d963a08795c6ebce106bc919e2ac12819d49df2d2404b00e37dcbd144d798afd"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1259,
+          "sha256": "698d9f2ed92fb45310b46010bebfbd5e31c0cbe8aca491e25d60251cbe1d3b3c"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1685267,
+      "simulated": false,
+      "validation": {
+        "status": "pass_with_warnings",
+        "validated_utc": "2026-12-12T12:26:30+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/CALS03ZPOS_MPU6500_2M_20261212_180507/validation.json",
+        "failed_checks": [],
+        "warnings": [
+          "static_accel_norm_within_0.5"
+        ]
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/CALS03ZPOS_MPU6500_2M_20261212_180507",
+        "downloaded_utc": "2026-12-12T12:26:30+00:00"
+      }
+    },
+    {
+      "experiment_id": "CALS03ZNEG_MPU6500_2M_20261212_181004",
+      "kind": "static",
+      "tag": "CALS03ZNEG",
+      "location": "local",
+      "path": "datasets/raw/static/CALS03ZNEG_MPU6500_2M_20261212_181004",
+      "start_utc": "2026-12-12T15:10:04.414761+00:00",
+      "end_utc": "2026-12-12T15:12:04.777672+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12011,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09621757382399,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1666070,
+          "sha256": "bc5a368ec083b43ccdeaf282d3c365f28f5174ca94f3fb3feb489ce959a81d16"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12849,
+          "sha256": "a4383f52c3c8be90ccd2bbb3ad0c1fa6b91671b8aacf2f5573fa347287158f14"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6936,
+          "sha256": "11f60872de3a3285da53821a291476520f2483258461c40c9362d538610e38ee"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2348,
+          "sha256": "0586d3d7e80a39eb463ffe5a1646bef846687fb8b3ca4b94ab3e5dee4b01baec"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1259,
+          "sha256": "0019230e1b9359ff2176a0e8e815e0d03fba4330950f5c49ada64a9824bb6ad5"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1689855,
+      "simulated": false,
+      "validation": {
+        "status": "pass",
+        "validated_utc": "2026-12-12T12:26:38+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/CALS03ZNEG_MPU6500_2M_20261212_181004/validation.json",
+        "failed_checks": [],
+        "warnings": []
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/CALS03ZNEG_MPU6500_2M_20261212_181004",
+        "downloaded_utc": "2026-12-12T12:26:38+00:00"
+      }
+    },
+    {
+      "experiment_id": "CALS03YNEG_MPU6500_2M_20261212_181406",
+      "kind": "static",
+      "tag": "CALS03YNEG",
+      "location": "local",
+      "path": "datasets/raw/static/CALS03YNEG_MPU6500_2M_20261212_181406",
+      "start_utc": "2026-12-12T15:14:06.296953+00:00",
+      "end_utc": "2026-12-12T15:16:06.663718+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12012,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.0976547052429,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1685507,
+          "sha256": "fccff8ae2a1163b2af255be479bc5758af14b593ccd629dce07416892f9912ff"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12847,
+          "sha256": "f9838335c10b26569b9405a3332c15ade09c7e66cae97cc706676f49ea7493fe"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6930,
+          "sha256": "0215cc8fa945f09b63333ce99abdb5ae8c6fae322245045dea831a2fca59d52c"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2348,
+          "sha256": "2a6348b1aee775d05fe9a4ed97e6fff659dbe0843af4cd9c186b3ebef3811962"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1259,
+          "sha256": "b49178ff09532c317324b319320e86d86470c91032e01d9e74e6ef0623a4c44e"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1709284,
+      "simulated": false,
+      "validation": {
+        "status": "pass",
+        "validated_utc": "2026-12-12T12:26:47+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/CALS03YNEG_MPU6500_2M_20261212_181406/validation.json",
+        "failed_checks": [],
+        "warnings": []
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/CALS03YNEG_MPU6500_2M_20261212_181406",
+        "downloaded_utc": "2026-12-12T12:26:47+00:00"
+      }
+    },
+    {
+      "experiment_id": "CALS03YPOS_MPU6500_2M_20261212_181920",
+      "kind": "static",
+      "tag": "CALS03YPOS",
+      "location": "local",
+      "path": "datasets/raw/static/CALS03YPOS_MPU6500_2M_20261212_181920",
+      "start_utc": "2026-12-12T15:19:20.570278+00:00",
+      "end_utc": "2026-12-12T15:21:20.927716+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12011,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09395928230761,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1655683,
+          "sha256": "d93da4b752d7f00c3e13ab5b8410cc379e18c93b35aaf304d96d7445cb66301c"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12847,
+          "sha256": "69011eb623dd152f429c69aa5acad959e5e5c579f8b1ffedf5dd36156140cddf"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6937,
+          "sha256": "d2214307be979342310e707b00783fba2897ecd7c20e8f783ec27e095583c91c"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2348,
+          "sha256": "4304da858a3de0bb6242bc666469b8bf071760690c1d5a20beb4ec50e5ca5a4d"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1259,
+          "sha256": "8a0d5056c7f306a5843ecf21c52b4880c081a7d2a3be34ce5e4045ed7a35ff75"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1679467,
+      "simulated": false,
+      "validation": {
+        "status": "pass",
+        "validated_utc": "2026-12-12T12:26:55+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/CALS03YPOS_MPU6500_2M_20261212_181920/validation.json",
+        "failed_checks": [],
+        "warnings": []
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/CALS03YPOS_MPU6500_2M_20261212_181920",
+        "downloaded_utc": "2026-12-12T12:26:55+00:00"
+      }
+    },
+    {
+      "experiment_id": "CALTILT01_MPU6500_2M_20261212_183845",
+      "kind": "static",
+      "tag": "CALTILT01",
+      "location": "local",
+      "path": "datasets/raw/static/CALTILT01_MPU6500_2M_20261212_183845",
+      "start_utc": "2026-12-12T15:38:45.574824+00:00",
+      "end_utc": "2026-12-12T15:40:45.951267+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12011,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09348743470285,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1690224,
+          "sha256": "b81deed694c2051ffe95dee23424fc9939f983b646096e371fbc5e2f673f9cd8"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12870,
+          "sha256": "257cafb6c58b9f2851a2c343bfbc1cbb099026d57a68fe094fc1f4599d2304d6"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6945,
+          "sha256": "99df4948050fad5397e32a672571db48f0eb1c54654cafd9faf10631a2917c72"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2338,
+          "sha256": "9f88d864f721973b232c09e37466ed20e4d4fc7d32208897220c61bfe648c14c"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1257,
+          "sha256": "7ffc7bbeb46ad91ccb280266f2c46bf8d1130ee7eac8f41d6e41b4dfabd86a6b"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1714027,
+      "simulated": false,
+      "validation": {
+        "status": "pass",
+        "validated_utc": "2026-12-12T14:06:11+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/CALTILT01_MPU6500_2M_20261212_183845/validation.json",
+        "failed_checks": [],
+        "warnings": []
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/CALTILT01_MPU6500_2M_20261212_183845",
+        "downloaded_utc": "2026-12-12T14:06:11+00:00"
+      }
+    },
+    {
+      "experiment_id": "CALTILT02_MPU6500_2M_20261212_184823",
+      "kind": "static",
+      "tag": "CALTILT02",
+      "location": "local",
+      "path": "datasets/raw/static/CALTILT02_MPU6500_2M_20261212_184823",
+      "start_utc": "2026-12-12T15:48:23.539400+00:00",
+      "end_utc": "2026-12-12T15:50:23.945927+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.019,
+      "samples": 12013,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09417219449553,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1701812,
+          "sha256": "ee90dcf7be0df1a73bf294a81c610527dfdf35c6297aa882b84653b35c229379"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12873,
+          "sha256": "d331836de2e230d407cf7bd3f29212655f1c3ef98be4a632d375081ef1eb42ad"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6964,
+          "sha256": "971506282de695ce3b7d0430c17afd8d9fd9fedeb85a3043fdac6cd3a0b72797"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2348,
+          "sha256": "743685ba98523da8a750dc6b9f79a72548a0fd3606c3a2647dbdf3e3d5de1331"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1258,
+          "sha256": "cd49bfce4dac0c2388bc1bb36dbd33e214c5dcb8446706247bc04a8d5dcefe01"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1725648,
+      "simulated": false,
+      "validation": {
+        "status": "pass",
+        "validated_utc": "2026-12-12T14:06:28+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/CALTILT02_MPU6500_2M_20261212_184823/validation.json",
+        "failed_checks": [],
+        "warnings": []
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/CALTILT02_MPU6500_2M_20261212_184823",
+        "downloaded_utc": "2026-12-12T14:06:28+00:00"
+      }
+    },
+    {
+      "experiment_id": "CALTILT01R2_MPU6500_2M_20261212_185702",
+      "kind": "static",
+      "tag": "CALTILT01R2",
+      "location": "local",
+      "path": "datasets/raw/static/CALTILT01R2_MPU6500_2M_20261212_185702",
+      "start_utc": "2026-12-12T15:57:02.416812+00:00",
+      "end_utc": "2026-12-12T15:59:02.775945+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12011,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09255894839127,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1694419,
+          "sha256": "b325798e90e6aaeb393d649fd10e12fc500ee066218af04db266bb4ce643ba8f"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12997,
+          "sha256": "6e5b581a50d7e433d17c7bd26d79736c90a679b94d03438592770a18bc7160e0"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6943,
+          "sha256": "2cdd204a5cb00f4be43eb4ce5ed2eb71fc5bbd73884eaaa17d50235859450c6b"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2349,
+          "sha256": "229d87da838465190d27f347d785671dcd6cd6e81832faeec6bfefc22f29272a"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1261,
+          "sha256": "cbabf27f66aa8625d29858d58d9b684c4a40e192f1ddc3c7cb5a7732e39d4313"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1718362,
+      "simulated": false,
+      "validation": {
+        "status": "pass",
+        "validated_utc": "2026-12-12T14:06:19+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/CALTILT01R2_MPU6500_2M_20261212_185702/validation.json",
+        "failed_checks": [],
+        "warnings": []
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/CALTILT01R2_MPU6500_2M_20261212_185702",
+        "downloaded_utc": "2026-12-12T14:06:20+00:00"
+      }
+    },
+    {
+      "experiment_id": "CALTILT03_MPU6500_2M_20261212_193059",
+      "kind": "static",
+      "tag": "CALTILT03",
+      "location": "local",
+      "path": "datasets/raw/static/CALTILT03_MPU6500_2M_20261212_193059",
+      "start_utc": "2026-12-12T16:30:59.689282+00:00",
+      "end_utc": "2026-12-12T16:33:00.061061+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12012,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09484825030336,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1678529,
+          "sha256": "17c20ffc886b129bb881d15a499586cc1a539a94d93daa476032d0816e2ef3e4"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12871,
+          "sha256": "e0288631cf53caa592ba45ea4aabc81a94bf9e44b3aa484ae5402fda6888c56b"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6937,
+          "sha256": "35f243b88025f39519a9f023ced9df388302129927d9ccb125cf098c3777c4dc"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2338,
+          "sha256": "5e5477a1fb6235322850e56f49afa52dd73a82b60127b1101a7c66ef58ad9a9f"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1257,
+          "sha256": "0724b5af1ce8aff3307775e9f5d703299fc8bf3bf94b9b2eecb7786ac2a4ac45"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1702325,
+      "simulated": false,
+      "validation": {
+        "status": "pass",
+        "validated_utc": "2026-12-12T14:06:36+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/CALTILT03_MPU6500_2M_20261212_193059/validation.json",
+        "failed_checks": [],
+        "warnings": []
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/CALTILT03_MPU6500_2M_20261212_193059",
+        "downloaded_utc": "2026-12-12T14:06:36+00:00"
+      }
+    },
+    {
+      "experiment_id": "CALTILT04_MPU6500_2M_20261212_193445",
+      "kind": "static",
+      "tag": "CALTILT04",
+      "location": "local",
+      "path": "datasets/raw/static/CALTILT04_MPU6500_2M_20261212_193445",
+      "start_utc": "2026-12-12T16:34:45.975129+00:00",
+      "end_utc": "2026-12-12T16:36:46.326127+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12012,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09560214269598,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1694309,
+          "sha256": "11e0cd82678aea580886d3a69e259a0cede2d7f9a3b82cbe774a412f260bef44"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12875,
+          "sha256": "ad6b40a2ea490e834e6243797b08085444f0d106fc52ebda2d3901a151c3c07d"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6943,
+          "sha256": "2ee3c3d1163574670952259769c6f744dabb273acdf61f5034e7494a8925f7d9"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2347,
+          "sha256": "55254dad0f9283c66642a12ec160967b7e394fd92e9427c8bb5e0e45a8090741"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1257,
+          "sha256": "e90cc7376332ca855521a3c90ead6df7fa543a0960020f29eb60c958a59bb910"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1718124,
+      "simulated": false,
+      "validation": {
+        "status": "pass_with_warnings",
+        "validated_utc": "2026-12-12T14:06:45+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/CALTILT04_MPU6500_2M_20261212_193445/validation.json",
+        "failed_checks": [],
+        "warnings": [
+          "static_accel_norm_within_0.5"
+        ]
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/CALTILT04_MPU6500_2M_20261212_193445",
+        "downloaded_utc": "2026-12-12T14:06:45+00:00"
+      }
+    },
+    {
+      "experiment_id": "GZ360P01_MPU6500_2M_20261212_201524",
+      "kind": "static",
+      "tag": "GZ360P01",
+      "location": "local",
+      "path": "datasets/raw/static/GZ360P01_MPU6500_2M_20261212_201524",
+      "start_utc": "2026-12-12T17:15:24.756283+00:00",
+      "end_utc": "2026-12-12T17:17:25.115966+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12011,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09404135441358,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1681348,
+          "sha256": "45e8c8440b91b954b4a8201ac0fe6bee88f30211956863be48c85ae8fa37d974"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12943,
+          "sha256": "272cffb86b54abe35596b88e6306be08b0146795dd96e2b091f84cd88de27275"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6936,
+          "sha256": "d9a781d38278496744b34475bcc0522982bf179c0290ffa988d0fa94ea0eba4d"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2346,
+          "sha256": "51b655c70b55f54f8455c3f5c467c89013da38e3480f6871a0d61b7325771db6"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1255,
+          "sha256": "14d9d8f62f59bd44ca432e91d9906cebe1affd69bc2c4726f3c7ec43baca2730"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1705221,
+      "simulated": false,
+      "validation": {
+        "status": "pass_with_warnings",
+        "validated_utc": "2026-12-12T14:20:42+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/GZ360P01_MPU6500_2M_20261212_201524/validation.json",
+        "failed_checks": [],
+        "warnings": [
+          "static_gyro_std_below_0.5_dps",
+          "static_accel_std_below_10_mg"
+        ]
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/GZ360P01_MPU6500_2M_20261212_201524",
+        "downloaded_utc": "2026-12-12T14:20:42+00:00"
+      }
+    },
+    {
+      "experiment_id": "GZCALP01_MPU6500_2M_20261212_204010",
+      "kind": "static",
+      "tag": "GZCALP01",
+      "location": "local",
+      "path": "datasets/raw/static/GZCALP01_MPU6500_2M_20261212_204010",
+      "start_utc": "2026-12-12T17:40:10.887878+00:00",
+      "end_utc": "2026-12-12T17:42:11.257778+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.015,
+      "samples": 12012,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09252804015357,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1681416,
+          "sha256": "c41374943e1890c126297cda4b37086d18965995720d8c2a14aef84dc7d8bed2"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12847,
+          "sha256": "8ce421ed86c2d37bad252a66b534950cdbec286d16fe7355f24bf88e75552681"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6934,
+          "sha256": "5cb3f586eb3278cddc52d97371a9d368a006bb8ce2c70e5eb8f6f9459dbae639"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2346,
+          "sha256": "d159a16337a0e1ccd6fa625ccb8b65421762d64d0e25f7f1de2247478cd1b432"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1255,
+          "sha256": "bc0a924e1e577e7ba48fc62b69c4bc71cc3572bacae77604f32e775a8aa49565"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1705191,
+      "simulated": false,
+      "validation": {
+        "status": "pass_with_warnings",
+        "validated_utc": "2026-12-12T15:00:40+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/GZCALP01_MPU6500_2M_20261212_204010/validation.json",
+        "failed_checks": [],
+        "warnings": [
+          "static_gyro_std_below_0.5_dps",
+          "static_accel_std_below_10_mg"
+        ]
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/GZCALP01_MPU6500_2M_20261212_204010",
+        "downloaded_utc": "2026-12-12T15:00:40+00:00"
+      }
+    },
+    {
+      "experiment_id": "GZCALN01_MPU6500_2M_20261212_204254",
+      "kind": "static",
+      "tag": "GZCALN01",
+      "location": "local",
+      "path": "datasets/raw/static/GZCALN01_MPU6500_2M_20261212_204254",
+      "start_utc": "2026-12-12T17:42:54.077929+00:00",
+      "end_utc": "2026-12-12T17:44:54.433183+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12011,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.0923090639155,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1685685,
+          "sha256": "4d54f65e465503191e8e84778d813b712487700160e862f9666f307744d16330"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12847,
+          "sha256": "82bf1964b02a8f0ef02b87dc0286fde93f6ae75f1bd74aebfff4780b1833abbd"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6936,
+          "sha256": "7c0ae6dbe1aab22cfe195d8a97b68a9cc1e2adfb659c177ded3959511c74d443"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2346,
+          "sha256": "5c09faa970ed5c20844ea1cd56509e4d22eff170d900a1defd4fa950ff35e79c"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1255,
+          "sha256": "85c0a4958c939280b1ccbe0ae5260c8f786d70c13d7ac08258584b1f45304f4d"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1709462,
+      "simulated": false,
+      "validation": {
+        "status": "pass_with_warnings",
+        "validated_utc": "2026-12-12T15:00:48+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/GZCALN01_MPU6500_2M_20261212_204254/validation.json",
+        "failed_checks": [],
+        "warnings": [
+          "static_gyro_std_below_0.5_dps",
+          "static_accel_std_below_10_mg"
+        ]
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/GZCALN01_MPU6500_2M_20261212_204254",
+        "downloaded_utc": "2026-12-12T15:00:48+00:00"
+      }
+    },
+    {
+      "experiment_id": "GZCALP02_MPU6500_2M_20261212_204650",
+      "kind": "static",
+      "tag": "GZCALP02",
+      "location": "local",
+      "path": "datasets/raw/static/GZCALP02_MPU6500_2M_20261212_204650",
+      "start_utc": "2026-12-12T17:46:50.274680+00:00",
+      "end_utc": "2026-12-12T17:48:50.638457+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12012,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.0916485511834,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1683491,
+          "sha256": "33413178160e5755e5e78ac232d2c729602a983114b298c3ae6d5853402d8a4c"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12847,
+          "sha256": "305d1fe5f4df7b33123b4e9a71812f752ea63319f40dbd4dedc7470ed96520a9"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6953,
+          "sha256": "fdff9b69143bee761c01dabafaf94fd06aae3a752f70209fc4f6f6a472d172d3"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2346,
+          "sha256": "dbf7e7204205dd97232bf9cf04ddbf240cb2920e03896f43f2404c573b037f66"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1255,
+          "sha256": "7e294a64ab24ca6d71b50d01a34d8009190190c7e7e31dc04965f10ead1eb5bc"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1707285,
+      "simulated": false,
+      "validation": {
+        "status": "pass_with_warnings",
+        "validated_utc": "2026-12-12T15:00:57+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/GZCALP02_MPU6500_2M_20261212_204650/validation.json",
+        "failed_checks": [],
+        "warnings": [
+          "static_gyro_std_below_0.5_dps",
+          "static_accel_std_below_10_mg"
+        ]
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/GZCALP02_MPU6500_2M_20261212_204650",
+        "downloaded_utc": "2026-12-12T15:00:57+00:00"
+      }
+    },
+    {
+      "experiment_id": "GZCALN02_MPU6500_2M_20261212_204900",
+      "kind": "static",
+      "tag": "GZCALN02",
+      "location": "local",
+      "path": "datasets/raw/static/GZCALN02_MPU6500_2M_20261212_204900",
+      "start_utc": "2026-12-12T17:49:00.443789+00:00",
+      "end_utc": "2026-12-12T17:51:00.819767+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.015,
+      "samples": 12012,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09144927800277,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1683782,
+          "sha256": "a9f0ec6a5357953720af2ddfe2fe2d35e1e64d3c9c94a5ae7617cb787ff42688"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12846,
+          "sha256": "04a0ee6c119320e5295349dd22e24af0fb0dcb32d1a725dd8a63203a008f0672"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6944,
+          "sha256": "46df057863684be76648daac79448a66084b6d0c5bf718bc50eb225ad090f255"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2344,
+          "sha256": "26d15b845c1123cf7963fba27bdc5e3e40cd91b238c0adbd23f7fa235ab5aac4"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1255,
+          "sha256": "c2aeb26f220c8bd5f6a6f8df08b8cc7d02d0b5a681d6988d7209a4bc71ebeed5"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1707564,
+      "simulated": false,
+      "validation": {
+        "status": "pass_with_warnings",
+        "validated_utc": "2026-12-12T15:01:05+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/GZCALN02_MPU6500_2M_20261212_204900/validation.json",
+        "failed_checks": [],
+        "warnings": [
+          "static_gyro_std_below_0.5_dps",
+          "static_accel_std_below_10_mg"
+        ]
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/GZCALN02_MPU6500_2M_20261212_204900",
+        "downloaded_utc": "2026-12-12T15:01:05+00:00"
+      }
+    },
+    {
+      "experiment_id": "GZCALP03_MPU6500_2M_20261212_205149",
+      "kind": "static",
+      "tag": "GZCALP03",
+      "location": "local",
+      "path": "datasets/raw/static/GZCALP03_MPU6500_2M_20261212_205149",
+      "start_utc": "2026-12-12T17:51:49.588504+00:00",
+      "end_utc": "2026-12-12T17:53:49.956301+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12011,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09183224529379,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1680805,
+          "sha256": "6af9c7647bea965a2fb02d433cf6bb48c6b980494b91c2aaf0aa5edacd05d959"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12847,
+          "sha256": "f77fa36e2fb37e882c5c24b6ac0974b826f2a25e21c4d1636ebddc75c31cb164"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6935,
+          "sha256": "e490a19362ece41e4250861f16acac6c8f1af2f19bf708178481c00a6eda3799"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2345,
+          "sha256": "a770999ef7326ca8602650a0178d3810bf00a2931dbc2ef2c71c977a82370d1b"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1255,
+          "sha256": "953de67fd6d278daee4d91c93095a75f71827071927826a5380d976b165df617"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1704580,
+      "simulated": false,
+      "validation": {
+        "status": "pass_with_warnings",
+        "validated_utc": "2026-12-12T15:01:13+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/GZCALP03_MPU6500_2M_20261212_205149/validation.json",
+        "failed_checks": [],
+        "warnings": [
+          "static_gyro_std_below_0.5_dps",
+          "static_accel_std_below_10_mg"
+        ]
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/GZCALP03_MPU6500_2M_20261212_205149",
+        "downloaded_utc": "2026-12-12T15:01:14+00:00"
+      }
+    },
+    {
+      "experiment_id": "GZCALN03R2_MPU6500_2M_20261212_205714",
+      "kind": "static",
+      "tag": "GZCALN03R2",
+      "location": "local",
+      "path": "datasets/raw/static/GZCALN03R2_MPU6500_2M_20261212_205714",
+      "start_utc": "2026-12-12T17:57:14.880637+00:00",
+      "end_utc": "2026-12-12T17:59:15.236829+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12011,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09050734112368,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1683750,
+          "sha256": "bd0d6d25ce83db3cd90d1b295bc6f2ac2b6db642710e09227fdf3f78f985e81c"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12962,
+          "sha256": "c1f9f4bd730ce0753cdfa7bff3ffa0c8d79c6f4f8b9a48fe35ab2164b2b1a607"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6924,
+          "sha256": "083ab1345de153ab40e39190627cb218321403f1e6196bf23ea6ed13a8d69566"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2346,
+          "sha256": "f8e4eee5d5072713e9871e896d05264527b9c7ba63b02900fc68d5713c1b8be2"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1259,
+          "sha256": "d03ca5d7af7004cea7685a43447f051faf882e21d8e444f30dc5bf1915c86284"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1707634,
+      "simulated": false,
+      "validation": {
+        "status": "pass_with_warnings",
+        "validated_utc": "2026-12-12T15:01:22+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/GZCALN03R2_MPU6500_2M_20261212_205714/validation.json",
+        "failed_checks": [],
+        "warnings": [
+          "static_gyro_std_below_0.5_dps",
+          "static_accel_std_below_10_mg"
+        ]
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/GZCALN03R2_MPU6500_2M_20261212_205714",
+        "downloaded_utc": "2026-12-12T15:01:22+00:00"
+      }
+    },
+    {
+      "experiment_id": "GZVALP90R2_MPU6500_2M_20261212_212811",
+      "kind": "static",
+      "tag": "GZVALP90R2",
+      "location": "local",
+      "path": "datasets/raw/static/GZVALP90R2_MPU6500_2M_20261212_212811",
+      "start_utc": "2026-12-12T18:28:11.721629+00:00",
+      "end_utc": "2026-12-12T18:30:12.086591+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12011,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.0928879446402,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1687218,
+          "sha256": "64a7bcc4e6a1c2c67aefeedab552b0ceabb7bec904b257d1a99ecfbab21efd1c"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12956,
+          "sha256": "df712dcc93ae98a32b117141f2e8c2ca5b6123f0ca711b190151ab424ac4781b"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6935,
+          "sha256": "e0ee7369f28deb117c063eb9a299ad2cfc7e356ae36104943040b236b23b72b2"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2347,
+          "sha256": "6d9a5675eefd97a504eef2ab6137a436b4133db0555a32803e23054821bc5ad9"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1259,
+          "sha256": "6d6b147f3d3cf9cc85525eae5eed6f133c0d32e4b7c8b85aa60e31b903336a5f"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1711108,
+      "simulated": false,
+      "validation": {
+        "status": "pass_with_warnings",
+        "validated_utc": "2026-12-12T15:42:56+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/GZVALP90R2_MPU6500_2M_20261212_212811/validation.json",
+        "failed_checks": [],
+        "warnings": [
+          "static_gyro_std_below_0.5_dps",
+          "static_accel_std_below_10_mg"
+        ]
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/GZVALP90R2_MPU6500_2M_20261212_212811",
+        "downloaded_utc": "2026-12-12T15:42:56+00:00"
+      }
+    },
+    {
+      "experiment_id": "GZVALN90_MPU6500_2M_20261212_213033",
+      "kind": "static",
+      "tag": "GZVALN90",
+      "location": "local",
+      "path": "datasets/raw/static/GZVALN90_MPU6500_2M_20261212_213033",
+      "start_utc": "2026-12-12T18:30:33.737265+00:00",
+      "end_utc": "2026-12-12T18:32:34.098730+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12011,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09240709928184,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1688022,
+          "sha256": "683906a93825fe309ad00c99173a26cbe2f8a04d79838895ed1d05401cc2394b"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12850,
+          "sha256": "e40943958eb22e8a29703ff6a7d9ad3badbc37eb4991a173092097a84bab5046"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6945,
+          "sha256": "e453f058e0ce6c8ab0b39653b8680bfe817dd9eb5c140a54f97439ea1ddde8bf"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2346,
+          "sha256": "bf9e8c2b82ddc7fddf5074cb9aa7a53c036e60a8b716ccbf167b76fcec066db3"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1255,
+          "sha256": "91b62425a5a53fb68a03351671a261b37a6a8e7e0636f2e3975b98db78ad6e0f"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1711811,
+      "simulated": false,
+      "validation": {
+        "status": "pass_with_warnings",
+        "validated_utc": "2026-12-12T15:43:05+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/GZVALN90_MPU6500_2M_20261212_213033/validation.json",
+        "failed_checks": [],
+        "warnings": [
+          "static_gyro_std_below_0.5_dps",
+          "static_accel_std_below_10_mg"
+        ]
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/GZVALN90_MPU6500_2M_20261212_213033",
+        "downloaded_utc": "2026-12-12T15:43:05+00:00"
+      }
+    },
+    {
+      "experiment_id": "GZVALP180_MPU6500_2M_20261212_213355",
+      "kind": "static",
+      "tag": "GZVALP180",
+      "location": "local",
+      "path": "datasets/raw/static/GZVALP180_MPU6500_2M_20261212_213355",
+      "start_utc": "2026-12-12T18:33:55.155142+00:00",
+      "end_utc": "2026-12-12T18:35:55.525534+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.015,
+      "samples": 12012,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09046483256016,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1683818,
+          "sha256": "2084e47166cd5f381568c5eeb0881a6890652b4d47b49cc68e339b5e0e4cae90"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12858,
+          "sha256": "62de6878c6bba830f35f5ec5b00b31656ef9e4d65f354dae41e6d634c4498bc2"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6970,
+          "sha256": "f099d0f67fc2547d0ffed4120f254ba6cab82021abf0d15643b2b888f9ab32a4"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2346,
+          "sha256": "a93f4e081fc961a64b5c044d0ca9cd1c7ccf295f395769d2f9b1e44b4b174152"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1257,
+          "sha256": "d5c27f548e0b6c405eb72157211ef11f4bd5519c0a0293a93e19befb726fc5c4"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1707642,
+      "simulated": false,
+      "validation": {
+        "status": "pass_with_warnings",
+        "validated_utc": "2026-12-12T15:43:14+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/GZVALP180_MPU6500_2M_20261212_213355/validation.json",
+        "failed_checks": [],
+        "warnings": [
+          "static_gyro_std_below_0.5_dps",
+          "static_accel_std_below_10_mg"
+        ]
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/GZVALP180_MPU6500_2M_20261212_213355",
+        "downloaded_utc": "2026-12-12T15:43:14+00:00"
+      }
+    },
+    {
+      "experiment_id": "GZVALN180_MPU6500_2M_20261212_213657",
+      "kind": "static",
+      "tag": "GZVALN180",
+      "location": "local",
+      "path": "datasets/raw/static/GZVALN180_MPU6500_2M_20261212_213657",
+      "start_utc": "2026-12-12T18:36:57.071393+00:00",
+      "end_utc": "2026-12-12T18:38:57.449497+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.012,
+      "samples": 12012,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09134010982243,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1688662,
+          "sha256": "1e1e9eb5e7db93872f2a5b5d74cea98e48a530c90410d0f7aae690a204af321b"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12857,
+          "sha256": "48d92a1ba701bc268450cb61b5b5a2069d26f8f115ef12dcbc628762c8a732c4"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6968,
+          "sha256": "4b38c30c50646e70488f8787b082cf30b4cc344cdb5100f2eb3f5e9ba0ad3e87"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2348,
+          "sha256": "66271eed722e15aa41f6c171c37be1df89135f12c712e391bd9a99fe368b35d5"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1258,
+          "sha256": "66f5ebdbdb020c15c312943ac76853430268d49fb2774f328d38bca2a8fc3a12"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1712486,
+      "simulated": false,
+      "validation": {
+        "status": "pass_with_warnings",
+        "validated_utc": "2026-12-12T15:43:23+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/GZVALN180_MPU6500_2M_20261212_213657/validation.json",
+        "failed_checks": [],
+        "warnings": [
+          "static_gyro_std_below_0.5_dps",
+          "static_accel_std_below_10_mg"
+        ]
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/GZVALN180_MPU6500_2M_20261212_213657",
+        "downloaded_utc": "2026-12-12T15:43:23+00:00"
+      }
+    },
+    {
+      "experiment_id": "IMUSTATICV1_MPU6500_10M_20261212_214555",
+      "kind": "static",
+      "tag": "IMUSTATICV1",
+      "location": "local",
+      "path": "datasets/raw/static/IMUSTATICV1_MPU6500_10M_20261212_214555",
+      "start_utc": "2026-12-12T18:45:55.301120+00:00",
+      "end_utc": "2026-12-12T18:55:55.672452+00:00",
+      "requested_duration_s": 600.0,
+      "recorded_duration_s": 600.004,
+      "samples": 60056,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09291722781721,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 8552204,
+          "sha256": "527f0c577f21bfb5e0e34be15380c7122ebe66688b36095c958a009501909c1b"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 13001,
+          "sha256": "6ebbbbca5f41f2005398e2dbaaf44d603f01854ff87ac4f6be18f26fcc075468"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6953,
+          "sha256": "dd64d47fa94054e320102352a45ce1f750de66160292d9849b0bd81d8b5ce5ff"
+        },
+        {
+          "name": "events.log",
+          "bytes": 7244,
+          "sha256": "2296fb6e318450d2ce1fdbb093b9c01925665bffe9057bb8efc7eaaa5a2fccfc"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 2671,
+          "sha256": "4fb428e5ff34b07c0f03ba8b659d9aae57151f9d65feccea9640ecdf94d31570"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 8582466,
+      "simulated": false,
+      "validation": {
+        "status": "pass",
+        "validated_utc": "2026-12-12T16:00:43+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/IMUSTATICV1_MPU6500_10M_20261212_214555/validation.json",
+        "failed_checks": [],
+        "warnings": []
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/IMUSTATICV1_MPU6500_10M_20261212_214555",
+        "downloaded_utc": "2026-12-12T16:00:44+00:00"
+      }
+    },
+    {
+      "experiment_id": "GXCALP01_MPU6500_2M_20261212_232527",
+      "kind": "static",
+      "tag": "GXCALP01",
+      "location": "local",
+      "path": "datasets/raw/static/GXCALP01_MPU6500_2M_20261212_232527",
+      "start_utc": "2026-12-12T20:25:27.184662+00:00",
+      "end_utc": "2026-12-12T20:27:27.561252+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12012,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.0972694705073,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1641179,
+          "sha256": "71d5271bad58893111891f8b681d214eab5bac66c39f0190fd389ec6cf27bd6c"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12848,
+          "sha256": "bb6d4503ea1aa982fd2872bec79e9e2d942d8d2f73ec314dbd937157fef94127"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6923,
+          "sha256": "99974ad865b2529400fe7c4f9f0e5222b4892cd92ec8c76d6568da182e4ad3fd"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2337,
+          "sha256": "220bab7d435314784d41e42a83c25ea11de2dfc2f8f747d8bddbf74409b5c9bd"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1255,
+          "sha256": "f27e60890bf107a0b8ea3904b4c628d5df8be237f00ab1ff30a251206b2e6174"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1664935,
+      "simulated": false,
+      "validation": {
+        "status": "pass_with_warnings",
+        "validated_utc": "2026-12-12T21:09:33+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/GXCALP01_MPU6500_2M_20261212_232527/validation.json",
+        "failed_checks": [],
+        "warnings": [
+          "static_gyro_std_below_0.5_dps",
+          "static_accel_std_below_10_mg"
+        ]
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/GXCALP01_MPU6500_2M_20261212_232527",
+        "downloaded_utc": "2026-12-12T21:09:33+00:00"
+      }
+    },
+    {
+      "experiment_id": "GXCALN01_MPU6500_2M_20261212_232852",
+      "kind": "static",
+      "tag": "GXCALN01",
+      "location": "local",
+      "path": "datasets/raw/static/GXCALN01_MPU6500_2M_20261212_232852",
+      "start_utc": "2026-12-12T20:28:52.485732+00:00",
+      "end_utc": "2026-12-12T20:30:52.853776+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.014,
+      "samples": 12013,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09656622633288,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1646737,
+          "sha256": "9b6a75daf9e2c152689973be3c67d5cfe0f19f08f772ae3637bf496a07bf5928"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12852,
+          "sha256": "76632fc00f7b09dc55412baf4a7880f1e14ba3c5b00fbd0459d193f2c647b318"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6965,
+          "sha256": "c1de740466c03ee5887a19f14a6e981b33ab17e098e243906e0e609bee5a3a91"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2337,
+          "sha256": "d51d1ad79259210fa0253ee6bea0a292f04e28ea983c6081cbff83afc1ba139b"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1255,
+          "sha256": "25c8a74c6afa2032b8699645ecb4fedc7f48683be5a821ba2a13fc8f81bf4223"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1670539,
+      "simulated": false,
+      "validation": {
+        "status": "pass_with_warnings",
+        "validated_utc": "2026-12-12T21:09:42+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/GXCALN01_MPU6500_2M_20261212_232852/validation.json",
+        "failed_checks": [],
+        "warnings": [
+          "static_gyro_std_below_0.5_dps",
+          "static_accel_std_below_10_mg"
+        ]
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/GXCALN01_MPU6500_2M_20261212_232852",
+        "downloaded_utc": "2026-12-12T21:09:42+00:00"
+      }
+    },
+    {
+      "experiment_id": "GXCALP02_MPU6500_2M_20261212_233115",
+      "kind": "static",
+      "tag": "GXCALP02",
+      "location": "local",
+      "path": "datasets/raw/static/GXCALP02_MPU6500_2M_20261212_233115",
+      "start_utc": "2026-12-12T20:31:15.315652+00:00",
+      "end_utc": "2026-12-12T20:33:15.672956+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12012,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09705271123615,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1645217,
+          "sha256": "f19deb90662d7f21d6121cac1050f446a3c80cb1ba05b7822c7196a7ac8c9db1"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12850,
+          "sha256": "ff266cb543b6a23bcf00567a088c06c6aae1b6822d64c9c82a4ef6db5d0e4799"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6926,
+          "sha256": "d7cd946266785abc8bf4552e44079ec16ac0a45567a9daa4401d4dde8107a4aa"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2337,
+          "sha256": "a69fe6d8564483ec1cdad99f8a0ba102dfb2b93d2fcbbd19b8e5889346eaa38d"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1255,
+          "sha256": "9a888d3097400d1395ca6584b872bc3a41b56a40d082dc53db998ea2c7ddbed5"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1668978,
+      "simulated": false,
+      "validation": {
+        "status": "pass_with_warnings",
+        "validated_utc": "2026-12-12T21:09:52+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/GXCALP02_MPU6500_2M_20261212_233115/validation.json",
+        "failed_checks": [],
+        "warnings": [
+          "static_gyro_std_below_0.5_dps",
+          "static_accel_std_below_10_mg"
+        ]
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/GXCALP02_MPU6500_2M_20261212_233115",
+        "downloaded_utc": "2026-12-12T21:09:52+00:00"
+      }
+    },
+    {
+      "experiment_id": "GXCALN02_MPU6500_2M_20261212_233422",
+      "kind": "static",
+      "tag": "GXCALN02",
+      "location": "local",
+      "path": "datasets/raw/static/GXCALN02_MPU6500_2M_20261212_233422",
+      "start_utc": "2026-12-12T20:34:22.975209+00:00",
+      "end_utc": "2026-12-12T20:36:23.334100+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12012,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.0948471873329,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1646021,
+          "sha256": "86f9929712357620272233c6b79f4c03dc6a95692f9c2b9a3e06aefbdd4dd3b8"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12849,
+          "sha256": "94b2d13c35cc73edad988ae17e551a6cf004e98af3ad9e13e076f9fea99de054"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6922,
+          "sha256": "4e3e1ac199fbafe630feec7b5199dd54db7e7c8c4eabbf7ec68044c1e2db7cb8"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2496,
+          "sha256": "93b697ddeb3477dd72451fa11ed47925c82929aedf0402e64e3705b56d13de46"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1255,
+          "sha256": "f70eb1a4e6917390ac93013ba240045507e0022689adbbb7a4a65dc3491a4f23"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1669936,
+      "simulated": false,
+      "validation": {
+        "status": "fail",
+        "validated_utc": "2026-12-12T21:10:01+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/GXCALN02_MPU6500_2M_20261212_233422/validation.json",
+        "failed_checks": [
+          "no_saturation"
+        ],
+        "warnings": [
+          "static_gyro_std_below_0.5_dps",
+          "static_accel_std_below_10_mg"
+        ]
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/GXCALN02_MPU6500_2M_20261212_233422",
+        "downloaded_utc": "2026-12-12T21:10:01+00:00"
+      }
+    },
+    {
+      "experiment_id": "GXVALP90_MPU6500_2M_20261212_233711",
+      "kind": "static",
+      "tag": "GXVALP90",
+      "location": "local",
+      "path": "datasets/raw/static/GXVALP90_MPU6500_2M_20261212_233711",
+      "start_utc": "2026-12-12T20:37:11.435341+00:00",
+      "end_utc": "2026-12-12T20:39:11.801890+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12012,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09667602259725,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1634124,
+          "sha256": "41170b9afd477e2b6da7c81ad371b64ca42666095a0490fa2a4161e73fccff8a"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12851,
+          "sha256": "6de3dd64f4afefceb742735f78c8c04edea1ddf7593ea0393d8936a791e8ed7f"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6920,
+          "sha256": "29814965ded38110d2e9120fa7e21c1b0a5614574a683622dfa1e6d86a699e08"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2337,
+          "sha256": "549a6236846658157f007d9d827b899c971e2102dfe2c7038e21b74c884be878"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1255,
+          "sha256": "9c1be74d12f31a2435e9910e46e5946318444e9984153c73ed9377e91664d2a4"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1657880,
+      "simulated": false,
+      "validation": {
+        "status": "pass_with_warnings",
+        "validated_utc": "2026-12-12T21:10:10+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/GXVALP90_MPU6500_2M_20261212_233711/validation.json",
+        "failed_checks": [],
+        "warnings": [
+          "static_gyro_std_below_0.5_dps",
+          "static_accel_std_below_10_mg"
+        ]
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/GXVALP90_MPU6500_2M_20261212_233711",
+        "downloaded_utc": "2026-12-12T21:10:10+00:00"
+      }
+    },
+    {
+      "experiment_id": "GXVALN90_MPU6500_2M_20261212_234012",
+      "kind": "static",
+      "tag": "GXVALN90",
+      "location": "local",
+      "path": "datasets/raw/static/GXVALN90_MPU6500_2M_20261212_234012",
+      "start_utc": "2026-12-12T20:40:12.599022+00:00",
+      "end_utc": "2026-12-12T20:42:12.962123+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12012,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09547700683486,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1649322,
+          "sha256": "75b2e8b1fa6a56d7db9041ec4abc67536af0ebe115db80faa4db026287c0d037"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12854,
+          "sha256": "e3b1e21e748fb5c4230ad6ad63a316eb7d3905a3e75f14be3896695e01c1109a"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6925,
+          "sha256": "396e4d3dce1074a781e55f2e82b532d285fc573621738b1f71ded2c3a9ec22d4"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2346,
+          "sha256": "ed88608ba52478ed3d17abccf9fc2e6a7e6c08b986aa0ef9a34a45259d66a780"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1255,
+          "sha256": "50724c62369920c687be5eda3f0b6ebd451db9f8a829a0e938eab672601a99dc"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1673095,
+      "simulated": false,
+      "validation": {
+        "status": "pass_with_warnings",
+        "validated_utc": "2026-12-12T21:10:19+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/GXVALN90_MPU6500_2M_20261212_234012/validation.json",
+        "failed_checks": [],
+        "warnings": [
+          "static_gyro_std_below_0.5_dps",
+          "static_accel_std_below_10_mg"
+        ]
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/GXVALN90_MPU6500_2M_20261212_234012",
+        "downloaded_utc": "2026-12-12T21:10:19+00:00"
+      }
+    },
+    {
+      "experiment_id": "GYCALP01_MPU6500_2M_20261212_234718",
+      "kind": "static",
+      "tag": "GYCALP01",
+      "location": "local",
+      "path": "datasets/raw/static/GYCALP01_MPU6500_2M_20261212_234718",
+      "start_utc": "2026-12-12T20:47:18.100740+00:00",
+      "end_utc": "2026-12-12T20:49:18.472058+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12012,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09082250302717,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1654999,
+          "sha256": "c70bee85a3ee818f4d362a795aae0da9f9e2d719ddf22cc1aaae1aadb4620225"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12847,
+          "sha256": "ca4fe58e3ac0f78fa79c7d156e04ce4e878f2141a8f6914f2eaadb7636401d6b"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6943,
+          "sha256": "8d9f35ca6ce6c914303e240bc6ac5ea9c022a8601f839cbb7ee7515e2c292360"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2332,
+          "sha256": "b401379e668c7a2d84f896b43161b71dc6596aa0b63c40c80107844d30a6ee69"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1255,
+          "sha256": "331eb4d1f96ad4a311ea9940d7a2689099f9a93ef3d1e5a04d49dc9d0adc07b3"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1678769,
+      "simulated": false,
+      "validation": {
+        "status": "pass_with_warnings",
+        "validated_utc": "2026-12-12T21:10:29+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/GYCALP01_MPU6500_2M_20261212_234718/validation.json",
+        "failed_checks": [],
+        "warnings": [
+          "static_gyro_std_below_0.5_dps",
+          "static_accel_std_below_10_mg"
+        ]
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/GYCALP01_MPU6500_2M_20261212_234718",
+        "downloaded_utc": "2026-12-12T21:10:30+00:00"
+      }
+    },
+    {
+      "experiment_id": "GYCALN01_MPU6500_2M_20261212_235114",
+      "kind": "static",
+      "tag": "GYCALN01",
+      "location": "local",
+      "path": "datasets/raw/static/GYCALN01_MPU6500_2M_20261212_235114",
+      "start_utc": "2026-12-12T20:51:14.507870+00:00",
+      "end_utc": "2026-12-12T20:53:14.863921+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12011,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09147926301691,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1663203,
+          "sha256": "b4fea7e298e03c914e2ecdbd61e819abf4df50c1e856280b0c7428dfb5c98fca"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12851,
+          "sha256": "2c1dd7af4446be46696137d1c6063d691abed5ce1dde5cbac8e99c3a68cb9b1a"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6932,
+          "sha256": "9b0abf993de1d5cee191f343bc4d15316de421f7cd18820644dedcdedad45f1e"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2337,
+          "sha256": "8dfc042c0f12e00798544c4f2c1136b7946ce6b6c594e6a046b9cb1bbdcb63bf"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1255,
+          "sha256": "23b1c5afee81f7c3fc08cde781911c026ddc99c67e8a971f5404ee691158c499"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1686971,
+      "simulated": false,
+      "validation": {
+        "status": "pass_with_warnings",
+        "validated_utc": "2026-12-12T21:10:39+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/GYCALN01_MPU6500_2M_20261212_235114/validation.json",
+        "failed_checks": [],
+        "warnings": [
+          "static_gyro_std_below_0.5_dps",
+          "static_accel_std_below_10_mg"
+        ]
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/GYCALN01_MPU6500_2M_20261212_235114",
+        "downloaded_utc": "2026-12-12T21:10:39+00:00"
+      }
+    },
+    {
+      "experiment_id": "GYCALP02_MPU6500_2M_20261212_235438",
+      "kind": "static",
+      "tag": "GYCALP02",
+      "location": "local",
+      "path": "datasets/raw/static/GYCALP02_MPU6500_2M_20261212_235438",
+      "start_utc": "2026-12-12T20:54:38.705655+00:00",
+      "end_utc": "2026-12-12T20:56:39.062819+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12011,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09198069111174,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1669139,
+          "sha256": "d58fd4af5b8cdbab644db7526dd6d994af65fb02e35b83bfb30a43d32c3dff36"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12851,
+          "sha256": "94037749968a8b2d318263c23377d5cdafa8c8f92fc8e996277cc1303bc04ddc"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6926,
+          "sha256": "258ee8cbacc0f4203d0b7a07e8f99617edee2667df4bb3970dfc2da6ad505b4b"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2337,
+          "sha256": "3110c5545aba7e6347668a540fd7cd0df724dfecae555d70fee4113ef540d50e"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1255,
+          "sha256": "4c6e28627362af76c9274e9d8a6478e6f4e6838efb3369907333680381cd7b74"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1692901,
+      "simulated": false,
+      "validation": {
+        "status": "pass_with_warnings",
+        "validated_utc": "2026-12-12T21:10:48+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/GYCALP02_MPU6500_2M_20261212_235438/validation.json",
+        "failed_checks": [],
+        "warnings": [
+          "static_gyro_std_below_0.5_dps",
+          "static_accel_std_below_10_mg"
+        ]
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/GYCALP02_MPU6500_2M_20261212_235438",
+        "downloaded_utc": "2026-12-12T21:10:48+00:00"
+      }
+    },
+    {
+      "experiment_id": "GYCALN02_MPU6500_2M_20261212_235754",
+      "kind": "static",
+      "tag": "GYCALN02",
+      "location": "local",
+      "path": "datasets/raw/static/GYCALN02_MPU6500_2M_20261212_235754",
+      "start_utc": "2026-12-12T20:57:54.083224+00:00",
+      "end_utc": "2026-12-12T20:59:54.448879+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12011,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09334435080633,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1660242,
+          "sha256": "98936d1d2c28867ee89bb027f6a8c7c1b812fa5fb63a1bd1c5674da38c8bbb3e"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12852,
+          "sha256": "9e87f8c0dc93a1fdb91039489fa543248fb161af03de6b61a47d83343198c9d5"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6934,
+          "sha256": "e0d1a2116a7f8720699988f5e2dba92317032a9fcaf1c2a807cb0b56e885ed73"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2337,
+          "sha256": "c42c07bb439b2d28545ceb9ec6d95368cbddf1c8063feeb738e6d709d270a7e9"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1255,
+          "sha256": "01cc1a59fee78b497bffb7878a5894dc83ee0b777ea5a295f0c4afd76fe1ca48"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1684013,
+      "simulated": false,
+      "validation": {
+        "status": "pass_with_warnings",
+        "validated_utc": "2026-12-12T21:10:57+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/GYCALN02_MPU6500_2M_20261212_235754/validation.json",
+        "failed_checks": [],
+        "warnings": [
+          "static_gyro_std_below_0.5_dps",
+          "static_accel_std_below_10_mg"
+        ]
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/GYCALN02_MPU6500_2M_20261212_235754",
+        "downloaded_utc": "2026-12-12T21:10:57+00:00"
+      }
+    },
+    {
+      "experiment_id": "GYVALP90_MPU6500_2M_20261213_000105",
+      "kind": "static",
+      "tag": "GYVALP90",
+      "location": "local",
+      "path": "datasets/raw/static/GYVALP90_MPU6500_2M_20261213_000105",
+      "start_utc": "2026-12-12T21:01:05.223918+00:00",
+      "end_utc": "2026-12-12T21:03:05.580744+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.005,
+      "samples": 12011,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.09225698964968,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1674753,
+          "sha256": "e72e6b14f72d2cf42afecd62d688e2419aa4763522f82086f372113f5f92cd70"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12851,
+          "sha256": "ac8c3af9238757da213d278df8464c10a95bcf9076435e173dd08eb694e49cbc"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6931,
+          "sha256": "def820b464aa12a19fcef329925b3364e032e4b0c35e8d6a10331239434d0ff2"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2338,
+          "sha256": "dc834793b456b925be6eadca6a7fbfe89fd504434dfb696f23a0e89015de4259"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1255,
+          "sha256": "0b3588e64c07b27763f8194dc5b0dd646556399b44b2f37bb68bf81183122108"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1698521,
+      "simulated": false,
+      "validation": {
+        "status": "pass_with_warnings",
+        "validated_utc": "2026-12-12T21:11:06+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/GYVALP90_MPU6500_2M_20261213_000105/validation.json",
+        "failed_checks": [],
+        "warnings": [
+          "static_gyro_std_below_0.5_dps"
+        ]
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/GYVALP90_MPU6500_2M_20261213_000105",
+        "downloaded_utc": "2026-12-12T21:11:07+00:00"
+      }
+    },
+    {
+      "experiment_id": "GYVALN90_MPU6500_2M_20261213_000348",
+      "kind": "static",
+      "tag": "GYVALN90",
+      "location": "local",
+      "path": "datasets/raw/static/GYVALN90_MPU6500_2M_20261213_000348",
+      "start_utc": "2026-12-12T21:03:48.347256+00:00",
+      "end_utc": "2026-12-12T21:05:48.696957+00:00",
+      "requested_duration_s": 120.0,
+      "recorded_duration_s": 120.004,
+      "samples": 12011,
+      "complete": true,
+      "verdict": "clean",
+      "stop_reason": "duration_reached",
+      "sensor": {
+        "model": "MPU6500",
+        "who_am_i": "0x70",
+        "label": "IMU-A",
+        "fingerprint": "c1c9e55b5b77eb3c1794262c"
+      },
+      "thermal_start": "warm",
+      "effective_rate_hz": 100.092220893958,
+      "data_format": "raptor-imu-raw-csv/1.0",
+      "software": {
+        "version": "0.1.0",
+        "commit": "acb81391b29ed8bcdb10f3c0282d27913c7b6a89",
+        "dirty": false
+      },
+      "files": [
+        {
+          "name": "imu_raw.csv",
+          "bytes": 1667936,
+          "sha256": "3612abcdf7f296e973f251908020388b8fb01425cb3d1decb08d850051b52dcf"
+        },
+        {
+          "name": "metadata.json",
+          "bytes": 12851,
+          "sha256": "3066cd62a233e51dc77727ce9c88ef10913961b63407b6fc4d75ac8771584311"
+        },
+        {
+          "name": "summary.json",
+          "bytes": 6934,
+          "sha256": "fd0fcaaa92c8526557adfb1b383098b6e9e42f75c2ce8726cc2d816cdabe2b71"
+        },
+        {
+          "name": "events.log",
+          "bytes": 2346,
+          "sha256": "dc6065227c171a2390505e86fc701dcbee958285c000b024c23b2c51c1fd3b37"
+        },
+        {
+          "name": "recorder.log",
+          "bytes": 1255,
+          "sha256": "ddd1d3f86f55fc5d69e4879a9b7f83a239f8d8a15286efced93a686ec064bba6"
+        },
+        {
+          "name": "checksums.sha256",
+          "bytes": 393,
+          "sha256": null
+        }
+      ],
+      "total_bytes": 1691715,
+      "simulated": false,
+      "validation": {
+        "status": "pass_with_warnings",
+        "validated_utc": "2026-12-12T21:11:16+00:00",
+        "validator": "analysis.validate_dataset 1.0",
+        "report": "results/GYVALN90_MPU6500_2M_20261213_000348/validation.json",
+        "failed_checks": [],
+        "warnings": [
+          "static_gyro_std_below_0.5_dps"
+        ]
+      },
+      "source": {
+        "host": "100.67.246.121",
+        "path": "/home/raptor/raptor/IMU/datasets/raw/static/GYVALN90_MPU6500_2M_20261213_000348",
+        "downloaded_utc": "2026-12-12T21:11:16+00:00"
+      }
     }
   ],
-  "updated_utc": "2026-12-12T08:36:22+00:00"
+  "updated_utc": "2026-12-12T21:11:16+00:00"
 }

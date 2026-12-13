@@ -18,14 +18,25 @@ file with its size and SHA-256, and the validation result. Long-term storage (te
 other) is not set up yet; until then the PC and the Pi copies are the only copies.
 
 `kind`: `static` (sensor at rest: noise characterization), `calibration` (six-position and other calibration
-poses), `dynamic` (motion with reference). Only `static` exists so far. `processed/` is for derived data;
-nothing derived is ever written into a raw folder. Analysis outputs go to `../results/<experiment_id>/`.
+poses), `dynamic` (motion with reference). Only `static` exists so far: the calibration recordings of
+2026-12-12 were also recorded as `static` (the sensor rests in every pose; each rotation recording is rest, one
+manual turn, rest). Their fit/validation/diagnostic/excluded roles are fixed in
+`../configs/calibration/experiments.yaml`, not in the folder name. `processed/` is for derived data, for
+example `processed/<experiment_id>/<profile_id>/calibrated.csv` from `python -m calibration replay`. Nothing
+derived is ever written into a raw folder. Analysis outputs go to `../results/<experiment_id>/` and
+`../results/calibration_study/`.
 
 ## Experiment id
 
 `<TAG>_<MODEL>_<DURATION>_<YYYYMMDD>_<HHMMSS>`, for example `ALLAN_MPU6500_5H_20261212_221500`.
 
-- `TAG`: `ALLAN` for long static characterization runs, `SMOKE` for software/hardware pre-tests.
+- `TAG`: `ALLAN` for long static characterization runs, `SMOKE` for software/hardware pre-tests, and for the
+  calibration campaign of 2026-12-12 (`../CALIBRATION.md`):
+  `CALS<set><axis><POS|NEG>` six-position poses (for example `CALS03YNEG`: set 3, y axis pointing down),
+  `CALTILT<nn>` inclined poses, `G<axis>CAL<P|N><nn>` +-360 deg calibration turns,
+  `G<axis>VAL<P|N><deg>` validation turns (90 / 180 deg), `GZ360P01` pilot turn, `IMUSTATICV1` 10 min static
+  validation. A suffix `R<n>` marks a repeat of a recording that was executed wrongly. The original is kept
+  and marked excluded.
 - `MODEL`: the model **detected** by WHO_AM_I (`MPU6050` = 0x68, `MPU6500` = 0x70), not the name on the board.
 - `DURATION`: requested duration (`5H`, `5M`, `45S`).
 - Date and time: start, local time of the Pi (Europe/Istanbul); the UTC start is in metadata.json.
@@ -82,8 +93,10 @@ Its hardware low-pass filters are on (`metadata.sensor.filters`): DLPF_CFG = 3; 
 Sensor axes as printed on the board (MPU convention, right-handed). Nothing is rotated. The specific force
 of a sensor at rest points **up**: a board lying flat with its z axis up reads about +1 g on z.
 `metadata.mounting.description` is the operator's description; `metadata.mounting.observed_gravity_axis`
-(e.g. `+z`) is computed from the recording itself. The body frame of the robot and the lever arm are not
-defined yet (RESEARCH.md).
+(e.g. `+z`) is computed from the recording itself. The raw data stay in the sensor frame. The robot body frame
+(x forward, y left, z up) and the sensor-to-body rotation are applied by the calibration module
+(`../configs/mounting/`). The rotation is only assumed (identity) until it is measured on the robot. The lever
+arm is not defined yet.
 
 ## Timestamps: what they are and what they are not
 
@@ -126,7 +139,9 @@ recordings of 2026-12-09): an uncalibrated offset/scale error, reported as a war
 
 ## Known limitations
 
-- Uncalibrated data; six-position calibration and temperature models are future work (RESEARCH.md).
+- Raw data are uncalibrated by design (`metadata.calibration.status = "uncalibrated"`). Calibration is applied
+  afterwards by `../calibration/` (profiles A/B/C, `../CALIBRATION.md`) and never written back. No temperature
+  model is used.
 - Gap sizes are estimates; alignment errors are detected through the FIFO byte count and the continuity of
   the temperature channel; an error that keeps the temperature plausible would not be detected.
 - The model's register facts for the MPU6500 were checked against the MPU-9250 register map (same register

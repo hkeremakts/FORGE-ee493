@@ -1,0 +1,317 @@
+[
+ {
+  "quantity": "accel bias x",
+  "historical": 0.416504,
+  "reproduced": 0.41650382,
+  "difference": -1.8386093e-07,
+  "unit": "m/s^2",
+  "status": "reproduced",
+  "note": ""
+ },
+ {
+  "quantity": "accel bias y",
+  "historical": 0.080752,
+  "reproduced": 0.080752049,
+  "difference": 4.9035702e-08,
+  "unit": "m/s^2",
+  "status": "reproduced",
+  "note": ""
+ },
+ {
+  "quantity": "accel bias z",
+  "historical": 0.277667,
+  "reproduced": 0.27766641,
+  "difference": -5.8618313e-07,
+  "unit": "m/s^2",
+  "status": "close",
+  "note": ""
+ },
+ {
+  "quantity": "accel scale x",
+  "historical": 1.001748,
+  "reproduced": 1.001748,
+  "difference": 9.4909736e-09,
+  "unit": "-",
+  "status": "close",
+  "note": ""
+ },
+ {
+  "quantity": "accel scale y",
+  "historical": 1.0018263,
+  "reproduced": 1.0018263,
+  "difference": 3.119223e-08,
+  "unit": "-",
+  "status": "close",
+  "note": ""
+ },
+ {
+  "quantity": "accel scale z",
+  "historical": 1.022797,
+  "reproduced": 1.022797,
+  "difference": 7.3053652e-10,
+  "unit": "-",
+  "status": "reproduced",
+  "note": ""
+ },
+ {
+  "quantity": "SET03 norm RMSE raw",
+  "historical": 0.323392,
+  "reproduced": 0.32339157,
+  "difference": -4.2728169e-07,
+  "unit": "m/s^2",
+  "status": "reproduced",
+  "note": ""
+ },
+ {
+  "quantity": "SET03 norm RMSE calibrated",
+  "historical": 0.014529,
+  "reproduced": 0.014529485,
+  "difference": 4.8484935e-07,
+  "unit": "m/s^2",
+  "status": "reproduced",
+  "note": ""
+ },
+ {
+  "quantity": "TILT norm RMSE raw",
+  "historical": 0.360055,
+  "reproduced": 0.36005517,
+  "difference": 1.712685e-07,
+  "unit": "m/s^2",
+  "status": "reproduced",
+  "note": ""
+ },
+ {
+  "quantity": "TILT norm RMSE calibrated",
+  "historical": 0.027571,
+  "reproduced": 0.027570505,
+  "difference": -4.9502607e-07,
+  "unit": "m/s^2",
+  "status": "reproduced",
+  "note": ""
+ },
+ {
+  "quantity": "IMUSTATICV1 norm RMSE raw",
+  "historical": 0.44784546,
+  "reproduced": 0.44784546,
+  "difference": -9.5996455e-10,
+  "unit": "m/s^2",
+  "status": "reproduced",
+  "note": ""
+ },
+ {
+  "quantity": "IMUSTATICV1 norm RMSE calibrated",
+  "historical": 0.0182055,
+  "reproduced": 0.018205501,
+  "difference": 1.0724681e-09,
+  "unit": "m/s^2",
+  "status": "reproduced",
+  "note": ""
+ },
+ {
+  "quantity": "IMUSTATICV1 mean norm raw",
+  "historical": 10.254104,
+  "reproduced": 10.254104,
+  "difference": -6.0199987e-09,
+  "unit": "m/s^2",
+  "status": "close",
+  "note": ""
+ },
+ {
+  "quantity": "IMUSTATICV1 mean norm calibrated",
+  "historical": 9.8065678,
+  "reproduced": 9.8065678,
+  "difference": -4.9476512e-10,
+  "unit": "m/s^2",
+  "status": "reproduced",
+  "note": ""
+ },
+ {
+  "quantity": "gyro scale x",
+  "historical": 0.99197517,
+  "reproduced": 0.99177873,
+  "difference": -0.00019644692,
+  "unit": "-",
+  "status": "differs",
+  "note": "historical window definitions not preserved; method re-implemented (see report)"
+ },
+ {
+  "quantity": "gyro x validation RMSE bias only",
+  "historical": 1.177,
+  "reproduced": 1.1832346,
+  "difference": 0.0062346295,
+  "unit": "deg",
+  "status": "close",
+  "note": ""
+ },
+ {
+  "quantity": "gyro x validation RMSE bias+scale",
+  "historical": 0.777,
+  "reproduced": 0.77980362,
+  "difference": 0.0028036235,
+  "unit": "deg",
+  "status": "close",
+  "note": ""
+ },
+ {
+  "quantity": "gyro scale y",
+  "historical": 1.0048549,
+  "reproduced": 1.0049153,
+  "difference": 6.0347876e-05,
+  "unit": "-",
+  "status": "differs",
+  "note": "historical window definitions not preserved; method re-implemented (see report)"
+ },
+ {
+  "quantity": "gyro y validation RMSE bias only",
+  "historical": 0.927,
+  "reproduced": 0.95029288,
+  "difference": 0.023292885,
+  "unit": "deg",
+  "status": "differs",
+  "note": ""
+ },
+ {
+  "quantity": "gyro y validation RMSE bias+scale",
+  "historical": 1.043,
+  "reproduced": 1.0741869,
+  "difference": 0.031186872,
+  "unit": "deg",
+  "status": "differs",
+  "note": ""
+ },
+ {
+  "quantity": "gyro scale z",
+  "historical": 1.0031102,
+  "reproduced": 1.0030577,
+  "difference": -5.2488618e-05,
+  "unit": "-",
+  "status": "differs",
+  "note": "historical window definitions not preserved; method re-implemented (see report)"
+ },
+ {
+  "quantity": "gyro z validation RMSE bias only",
+  "historical": 1.929,
+  "reproduced": 1.9511254,
+  "difference": 0.022125408,
+  "unit": "deg",
+  "status": "differs",
+  "note": ""
+ },
+ {
+  "quantity": "gyro z validation RMSE bias+scale",
+  "historical": 2.154,
+  "reproduced": 2.1866528,
+  "difference": 0.032652781,
+  "unit": "deg",
+  "status": "differs",
+  "note": ""
+ },
+ {
+  "quantity": "startup bias x",
+  "historical": 1.1232468,
+  "reproduced": 1.1232468,
+  "difference": -6.6157413e-10,
+  "unit": "deg/s",
+  "status": "reproduced",
+  "note": ""
+ },
+ {
+  "quantity": "startup bias y",
+  "historical": 0.1026514,
+  "reproduced": 0.1026514,
+  "difference": -5.0890578e-10,
+  "unit": "deg/s",
+  "status": "reproduced",
+  "note": ""
+ },
+ {
+  "quantity": "startup bias z",
+  "historical": -1.1442265,
+  "reproduced": -1.1442265,
+  "difference": -3.1043319e-09,
+  "unit": "deg/s",
+  "status": "reproduced",
+  "note": ""
+ },
+ {
+  "quantity": "residual mean x",
+  "historical": -0.00538632,
+  "reproduced": -0.0053863164,
+  "difference": 3.5878541e-09,
+  "unit": "deg/s",
+  "status": "reproduced",
+  "note": ""
+ },
+ {
+  "quantity": "residual mean y",
+  "historical": -0.00031415,
+  "reproduced": -0.0003141484,
+  "difference": 1.6038525e-09,
+  "unit": "deg/s",
+  "status": "reproduced",
+  "note": ""
+ },
+ {
+  "quantity": "residual mean z",
+  "historical": 0.00596923,
+  "reproduced": 0.005969232,
+  "difference": 1.9603213e-09,
+  "unit": "deg/s",
+  "status": "reproduced",
+  "note": ""
+ },
+ {
+  "quantity": "final angle raw_z",
+  "historical": -649.43244,
+  "reproduced": -649.43244,
+  "difference": 2.5190673e-07,
+  "unit": "deg",
+  "status": "reproduced",
+  "note": ""
+ },
+ {
+  "quantity": "angle RMSE raw_z",
+  "historical": 375.09908,
+  "reproduced": 375.09908,
+  "difference": -4.7578925e-07,
+  "unit": "deg",
+  "status": "reproduced",
+  "note": ""
+ },
+ {
+  "quantity": "final angle bias_corrected_z",
+  "historical": 3.405966,
+  "reproduced": 3.4059658,
+  "difference": -2.2391486e-07,
+  "unit": "deg",
+  "status": "reproduced",
+  "note": ""
+ },
+ {
+  "quantity": "angle RMSE bias_corrected_z",
+  "historical": 1.82567,
+  "reproduced": 1.8256702,
+  "difference": 2.1746818e-07,
+  "unit": "deg",
+  "status": "reproduced",
+  "note": ""
+ },
+ {
+  "quantity": "final angle bias_corrected_projected",
+  "historical": 3.807966,
+  "reproduced": 3.8079664,
+  "difference": 4.1289072e-07,
+  "unit": "deg",
+  "status": "reproduced",
+  "note": ""
+ },
+ {
+  "quantity": "angle RMSE bias_corrected_projected",
+  "historical": 2.045938,
+  "reproduced": 2.0459378,
+  "difference": -2.2490419e-07,
+  "unit": "deg",
+  "status": "reproduced",
+  "note": ""
+ }
+]

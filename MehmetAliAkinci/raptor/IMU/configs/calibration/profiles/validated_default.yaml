@@ -1,0 +1,70 @@
+# Profile B - validated default. The operational profile: loaded when no profile is named.
+# Equations (element-wise, SI units):
+#   a_cal = (a_raw - accelerometer.bias_m_s2) / accelerometer.scale
+#   w_cal = (w_raw - startup_bias) / gyroscope.scale          (scale = 1, so w_cal = w_raw - startup_bias)
+# The startup bias is measured at standstill at the start of every session; it is never stored here.
+# Read by calibration.profiles; documented in calibration/README.md and docs/CALIBRATION_REPORT.md.
+format: raptor-imu-calibration-profile/1
+profile_id: validated_default
+profile_letter: B
+config_version: 1.0.0
+status: validated
+default: true
+description: >-
+  Validated diagonal accelerometer bias/scale correction plus three-axis gyroscope startup bias estimation.
+  Gyroscope scale is unity; no temperature or cross-axis correction.
+sensor:
+  model: MPU6500
+  label: IMU-A
+  fingerprint: c1c9e55b5b77eb3c1794262c
+  accel_full_scale_g: 2
+  gyro_full_scale_dps: 250
+gravity_m_s2: 9.80665
+accelerometer:
+  model: diagonal
+  bias_correction: true
+  scale_correction: true
+  bias_m_s2: {x: 0.416504, y: 0.080752, z: 0.277667}
+  scale: {x: 1.00174802, y: 1.00182631, z: 1.02279698}
+  cross_axis: none
+  provenance:
+    fitted_on: [CALS01 (six poses), CALS02 (six poses)]
+    validated_on: [CALS03 (six poses), CALTILT01R2, CALTILT02, CALTILT03, CALTILT04, IMUSTATICV1 (t >= 30 s)]
+    validation_metric: >-
+      RMS of |a| - g over recordings (norm of the recording mean) for CALS03 and CALTILT; over samples for IMUSTATICV1
+    validation_result_m_s2:
+      CALS03: {raw: 0.323392, calibrated: 0.014529}
+      CALTILT: {raw: 0.360055, calibrated: 0.027571}
+      IMUSTATICV1: {raw: 0.44784546, calibrated: 0.01820550}
+    limits: >-
+      Norm accuracy only. It does not establish vector (per-axis) accuracy, cross-axis or mounting alignment,
+      dynamic accuracy or absolute attitude accuracy. Recorded 2026-12-12 on one sensor at 26-29 degC.
+gyroscope:
+  bias:
+    method: startup_estimate
+    startup:
+      duration_s: 30.0
+      min_valid_fraction: 0.95
+      max_rejected_fraction: 0.01
+      reject_on_saturation: true
+      max_gyro_std_deg_s: 0.15
+      max_gyro_abs_deviation_deg_s: 1.0
+      max_gyro_bias_magnitude_deg_s: 5.0
+      max_accel_std_m_s2: 0.05
+      max_accel_abs_deviation_m_s2: 0.5
+      max_accel_norm_error_m_s2: 0.15
+      max_gravity_direction_change_deg: 0.5
+  scale_correction: false
+  scale: {x: 1.0, y: 1.0, z: 1.0}
+  cross_axis: none
+  provenance:
+    bias: measured at standstill at every session start (first duration_s of sensor time)
+    scale: >-
+      Unity. Candidate scale factors exist (profile experimental_gyro_scale) but were derived from manual rotations
+      with axis misalignment and transverse motion and did not improve every independent validation axis.
+temperature_compensation:
+  enabled: false
+  model: none
+  reason: >-
+    Thermal models of the 5 h recording did not beat a fresh standstill bias on held-out data; warm up for 20 min
+    and re-measure the bias instead.

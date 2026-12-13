@@ -1,0 +1,59 @@
+# Settings of the calibration study (python -m analysis.calibration_study). Copied into analysis_manifest.json.
+# The quality thresholds were fixed before the gyro results were computed and are not tuned to make a recording
+# pass; a failed criterion is reported, it does not remove a recording from its registry role.
+format: raptor-imu-calibration-analysis-config/1
+config_version: 1.0.0
+
+time_base:
+  primary: nominal          # dt = t_nominal_ns step = 10 ms: the convention of all historical results
+  sensitivity: effective    # dt = 1 / (effective rate of the recording, metadata.sampling.effective_rate_hz)
+  integration: trapezoidal
+
+accelerometer:
+  pose_window: full         # the whole 120 s recording is one static pose
+
+rotation:
+  window_detection:
+    preliminary_bias_s: 5.0          # median of the first seconds: rough bias for the motion detector only
+    smoothing_s: 0.2                 # moving average of |w - preliminary bias|
+    motion_threshold_deg_s: 2.0      # motion is detected where the smoothed magnitude exceeds this ...
+    release_threshold_deg_s: 0.3     # ... and extends until it falls to this (hysteresis; ~10x the smoothed noise)
+    guard_s: 1.0                     # gap between motion and each stationary window
+    stationary_window_s: null        # null: all stationary data before / after the motion
+    min_stationary_s: 5.0
+  quality:
+    max_saturated_samples: 0
+    max_window_gyro_std_deg_s: 0.15
+    max_bias_change_deg_s: 0.05      # |post-window bias - pre-window bias|, any axis
+    max_axis_misalignment_deg: 2.0   # angle between measured "up" (pre window) and the nominal rotation axis
+    max_inclination_change_deg: 1.0  # angle between "up" before and after the rotation
+    max_transverse_angle_deg: 3.0    # peak |integrated rate perpendicular to "up"| during the motion
+    max_reverse_angle_deg: 2.0       # rotation opposite to the reference direction, summed
+    max_temperature_change_c: 1.0    # over the recording
+  sensitivity:
+    motion_threshold_deg_s: [1.0, 2.0, 5.0]
+    release_threshold_deg_s: [null, 0.3]   # null = single threshold (the definition used before 2026-12-13)
+    guard_s: [0.5, 1.0, 2.0]
+    stationary_window_s: [5.0, 10.0, null]
+
+historical:
+  # Values reported before this analysis existed (manual analysis, 2026-12-12/13). Reproduction targets.
+  accelerometer:
+    bias_m_s2: {x: 0.416504, y: 0.080752, z: 0.277667}
+    scale: {x: 1.00174802, y: 1.00182631, z: 1.02279698}
+    norm_rmse_m_s2:
+      SET03: {raw: 0.323392, calibrated: 0.014529}
+      TILT: {raw: 0.360055, calibrated: 0.027571}
+      IMUSTATICV1: {raw: 0.44784546, calibrated: 0.01820550}
+    IMUSTATICV1_mean_norm_m_s2: {raw: 10.25410423, calibrated: 9.80656778}
+  gyroscope:
+    scale: {x: 0.991975172, y: 1.004854949, z: 1.003110198}
+    validation_rmse_deg:
+      x: {bias_only: 1.177, bias_and_scale: 0.777}
+      y: {bias_only: 0.927, bias_and_scale: 1.043}
+      z: {bias_only: 1.929, bias_and_scale: 2.154}
+  static_drift:
+    startup_bias_deg_s: {x: 1.12324682, y: 0.10265140, z: -1.14422646}
+    residual_mean_deg_s: {x: -0.00538632, y: -0.00031415, z: 0.00596923}
+    final_angle_deg: {raw_z: -649.432443, bias_corrected_z: 3.405966, bias_corrected_projected: 3.807966}
+    angle_rmse_deg: {raw_z: 375.099084, bias_corrected_z: 1.825670, bias_corrected_projected: 2.045938}

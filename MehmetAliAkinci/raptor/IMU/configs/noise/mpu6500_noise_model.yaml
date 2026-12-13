@@ -1,0 +1,111 @@
+# Reusable IMU noise model of the MPU6500 "IMU-A" for future filters (strapdown INS, ZUPT/ZARU, NHC, RINS-W, AI-IMU).
+# Loaded by calibration.noise.NoiseModel, which also computes discrete values for any sample interval.
+# Source: the 5 h static recording ALLAN_MPU6500_5H_20261212_025715, thermally steady region 53.25-300.0 min,
+# overlapping Allan deviation (results/ALLAN_MPU6500_5H_20261212_025715/characterization/allan_parameters.json,
+# noise_model.yaml there). Static noise of one sensor, one pose, one power-on: a LOWER bound for a moving robot.
+#
+# Definitions (fs = sample rate, dt = 1/fs):
+#   N   white-noise coefficient, continuous time, two-sided PSD = N^2. Unit (rad/s)/sqrt(Hz) = rad/sqrt(s) for the
+#       gyroscope (angle random walk, ARW) and (m/s^2)/sqrt(Hz) = (m/s)/sqrt(s) for the accelerometer (velocity
+#       random walk, VRW). ARW in deg/sqrt(h) = N * (180/pi) * 60; VRW in m/s/sqrt(h) = N * 60.
+#   One-sided noise density (datasheet convention, Welch PSD): sqrt(S1) = sqrt(2) * N.
+#   Discrete sample noise: sigma = N * sqrt(fs) (standard deviation of one sample), variance = N^2 * fs.
+#   B   bias instability: flicker floor of the Allan deviation divided by 0.664. A bound on bias wander over
+#       10-1000 s, NOT a process-noise density. Do not use B as the bias random-walk driving noise.
+#   K   bias random-walk coefficient: var(bias) grows by K^2 per second. Driving noise of a random-walk bias state:
+#       continuous spectral density K^2; per step of dt the increment has sigma K * sqrt(dt).
+#       K was NOT identifiable on any axis; only one-sided 99 % upper bounds exist (values below are bounds).
+format: raptor-imu-noise-model-config/1
+noise_model_id: mpu6500_imu_a_static_v1
+config_version: 1.0.0
+status: candidate
+sensor: {model: MPU6500, label: IMU-A, fingerprint: c1c9e55b5b77eb3c1794262c}
+source:
+  experiment_id: ALLAN_MPU6500_5H_20261212_025715
+  analysis: analysis.characterize 1.0 (overlapping Allan deviation, NIST SP 1065 confidence)
+  region_min: [53.254216, 300.00045]
+  record_id: maa-2026-12-12-mpu6500-characterization
+sampling:
+  nominal_rate_hz: 100.0
+  effective_rate_hz: 100.0913
+  allan_tau0: 1 / effective rate (Pi CLOCK_MONOTONIC units)
+  integration_time_base: nominal (dt = 0.01 s per sample), the convention of every historical result
+  note: >-
+    The 0.09 % rate difference changes the discrete sigma by 0.05 %, far below the confidence of N. It is not
+    negligible for integrated angles (0.09 % of the angle), see docs/CALIBRATION_REPORT.md, timing.
+gyroscope:
+  unit: rad/s
+  white_noise:
+    N_rad_s_per_sqrt_hz: {x: 1.0805e-04, y: 9.0105e-05, z: 1.0512e-04}
+    angle_random_walk_deg_per_sqrt_h: {x: 0.3715, y: 0.3098, z: 0.3614}
+    reported_deg_per_sqrt_h: {x: 0.371, y: 0.310, z: 0.361}
+    one_sided_density_rad_s_per_sqrt_hz: {x: 1.5281e-04, y: 1.2743e-04, z: 1.4866e-04}
+    one_sided_density_deg_s_per_sqrt_hz: {x: 0.0087552, y: 0.0073010, z: 0.0085175}
+    source: Allan slope -1/2 (fit sigma^2 = N^2/tau + c0); PSD plateau agrees within 4 %
+    confidence: {x: high, y: high, z: high}
+  bias_instability:
+    B_rad_s: {x: 6.1639e-05, y: 4.4598e-05, z: 6.3432e-05}
+    reported_deg_per_h: {x: 12.7, y: 9.2, z: 13.1}
+    confidence: {x: medium, y: medium, z: low}
+    use: diagnostic bound on bias wander; not a filter parameter by itself
+  bias_random_walk:
+    K_rad_s_per_sqrt_s_upper_bound: {x: 5.4655e-06, y: 2.7051e-06, z: 2.2007e-06}
+    identified: {x: false, y: false, z: false}
+    status: provisional
+    meaning: largest random walk consistent with the Allan curve (one-sided 99 %); a conservative start value
+datasheet_reference:
+  gyro_noise_density_deg_s_per_sqrt_hz: 0.01   # MPU-6500 typical, one-sided
+  accel_noise_density_ug_per_sqrt_hz: 300      # MPU-6500 typical, one-sided
+accelerometer:
+  unit: m/s^2
+  white_noise:
+    N_m_s2_per_sqrt_hz: {x: 1.1383e-03, y: 1.1151e-03, z: 1.8620e-03}
+    velocity_random_walk_m_s_per_sqrt_h: {x: 0.0683, y: 0.0669, z: 0.1117}
+    reported_m_s_per_sqrt_h: {x: 0.068, y: 0.067, z: 0.112}
+    one_sided_density_m_s2_per_sqrt_hz: {x: 1.6099e-03, y: 1.5770e-03, z: 2.6332e-03}
+    one_sided_density_ug_per_sqrt_hz: {x: 164.2, y: 160.8, z: 268.5}
+    source: Allan slope -1/2; PSD plateau agrees within 4 %
+    confidence: {x: high, y: high, z: high}
+  bias_instability:
+    B_m_s2: {x: 1.2199e-03, y: 1.1119e-03, z: 1.2070e-03}
+    reported_ug: {x: 124, y: 113, z: 123}
+    confidence: {x: high, y: medium, z: medium}
+    use: diagnostic bound on bias wander; not a filter parameter by itself
+  bias_random_walk:
+    K_m_s2_per_sqrt_s_upper_bound: {x: 8.6678e-05, y: 7.4748e-05, z: 8.3110e-05}
+    identified: {x: false, y: false, z: false}
+    status: provisional
+    meaning: largest random walk consistent with the Allan curve (one-sided 99 %); a conservative start value
+recommended_filter_initialization:
+  status: provisional
+  note: >-
+    Start values for a filter that consumes the calibrated stream of profile validated_default. Every value is
+    configurable and must be re-tuned on dynamic data with independent ground truth (consistency tests); never go
+    below the static white-noise values.
+  gyro_measurement_sigma_rad_s:
+    value: {x: 1.0805e-03, y: 9.0105e-04, z: 1.0512e-03}
+    basis: N * sqrt(100 Hz)
+  accel_measurement_sigma_m_s2:
+    value: {x: 1.1383e-02, y: 1.1151e-02, z: 1.8620e-02}
+    basis: N * sqrt(100 Hz)
+  gyro_initial_bias_sigma_rad_s:
+    value: {x: 2.0e-04, y: 2.0e-04, z: 2.0e-04}
+    basis: >-
+      after a 30 s startup estimate. ARW alone gives N/sqrt(30 s) = 2e-5 rad/s, but the bias moved more: residual
+      means 0.0054 / 0.0003 / 0.0060 deg/s (up to 1.04e-4 rad/s) over the next 570 s of IMUSTATICV1, and up to
+      1.9e-4 rad/s rms change of 1 min means over 30 min in the 5 h recording
+  gyro_bias_random_walk_K_rad_s_per_sqrt_s:
+    value: {x: 5.5e-06, y: 5.5e-06, z: 5.5e-06}
+    basis: largest per-axis upper bound of K (x axis), applied to all axes; not identified
+  accel_initial_bias_sigma_m_s2:
+    value: {x: 0.03, y: 0.03, z: 0.03}
+    basis: >-
+      residual norm error after the six-position calibration (0.0145 m/s^2 on CALS03, 0.0276 m/s^2 on the tilted
+      poses). A norm error does not bound per-axis bias errors exactly
+  accel_bias_random_walk_K_m_s2_per_sqrt_s:
+    value: {x: 8.7e-05, y: 8.7e-05, z: 8.7e-05}
+    basis: largest per-axis upper bound of K (x axis), applied to all axes; not identified
+limits_of_use:
+  - Static, warmed-up sensor on a rigid table. Vibration, scale-factor and misalignment errors of a moving robot are larger.
+  - Noise values describe the sensor frame; they are not rotated by the mounting transform (isotropic enough for a start).
+  - One sensor, one power-on, one night. Turn-on bias repeatability is not characterized beyond a few sessions.

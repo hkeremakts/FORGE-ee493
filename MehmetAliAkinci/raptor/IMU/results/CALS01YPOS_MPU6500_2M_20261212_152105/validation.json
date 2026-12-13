@@ -1,0 +1,254 @@
+{
+  "validator": "analysis.validate_dataset 1.0",
+  "folder": "datasets/raw/static/CALS01YPOS_MPU6500_2M_20261212_152105",
+  "experiment_id": "CALS01YPOS_MPU6500_2M_20261212_152105",
+  "validated_utc": "2026-12-12T09:52:39+00:00",
+  "files": {
+    "imu_raw.csv": {
+      "present": true,
+      "bytes": 1666035
+    },
+    "metadata.json": {
+      "present": true,
+      "bytes": 12847
+    },
+    "summary.json": {
+      "present": true,
+      "bytes": 6944
+    },
+    "events.log": {
+      "present": true,
+      "bytes": 2346
+    },
+    "recorder.log": {
+      "present": true,
+      "bytes": 1259
+    },
+    "checksums.sha256": {
+      "present": true,
+      "bytes": 393
+    }
+  },
+  "complete": true,
+  "in_progress": false,
+  "verdict_recorded": "clean",
+  "stop_reason": "duration_reached",
+  "checksums": {
+    "imu_raw.csv": true,
+    "metadata.json": true,
+    "summary.json": true,
+    "events.log": true,
+    "recorder.log": true
+  },
+  "csv": {
+    "rows": 12011,
+    "bad_rows": 0,
+    "first_bad_rows": [],
+    "id_breaks": [],
+    "nominal_bad_steps": 0,
+    "host_decreases": 0,
+    "si_mismatches": 0,
+    "raw_out_of_range": 0,
+    "truncated_last_line": false,
+    "saturated": {
+      "raw_ax": 0,
+      "raw_ay": 0,
+      "raw_az": 0,
+      "raw_gx": 0,
+      "raw_gy": 0,
+      "raw_gz": 0
+    },
+    "last_sample_id": 12010,
+    "mean_raw": {
+      "raw_ax": -150.5816335026226,
+      "raw_ay": 16559.287403213722,
+      "raw_az": 421.2145533261177,
+      "raw_gx": 131.92456914495045,
+      "raw_gy": 4.6209308134210305,
+      "raw_gz": -122.88468903505121,
+      "raw_temp": 2575.889351427858
+    },
+    "std_raw": {
+      "raw_ax": 18.027517841611406,
+      "raw_ay": 18.057046902245787,
+      "raw_az": 29.933562426485068,
+      "raw_gx": 6.71426867206039,
+      "raw_gy": 5.525153276955065,
+      "raw_gz": 6.544571415579244,
+      "raw_temp": 48.82704437213025
+    },
+    "min_raw": {
+      "raw_ax": -218,
+      "raw_ay": 16495,
+      "raw_az": 303,
+      "raw_gx": 105,
+      "raw_gy": -19,
+      "raw_gz": -148,
+      "raw_temp": 2502
+    },
+    "max_raw": {
+      "raw_ax": -75,
+      "raw_ay": 16625,
+      "raw_az": 539,
+      "raw_gx": 159,
+      "raw_gy": 25,
+      "raw_gz": -98,
+      "raw_temp": 2694
+    },
+    "mean_accel_norm_m_s2": 9.915206079136336,
+    "host_span_s": 119.980014809,
+    "tick_span": 12010,
+    "effective_rate_hz_from_read_times": 100.09224264354,
+    "gaps_found": 0,
+    "missing_by_nominal_jumps": 0
+  },
+  "effective_rate_hz_from_read_times": 100.09224264354,
+  "static": {
+    "mean_accel_m_s2": [
+      -0.09013069923025474,
+      9.911568347944693,
+      0.25211814571384106
+    ],
+    "mean_accel_norm_m_s2": 9.915184023421906,
+    "accel_norm_error_m_s2": 0.10853402342190677,
+    "mean_gyro_dps": {
+      "raw_gx": 1.0070577797324463,
+      "raw_gy": 0.03527428101848115,
+      "raw_gz": -0.9380510613362688
+    },
+    "std_gyro_dps": {
+      "raw_gx": 0.051253959328705266,
+      "raw_gy": 0.04217674257217607,
+      "raw_gz": 0.04995856042426904
+    },
+    "std_accel_mg": {
+      "raw_ax": 1.100312368262415,
+      "raw_ay": 1.10211467909215,
+      "raw_az": 1.8269996598196452
+    },
+    "temperature_range_c": [
+      28.493934765028303,
+      29.06900889567796
+    ],
+    "zro_limit_dps": 5.0,
+    "note": "uncalibrated sensor; limits detect motion or a broken axis, not calibration quality"
+  },
+  "checks": [
+    {
+      "check": "file_imu_raw.csv",
+      "result": "pass",
+      "detail": ""
+    },
+    {
+      "check": "file_metadata.json",
+      "result": "pass",
+      "detail": ""
+    },
+    {
+      "check": "summary_present",
+      "result": "pass",
+      "detail": ""
+    },
+    {
+      "check": "data_format",
+      "result": "pass",
+      "detail": "raptor-imu-raw-csv/1.0"
+    },
+    {
+      "check": "checksums",
+      "result": "pass",
+      "detail": ""
+    },
+    {
+      "check": "csv_header",
+      "result": "pass",
+      "detail": ""
+    },
+    {
+      "check": "rows_complete",
+      "result": "pass",
+      "detail": "0 malformed rows"
+    },
+    {
+      "check": "last_line_complete",
+      "result": "pass",
+      "detail": "last line cut (power cut while writing): skip it"
+    },
+    {
+      "check": "sample_id_continuous",
+      "result": "pass",
+      "detail": "0 breaks, first []"
+    },
+    {
+      "check": "t_nominal_whole_periods_increasing",
+      "result": "pass",
+      "detail": "0 bad steps"
+    },
+    {
+      "check": "t_host_read_monotonic",
+      "result": "pass",
+      "detail": "0 decreases"
+    },
+    {
+      "check": "raw_int16",
+      "result": "pass",
+      "detail": "0 values"
+    },
+    {
+      "check": "si_equals_raw_times_scale",
+      "result": "pass",
+      "detail": "0 rows"
+    },
+    {
+      "check": "rows_match_summary",
+      "result": "pass",
+      "detail": "csv 12011, summary 12011"
+    },
+    {
+      "check": "gaps_match_summary",
+      "result": "pass",
+      "detail": "csv: 0 jumps / 0 missing; summary: 0 / 0"
+    },
+    {
+      "check": "effective_rate_within_3_percent",
+      "result": "pass",
+      "detail": "100.0922 Hz against nominal 100.0 Hz"
+    },
+    {
+      "check": "static_accel_norm_within_0.5",
+      "result": "pass",
+      "detail": "|mean a| = 9.9152 m/s^2 (+0.1085); uncalibrated offsets allow up to about 0.1 g"
+    },
+    {
+      "check": "static_accel_norm_within_1.0",
+      "result": "pass",
+      "detail": "|mean a| = 9.9152 m/s^2"
+    },
+    {
+      "check": "static_gyro_mean_within_zro",
+      "result": "pass",
+      "detail": "raw_gx +1.007 deg/s, raw_gy +0.035 deg/s, raw_gz -0.938 deg/s (limit 5.0 deg/s)"
+    },
+    {
+      "check": "static_gyro_std_below_0.5_dps",
+      "result": "pass",
+      "detail": "raw_gx 0.0513, raw_gy 0.0422, raw_gz 0.0500"
+    },
+    {
+      "check": "static_accel_std_below_10_mg",
+      "result": "pass",
+      "detail": "raw_ax 1.100 mg, raw_ay 1.102 mg, raw_az 1.827 mg"
+    },
+    {
+      "check": "static_temperature_0_to_60_c",
+      "result": "pass",
+      "detail": "28.49 .. 29.07 degC"
+    },
+    {
+      "check": "no_saturation",
+      "result": "pass",
+      "detail": "{'raw_ax': 0, 'raw_ay': 0, 'raw_az': 0, 'raw_gx': 0, 'raw_gy': 0, 'raw_gz': 0}"
+    }
+  ],
+  "status": "pass"
+}
