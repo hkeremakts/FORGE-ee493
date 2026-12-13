@@ -1,0 +1,4127 @@
+{
+ "format": "raptor-imu-ins-evaluation/1",
+ "created_utc": "2026-12-13T10:29:52+00:00",
+ "stage": "S1 classical unaided strapdown INS (RESEARCH.md)",
+ "evidence_classes": {
+  "synthetic": "simulation",
+  "static": "measured hardware recording, offline replay",
+  "rotations": "measured hardware recordings, offline replay",
+  "benchmark": "measured on this PC only; not a Raspberry Pi measurement"
+ },
+ "config": {
+  "config_id": "baseline_ins_stage1",
+  "config_version": "1.0.0",
+  "status": "baseline",
+  "source": "configs/ins/baseline_ins.yaml",
+  "sha256": "067ae65fa63c749f8eaea6e861140aa1310bafb5d8f7345e05e6cd20efa0ec55",
+  "mechanization": {
+   "attitude_integration": "midpoint",
+   "attitude_update": "exact exponential map of the rotation vector, normalized every step",
+   "velocity_integration": "trapezoidal",
+   "position_integration": "trapezoidal",
+   "gravity_m_s2": 9.80665,
+   "earth_rotation": "neglected",
+   "transport_rate_coriolis": "neglected (local level frame, about 5 m operating radius)"
+  },
+  "integrity": {
+   "max_integration_gap_s": 0.05,
+   "accel_saturation": "skip_and_degrade",
+   "gyro_saturation": "invalidate",
+   "on_invalid": "stop"
+  },
+  "initialization": {
+   "position_m": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "velocity_m_s": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw_deg": 0.0,
+   "raw_profile_window": {
+    "settings_from_profile": "validated_default",
+    "max_accel_norm_error_m_s2": 1.2
+   }
+  },
+  "covariance": {
+   "enabled": true,
+   "noise_model": "configs/noise/mpu6500_noise_model.yaml",
+   "initial_velocity_sigma_m_s": 0.001,
+   "initial_bias_sigmas": {
+    "baseline": {
+     "gyro_bias_sigma_rad_s": 0.0872665,
+     "accel_bias_sigma_m_s2": 0.588399
+    },
+    "validated": {
+     "gyro_bias_sigma_rad_s": "noise_model",
+     "accel_bias_sigma_m_s2": "noise_model"
+    },
+    "experimental": {
+     "gyro_bias_sigma_rad_s": "noise_model",
+     "accel_bias_sigma_m_s2": "noise_model"
+    }
+   }
+  }
+ },
+ "mounting": {
+  "mounting_id": "assumed_identity",
+  "status": "assumed",
+  "source_frame": "sensor_cal",
+  "target_frame": "body",
+  "R_body_from_sensor": [
+   [
+    1.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "quaternion_wxyz": [
+   1.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "lever_arm_m": null,
+  "lever_arm_applied": false,
+  "description": "Assumes the board is mounted with x forward, y left, z up. Not validated on the robot.",
+  "source": "configs/mounting/assumed_identity.yaml",
+  "validated_on_robot": false
+ },
+ "profiles_evaluated": {
+  "A": "raw_baseline",
+  "B": "validated_default",
+  "C": "experimental_gyro_scale"
+ },
+ "experimental_profile": "evaluated offline for comparison with explicit --allow-experimental",
+ "synthetic": {
+  "scenarios": [
+   {
+    "number": 1,
+    "name": "stationary_level",
+    "description": "Stationary, perfectly horizontal IMU, 60 s.",
+    "passed": true,
+    "skipped": null,
+    "checks": [
+     {
+      "name": "max position error (m)",
+      "value": 4.710473711914037e-10,
+      "limit": 1e-07,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "max velocity error (m/s)",
+      "value": 2.3552368232453594e-11,
+      "limit": 1e-08,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "max attitude error (deg)",
+      "value": 5.072028481907316e-12,
+      "limit": 1e-08,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "navigation status ok (1 = yes)",
+      "value": 1.0,
+      "limit": 1.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "initial |roll|+|pitch| (deg)",
+      "value": 0.0,
+      "limit": 1e-09,
+      "kind": "max",
+      "ok": true
+     }
+    ],
+    "metrics": {
+     "max_errors": {
+      "position_m": 4.710473711914037e-10,
+      "velocity_m_s": 2.3552368232453594e-11,
+      "attitude_deg": 5.072028481907316e-12
+     },
+     "final_errors": {
+      "position_m": 4.710473711914037e-10,
+      "velocity_m_s": 2.3552368232453594e-11,
+      "attitude_deg": 5.072028481907316e-12,
+      "tau_s": 60.0
+     },
+     "epochs": 6001
+    }
+   },
+   {
+    "number": 2,
+    "name": "stationary_inclined",
+    "description": "Stationary IMU at roll -15 deg, pitch +10 deg, 60 s.",
+    "passed": true,
+    "skipped": null,
+    "checks": [
+     {
+      "name": "max position error (m)",
+      "value": 5.22536406644381e-10,
+      "limit": 1e-07,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "max velocity error (m/s)",
+      "value": 1.7357304828175695e-11,
+      "limit": 1e-08,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "max attitude error (deg)",
+      "value": 3.1262627550313124e-12,
+      "limit": 1e-08,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "navigation status ok (1 = yes)",
+      "value": 1.0,
+      "limit": 1.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "initial roll error (deg)",
+      "value": 1.6076029396572267e-12,
+      "limit": 1e-09,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "initial pitch error (deg)",
+      "value": 6.696865284538944e-13,
+      "limit": 1e-09,
+      "kind": "max",
+      "ok": true
+     }
+    ],
+    "metrics": {
+     "max_errors": {
+      "position_m": 5.22536406644381e-10,
+      "velocity_m_s": 1.7357304828175695e-11,
+      "attitude_deg": 3.1262627550313124e-12
+     },
+     "final_errors": {
+      "position_m": 5.22536406644381e-10,
+      "velocity_m_s": 1.7357304828175695e-11,
+      "attitude_deg": 3.1262627550313124e-12,
+      "tau_s": 60.0
+     },
+     "epochs": 6001
+    }
+   },
+   {
+    "number": 3,
+    "name": "constant_accel_x",
+    "description": "Level, constant 0.2 m/s^2 along x from rest for 10 s (10 m).",
+    "passed": true,
+    "skipped": null,
+    "checks": [
+     {
+      "name": "max position error (m)",
+      "value": 2.1554566028327255e-12,
+      "limit": 1e-07,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "max velocity error (m/s)",
+      "value": 6.482177834441879e-13,
+      "limit": 1e-08,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "max attitude error (deg)",
+      "value": 8.453380803179178e-13,
+      "limit": 1e-08,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "navigation status ok (1 = yes)",
+      "value": 1.0,
+      "limit": 1.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "final x vs analytic 0.5 a t^2 (m)",
+      "value": 7.034373084024992e-13,
+      "limit": 1e-07,
+      "kind": "max",
+      "ok": true
+     }
+    ],
+    "metrics": {
+     "max_errors": {
+      "position_m": 2.1554566028327255e-12,
+      "velocity_m_s": 6.482177834441879e-13,
+      "attitude_deg": 8.453380803179178e-13
+     },
+     "final_errors": {
+      "position_m": 2.1554566028327255e-12,
+      "velocity_m_s": 6.482177834441879e-13,
+      "attitude_deg": 8.453380803179178e-13,
+      "tau_s": 10.0
+     },
+     "epochs": 1001
+    }
+   },
+   {
+    "number": 4,
+    "name": "constant_accel_y",
+    "description": "Level, constant -0.15 m/s^2 along y from rest for 10 s (-7.5 m).",
+    "passed": true,
+    "skipped": null,
+    "checks": [
+     {
+      "name": "max position error (m)",
+      "value": 2.171075227414428e-12,
+      "limit": 1e-07,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "max velocity error (m/s)",
+      "value": 6.521036873707389e-13,
+      "limit": 1e-08,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "max attitude error (deg)",
+      "value": 8.453380803179178e-13,
+      "limit": 1e-08,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "navigation status ok (1 = yes)",
+      "value": 1.0,
+      "limit": 1.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "final y vs analytic (m)",
+      "value": 2.0534685063466895e-12,
+      "limit": 1e-07,
+      "kind": "max",
+      "ok": true
+     }
+    ],
+    "metrics": {
+     "max_errors": {
+      "position_m": 2.171075227414428e-12,
+      "velocity_m_s": 6.521036873707389e-13,
+      "attitude_deg": 8.453380803179178e-13
+     },
+     "final_errors": {
+      "position_m": 2.171075227414428e-12,
+      "velocity_m_s": 6.521036873707389e-13,
+      "attitude_deg": 8.453380803179178e-13,
+      "tau_s": 10.0
+     },
+     "epochs": 1001
+    }
+   },
+   {
+    "number": 5,
+    "name": "constant_velocity",
+    "description": "Constant velocity (0.3, -0.1, 0) m/s, zero acceleration, 20 s. The initial velocity is configured: an IMU cannot observe constant velocity.",
+    "passed": true,
+    "skipped": null,
+    "checks": [
+     {
+      "name": "max position error (m)",
+      "value": 1.744130922471429e-11,
+      "limit": 1e-07,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "max velocity error (m/s)",
+      "value": 2.6167128196698316e-12,
+      "limit": 1e-08,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "max attitude error (deg)",
+      "value": 1.690676160635842e-12,
+      "limit": 1e-08,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "navigation status ok (1 = yes)",
+      "value": 1.0,
+      "limit": 1.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "final position vs analytic v t (m)",
+      "value": 1.744130922471429e-11,
+      "limit": 1e-07,
+      "kind": "max",
+      "ok": true
+     }
+    ],
+    "metrics": {
+     "max_errors": {
+      "position_m": 1.744130922471429e-11,
+      "velocity_m_s": 2.6167128196698316e-12,
+      "attitude_deg": 1.690676160635842e-12
+     },
+     "final_errors": {
+      "position_m": 1.744130922471429e-11,
+      "velocity_m_s": 2.6167128196698316e-12,
+      "attitude_deg": 1.690676160635842e-12,
+      "tau_s": 20.0
+     },
+     "epochs": 2001
+    }
+   },
+   {
+    "number": 6,
+    "name": "accel_decel",
+    "description": "Level, smooth acceleration then deceleration along x: 2 m in 8 s, ends at rest.",
+    "passed": true,
+    "skipped": null,
+    "checks": [
+     {
+      "name": "max position error (m)",
+      "value": 1.140142096622833e-05,
+      "limit": 5e-05,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "max velocity error (m/s)",
+      "value": 2.5702120872161966e-06,
+      "limit": 1e-05,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "max attitude error (deg)",
+      "value": 6.762704642543329e-13,
+      "limit": 1e-08,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "navigation status ok (1 = yes)",
+      "value": 1.0,
+      "limit": 1.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "convergence ratio position_m 100 Hz / 200 Hz (second order: 4)",
+      "value": 3.999998887189062,
+      "limit": 4.5,
+      "kind": "range",
+      "ok": true,
+      "lower": 3.5
+     },
+     {
+      "name": "convergence ratio velocity_m_s 100 Hz / 200 Hz (second order: 4)",
+      "value": 4.0000032784755675,
+      "limit": 4.5,
+      "kind": "range",
+      "ok": true,
+      "lower": 3.5
+     }
+    ],
+    "metrics": {
+     "max_errors_100hz": {
+      "position_m": 1.140142096622833e-05,
+      "velocity_m_s": 2.5702120872161966e-06,
+      "attitude_deg": 6.762704642543329e-13
+     },
+     "max_errors_200hz": {
+      "position_m": 2.8503560345339258e-06,
+      "velocity_m_s": 6.425524951558851e-07,
+      "attitude_deg": 6.207996475039839e-13
+     },
+     "final_errors_100hz": {
+      "position_m": 1.028084812015889e-05,
+      "velocity_m_s": 4.1986833290210284e-13,
+      "attitude_deg": 6.762704642543329e-13,
+      "tau_s": 8.0
+     },
+     "epochs": 801
+    }
+   },
+   {
+    "number": 7,
+    "name": "yaw_positive_90",
+    "description": "Smooth +90 deg yaw turn in 4 s, in place.",
+    "passed": true,
+    "skipped": null,
+    "checks": [
+     {
+      "name": "max position error (m)",
+      "value": 4.0208920099856144e-13,
+      "limit": 1e-09,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "max velocity error (m/s)",
+      "value": 1.9205765754666072e-13,
+      "limit": 1e-08,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "max attitude error (deg)",
+      "value": 0.00029452552251378584,
+      "limit": 0.001,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "navigation status ok (1 = yes)",
+      "value": 1.0,
+      "limit": 1.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "convergence ratio attitude_deg 100 Hz / 200 Hz (second order: 4)",
+      "value": 4.000012335757717,
+      "limit": 4.5,
+      "kind": "range",
+      "ok": true,
+      "lower": 3.5
+     },
+     {
+      "name": "final unwrapped yaw error (deg)",
+      "value": 9.947598300641403e-14,
+      "limit": 0.001,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "wrapped yaw in (-180, 180] (1 = yes)",
+      "value": 1.0,
+      "limit": 1.0,
+      "kind": "equal",
+      "ok": true
+     }
+    ],
+    "metrics": {
+     "max_errors_100hz": {
+      "position_m": 4.0208920099856144e-13,
+      "velocity_m_s": 1.9205765754666072e-13,
+      "attitude_deg": 0.00029452552251378584
+     },
+     "max_errors_200hz": {
+      "position_m": 3.713446476822677e-13,
+      "velocity_m_s": 1.7737255975612116e-13,
+      "attitude_deg": 7.36311535544288e-05
+     },
+     "final_errors_100hz": {
+      "position_m": 4.0208920099856144e-13,
+      "velocity_m_s": 1.9205765754666072e-13,
+      "attitude_deg": 3.98517577693221e-13,
+      "tau_s": 6.0
+     },
+     "epochs": 601,
+     "final_yaw_unwrapped_deg": 89.9999999999999,
+     "final_yaw_wrapped_deg": 89.9999999999999
+    }
+   },
+   {
+    "number": 8,
+    "name": "yaw_negative_90",
+    "description": "Smooth -90 deg yaw turn in 4 s, in place.",
+    "passed": true,
+    "skipped": null,
+    "checks": [
+     {
+      "name": "max position error (m)",
+      "value": 4.0208920099856134e-13,
+      "limit": 1e-09,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "max velocity error (m/s)",
+      "value": 1.9205765754666034e-13,
+      "limit": 1e-08,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "max attitude error (deg)",
+      "value": 0.00029452552249947334,
+      "limit": 0.001,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "navigation status ok (1 = yes)",
+      "value": 1.0,
+      "limit": 1.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "convergence ratio attitude_deg 100 Hz / 200 Hz (second order: 4)",
+      "value": 4.0000123387598325,
+      "limit": 4.5,
+      "kind": "range",
+      "ok": true,
+      "lower": 3.5
+     },
+     {
+      "name": "final unwrapped yaw error (deg)",
+      "value": 1.5631940186722204e-13,
+      "limit": 0.001,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "wrapped yaw in (-180, 180] (1 = yes)",
+      "value": 1.0,
+      "limit": 1.0,
+      "kind": "equal",
+      "ok": true
+     }
+    ],
+    "metrics": {
+     "max_errors_100hz": {
+      "position_m": 4.0208920099856134e-13,
+      "velocity_m_s": 1.9205765754666034e-13,
+      "attitude_deg": 0.00029452552249947334
+     },
+     "max_errors_200hz": {
+      "position_m": 3.713446476822673e-13,
+      "velocity_m_s": 1.773725597561203e-13,
+      "attitude_deg": 7.363115349558854e-05
+     },
+     "final_errors_100hz": {
+      "position_m": 4.0208920099856134e-13,
+      "velocity_m_s": 1.9205765754666034e-13,
+      "attitude_deg": 4.0308245277463826e-13,
+      "tau_s": 6.0
+     },
+     "epochs": 601,
+     "final_yaw_unwrapped_deg": -90.00000000000016,
+     "final_yaw_wrapped_deg": -90.00000000000014
+    }
+   },
+   {
+    "number": 9,
+    "name": "yaw_720_fast",
+    "description": "Two full turns (+720 deg) in 6 s, peak rate 240 deg/s (inside the +-250 deg/s range): rotation beyond 360 deg, yaw wrapping and large valid rates.",
+    "passed": true,
+    "skipped": null,
+    "checks": [
+     {
+      "name": "max position error (m)",
+      "value": 4.828665469870496e-13,
+      "limit": 1e-09,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "max velocity error (m/s)",
+      "value": 1.6758123868105744e-13,
+      "limit": 1e-08,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "max attitude error (deg)",
+      "value": 0.0010471994653092865,
+      "limit": 0.003,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "navigation status ok (1 = yes)",
+      "value": 1.0,
+      "limit": 1.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "convergence ratio attitude_deg 100 Hz / 200 Hz (second order: 4)",
+      "value": 4.000005482739714,
+      "limit": 4.5,
+      "kind": "range",
+      "ok": true,
+      "lower": 3.5
+     },
+     {
+      "name": "final unwrapped yaw error (deg)",
+      "value": 4.547473508864641e-13,
+      "limit": 0.003,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "wrapped yaw in (-180, 180] (1 = yes)",
+      "value": 1.0,
+      "limit": 1.0,
+      "kind": "equal",
+      "ok": true
+     }
+    ],
+    "metrics": {
+     "max_errors_100hz": {
+      "position_m": 4.828665469870496e-13,
+      "velocity_m_s": 1.6758123868105744e-13,
+      "attitude_deg": 0.0010471994653092865
+     },
+     "max_errors_200hz": {
+      "position_m": 4.4595123053476573e-13,
+      "velocity_m_s": 1.5477010014325026e-13,
+      "attitude_deg": 0.00026179950748268246
+     },
+     "final_errors_100hz": {
+      "position_m": 4.828665469870496e-13,
+      "velocity_m_s": 1.6758123868105744e-13,
+      "attitude_deg": 4.2930987523855274e-13,
+      "tau_s": 8.0
+     },
+     "epochs": 801,
+     "final_yaw_unwrapped_deg": 719.9999999999995,
+     "final_yaw_wrapped_deg": -3.3077768687220577e-13
+    }
+   },
+   {
+    "number": 10,
+    "name": "roll_rotation",
+    "description": "Roll 0 -> 60 deg in 3 s at a fixed position: gravity compensation while the gravity direction moves in the body frame.",
+    "passed": true,
+    "skipped": null,
+    "checks": [
+     {
+      "name": "max position error (m)",
+      "value": 8.557666284629593e-05,
+      "limit": 0.0003,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "max velocity error (m/s)",
+      "value": 5.70511085810797e-05,
+      "limit": 0.0002,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "max attitude error (deg)",
+      "value": 0.0003490684024737805,
+      "limit": 0.001,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "navigation status ok (1 = yes)",
+      "value": 1.0,
+      "limit": 1.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "convergence ratio position_m 100 Hz / 200 Hz (second order: 4)",
+      "value": 3.9999122136007172,
+      "limit": 4.5,
+      "kind": "range",
+      "ok": true,
+      "lower": 3.5
+     },
+     {
+      "name": "convergence ratio attitude_deg 100 Hz / 200 Hz (second order: 4)",
+      "value": 4.000021931428919,
+      "limit": 4.5,
+      "kind": "range",
+      "ok": true,
+      "lower": 3.5
+     }
+    ],
+    "metrics": {
+     "max_errors_100hz": {
+      "position_m": 8.557666284629593e-05,
+      "velocity_m_s": 5.70511085810797e-05,
+      "attitude_deg": 0.0003490684024737805
+     },
+     "max_errors_200hz": {
+      "position_m": 2.1394635251072145e-05,
+      "velocity_m_s": 1.426308999653506e-05,
+      "attitude_deg": 8.726662214801496e-05
+     },
+     "final_errors_100hz": {
+      "position_m": 8.55766627154402e-05,
+      "velocity_m_s": 2.7299669266626696e-10,
+      "attitude_deg": 2.5192945201241245e-13,
+      "tau_s": 5.0
+     },
+     "epochs": 501
+    }
+   },
+   {
+    "number": 11,
+    "name": "pitch_rotation",
+    "description": "Pitch 0 -> 45 deg in 3 s at a fixed position.",
+    "passed": true,
+    "skipped": null,
+    "checks": [
+     {
+      "name": "max position error (m)",
+      "value": 6.418249728191613e-05,
+      "limit": 0.0003,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "max velocity error (m/s)",
+      "value": 4.278833145131138e-05,
+      "limit": 0.0002,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "max attitude error (deg)",
+      "value": 0.0002618013018077137,
+      "limit": 0.001,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "navigation status ok (1 = yes)",
+      "value": 1.0,
+      "limit": 1.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "convergence ratio position_m 100 Hz / 200 Hz (second order: 4)",
+      "value": 3.999912230360908,
+      "limit": 4.5,
+      "kind": "range",
+      "ok": true,
+      "lower": 3.5
+     },
+     {
+      "name": "convergence ratio attitude_deg 100 Hz / 200 Hz (second order: 4)",
+      "value": 4.000021931601007,
+      "limit": 4.5,
+      "kind": "range",
+      "ok": true,
+      "lower": 3.5
+     }
+    ],
+    "metrics": {
+     "max_errors_100hz": {
+      "position_m": 6.418249728191613e-05,
+      "velocity_m_s": 4.278833145131138e-05,
+      "attitude_deg": 0.0002618013018077137
+     },
+     "max_errors_200hz": {
+      "position_m": 1.6045976407868583e-05,
+      "velocity_m_s": 1.0697317493308043e-05,
+      "attitude_deg": 6.544996659629009e-05
+     },
+     "final_errors_100hz": {
+      "position_m": 6.418249728191613e-05,
+      "velocity_m_s": 1.5355683190601726e-10,
+      "attitude_deg": 4.001344691667632e-13,
+      "tau_s": 5.0
+     },
+     "epochs": 501
+    }
+   },
+   {
+    "number": 12,
+    "name": "combined_three_axis",
+    "description": "Overlapping roll +30, pitch -20, yaw +120 deg ramps with a 1 m x displacement in 10 s.",
+    "passed": true,
+    "skipped": null,
+    "checks": [
+     {
+      "name": "max position error (m)",
+      "value": 0.0005348559989684728,
+      "limit": 0.002,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "max velocity error (m/s)",
+      "value": 0.0001341297162894962,
+      "limit": 0.0005,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "max attitude error (deg)",
+      "value": 0.00023991837637356528,
+      "limit": 0.001,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "navigation status ok (1 = yes)",
+      "value": 1.0,
+      "limit": 1.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "convergence ratio position_m 100 Hz / 200 Hz (second order: 4)",
+      "value": 3.999939837054881,
+      "limit": 4.5,
+      "kind": "range",
+      "ok": true,
+      "lower": 3.5
+     },
+     {
+      "name": "convergence ratio attitude_deg 100 Hz / 200 Hz (second order: 4)",
+      "value": 3.9999940326903816,
+      "limit": 4.5,
+      "kind": "range",
+      "ok": true,
+      "lower": 3.5
+     }
+    ],
+    "metrics": {
+     "max_errors_100hz": {
+      "position_m": 0.0005348559989684728,
+      "velocity_m_s": 0.0001341297162894962,
+      "attitude_deg": 0.00023991837637356528
+     },
+     "max_errors_200hz": {
+      "position_m": 0.00013371601092937498,
+      "velocity_m_s": 3.353292127298969e-05,
+      "attitude_deg": 5.997968357272699e-05
+     },
+     "final_errors_100hz": {
+      "position_m": 0.0005348559989684728,
+      "velocity_m_s": 0.0001341297162894962,
+      "attitude_deg": 0.00010360861463770334,
+      "tau_s": 10.0
+     },
+     "epochs": 1001
+    }
+   },
+   {
+    "number": 13,
+    "name": "coning",
+    "description": "Classical coning, half-angle 10 deg at 1 rev/s, 10 s, fixed position. Midpoint scheme vs the optional two-sample coning correction.",
+    "passed": true,
+    "skipped": null,
+    "checks": [
+     {
+      "name": "midpoint max attitude error (deg)",
+      "value": 0.07139180425283087,
+      "limit": 0.2,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "coning-corrected max attitude error (deg)",
+      "value": 0.03570216836528373,
+      "limit": 0.1,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "coning correction reduces the attitude error (ratio midpoint / corrected)",
+      "value": 1.999648971524408,
+      "limit": 1.5,
+      "kind": "min",
+      "ok": true
+     },
+     {
+      "name": "midpoint max position error (m)",
+      "value": 0.027177402169549187,
+      "limit": 0.1,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "convergence ratio attitude 100/200 Hz, midpoint",
+      "value": 3.998597339961347,
+      "limit": 4.5,
+      "kind": "range",
+      "ok": true,
+      "lower": 3.5
+     }
+    ],
+    "metrics": {
+     "midpoint_100hz": {
+      "position_m": 0.027177402169549187,
+      "velocity_m_s": 0.005432838174400574,
+      "attitude_deg": 0.07139180425283087
+     },
+     "midpoint_200hz": {
+      "position_m": 0.006793774668859386,
+      "velocity_m_s": 0.001358073937592777,
+      "attitude_deg": 0.01785421191059988
+     },
+     "midpoint_coning_100hz": {
+      "position_m": 0.027602076590020487,
+      "velocity_m_s": 0.005517677195419028,
+      "attitude_deg": 0.03570216836528373
+     },
+     "midpoint_coning_200hz": {
+      "position_m": 0.00690014982210381,
+      "velocity_m_s": 0.0013793348922574776,
+      "attitude_deg": 0.008927497628425157
+     }
+    }
+   },
+   {
+    "number": 14,
+    "name": "forward_then_turn",
+    "description": "Ground robot: accelerate to 0.3 m/s, drive, turn +90 deg while driving, drive, stop (14 s). Truth position by Gauss-Legendre quadrature.",
+    "passed": true,
+    "skipped": null,
+    "checks": [
+     {
+      "name": "max position error (m)",
+      "value": 9.624546413928975e-06,
+      "limit": 5e-05,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "max velocity error (m/s)",
+      "value": 4.909504993579891e-06,
+      "limit": 2e-05,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "max attitude error (deg)",
+      "value": 0.000523602603848303,
+      "limit": 0.002,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "navigation status ok (1 = yes)",
+      "value": 1.0,
+      "limit": 1.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "convergence ratio position_m 100 Hz / 200 Hz (second order: 4)",
+      "value": 4.000013393108373,
+      "limit": 4.5,
+      "kind": "range",
+      "ok": true,
+      "lower": 3.5
+     },
+     {
+      "name": "convergence ratio attitude_deg 100 Hz / 200 Hz (second order: 4)",
+      "value": 4.000021929198223,
+      "limit": 4.5,
+      "kind": "range",
+      "ok": true,
+      "lower": 3.5
+     }
+    ],
+    "metrics": {
+     "max_errors_100hz": {
+      "position_m": 9.624546413928975e-06,
+      "velocity_m_s": 4.909504993579891e-06,
+      "attitude_deg": 0.000523602603848303
+     },
+     "max_errors_200hz": {
+      "position_m": 2.4061285470971467e-06,
+      "velocity_m_s": 1.2273633201341813e-06,
+      "attitude_deg": 0.00013089993332942944
+     },
+     "final_errors_100hz": {
+      "position_m": 9.624546413928975e-06,
+      "velocity_m_s": 1.2718998505629255e-06,
+      "attitude_deg": 8.270725651535466e-13,
+      "tau_s": 14.0
+     },
+     "epochs": 1401
+    }
+   },
+   {
+    "number": 15,
+    "name": "square",
+    "description": "Ground robot square, 2 m sides: drive, stop, turn +90 deg in place, four times (40 s); returns to the start pose.",
+    "passed": true,
+    "skipped": null,
+    "checks": [
+     {
+      "name": "max position error (m)",
+      "value": 6.666570707405345e-06,
+      "limit": 3e-05,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "max velocity error (m/s)",
+      "value": 5.236076983550606e-06,
+      "limit": 2e-05,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "max attitude error (deg)",
+      "value": 0.0005236026045019069,
+      "limit": 0.002,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "navigation status ok (1 = yes)",
+      "value": 1.0,
+      "limit": 1.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "convergence ratio position_m 100 Hz / 200 Hz (second order: 4)",
+      "value": 3.9998997532909324,
+      "limit": 4.5,
+      "kind": "range",
+      "ok": true,
+      "lower": 3.5
+     },
+     {
+      "name": "final distance from the start (m)",
+      "value": 9.131705406566732e-11,
+      "limit": 1e-06,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "final unwrapped yaw error vs 360 deg (deg)",
+      "value": 1.1368683772161603e-12,
+      "limit": 1e-06,
+      "kind": "max",
+      "ok": true
+     }
+    ],
+    "metrics": {
+     "max_errors_100hz": {
+      "position_m": 6.666570707405345e-06,
+      "velocity_m_s": 5.236076983550606e-06,
+      "attitude_deg": 0.0005236026045019069
+     },
+     "max_errors_200hz": {
+      "position_m": 1.6666844467590465e-06,
+      "velocity_m_s": 1.3090048683334593e-06,
+      "attitude_deg": 0.00013089993370314458
+     },
+     "final_errors_100hz": {
+      "position_m": 9.077104901249413e-11,
+      "velocity_m_s": 3.876573483660144e-12,
+      "attitude_deg": 9.96492734134212e-13,
+      "tau_s": 44.0
+     },
+     "epochs": 4401,
+     "final_position_m": [
+      -3.549347140805591e-11,
+      8.413688389266924e-11,
+      5.118074852816747e-14
+     ]
+    }
+   },
+   {
+    "number": 16,
+    "name": "accelerometer_bias",
+    "description": "Stationary, level. (a) Body accelerometer bias (0.02, -0.01, 0.005) m/s^2 appearing after initialization: p = b t^2 / 2. (b) The same bias already present in the startup window: leveling absorbs the horizontal part, only |f| - g integrates vertically.",
+    "passed": true,
+    "skipped": null,
+    "checks": [
+     {
+      "name": "(a) max error vs b t^2 / 2 (m)",
+      "value": 1.743931956362751e-11,
+      "limit": 1e-07,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "(b) max horizontal position (m)",
+      "value": 1.7453512696807484e-11,
+      "limit": 1e-07,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "(b) max vertical error vs (|f| - g) t^2 / 2 (m)",
+      "value": 2.6867397195928788e-14,
+      "limit": 1e-07,
+      "kind": "max",
+      "ok": true
+     }
+    ],
+    "metrics": {
+     "final_position_a_m": [
+      4.000000000005759,
+      -1.9999999999835398,
+      1.0000000000001652
+     ],
+     "final_position_b_m": [
+      5.288365760990099e-12,
+      1.6633048218399647e-11,
+      1.0050959762200318
+     ],
+     "analytic_final_a_m": [
+      4.0,
+      -2.0,
+      1.0
+     ]
+    }
+   },
+   {
+    "number": 17,
+    "name": "gyroscope_bias",
+    "description": "Stationary, level. (a) z gyro bias 0.001 rad/s after initialization: yaw = b t, no position error. (b) x gyro bias 0.001 rad/s: roll = b t tilts gravity into y; analytic y(t) = -g (t/b - sin(b t)/b^2) (t^3 growth).",
+    "passed": true,
+    "skipped": null,
+    "checks": [
+     {
+      "name": "(a) max yaw error vs b t (deg)",
+      "value": 7.162211573320656e-13,
+      "limit": 1e-08,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "(a) max position (m)",
+      "value": 1.7446070025398246e-11,
+      "limit": 1e-07,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "(b) max relative position error vs analytic (t >= 1 s)",
+      "value": 5.000025634643329e-05,
+      "limit": 0.0001,
+      "kind": "max",
+      "ok": true
+     }
+    ],
+    "metrics": {
+     "final_position_b_m": [
+      5.720055800966666e-12,
+      -13.075273459364627,
+      -0.0653768276582528
+     ],
+     "analytic_final_b_m": [
+      0.0,
+      -13.075271825134942,
+      -0.06537679475387793
+     ],
+     "final_roll_b_deg": 1.1459155902602225
+    }
+   },
+   {
+    "number": 18,
+    "name": "measurement_noise",
+    "description": "Stationary, level, white noise at the measured MPU6500 densities. Same seed -> identical output; 30 Monte Carlo runs of 30 s compared with the propagated covariance (noise-only P0: zero initial bias uncertainty, zero bias random walk).",
+    "passed": true,
+    "skipped": null,
+    "checks": [
+     {
+      "name": "same seed: max |difference| of final position (m)",
+      "value": 0.0,
+      "limit": 0.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "different seed: final positions differ (1 = yes)",
+      "value": 1.0,
+      "limit": 1.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "mean NEES of velocity + attitude (6 dof, full covariance)",
+      "value": 6.505213254879759,
+      "limit": 7.7545909376253945,
+      "kind": "range",
+      "ok": true,
+      "lower": 4.4955397037300795
+     }
+    ],
+    "metrics": {
+     "mean_nees": 6.505213254879759,
+     "nees_bounds_99": [
+      4.4955397037300795,
+      7.7545909376253945
+     ],
+     "runs": 30,
+     "empirical_std": [
+      0.08652939676955865,
+      0.11297048797783228,
+      0.0083105500402971,
+      0.0006115000831460783,
+      0.00048130829063799317,
+      0.0006756168079833023
+     ],
+     "predicted_sigma": [
+      0.08405986522344026,
+      0.1007086670531468,
+      0.01019859402074642,
+      0.0005918142233843418,
+      0.0004935254104400352,
+      0.0005757659524494234
+     ],
+     "order": [
+      "vx_m_s",
+      "vy_m_s",
+      "vz_m_s",
+      "roll_rad",
+      "pitch_rad",
+      "yaw_rad"
+     ]
+    }
+   },
+   {
+    "number": 19,
+    "name": "timestamp_faults",
+    "description": "Forward-then-turn motion with stream faults: (a) 2 missing samples (30 ms step, bridged, DEGRADED); (b) 25 missing samples (260 ms > 50 ms limit: not integrated, INVALID, state frozen); (c) a duplicated sample (ignored); (d) a backward timestamp (skipped, bridged); (e) a non-finite sample (skipped, bridged).",
+    "passed": true,
+    "skipped": null,
+    "checks": [
+     {
+      "name": "(a) status degraded (1 = yes)",
+      "value": 1.0,
+      "limit": 1.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "(a) bridged steps",
+      "value": 1.0,
+      "limit": 1.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "(a) bridged dt (s)",
+      "value": 0.03,
+      "limit": 0.030000000000999998,
+      "kind": "range",
+      "ok": true,
+      "lower": 0.029999999999
+     },
+     {
+      "name": "(a) max position error after bridging (m)",
+      "value": 1.36938735691645e-05,
+      "limit": 0.001,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "(b) status invalid (1 = yes)",
+      "value": 1.0,
+      "limit": 1.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "(b) rejected steps",
+      "value": 1.0,
+      "limit": 1.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "(b) max |position change| after the rejected gap (m)",
+      "value": 0.0,
+      "limit": 0.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "(b) outputs after the gap that are not halted/rejected",
+      "value": 0.0,
+      "limit": 0.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "(c) duplicate: max |p - p_clean| (m)",
+      "value": 0.0,
+      "limit": 0.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "(c) status ok (1 = yes)",
+      "value": 1.0,
+      "limit": 1.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "(d) backward timestamp skipped",
+      "value": 1.0,
+      "limit": 1.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "(d) status degraded (1 = yes)",
+      "value": 1.0,
+      "limit": 1.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "(e) non-finite skipped",
+      "value": 1.0,
+      "limit": 1.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "(e) status degraded (1 = yes)",
+      "value": 1.0,
+      "limit": 1.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "(e) max position error (m)",
+      "value": 1.0209139314713836e-05,
+      "limit": 0.001,
+      "kind": "max",
+      "ok": true
+     }
+    ],
+    "metrics": {}
+   },
+   {
+    "number": 20,
+    "name": "saturation",
+    "description": "Forward-then-turn motion. (a) One accelerometer sample at full scale: skipped and bridged (DEGRADED). (b) One gyroscope sample at full scale: navigation stops (INVALID).",
+    "passed": true,
+    "skipped": null,
+    "checks": [
+     {
+      "name": "(a) status degraded (1 = yes)",
+      "value": 1.0,
+      "limit": 1.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "(a) accel-saturated samples skipped",
+      "value": 1.0,
+      "limit": 1.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "(a) max position error (m)",
+      "value": 1.0209139314713836e-05,
+      "limit": 0.001,
+      "kind": "max",
+      "ok": true
+     },
+     {
+      "name": "(b) status invalid (1 = yes)",
+      "value": 1.0,
+      "limit": 1.0,
+      "kind": "equal",
+      "ok": true
+     },
+     {
+      "name": "(b) halted outputs after the saturated sample",
+      "value": 800.0,
+      "limit": 800.0,
+      "kind": "equal",
+      "ok": true
+     }
+    ],
+    "metrics": {
+     "invalid_reason_b": "gyro_saturation"
+    }
+   }
+  ],
+  "passed": 20,
+  "failed": 0,
+  "skipped": 0,
+  "wall_time_s": 23.276282199993148
+ },
+ "static": {
+  "A": {
+   "duration_s": 570.55,
+   "epochs": 57056,
+   "final_position_m": [
+    -773906.602137276,
+    -246359.8070974515,
+    -582205.2494235715
+   ],
+   "final_drift_3d_m": 999293.5183624082,
+   "final_horizontal_drift_m": 812172.7546432209,
+   "final_vertical_drift_m": 582205.2494235715,
+   "position_rmse_3d_m": 450926.434264393,
+   "position_rmse_horizontal_m": 367407.5419097648,
+   "position_rmse_vertical_m": 261431.34331258814,
+   "position_max_3d_m": 999293.5183624082,
+   "final_velocity_m_s": [
+    -2785.1647807768973,
+    -861.2284851960911,
+    -2097.762539542058
+   ],
+   "final_speed_m_s": 3591.5825247513276,
+   "velocity_rmse_m_s": 2037.3111754766114,
+   "velocity_max_m_s": 3591.5825247513276,
+   "roll_change_final_deg": -64.9274753437205,
+   "pitch_change_final_deg": 67.40973496389319,
+   "roll_change_max_abs_deg": 69.38536184623771,
+   "pitch_change_max_abs_deg": 78.0529205772768,
+   "yaw_relative_final_deg": -967.2602247449847,
+   "yaw_relative_max_abs_deg": 967.2602247449847,
+   "orientation_change_final_deg": 167.88474410074392,
+   "orientation_change_max_deg": 179.999336507849,
+   "gravity_compensation_residual": {
+    "definition": "a_nav = R f_body + g_N; zero for a perfectly calibrated, perfectly levelled stationary IMU",
+    "first_epoch_m_s2": [
+     -0.008721779575489936,
+     0.010679665563867218,
+     0.43330815465043493
+    ],
+    "first_epoch_norm_m_s2": 0.43352748653584205,
+    "mean_first_10s_m_s2": [
+     0.06316099272934325,
+     -0.9095943846452678,
+     0.38776309270937603
+    ],
+    "mean_m_s2": [
+     -4.881546228774427,
+     -1.5094443931110897,
+     -3.676735912167504
+    ],
+    "std_m_s2": [
+     3.6219729046388567,
+     4.467043400118618,
+     2.8965628880838286
+    ],
+    "rms_m_s2": [
+     6.078501567458859,
+     4.7151775273512015,
+     4.680647768466091
+    ],
+    "final_m_s2": [
+     -10.03838074321521,
+     -0.032227140359973205,
+     -7.613808992512888
+    ],
+    "specific_force_norm_mean_minus_g_m_s2": 0.44745422398000123
+   },
+   "checkpoints": [
+    {
+     "t_s": 10.0,
+     "x_m": 2.6937202991617815,
+     "y_m": -30.336228208619342,
+     "z_m": 20.696205064431872,
+     "horizontal_m": 30.455588501546774,
+     "vertical_m": 20.696205064431872,
+     "position_3d_m": 36.82221849705098,
+     "vx_m_s": 0.6320555566932516,
+     "vy_m_s": -9.095957077817678,
+     "vz_m_s": 3.8778839690593228,
+     "speed_m_s": 9.908274999500952,
+     "roll_change_deg": 10.007966739470909,
+     "pitch_change_deg": 2.4227958046600713,
+     "yaw_relative_deg": -11.238659919224148,
+     "orientation_change_deg": 16.085211553210875,
+     "sigma_x_m": 148.85860105819313,
+     "sigma_y_m": 148.25630749846627,
+     "sigma_z_m": 32.20326020330927,
+     "sigma_horizontal_m": 210.09239829675437,
+     "sigma_vx_m_s": 44.62869017198045,
+     "sigma_vy_m_s": 44.31967090234553,
+     "sigma_vz_m_s": 7.892844794307918,
+     "sigma_roll_deg": 50.01966879767351,
+     "sigma_pitch_deg": 49.955992972515034,
+     "sigma_yaw_deg": 49.933727072509086,
+     "horizontal_error_over_sigma": 0.1449628294429217,
+     "vertical_error_over_sigma": 0.6426742178826071
+    },
+    {
+     "t_s": 30.0,
+     "x_m": -16.107750083924433,
+     "y_m": -803.4252844467562,
+     "z_m": 92.31105479332557,
+     "horizontal_m": 803.5867391272191,
+     "vertical_m": 92.31105479332557,
+     "position_3d_m": 808.8714225006182,
+     "vx_m_s": -5.978216363359192,
+     "vy_m_s": -78.9326990640551,
+     "vz_m_s": -0.7233559487882152,
+     "speed_m_s": 79.16206980778401,
+     "roll_change_deg": 27.84153848433344,
+     "pitch_change_deg": 12.425530328267593,
+     "yaw_relative_deg": -32.06854360117914,
+     "orientation_change_deg": 47.93756006096665,
+     "sigma_x_m": 3973.0888253730477,
+     "sigma_y_m": 3827.798683770117,
+     "sigma_z_m": 1071.1809104265062,
+     "sigma_horizontal_m": 5517.017090582231,
+     "sigma_vx_m_s": 394.7851891974697,
+     "sigma_vy_m_s": 370.76818363772907,
+     "sigma_vz_m_s": 137.13871774311073,
+     "sigma_roll_deg": 147.43662603663356,
+     "sigma_pitch_deg": 145.74620615039393,
+     "sigma_yaw_deg": 148.27057587353872,
+     "horizontal_error_over_sigma": 0.1456560177235945,
+     "vertical_error_over_sigma": 0.0861769042883434
+    },
+    {
+     "t_s": 60.0,
+     "x_m": -1108.788938678315,
+     "y_m": -5904.515743720008,
+     "z_m": -785.2053717230292,
+     "horizontal_m": 6007.7216212448475,
+     "vertical_m": 785.2053717230292,
+     "position_3d_m": 6058.817257035858,
+     "vx_m_s": -85.13597857568438,
+     "vy_m_s": -272.1459504369483,
+     "vz_m_s": -73.90932908587106,
+     "speed_m_s": 294.5745102910177,
+     "roll_change_deg": 48.117857815666156,
+     "pitch_change_deg": 36.862382387128434,
+     "yaw_relative_deg": -59.48787958078531,
+     "orientation_change_deg": 95.9069980638522,
+     "sigma_x_m": 30425.641865652706,
+     "sigma_y_m": 26525.748036411707,
+     "sigma_z_m": 15071.879417063285,
+     "sigma_horizontal_m": 40365.02188563953,
+     "sigma_vx_m_s": 1466.1989868515577,
+     "sigma_vy_m_s": 1186.7031284210764,
+     "sigma_vz_m_s": 938.4266865837247,
+     "sigma_roll_deg": 280.07936538678666,
+     "sigma_pitch_deg": 266.5726179747446,
+     "sigma_yaw_deg": 286.9072048109474,
+     "horizontal_error_over_sigma": 0.14883484117178655,
+     "vertical_error_over_sigma": 0.052097376179514605
+    },
+    {
+     "t_s": 120.0,
+     "x_m": -19023.891512601687,
+     "y_m": -32702.551149808474,
+     "z_m": -16004.371648591203,
+     "horizontal_m": 37833.38869291354,
+     "vertical_m": 16004.371648591203,
+     "position_3d_m": 41079.25524952111,
+     "vx_m_s": -569.2595610955939,
+     "vy_m_s": -546.1656607833783,
+     "vz_m_s": -470.9122203575009,
+     "speed_m_s": 918.7555149220732,
+     "roll_change_deg": -66.65855531579693,
+     "pitch_change_deg": 67.55081197786258,
+     "yaw_relative_deg": -248.74356302401137,
+     "orientation_change_deg": 168.0284714748544,
+     "sigma_x_m": 187340.36655410498,
+     "sigma_y_m": 149456.53765990862,
+     "sigma_z_m": 165593.3563261782,
+     "sigma_horizontal_m": 239653.22778947523,
+     "sigma_vx_m_s": 3389.8329121367137,
+     "sigma_vy_m_s": 3764.3572295974577,
+     "sigma_vz_m_s": 4249.296661357155,
+     "sigma_roll_deg": 467.43344457827885,
+     "sigma_pitch_deg": 358.91737730294017,
+     "sigma_yaw_deg": 516.3218290183213,
+     "horizontal_error_over_sigma": 0.15786721940648551,
+     "vertical_error_over_sigma": 0.09664863375959676
+    },
+    {
+     "t_s": 300.0,
+     "x_m": -205255.63911080154,
+     "y_m": -92569.13001599627,
+     "z_m": -157068.9131836914,
+     "horizontal_m": 225164.20945323884,
+     "vertical_m": 157068.9131836914,
+     "position_3d_m": 274535.17936215026,
+     "vx_m_s": -1283.8123106547157,
+     "vy_m_s": -535.3604527358513,
+     "vz_m_s": -969.3892190980739,
+     "speed_m_s": 1695.4351422114942,
+     "roll_change_deg": 52.820733882587405,
+     "pitch_change_deg": 51.371439556178736,
+     "yaw_relative_deg": -434.6091833064477,
+     "orientation_change_deg": 119.7414100294492,
+     "sigma_x_m": 520432.46029403916,
+     "sigma_y_m": 1054599.8000324906,
+     "sigma_z_m": 1356389.0577493561,
+     "sigma_horizontal_m": 1176023.2497515837,
+     "sigma_vx_m_s": 3768.309671344644,
+     "sigma_vy_m_s": 8047.848369552453,
+     "sigma_vz_m_s": 8763.011353827726,
+     "sigma_roll_deg": 968.7871383541524,
+     "sigma_pitch_deg": 336.94428036099674,
+     "sigma_yaw_deg": 1179.3465692819152,
+     "horizontal_error_over_sigma": 0.1914623792521119,
+     "vertical_error_over_sigma": 0.11579930720195751
+    },
+    {
+     "t_s": 570.55,
+     "x_m": -773906.602137276,
+     "y_m": -246359.8070974515,
+     "z_m": -582205.2494235715,
+     "horizontal_m": 812172.7546432209,
+     "vertical_m": 582205.2494235715,
+     "position_3d_m": 999293.5183624082,
+     "vx_m_s": -2785.1647807768973,
+     "vy_m_s": -861.2284851960911,
+     "vz_m_s": -2097.762539542058,
+     "speed_m_s": 3591.5825247513276,
+     "roll_change_deg": -64.9274753437205,
+     "pitch_change_deg": 67.40973496389319,
+     "yaw_relative_deg": -967.2602247449847,
+     "orientation_change_deg": 167.88474410074392,
+     "sigma_x_m": 1562164.395788767,
+     "sigma_y_m": 3910618.225065149,
+     "sigma_z_m": 5037746.363427475,
+     "sigma_horizontal_m": 4211091.604522725,
+     "sigma_vx_m_s": 10611.049208954864,
+     "sigma_vy_m_s": 14238.669629679238,
+     "sigma_vz_m_s": 19469.828942142616,
+     "sigma_roll_deg": 1793.8468124539718,
+     "sigma_pitch_deg": 435.90351846164356,
+     "sigma_yaw_deg": 2232.8559641718534,
+     "horizontal_error_over_sigma": 0.19286513591177762,
+     "vertical_error_over_sigma": 0.1155685910767971
+    }
+   ],
+   "final_sigma": {
+    "position_m": [
+     1562164.395788767,
+     3910618.225065149,
+     5037746.363427475
+    ],
+    "velocity_m_s": [
+     10611.049208954864,
+     14238.669629679238,
+     19469.828942142616
+    ],
+    "attitude_deg": [
+     1793.8468124539718,
+     435.90351846164356,
+     2232.8559641718534
+    ],
+    "gyro_bias_deg_s": [
+     5.000007808717355,
+     5.000007808717355,
+     5.000007808717355
+    ],
+    "accel_bias_m_s2": [
+     0.588402669686763,
+     0.588402669686763,
+     0.588402669686763
+    ]
+   },
+   "profile_id": "raw_baseline",
+   "profile_status": "baseline",
+   "navigation_status": "ok",
+   "counts": {
+    "inputs_before_navigation": 3000,
+    "inputs_navigation": 57056,
+    "integrated_steps": 57055,
+    "bridged_steps": 0,
+    "bridged_missing_periods": 0,
+    "skipped": 0,
+    "rejected_gap": 0,
+    "halted": 0,
+    "accel_saturated": 0,
+    "gyro_saturated": 0,
+    "non_finite": 0,
+    "timestamp_invalid": 0,
+    "not_ready": 0,
+    "dt_mismatch": 0
+   },
+   "initialization": {
+    "succeeded": true,
+    "source": "ins_uncorrected_startup_window",
+    "reasons": [],
+    "note": "profile A: roll/pitch from the UNCORRECTED accelerometer; the window's gyro mean is a diagnostic only and is not applied",
+    "window_samples_accepted": 3000,
+    "accel_mean_body_m_s2": [
+     -1.0035573586903888,
+     0.3621196093129483,
+     10.197433789655623
+    ],
+    "gravity_up_body": [
+     -0.09787850057898428,
+     0.03531808529215703,
+     0.9945714815817441
+    ],
+    "roll_deg": 2.033767624636166,
+    "pitch_deg": 5.617018147085114,
+    "yaw_deg": 0.0,
+    "q0_nav_body_wxyz": [
+     0.9986415696518549,
+     0.017725722436835747,
+     0.04899038653879117,
+     -0.0008695712458301164
+    ],
+    "yaw_meaning": "arbitrary relative heading reference fixed at initialization; not observable from gravity",
+    "window": {
+     "status": "succeeded",
+     "reasons": [],
+     "gyro_bias_rad_s": [
+      0.01960435531000945,
+      0.0017916049028996258,
+      -0.01997051916962001
+     ],
+     "gyro_mean_rad_s": [
+      0.01960435531000945,
+      0.0017916049028996258,
+      -0.01997051916962001
+     ],
+     "gyro_std_rad_s": [
+      0.0009043209084072602,
+      0.0007562008276849017,
+      0.0008580704212591022
+     ],
+     "gyro_max_abs_deviation_rad_s": [
+      0.0031781868343440135,
+      0.0025909923465611507,
+      0.0029169203715074775
+     ],
+     "accel_mean_m_s2": [
+      -1.0035573586903888,
+      0.3621196093129483,
+      10.197433789655623
+     ],
+     "accel_std_m_s2": [
+      0.01219807505194636,
+      0.011693437577222934,
+      0.019416532343411414
+     ],
+     "accel_max_abs_deviation_m_s2": [
+      0.13668118195902523,
+      0.07182944159037202,
+      0.2752635595530837
+     ],
+     "accel_norm_mean_m_s2": 10.253107189430823,
+     "gravity_up_unit": [
+      -0.09787850057898428,
+      0.03531808529215703,
+      0.9945714815817441
+     ],
+     "gravity_direction_change_deg": 0.007406379754496309,
+     "roll_pitch_deg": [
+      2.033767624636166,
+      5.617018147085114
+     ],
+     "temperature_c": [
+      28.376030590748627,
+      28.32021445472789,
+      28.413064965405695
+     ],
+     "samples_expected": 3000,
+     "samples_received": 3000,
+     "samples_accepted": 3000,
+     "rejected_non_finite": 0,
+     "rejected_saturated": 0,
+     "rejected_timestamp": 0,
+     "duplicates_ignored": 0,
+     "missing_by_timestamp": 0,
+     "t_first_ns": 0,
+     "t_last_ns": 29990000000,
+     "t_end_ns": 30000000000,
+     "settings": {
+      "duration_s": 30.0,
+      "min_valid_fraction": 0.95,
+      "max_rejected_fraction": 0.01,
+      "reject_on_saturation": true,
+      "max_gyro_std_deg_s": 0.15,
+      "max_gyro_abs_deviation_deg_s": 1.0,
+      "max_gyro_bias_magnitude_deg_s": 5.0,
+      "max_accel_std_m_s2": 0.05,
+      "max_accel_abs_deviation_m_s2": 0.5,
+      "max_accel_norm_error_m_s2": 1.2,
+      "max_gravity_direction_change_deg": 0.5
+     },
+     "gyro_bias_deg_s": [
+      1.123246819338426,
+      0.10265139949109423,
+      -1.144226463104332
+     ],
+     "gyro_mean_deg_s": [
+      1.123246819338426,
+      0.10265139949109423,
+      -1.144226463104332
+     ],
+     "gyro_std_deg_s": [
+      0.0518137713771727,
+      0.04332711589064449,
+      0.04916381366315919
+     ],
+     "limits": "Stationarity checks are heuristics: slow constant rotation within the bias tolerance and constant-velocity motion cannot be distinguished from standstill by an IMU."
+    }
+   },
+   "covariance_health": {
+    "finite": true,
+    "symmetric_after_step": true,
+    "max_asymmetry_before_symmetrization": 0.0029296875,
+    "min_eigenvalue": 1.319496675716121e-09,
+    "max_eigenvalue": 26934993551260.156,
+    "min_eigenvalue_relative": 4.898819348907504e-23,
+    "positive_semidefinite": true,
+    "steps": 57055
+   },
+   "replay_wall_time_s": 11.443468099998427,
+   "navigation_csv": "datasets/processed/IMUSTATICV1_MPU6500_10M_20261212_214555/baseline_ins/raw_baseline/navigation.csv",
+   "drift_decomposition": {
+    "final_position_attitude_term_m": [
+     -774415.432560309,
+     -246554.07613818094,
+     -655037.975665426
+    ],
+    "final_position_specific_force_term_m": [
+     508.8304230290473,
+     194.2690407313538,
+     72832.72624185214
+    ],
+    "sum_of_terms_m": [
+     -773906.6021372799,
+     -246359.80709744958,
+     -582205.2494235738
+    ],
+    "navigator_final_position_m": [
+     -773906.602137276,
+     -246359.8070974515,
+     -582205.2494235715
+    ],
+    "attitude_term_share_of_horizontal": 1.00066954414884,
+    "mean_residual_rate_body_deg_s": [
+     1.117860502926311,
+     0.10233725109500706,
+     -1.1382572311440853
+    ],
+    "mean_residual_rate_nav_deg_s": [
+     1.0015076952519706,
+     0.14266781522917238,
+     -1.2378783349202649
+    ],
+    "first_order_constant_bias_prediction_m": [
+     755881.8764893521,
+     -5306182.861141843,
+     0.0
+    ],
+    "initial_residual_only_prediction_m": [
+     -1419.5886891044167,
+     1738.2613613039182,
+     70526.81736730444
+    ],
+    "notes": "Diagnostic decomposition of the measured run, not a fitted model. The residual rate is the mean calibrated rate of a sensor at rest (truth 0) over the same window; it is not constant in time, so the constant-bias t^3 prediction is only an order-of-magnitude check."
+   }
+  },
+  "B": {
+   "duration_s": 570.55,
+   "epochs": 57056,
+   "final_position_m": [
+    -9853.142508040228,
+    18301.74984284428,
+    -273.3105888336113
+   ],
+   "final_drift_3d_m": 20787.331797798593,
+   "final_horizontal_drift_m": 20785.534984546342,
+   "final_vertical_drift_m": 273.3105888336113,
+   "position_rmse_3d_m": 7465.688694119677,
+   "position_rmse_horizontal_m": 7465.165046088947,
+   "position_rmse_vertical_m": 88.4223510101922,
+   "position_max_3d_m": 20787.331797798593,
+   "final_velocity_m_s": [
+    -41.85066551069584,
+    114.74119110753438,
+    -2.128866401280343
+   ],
+   "final_speed_m_s": 122.1538014660959,
+   "velocity_rmse_m_s": 51.82961421425755,
+   "velocity_max_m_s": 122.1538014660959,
+   "roll_change_final_deg": -2.60002195700679,
+   "pitch_change_final_deg": -0.20016890043769955,
+   "roll_change_max_abs_deg": 2.637192307062891,
+   "pitch_change_max_abs_deg": 0.6811429899080782,
+   "yaw_relative_final_deg": 3.421585907557359,
+   "yaw_relative_max_abs_deg": 3.4278056609964236,
+   "orientation_change_final_deg": 4.587687506585602,
+   "orientation_change_max_deg": 4.589362378421858,
+   "gravity_compensation_residual": {
+    "definition": "a_nav = R f_body + g_N; zero for a perfectly calibrated, perfectly levelled stationary IMU",
+    "first_epoch_m_s2": [
+     -0.00928108597670432,
+     0.010560511662989882,
+     -0.013375365566927755
+    ],
+    "first_epoch_norm_m_s2": 0.01940524072357979,
+    "mean_first_10s_m_s2": [
+     0.0008048012670574264,
+     -0.005969774526161299,
+     -0.005211802299777192
+    ],
+    "mean_m_s2": [
+     -0.0733504963291388,
+     0.20110682591903406,
+     -0.0037312306255564342
+    ],
+    "std_m_s2": [
+     0.034666232541760815,
+     0.15656566761442703,
+     0.01865051979031814
+    ],
+    "rms_m_s2": [
+     0.08112979101643567,
+     0.2548661682271307,
+     0.01902009385965646
+    ],
+    "final_m_s2": [
+     -0.029453885645830142,
+     0.45333725418010734,
+     0.00846647813888346
+    ],
+    "specific_force_norm_mean_minus_g_m_s2": -8.222049476458437e-05
+   },
+   "checkpoints": [
+    {
+     "t_s": 10.0,
+     "x_m": 0.0574434535467357,
+     "y_m": -0.2086510610145975,
+     "z_m": -0.30681999398416077,
+     "horizontal_m": 0.21641399127111274,
+     "vertical_m": 0.30681999398416077,
+     "position_3d_m": 0.3754644115310181,
+     "vx_m_s": 0.008150018579049522,
+     "vy_m_s": -0.059693570401437517,
+     "vz_m_s": -0.05214661790557182,
+     "speed_m_s": 0.07968070600277041,
+     "roll_change_deg": 0.0869074056386603,
+     "pitch_change_deg": 0.004406125806191443,
+     "yaw_relative_deg": 0.05370654087436056,
+     "orientation_change_deg": 0.09542965516398054,
+     "sigma_x_m": 0.3341330038337727,
+     "sigma_y_m": 0.3366218174175465,
+     "sigma_z_m": 1.500425518667245,
+     "sigma_horizontal_m": 0.47429854755467254,
+     "sigma_vx_m_s": 0.09956016235848056,
+     "sigma_vy_m_s": 0.10012349312918835,
+     "sigma_vz_m_s": 0.30006274723065646,
+     "sigma_roll_deg": 0.2104115976346855,
+     "sigma_pitch_deg": 0.2101352461518099,
+     "sigma_yaw_deg": 0.11630747049045297,
+     "horizontal_error_over_sigma": 0.456282213780481,
+     "vertical_error_over_sigma": 0.2044886534965721
+    },
+    {
+     "t_s": 30.0,
+     "x_m": 0.909557197648545,
+     "y_m": -3.016312853422854,
+     "z_m": -2.051779307818012,
+     "horizontal_m": 3.150466239387147,
+     "vertical_m": 2.051779307818012,
+     "position_3d_m": 3.759685605673479,
+     "vx_m_s": 0.018782288239617508,
+     "vy_m_s": -0.16869470644906984,
+     "vz_m_s": -0.10487836702872864,
+     "speed_m_s": 0.19952481100371108,
+     "roll_change_deg": -0.025855459623453248,
+     "pitch_change_deg": -0.07225736291942464,
+     "yaw_relative_deg": 0.29798785814475764,
+     "orientation_change_deg": 0.31129475978476845,
+     "sigma_x_m": 8.893108247183076,
+     "sigma_y_m": 8.916275472197134,
+     "sigma_z_m": 13.501509290859731,
+     "sigma_horizontal_m": 12.593146651739582,
+     "sigma_vx_m_s": 0.8884658577244839,
+     "sigma_vy_m_s": 0.8901862419015536,
+     "sigma_vz_m_s": 0.9000950616561243,
+     "sigma_roll_deg": 0.38852123190920135,
+     "sigma_pitch_deg": 0.38807227548732287,
+     "sigma_yaw_deg": 0.346646832834359,
+     "horizontal_error_over_sigma": 0.25017307639722836,
+     "vertical_error_over_sigma": 0.15196666266096845
+    },
+    {
+     "t_s": 60.0,
+     "x_m": -4.483581551524462,
+     "y_m": -4.783993519981726,
+     "z_m": -5.931953514996442,
+     "horizontal_m": 6.556607165935568,
+     "vertical_m": 5.931953514996442,
+     "position_3d_m": 8.841785455012822,
+     "vx_m_s": -0.3782689527115906,
+     "vy_m_s": 0.10968626875479552,
+     "vz_m_s": -0.13328155448490114,
+     "speed_m_s": 0.4157913550144886,
+     "roll_change_deg": -0.09071211418851394,
+     "pitch_change_deg": -0.11890529021603603,
+     "yaw_relative_deg": 0.5250665849121728,
+     "orientation_change_deg": 0.5583327830214252,
+     "sigma_x_m": 71.04071296156197,
+     "sigma_y_m": 71.13373635805237,
+     "sigma_z_m": 54.0050213292859,
+     "sigma_horizontal_m": 100.5325387441496,
+     "sigma_vx_m_s": 3.554028264908829,
+     "sigma_vy_m_s": 3.5574738164483963,
+     "sigma_vz_m_s": 1.800211871445093,
+     "sigma_roll_deg": 0.7161645482370546,
+     "sigma_pitch_deg": 0.7156775078020512,
+     "sigma_yaw_deg": 0.6942995916077623,
+     "horizontal_error_over_sigma": 0.06521875651247416,
+     "vertical_error_over_sigma": 0.10984077719046573
+    },
+    {
+     "t_s": 120.0,
+     "x_m": -89.20066070697033,
+     "y_m": 45.00722611018324,
+     "z_m": -13.995968156818268,
+     "horizontal_m": 99.91200264579426,
+     "vertical_m": 13.995968156818268,
+     "position_3d_m": 100.88753836495303,
+     "vx_m_s": -2.9327230501879096,
+     "vy_m_s": 1.745921547847779,
+     "vz_m_s": -0.15418667867024874,
+     "speed_m_s": 3.416559683690894,
+     "roll_change_deg": -0.25926249635035825,
+     "pitch_change_deg": -0.3958207162583688,
+     "yaw_relative_deg": 0.7705475705772385,
+     "orientation_change_deg": 0.9348938576455437,
+     "sigma_x_m": 569.337349612842,
+     "sigma_y_m": 569.7100636662075,
+     "sigma_z_m": 216.03153725505732,
+     "sigma_horizontal_m": 805.4281931412196,
+     "sigma_vx_m_s": 14.264193477327236,
+     "sigma_vy_m_s": 14.271124533451976,
+     "sigma_vz_m_s": 3.6011787981642356,
+     "sigma_roll_deg": 1.4083220209980183,
+     "sigma_pitch_deg": 1.4078287186916536,
+     "sigma_yaw_deg": 1.3972968190224826,
+     "horizontal_error_over_sigma": 0.12404830560516052,
+     "vertical_error_over_sigma": 0.06478668964103121
+    },
+    {
+     "t_s": 300.0,
+     "x_m": -1740.2499667915995,
+     "y_m": 1638.3177002502023,
+     "z_m": -37.15063381779966,
+     "horizontal_m": 2390.095151635448,
+     "vertical_m": 37.15063381779966,
+     "position_3d_m": 2390.3838611119218,
+     "vx_m_s": -15.528001944418772,
+     "vy_m_s": 19.670748457219737,
+     "vz_m_s": -0.15316527894040846,
+     "speed_m_s": 25.061537240475868,
+     "roll_change_deg": -1.2328521103404184,
+     "pitch_change_deg": -0.5419111621891614,
+     "yaw_relative_deg": 1.7019356203351188,
+     "orientation_change_deg": 2.30153485010512,
+     "sigma_x_m": 8973.142731633041,
+     "sigma_y_m": 8975.389292473305,
+     "sigma_z_m": 1352.5105024031527,
+     "sigma_horizontal_m": 12691.528806006916,
+     "sigma_vx_m_s": 90.27949068312684,
+     "sigma_vy_m_s": 90.29374701110255,
+     "sigma_vz_m_s": 9.065617573333215,
+     "sigma_roll_deg": 3.571119685111484,
+     "sigma_pitch_deg": 3.570593731967368,
+     "sigma_yaw_deg": 3.56683062025308,
+     "horizontal_error_over_sigma": 0.18832208382210133,
+     "vertical_error_over_sigma": 0.027467907829026156
+    },
+    {
+     "t_s": 570.55,
+     "x_m": -9853.142508040228,
+     "y_m": 18301.74984284428,
+     "z_m": -273.3105888336113,
+     "horizontal_m": 20785.534984546342,
+     "vertical_m": 273.3105888336113,
+     "position_3d_m": 20787.331797798593,
+     "vx_m_s": -41.85066551069584,
+     "vy_m_s": 114.74119110753438,
+     "vz_m_s": -2.128866401280343,
+     "speed_m_s": 122.1538014660959,
+     "roll_change_deg": -2.60002195700679,
+     "pitch_change_deg": -0.20016890043769955,
+     "yaw_relative_deg": 3.421585907557359,
+     "orientation_change_deg": 4.587687506585602,
+     "sigma_x_m": 62567.24437594709,
+     "sigma_y_m": 62563.353937959044,
+     "sigma_z_m": 5069.755608346682,
+     "sigma_horizontal_m": 88480.694644458,
+     "sigma_vx_m_s": 332.7193478272736,
+     "sigma_vy_m_s": 332.6112973327109,
+     "sigma_vz_m_s": 20.00488642530958,
+     "sigma_roll_deg": 6.995137116101361,
+     "sigma_pitch_deg": 6.993831637108139,
+     "sigma_yaw_deg": 6.992981364270965,
+     "horizontal_error_over_sigma": 0.23491604658020446,
+     "vertical_error_over_sigma": 0.05391001262144502
+    }
+   ],
+   "final_sigma": {
+    "position_m": [
+     62567.24437594709,
+     62563.353937959044,
+     5069.755608346682
+    ],
+    "velocity_m_s": [
+     332.7193478272736,
+     332.6112973327109,
+     20.00488642530958
+    ],
+    "attitude_deg": [
+     6.995137116101361,
+     6.993831637108139,
+     6.992981364270965
+    ],
+    "gyro_bias_deg_s": [
+     0.013710239245942236,
+     0.013710239245942236,
+     0.013710239245942236
+    ],
+    "accel_bias_m_s2": [
+     0.03007188874924712,
+     0.03007188874924712,
+     0.03007188874924712
+    ]
+   },
+   "profile_id": "validated_default",
+   "profile_status": "validated",
+   "navigation_status": "ok",
+   "counts": {
+    "inputs_before_navigation": 3000,
+    "inputs_navigation": 57056,
+    "integrated_steps": 57055,
+    "bridged_steps": 0,
+    "bridged_missing_periods": 0,
+    "skipped": 0,
+    "rejected_gap": 0,
+    "halted": 0,
+    "accel_saturated": 0,
+    "gyro_saturated": 0,
+    "non_finite": 0,
+    "timestamp_invalid": 0,
+    "not_ready": 0,
+    "dt_mismatch": 0
+   },
+   "initialization": {
+    "succeeded": true,
+    "source": "calibrator_startup_window",
+    "reasons": [],
+    "note": "",
+    "window_samples_accepted": 3000,
+    "accel_mean_body_m_s2": [
+     -1.417583394565022,
+     0.28085468159939697,
+     9.698666483797775
+    ],
+    "gravity_up_body": [
+     -0.14456667949954702,
+     0.028641862550305854,
+     0.989080441060344
+    ],
+    "roll_deg": 1.6587117590841154,
+    "pitch_deg": 8.312187369933348,
+    "yaw_deg": 0.0,
+    "q0_nav_body_wxyz": [
+     0.9972658221765406,
+     0.014436421849595952,
+     0.07246633145129194,
+     -0.0010490227454504081
+    ],
+    "yaw_meaning": "arbitrary relative heading reference fixed at initialization; not observable from gravity",
+    "window": {
+     "status": "succeeded",
+     "reasons": [],
+     "gyro_bias_rad_s": [
+      0.01960435531000945,
+      0.0017916049028996258,
+      -0.01997051916962001
+     ],
+     "gyro_mean_rad_s": [
+      0.01960435531000945,
+      0.0017916049028996258,
+      -0.01997051916962001
+     ],
+     "gyro_std_rad_s": [
+      0.0009043209084072602,
+      0.0007562008276849017,
+      0.0008580704212591022
+     ],
+     "gyro_max_abs_deviation_rad_s": [
+      0.0031781868343440135,
+      0.0025909923465611507,
+      0.0029169203715074775
+     ],
+     "accel_mean_m_s2": [
+      -1.417583394565022,
+      0.28085468159939697,
+      9.698666483797775
+     ],
+     "accel_std_m_s2": [
+      0.0121767897798753,
+      0.011672120666528427,
+      0.018983759947562066
+     ],
+     "accel_max_abs_deviation_m_s2": [
+      0.13644267743002314,
+      0.07169849790665966,
+      0.26912824826002435
+     ],
+     "accel_norm_mean_m_s2": 9.805756004657304,
+     "gravity_up_unit": [
+      -0.14456667949954702,
+      0.028641862550305854,
+      0.989080441060344
+     ],
+     "gravity_direction_change_deg": 0.007548432052554168,
+     "roll_pitch_deg": [
+      1.6587117590841154,
+      8.312187369933348
+     ],
+     "temperature_c": [
+      28.376030590748627,
+      28.32021445472789,
+      28.413064965405695
+     ],
+     "samples_expected": 3000,
+     "samples_received": 3000,
+     "samples_accepted": 3000,
+     "rejected_non_finite": 0,
+     "rejected_saturated": 0,
+     "rejected_timestamp": 0,
+     "duplicates_ignored": 0,
+     "missing_by_timestamp": 0,
+     "t_first_ns": 0,
+     "t_last_ns": 29990000000,
+     "t_end_ns": 30000000000,
+     "settings": {
+      "duration_s": 30.0,
+      "min_valid_fraction": 0.95,
+      "max_rejected_fraction": 0.01,
+      "reject_on_saturation": true,
+      "max_gyro_std_deg_s": 0.15,
+      "max_gyro_abs_deviation_deg_s": 1.0,
+      "max_gyro_bias_magnitude_deg_s": 5.0,
+      "max_accel_std_m_s2": 0.05,
+      "max_accel_abs_deviation_m_s2": 0.5,
+      "max_accel_norm_error_m_s2": 0.15,
+      "max_gravity_direction_change_deg": 0.5
+     },
+     "gyro_bias_deg_s": [
+      1.123246819338426,
+      0.10265139949109423,
+      -1.144226463104332
+     ],
+     "gyro_mean_deg_s": [
+      1.123246819338426,
+      0.10265139949109423,
+      -1.144226463104332
+     ],
+     "gyro_std_deg_s": [
+      0.0518137713771727,
+      0.04332711589064449,
+      0.04916381366315919
+     ],
+     "limits": "Stationarity checks are heuristics: slow constant rotation within the bias tolerance and constant-velocity motion cannot be distinguished from standstill by an IMU."
+    }
+   },
+   "covariance_health": {
+    "finite": true,
+    "symmetric_after_step": true,
+    "max_asymmetry_before_symmetrization": 5.960464477539063e-08,
+    "min_eigenvalue": 1.2267178709389099e-09,
+    "max_eigenvalue": 3915848004.636204,
+    "min_eigenvalue_relative": 3.1327004252629984e-19,
+    "positive_semidefinite": true,
+    "steps": 57055
+   },
+   "replay_wall_time_s": 12.660747999994783,
+   "navigation_csv": "datasets/processed/IMUSTATICV1_MPU6500_10M_20261212_214555/baseline_ins/validated_default/navigation.csv",
+   "drift_decomposition": {
+    "final_position_attitude_term_m": [
+     -10367.603773946974,
+     18106.29650677347,
+     -263.49270065061376
+    ],
+    "final_position_specific_force_term_m": [
+     514.4612659068044,
+     195.45333607079442,
+     -9.817888182999958
+    ],
+    "sum_of_terms_m": [
+     -9853.14250804017,
+     18301.749842844263,
+     -273.31058883361374
+    ],
+    "navigator_final_position_m": [
+     -9853.142508040228,
+     18301.74984284428,
+     -273.3105888336113
+    ],
+    "attitude_term_share_of_horizontal": 1.0037965246735656,
+    "mean_residual_rate_body_deg_s": [
+     -0.005386316412146083,
+     -0.00031414839614755377,
+     0.005969231960321529
+    ],
+    "mean_residual_rate_nav_deg_s": [
+     -0.004468457628085589,
+     -0.00048680177868761046,
+     0.006673734663361335
+    ],
+    "first_order_constant_bias_prediction_m": [
+     -2579.1706515002743,
+     23674.758960210427,
+     0.0
+    ],
+    "initial_residual_only_prediction_m": [
+     -1510.6234411335672,
+     1718.8674373364422,
+     -2177.0233364766873
+    ],
+    "notes": "Diagnostic decomposition of the measured run, not a fitted model. The residual rate is the mean calibrated rate of a sensor at rest (truth 0) over the same window; it is not constant in time, so the constant-bias t^3 prediction is only an order-of-magnitude check."
+   },
+   "independent_attitude_check": {
+    "navigator_final_deg": 4.587687506585602,
+    "independent_numpy_final_deg": 4.587687506586431,
+    "max_abs_difference_deg": 1.7008616737257398e-12,
+    "method": "analysis.calibration_study.static_drift.quaternion_attitude_error on the navigator's calibrated body rates (dt 10 ms, midpoint rate, exact increment)",
+    "calibration_study_published_final_deg": 4.5876875,
+    "difference_to_published_deg": 6.58560139754627e-09
+   }
+  },
+  "C": {
+   "duration_s": 570.55,
+   "epochs": 57056,
+   "final_position_m": [
+    -9810.006322033369,
+    18500.004114883843,
+    -277.51503061946215
+   ],
+   "final_drift_3d_m": 20941.90513972579,
+   "final_horizontal_drift_m": 20940.066291419753,
+   "final_vertical_drift_m": 277.51503061946215,
+   "position_rmse_3d_m": 7516.180274538473,
+   "position_rmse_horizontal_m": 7515.645755519532,
+   "position_rmse_vertical_m": 89.63702863487637,
+   "position_max_3d_m": 20941.90513972579,
+   "final_velocity_m_s": [
+    -41.687147348397104,
+    115.92251984702986,
+    -2.165405192347433
+   ],
+   "final_speed_m_s": 123.20932530202026,
+   "velocity_rmse_m_s": 52.23689295275937,
+   "velocity_max_m_s": 123.20932530202026,
+   "roll_change_final_deg": -2.6262509563103738,
+   "pitch_change_final_deg": -0.19846046560936262,
+   "roll_change_max_abs_deg": 2.662969397277459,
+   "pitch_change_max_abs_deg": 0.6777747324648858,
+   "yaw_relative_final_deg": 3.4109091980786332,
+   "yaw_relative_max_abs_deg": 3.4171129314156894,
+   "orientation_change_final_deg": 4.596541291051334,
+   "orientation_change_max_deg": 4.598238406410345,
+   "gravity_compensation_residual": {
+    "definition": "a_nav = R f_body + g_N; zero for a perfectly calibrated, perfectly levelled stationary IMU",
+    "first_epoch_m_s2": [
+     -0.00928108597670432,
+     0.010560511662989882,
+     -0.013375365566927755
+    ],
+    "first_epoch_norm_m_s2": 0.01940524072357979,
+    "mean_first_10s_m_s2": [
+     0.0007995421260926385,
+     -0.006033338763369974,
+     -0.00521184867722595
+    ],
+    "mean_m_s2": [
+     -0.07306390320134978,
+     0.20317733742691865,
+     -0.003795272663542198
+    ],
+    "std_m_s2": [
+     0.03455247001359271,
+     0.15805246908686263,
+     0.018666057784506945
+    ],
+    "rms_m_s2": [
+     0.08082207084117744,
+     0.2574133124536208,
+     0.01904798697514209
+    ],
+    "final_m_s2": [
+     -0.0293713468973126,
+     0.45779854275136317,
+     0.00825965292482067
+    ],
+    "specific_force_norm_mean_minus_g_m_s2": -8.222049476458437e-05
+   },
+   "checkpoints": [
+    {
+     "t_s": 10.0,
+     "x_m": 0.05719286964385722,
+     "y_m": -0.21113914559031874,
+     "z_m": -0.3068213319962394,
+     "horizontal_m": 0.2187481728808473,
+     "vertical_m": 0.3068213319962394,
+     "position_3d_m": 0.37681572805106694,
+     "vx_m_s": 0.00809739561084998,
+     "vy_m_s": -0.06032932652771408,
+     "vz_m_s": -0.052147080879933104,
+     "speed_m_s": 0.08015306294374809,
+     "roll_change_deg": 0.08752340099524702,
+     "pitch_change_deg": 0.004381609787296118,
+     "yaw_relative_deg": 0.05353971208285697,
+     "orientation_change_deg": 0.0958687508390038,
+     "sigma_x_m": 0.3341330031950747,
+     "sigma_y_m": 0.33662183817965796,
+     "sigma_z_m": 1.5004255131615503,
+     "sigma_horizontal_m": 0.4742985618401258,
+     "sigma_vx_m_s": 0.09956016202803623,
+     "sigma_vy_m_s": 0.10012349732046298,
+     "sigma_vz_m_s": 0.30006274550898004,
+     "sigma_roll_deg": 0.21041159766189294,
+     "sigma_pitch_deg": 0.21013524620102542,
+     "sigma_yaw_deg": 0.11630747020875877,
+     "horizontal_error_over_sigma": 0.46120353397694225,
+     "vertical_error_over_sigma": 0.20448954600201075
+    },
+    {
+     "t_s": 30.0,
+     "x_m": 0.9063643154358643,
+     "y_m": -3.040122528441786,
+     "z_m": -2.051797598012818,
+     "horizontal_m": 3.1723557902976145,
+     "vertical_m": 2.051797598012818,
+     "position_3d_m": 3.778056993144223,
+     "vx_m_s": 0.018776367330559634,
+     "vy_m_s": -0.16949793556305598,
+     "vz_m_s": -0.10487921020448297,
+     "speed_m_s": 0.2002042728399824,
+     "roll_change_deg": -0.02654614657469672,
+     "pitch_change_deg": -0.0719240267510332,
+     "yaw_relative_deg": 0.2970676550798022,
+     "orientation_change_deg": 0.31047906918891244,
+     "sigma_x_m": 8.893108183446426,
+     "sigma_y_m": 8.916275482700438,
+     "sigma_z_m": 13.501509234882546,
+     "sigma_horizontal_m": 12.593146614166244,
+     "sigma_vx_m_s": 0.8884658488875374,
+     "sigma_vy_m_s": 0.8901862348848588,
+     "sigma_vz_m_s": 0.9000950584833607,
+     "sigma_roll_deg": 0.3885212347362001,
+     "sigma_pitch_deg": 0.3880722772511646,
+     "sigma_yaw_deg": 0.3466468322478029,
+     "horizontal_error_over_sigma": 0.2519112885360183,
+     "vertical_error_over_sigma": 0.15196801796881987
+    },
+    {
+     "t_s": 60.0,
+     "x_m": -4.456463575220062,
+     "y_m": -4.761733926009139,
+     "z_m": -5.93201217182498,
+     "horizontal_m": 6.521823179094139,
+     "vertical_m": 5.93201217182498,
+     "position_3d_m": 8.816061818411285,
+     "vx_m_s": -0.37613121347388373,
+     "vy_m_s": 0.11438339927767999,
+     "vz_m_s": -0.13328518982334525,
+     "speed_m_s": 0.4151182886911858,
+     "roll_change_deg": -0.09228874500741198,
+     "pitch_change_deg": -0.11835353077101975,
+     "yaw_relative_deg": 0.5234455057662859,
+     "orientation_change_deg": 0.5571252610252058,
+     "sigma_x_m": 71.04071275697054,
+     "sigma_y_m": 71.13373581687853,
+     "sigma_z_m": 54.00502102344784,
+     "sigma_horizontal_m": 100.53253821665831,
+     "sigma_vx_m_s": 3.554028273037343,
+     "sigma_vy_m_s": 3.5574737770586493,
+     "sigma_vz_m_s": 1.8002118893531467,
+     "sigma_roll_deg": 0.7161645673471246,
+     "sigma_pitch_deg": 0.715677517194462,
+     "sigma_yaw_deg": 0.6942995870449611,
+     "horizontal_error_over_sigma": 0.06487275955411487,
+     "vertical_error_over_sigma": 0.10984186394908403
+    },
+    {
+     "t_s": 120.0,
+     "x_m": -88.72968403081163,
+     "y_m": 45.9665783188803,
+     "z_m": -13.996632522690328,
+     "horizontal_m": 99.92939082448879,
+     "vertical_m": 13.996632522690328,
+     "position_3d_m": 100.90485058969493,
+     "vx_m_s": -2.9177435647519143,
+     "vy_m_s": 1.7745463884552115,
+     "vz_m_s": -0.1541980319816949,
+     "speed_m_s": 3.418482035567493,
+     "roll_change_deg": -0.2625782587074877,
+     "pitch_change_deg": -0.3939325823273958,
+     "yaw_relative_deg": 0.7681896983200082,
+     "orientation_change_deg": 0.9333759096440924,
+     "sigma_x_m": 569.3373767511202,
+     "sigma_y_m": 569.7100497959153,
+     "sigma_z_m": 216.0315521648466,
+     "sigma_horizontal_m": 805.4282025136141,
+     "sigma_vx_m_s": 14.26419482343956,
+     "sigma_vy_m_s": 14.27112380755837,
+     "sigma_vz_m_s": 3.601179502466407,
+     "sigma_roll_deg": 1.408322111405145,
+     "sigma_pitch_deg": 1.4078287341615097,
+     "sigma_yaw_deg": 1.3972968139071902,
+     "horizontal_error_over_sigma": 0.1240698928999816,
+     "vertical_error_over_sigma": 0.06478976048836586
+    },
+    {
+     "t_s": 300.0,
+     "x_m": -1731.777268842691,
+     "y_m": 1659.7380861757856,
+     "z_m": -37.24908619580555,
+     "horizontal_m": 2398.704446901016,
+     "vertical_m": 37.24908619580555,
+     "position_3d_m": 2398.993646928881,
+     "vx_m_s": -15.455054780405954,
+     "vy_m_s": 19.907831906896625,
+     "vz_m_s": -0.15517560473886563,
+     "speed_m_s": 25.203265045761558,
+     "roll_change_deg": -1.245439611270198,
+     "pitch_change_deg": -0.5392506713484687,
+     "yaw_relative_deg": 1.6967258522524484,
+     "orientation_change_deg": 2.3047667147499755,
+     "sigma_x_m": 8973.144061314915,
+     "sigma_y_m": 8975.384566464094,
+     "sigma_z_m": 1352.5303327913753,
+     "sigma_horizontal_m": 12691.526403905598,
+     "sigma_vx_m_s": 90.27950040133136,
+     "sigma_vy_m_s": 90.29363846083041,
+     "sigma_vz_m_s": 9.066424337116782,
+     "sigma_roll_deg": 3.5711204020085554,
+     "sigma_pitch_deg": 3.5705932587507556,
+     "sigma_yaw_deg": 3.5668296762598146,
+     "horizontal_error_over_sigma": 0.1890004693338428,
+     "vertical_error_over_sigma": 0.02754029635618615
+    },
+    {
+     "t_s": 570.55,
+     "x_m": -9810.006322033369,
+     "y_m": 18500.004114883843,
+     "z_m": -277.51503061946215,
+     "horizontal_m": 20940.066291419753,
+     "vertical_m": 277.51503061946215,
+     "position_3d_m": 20941.90513972579,
+     "vx_m_s": -41.687147348397104,
+     "vy_m_s": 115.92251984702986,
+     "vz_m_s": -2.165405192347433,
+     "speed_m_s": 123.20932530202026,
+     "roll_change_deg": -2.6262509563103738,
+     "pitch_change_deg": -0.19846046560936262,
+     "yaw_relative_deg": 3.4109091980786332,
+     "orientation_change_deg": 4.596541291051334,
+     "sigma_x_m": 62567.20419737654,
+     "sigma_y_m": 62563.00592281622,
+     "sigma_z_m": 5072.737664514299,
+     "sigma_horizontal_m": 88480.42015708645,
+     "sigma_vx_m_s": 332.71897562811404,
+     "sigma_vy_m_s": 332.60779742358034,
+     "sigma_vz_m_s": 20.05310346713271,
+     "sigma_roll_deg": 6.995140329494259,
+     "sigma_pitch_deg": 6.993818124561614,
+     "sigma_yaw_deg": 6.992965233540219,
+     "horizontal_error_over_sigma": 0.23666327820599356,
+     "vertical_error_over_sigma": 0.054707152029718355
+    }
+   ],
+   "final_sigma": {
+    "position_m": [
+     62567.20419737654,
+     62563.00592281622,
+     5072.737664514299
+    ],
+    "velocity_m_s": [
+     332.71897562811404,
+     332.60779742358034,
+     20.05310346713271
+    ],
+    "attitude_deg": [
+     6.995140329494259,
+     6.993818124561614,
+     6.992965233540219
+    ],
+    "gyro_bias_deg_s": [
+     0.013710239245942236,
+     0.013710239245942236,
+     0.013710239245942236
+    ],
+    "accel_bias_m_s2": [
+     0.03007188874924712,
+     0.03007188874924712,
+     0.03007188874924712
+    ]
+   },
+   "profile_id": "experimental_gyro_scale",
+   "profile_status": "experimental",
+   "navigation_status": "ok",
+   "counts": {
+    "inputs_before_navigation": 3000,
+    "inputs_navigation": 57056,
+    "integrated_steps": 57055,
+    "bridged_steps": 0,
+    "bridged_missing_periods": 0,
+    "skipped": 0,
+    "rejected_gap": 0,
+    "halted": 0,
+    "accel_saturated": 0,
+    "gyro_saturated": 0,
+    "non_finite": 0,
+    "timestamp_invalid": 0,
+    "not_ready": 0,
+    "dt_mismatch": 0
+   },
+   "initialization": {
+    "succeeded": true,
+    "source": "calibrator_startup_window",
+    "reasons": [],
+    "note": "",
+    "window_samples_accepted": 3000,
+    "accel_mean_body_m_s2": [
+     -1.417583394565022,
+     0.28085468159939697,
+     9.698666483797775
+    ],
+    "gravity_up_body": [
+     -0.14456667949954702,
+     0.028641862550305854,
+     0.989080441060344
+    ],
+    "roll_deg": 1.6587117590841154,
+    "pitch_deg": 8.312187369933348,
+    "yaw_deg": 0.0,
+    "q0_nav_body_wxyz": [
+     0.9972658221765406,
+     0.014436421849595952,
+     0.07246633145129194,
+     -0.0010490227454504081
+    ],
+    "yaw_meaning": "arbitrary relative heading reference fixed at initialization; not observable from gravity",
+    "window": {
+     "status": "succeeded",
+     "reasons": [],
+     "gyro_bias_rad_s": [
+      0.01960435531000945,
+      0.0017916049028996258,
+      -0.01997051916962001
+     ],
+     "gyro_mean_rad_s": [
+      0.01960435531000945,
+      0.0017916049028996258,
+      -0.01997051916962001
+     ],
+     "gyro_std_rad_s": [
+      0.0009043209084072602,
+      0.0007562008276849017,
+      0.0008580704212591022
+     ],
+     "gyro_max_abs_deviation_rad_s": [
+      0.0031781868343440135,
+      0.0025909923465611507,
+      0.0029169203715074775
+     ],
+     "accel_mean_m_s2": [
+      -1.417583394565022,
+      0.28085468159939697,
+      9.698666483797775
+     ],
+     "accel_std_m_s2": [
+      0.0121767897798753,
+      0.011672120666528427,
+      0.018983759947562066
+     ],
+     "accel_max_abs_deviation_m_s2": [
+      0.13644267743002314,
+      0.07169849790665966,
+      0.26912824826002435
+     ],
+     "accel_norm_mean_m_s2": 9.805756004657304,
+     "gravity_up_unit": [
+      -0.14456667949954702,
+      0.028641862550305854,
+      0.989080441060344
+     ],
+     "gravity_direction_change_deg": 0.007548432052554168,
+     "roll_pitch_deg": [
+      1.6587117590841154,
+      8.312187369933348
+     ],
+     "temperature_c": [
+      28.376030590748627,
+      28.32021445472789,
+      28.413064965405695
+     ],
+     "samples_expected": 3000,
+     "samples_received": 3000,
+     "samples_accepted": 3000,
+     "rejected_non_finite": 0,
+     "rejected_saturated": 0,
+     "rejected_timestamp": 0,
+     "duplicates_ignored": 0,
+     "missing_by_timestamp": 0,
+     "t_first_ns": 0,
+     "t_last_ns": 29990000000,
+     "t_end_ns": 30000000000,
+     "settings": {
+      "duration_s": 30.0,
+      "min_valid_fraction": 0.95,
+      "max_rejected_fraction": 0.01,
+      "reject_on_saturation": true,
+      "max_gyro_std_deg_s": 0.15,
+      "max_gyro_abs_deviation_deg_s": 1.0,
+      "max_gyro_bias_magnitude_deg_s": 5.0,
+      "max_accel_std_m_s2": 0.05,
+      "max_accel_abs_deviation_m_s2": 0.5,
+      "max_accel_norm_error_m_s2": 0.15,
+      "max_gravity_direction_change_deg": 0.5
+     },
+     "gyro_bias_deg_s": [
+      1.123246819338426,
+      0.10265139949109423,
+      -1.144226463104332
+     ],
+     "gyro_mean_deg_s": [
+      1.123246819338426,
+      0.10265139949109423,
+      -1.144226463104332
+     ],
+     "gyro_std_deg_s": [
+      0.0518137713771727,
+      0.04332711589064449,
+      0.04916381366315919
+     ],
+     "limits": "Stationarity checks are heuristics: slow constant rotation within the bias tolerance and constant-velocity motion cannot be distinguished from standstill by an IMU."
+    }
+   },
+   "covariance_health": {
+    "finite": true,
+    "symmetric_after_step": true,
+    "max_asymmetry_before_symmetrization": 5.960464477539063e-08,
+    "min_eigenvalue": 1.2267159613374986e-09,
+    "max_eigenvalue": 3915837003.480458,
+    "min_eigenvalue_relative": 3.1327043496631093e-19,
+    "positive_semidefinite": true,
+    "steps": 57055
+   },
+   "replay_wall_time_s": 11.653161900001578,
+   "navigation_csv": "datasets/processed/IMUSTATICV1_MPU6500_10M_20261212_214555/baseline_ins/experimental_gyro_scale/navigation.csv",
+   "drift_decomposition": {
+    "final_position_attitude_term_m": [
+     -10324.467587940197,
+     18304.550778812936,
+     -267.697142436466
+    ],
+    "final_position_specific_force_term_m": [
+     514.4612659068044,
+     195.45333607079442,
+     -9.817888182999958
+    ],
+    "sum_of_terms_m": [
+     -9810.006322033392,
+     18500.00411488373,
+     -277.51503061946596
+    ],
+    "navigator_final_position_m": [
+     -9810.006322033369,
+     18500.004114883843,
+     -277.51503061946215
+    ],
+    "attitude_term_share_of_horizontal": 1.0036023282978226,
+    "mean_residual_rate_body_deg_s": [
+     -0.0054298903482489485,
+     -0.00031263059057436246,
+     0.005950724030342842
+    ],
+    "mean_residual_rate_nav_deg_s": [
+     -0.004514241980033633,
+     -0.0004847488797162409,
+     0.006661771643848624
+    ],
+    "first_order_constant_bias_prediction_m": [
+     -2568.293992849343,
+     23917.333375531394,
+     0.0
+    ],
+    "initial_residual_only_prediction_m": [
+     -1510.6234411335672,
+     1718.8674373364422,
+     -2177.0233364766873
+    ],
+    "notes": "Diagnostic decomposition of the measured run, not a fitted model. The residual rate is the mean calibrated rate of a sensor at rest (truth 0) over the same window; it is not constant in time, so the constant-bias t^3 prediction is only an order-of-magnitude check."
+   }
+  }
+ },
+ "rotation_recordings": [
+  {
+   "tag": "GXCALN01",
+   "experiment_id": "GXCALN01_MPU6500_2M_20261212_232852",
+   "available": true,
+   "role": "fit",
+   "axis": "x",
+   "reference_deg": -360.0,
+   "profile_letter": "B",
+   "profile_id": "validated_default",
+   "initialized": true,
+   "startup_reasons": "",
+   "calibration_study_projected_deg": -356.93741,
+   "navigation_s": 90.12,
+   "status": "ok",
+   "motion_start_s": 3.88,
+   "motion_end_s": 20.39,
+   "vertical_rotation_deg": -356.9175614297144,
+   "vertical_rotation_error_deg": 3.0824385702856034,
+   "vertical_rotation_error_pct": -0.8562329361904454,
+   "vertical_rotation_end_of_recording_deg": -356.80316961451746,
+   "rotation_after_motion_deg": 0.11439181519693875,
+   "tilt_change_final_deg": 0.43958749212005216,
+   "final_horizontal_m": 109.09739728278363,
+   "final_vertical_m": 36.169686622654446,
+   "max_speed_m_s": 2.1081202511663575,
+   "accel_saturated": 0,
+   "gyro_saturated": 0,
+   "skipped": 0,
+   "bridged_steps": 0,
+   "initial_roll_deg": 137.46734195030825,
+   "initial_pitch_deg": -88.30419956485201
+  },
+  {
+   "tag": "GXCALN01",
+   "experiment_id": "GXCALN01_MPU6500_2M_20261212_232852",
+   "available": true,
+   "role": "fit",
+   "axis": "x",
+   "reference_deg": -360.0,
+   "profile_letter": "C",
+   "profile_id": "experimental_gyro_scale",
+   "initialized": true,
+   "startup_reasons": "",
+   "calibration_study_projected_deg": -356.93741,
+   "navigation_s": 90.12,
+   "status": "ok",
+   "motion_start_s": 3.88,
+   "motion_end_s": 20.39,
+   "vertical_rotation_deg": -359.8003301722102,
+   "vertical_rotation_error_deg": 0.199669827789819,
+   "vertical_rotation_error_pct": -0.0554638410527275,
+   "vertical_rotation_end_of_recording_deg": -359.68511784339364,
+   "rotation_after_motion_deg": 0.11521232881653987,
+   "tilt_change_final_deg": 0.4151429105880678,
+   "final_horizontal_m": 80.14395693605137,
+   "final_vertical_m": 36.239489105111836,
+   "max_speed_m_s": 1.5490496319940115,
+   "accel_saturated": 0,
+   "gyro_saturated": 0,
+   "skipped": 0,
+   "bridged_steps": 0,
+   "initial_roll_deg": 137.46734195030825,
+   "initial_pitch_deg": -88.30419956485201
+  },
+  {
+   "tag": "GXCALN02",
+   "experiment_id": "GXCALN02_MPU6500_2M_20261212_233422",
+   "available": true,
+   "role": "diagnostic",
+   "axis": "x",
+   "reference_deg": -360.0,
+   "profile_letter": "B",
+   "profile_id": "validated_default",
+   "initialized": true,
+   "startup_reasons": "",
+   "calibration_study_projected_deg": -358.96791,
+   "navigation_s": 90.11,
+   "status": "degraded",
+   "motion_start_s": 2.8,
+   "motion_end_s": 23.36,
+   "vertical_rotation_deg": -354.6462008970934,
+   "vertical_rotation_error_deg": 5.353799102906578,
+   "vertical_rotation_error_pct": -1.4871664174740493,
+   "vertical_rotation_end_of_recording_deg": -355.35075546292404,
+   "rotation_after_motion_deg": -0.7045545658306196,
+   "tilt_change_final_deg": 0.5220735363928647,
+   "final_horizontal_m": 245.65097770866055,
+   "final_vertical_m": 5.071748590019298,
+   "max_speed_m_s": 6.777424645400818,
+   "accel_saturated": 1,
+   "gyro_saturated": 0,
+   "skipped": 1,
+   "bridged_steps": 1,
+   "initial_roll_deg": 124.49057658625239,
+   "initial_pitch_deg": -88.44998571988414
+  },
+  {
+   "tag": "GXCALN02",
+   "experiment_id": "GXCALN02_MPU6500_2M_20261212_233422",
+   "available": true,
+   "role": "diagnostic",
+   "axis": "x",
+   "reference_deg": -360.0,
+   "profile_letter": "C",
+   "profile_id": "experimental_gyro_scale",
+   "initialized": true,
+   "startup_reasons": "",
+   "calibration_study_projected_deg": -358.96791,
+   "navigation_s": 90.11,
+   "status": "degraded",
+   "motion_start_s": 2.8,
+   "motion_end_s": 23.36,
+   "vertical_rotation_deg": -357.57314691176066,
+   "vertical_rotation_error_deg": 2.4268530882393407,
+   "vertical_rotation_error_pct": -0.6741258578442613,
+   "vertical_rotation_end_of_recording_deg": -358.28343354547377,
+   "rotation_after_motion_deg": -0.7102866337131104,
+   "tilt_change_final_deg": 0.5592830370595269,
+   "final_horizontal_m": 233.17752054987238,
+   "final_vertical_m": 5.079275519382176,
+   "max_speed_m_s": 6.641141320625799,
+   "accel_saturated": 1,
+   "gyro_saturated": 0,
+   "skipped": 1,
+   "bridged_steps": 1,
+   "initial_roll_deg": 124.49057658625239,
+   "initial_pitch_deg": -88.44998571988414
+  },
+  {
+   "tag": "GXCALP01",
+   "experiment_id": "GXCALP01_MPU6500_2M_20261212_232527",
+   "available": true,
+   "role": "fit",
+   "axis": "x",
+   "reference_deg": 360.0,
+   "profile_letter": "B",
+   "profile_id": "validated_default",
+   "initialized": true,
+   "startup_reasons": "",
+   "calibration_study_projected_deg": 357.31446,
+   "navigation_s": 90.11,
+   "status": "ok",
+   "motion_start_s": 11.85,
+   "motion_end_s": 24.3,
+   "vertical_rotation_deg": 357.4969857048185,
+   "vertical_rotation_error_deg": -2.503014295181515,
+   "vertical_rotation_error_pct": -0.6952817486615319,
+   "vertical_rotation_end_of_recording_deg": 357.7645305519347,
+   "rotation_after_motion_deg": 0.2675448471161985,
+   "tilt_change_final_deg": 0.651064435094358,
+   "final_horizontal_m": 74.87009850444599,
+   "final_vertical_m": 11.89442356483711,
+   "max_speed_m_s": 3.5220708722018843,
+   "accel_saturated": 0,
+   "gyro_saturated": 0,
+   "skipped": 0,
+   "bridged_steps": 0,
+   "initial_roll_deg": 137.56024937746585,
+   "initial_pitch_deg": -88.36166531639712
+  },
+  {
+   "tag": "GXCALP01",
+   "experiment_id": "GXCALP01_MPU6500_2M_20261212_232527",
+   "available": true,
+   "role": "fit",
+   "axis": "x",
+   "reference_deg": 360.0,
+   "profile_letter": "C",
+   "profile_id": "experimental_gyro_scale",
+   "initialized": true,
+   "startup_reasons": "",
+   "calibration_study_projected_deg": 357.31446,
+   "navigation_s": 90.11,
+   "status": "ok",
+   "motion_start_s": 11.85,
+   "motion_end_s": 24.66,
+   "vertical_rotation_deg": 360.38267225600305,
+   "vertical_rotation_error_deg": 0.38267225600304755,
+   "vertical_rotation_error_pct": 0.10629784888973542,
+   "vertical_rotation_end_of_recording_deg": 360.65254633832745,
+   "rotation_after_motion_deg": 0.2698740823244066,
+   "tilt_change_final_deg": 0.6217434100402711,
+   "final_horizontal_m": 61.02954477764967,
+   "final_vertical_m": 11.919974926876455,
+   "max_speed_m_s": 3.16670021541643,
+   "accel_saturated": 0,
+   "gyro_saturated": 0,
+   "skipped": 0,
+   "bridged_steps": 0,
+   "initial_roll_deg": 137.56024937746585,
+   "initial_pitch_deg": -88.36166531639712
+  },
+  {
+   "tag": "GXCALP02",
+   "experiment_id": "GXCALP02_MPU6500_2M_20261212_233115",
+   "available": true,
+   "role": "fit",
+   "axis": "x",
+   "reference_deg": 360.0,
+   "profile_letter": "B",
+   "profile_id": "validated_default",
+   "initialized": false,
+   "startup_reasons": "gyro_std_exceeded;gyro_deviation_exceeded;gyro_mean_out_of_bias_range;accel_std_exceeded;accel_deviation_exceeded",
+   "calibration_study_projected_deg": 357.96045
+  },
+  {
+   "tag": "GXCALP02",
+   "experiment_id": "GXCALP02_MPU6500_2M_20261212_233115",
+   "available": true,
+   "role": "fit",
+   "axis": "x",
+   "reference_deg": 360.0,
+   "profile_letter": "C",
+   "profile_id": "experimental_gyro_scale",
+   "initialized": false,
+   "startup_reasons": "gyro_std_exceeded;gyro_deviation_exceeded;gyro_mean_out_of_bias_range;accel_std_exceeded;accel_deviation_exceeded",
+   "calibration_study_projected_deg": 357.96045
+  },
+  {
+   "tag": "GXVALN90",
+   "experiment_id": "GXVALN90_MPU6500_2M_20261212_234012",
+   "available": true,
+   "role": "validation",
+   "axis": "x",
+   "reference_deg": -90.0,
+   "profile_letter": "B",
+   "profile_id": "validated_default",
+   "initialized": false,
+   "startup_reasons": "accel_std_exceeded;accel_deviation_exceeded",
+   "calibration_study_projected_deg": -89.908966
+  },
+  {
+   "tag": "GXVALN90",
+   "experiment_id": "GXVALN90_MPU6500_2M_20261212_234012",
+   "available": true,
+   "role": "validation",
+   "axis": "x",
+   "reference_deg": -90.0,
+   "profile_letter": "C",
+   "profile_id": "experimental_gyro_scale",
+   "initialized": false,
+   "startup_reasons": "accel_std_exceeded;accel_deviation_exceeded",
+   "calibration_study_projected_deg": -89.908966
+  },
+  {
+   "tag": "GXVALP90",
+   "experiment_id": "GXVALP90_MPU6500_2M_20261212_233711",
+   "available": true,
+   "role": "validation",
+   "axis": "x",
+   "reference_deg": 90.0,
+   "profile_letter": "B",
+   "profile_id": "validated_default",
+   "initialized": true,
+   "startup_reasons": "",
+   "calibration_study_projected_deg": 88.407192,
+   "navigation_s": 90.11,
+   "status": "ok",
+   "motion_start_s": 36.92,
+   "motion_end_s": 40.55,
+   "vertical_rotation_deg": 88.41982946120311,
+   "vertical_rotation_error_deg": -1.5801705387968923,
+   "vertical_rotation_error_pct": -1.755745043107658,
+   "vertical_rotation_end_of_recording_deg": 88.33185519942765,
+   "rotation_after_motion_deg": -0.08797426177545731,
+   "tilt_change_final_deg": 1.5688050343302333,
+   "final_horizontal_m": 44.4605321427312,
+   "final_vertical_m": 23.82021749791808,
+   "max_speed_m_s": 2.085813926981443,
+   "accel_saturated": 0,
+   "gyro_saturated": 0,
+   "skipped": 0,
+   "bridged_steps": 0,
+   "initial_roll_deg": 138.2207441446616,
+   "initial_pitch_deg": -88.25546466465987
+  },
+  {
+   "tag": "GXVALP90",
+   "experiment_id": "GXVALP90_MPU6500_2M_20261212_233711",
+   "available": true,
+   "role": "validation",
+   "axis": "x",
+   "reference_deg": 90.0,
+   "profile_letter": "C",
+   "profile_id": "experimental_gyro_scale",
+   "initialized": true,
+   "startup_reasons": "",
+   "calibration_study_projected_deg": 88.407192,
+   "navigation_s": 90.11,
+   "status": "ok",
+   "motion_start_s": 36.92,
+   "motion_end_s": 40.55,
+   "vertical_rotation_deg": 89.13385859086296,
+   "vertical_rotation_error_deg": -0.8661414091370432,
+   "vertical_rotation_error_pct": -0.9623793434856035,
+   "vertical_rotation_end_of_recording_deg": 89.04520181338216,
+   "rotation_after_motion_deg": -0.08865677748079293,
+   "tilt_change_final_deg": 1.5369868115345966,
+   "final_horizontal_m": 36.98444550015011,
+   "final_vertical_m": 23.835631845761927,
+   "max_speed_m_s": 1.8343399114695258,
+   "accel_saturated": 0,
+   "gyro_saturated": 0,
+   "skipped": 0,
+   "bridged_steps": 0,
+   "initial_roll_deg": 138.2207441446616,
+   "initial_pitch_deg": -88.25546466465987
+  },
+  {
+   "tag": "GYCALN01",
+   "experiment_id": "GYCALN01_MPU6500_2M_20261212_235114",
+   "available": true,
+   "role": "fit",
+   "axis": "y",
+   "reference_deg": -360.0,
+   "profile_letter": "B",
+   "profile_id": "validated_default",
+   "initialized": false,
+   "startup_reasons": "gyro_std_exceeded;gyro_deviation_exceeded;accel_std_exceeded;accel_deviation_exceeded",
+   "calibration_study_projected_deg": -361.25172
+  },
+  {
+   "tag": "GYCALN01",
+   "experiment_id": "GYCALN01_MPU6500_2M_20261212_235114",
+   "available": true,
+   "role": "fit",
+   "axis": "y",
+   "reference_deg": -360.0,
+   "profile_letter": "C",
+   "profile_id": "experimental_gyro_scale",
+   "initialized": false,
+   "startup_reasons": "gyro_std_exceeded;gyro_deviation_exceeded;accel_std_exceeded;accel_deviation_exceeded",
+   "calibration_study_projected_deg": -361.25172
+  },
+  {
+   "tag": "GYCALN02",
+   "experiment_id": "GYCALN02_MPU6500_2M_20261212_235754",
+   "available": true,
+   "role": "fit",
+   "axis": "y",
+   "reference_deg": -360.0,
+   "profile_letter": "B",
+   "profile_id": "validated_default",
+   "initialized": true,
+   "startup_reasons": "",
+   "calibration_study_projected_deg": -362.99567,
+   "navigation_s": 90.1,
+   "status": "ok",
+   "motion_start_s": 2.82,
+   "motion_end_s": 21.22,
+   "vertical_rotation_deg": -362.8955221027347,
+   "vertical_rotation_error_deg": -2.895522102734674,
+   "vertical_rotation_error_pct": 0.8043116952040761,
+   "vertical_rotation_end_of_recording_deg": -362.8647805392156,
+   "rotation_after_motion_deg": 0.030741563519086412,
+   "tilt_change_final_deg": 1.4209553595890316,
+   "final_horizontal_m": 254.35288560476732,
+   "final_vertical_m": 134.83519301453248,
+   "max_speed_m_s": 9.770483362163054,
+   "accel_saturated": 0,
+   "gyro_saturated": 0,
+   "skipped": 0,
+   "bridged_steps": 0,
+   "initial_roll_deg": 93.68852268577793,
+   "initial_pitch_deg": 0.2915957366638359
+  },
+  {
+   "tag": "GYCALN02",
+   "experiment_id": "GYCALN02_MPU6500_2M_20261212_235754",
+   "available": true,
+   "role": "fit",
+   "axis": "y",
+   "reference_deg": -360.0,
+   "profile_letter": "C",
+   "profile_id": "experimental_gyro_scale",
+   "initialized": true,
+   "startup_reasons": "",
+   "calibration_study_projected_deg": -362.99567,
+   "navigation_s": 90.1,
+   "status": "ok",
+   "motion_start_s": 2.82,
+   "motion_end_s": 21.22,
+   "vertical_rotation_deg": -361.14404176972323,
+   "vertical_rotation_error_deg": -1.1440417697232306,
+   "vertical_rotation_error_pct": 0.31778938047867517,
+   "vertical_rotation_end_of_recording_deg": -361.1140457458822,
+   "rotation_after_motion_deg": 0.02999602384102218,
+   "tilt_change_final_deg": 1.498291272287968,
+   "final_horizontal_m": 296.82256125436413,
+   "final_vertical_m": 134.44413409836025,
+   "max_speed_m_s": 10.82990571034498,
+   "accel_saturated": 0,
+   "gyro_saturated": 0,
+   "skipped": 0,
+   "bridged_steps": 0,
+   "initial_roll_deg": 93.68852268577793,
+   "initial_pitch_deg": 0.2915957366638359
+  },
+  {
+   "tag": "GYCALP01",
+   "experiment_id": "GYCALP01_MPU6500_2M_20261212_234718",
+   "available": true,
+   "role": "fit",
+   "axis": "y",
+   "reference_deg": 360.0,
+   "profile_letter": "B",
+   "profile_id": "validated_default",
+   "initialized": true,
+   "startup_reasons": "",
+   "calibration_study_projected_deg": 362.28973,
+   "navigation_s": 90.11,
+   "status": "ok",
+   "motion_start_s": 16.39,
+   "motion_end_s": 29.47,
+   "vertical_rotation_deg": 362.30010710614175,
+   "vertical_rotation_error_deg": 2.300107106141752,
+   "vertical_rotation_error_pct": 0.6389186405949311,
+   "vertical_rotation_end_of_recording_deg": 362.277845374067,
+   "rotation_after_motion_deg": -0.022261732074753127,
+   "tilt_change_final_deg": 1.4889782556851192,
+   "final_horizontal_m": 266.91918594988726,
+   "final_vertical_m": 122.76501790723532,
+   "max_speed_m_s": 11.123895424339043,
+   "accel_saturated": 0,
+   "gyro_saturated": 0,
+   "skipped": 0,
+   "bridged_steps": 0,
+   "initial_roll_deg": 92.84556512039649,
+   "initial_pitch_deg": -0.755601694399084
+  },
+  {
+   "tag": "GYCALP01",
+   "experiment_id": "GYCALP01_MPU6500_2M_20261212_234718",
+   "available": true,
+   "role": "fit",
+   "axis": "y",
+   "reference_deg": 360.0,
+   "profile_letter": "C",
+   "profile_id": "experimental_gyro_scale",
+   "initialized": true,
+   "startup_reasons": "",
+   "calibration_study_projected_deg": 362.28973,
+   "navigation_s": 90.11,
+   "status": "ok",
+   "motion_start_s": 16.39,
+   "motion_end_s": 29.47,
+   "vertical_rotation_deg": 360.55241026712486,
+   "vertical_rotation_error_deg": 0.5524102671248556,
+   "vertical_rotation_error_pct": 0.15344729642357102,
+   "vertical_rotation_end_of_recording_deg": 360.530489357934,
+   "rotation_after_motion_deg": -0.021920909190839666,
+   "tilt_change_final_deg": 1.448457872090144,
+   "final_horizontal_m": 253.51661669744522,
+   "final_vertical_m": 122.9026247746298,
+   "max_speed_m_s": 10.730843725778309,
+   "accel_saturated": 0,
+   "gyro_saturated": 0,
+   "skipped": 0,
+   "bridged_steps": 0,
+   "initial_roll_deg": 92.84556512039649,
+   "initial_pitch_deg": -0.755601694399084
+  },
+  {
+   "tag": "GYCALP02",
+   "experiment_id": "GYCALP02_MPU6500_2M_20261212_235438",
+   "available": true,
+   "role": "fit",
+   "axis": "y",
+   "reference_deg": 360.0,
+   "profile_letter": "B",
+   "profile_id": "validated_default",
+   "initialized": true,
+   "startup_reasons": "",
+   "calibration_study_projected_deg": 361.89992,
+   "navigation_s": 90.1,
+   "status": "ok",
+   "motion_start_s": 12.6,
+   "motion_end_s": 30.1,
+   "vertical_rotation_deg": 361.87071927413115,
+   "vertical_rotation_error_deg": 1.8707192741311474,
+   "vertical_rotation_error_pct": 0.5196442428142076,
+   "vertical_rotation_end_of_recording_deg": 362.1010026538703,
+   "rotation_after_motion_deg": 0.23028337973914859,
+   "tilt_change_final_deg": 2.663009505550114,
+   "final_horizontal_m": 447.5227079790428,
+   "final_vertical_m": 122.29373120123299,
+   "max_speed_m_s": 19.378268004122408,
+   "accel_saturated": 0,
+   "gyro_saturated": 0,
+   "skipped": 0,
+   "bridged_steps": 0,
+   "initial_roll_deg": 93.39296757669274,
+   "initial_pitch_deg": -0.3386730417728044
+  },
+  {
+   "tag": "GYCALP02",
+   "experiment_id": "GYCALP02_MPU6500_2M_20261212_235438",
+   "available": true,
+   "role": "fit",
+   "axis": "y",
+   "reference_deg": 360.0,
+   "profile_letter": "C",
+   "profile_id": "experimental_gyro_scale",
+   "initialized": true,
+   "startup_reasons": "",
+   "calibration_study_projected_deg": 361.89992,
+   "navigation_s": 90.1,
+   "status": "ok",
+   "motion_start_s": 12.6,
+   "motion_end_s": 30.1,
+   "vertical_rotation_deg": 360.1252320700658,
+   "vertical_rotation_error_deg": 0.12523207006580606,
+   "vertical_rotation_error_pct": 0.03478668612939057,
+   "vertical_rotation_end_of_recording_deg": 360.3533306380426,
+   "rotation_after_motion_deg": 0.22809856797681505,
+   "tilt_change_final_deg": 2.6062880455507096,
+   "final_horizontal_m": 423.2609364139805,
+   "final_vertical_m": 122.73119270350459,
+   "max_speed_m_s": 18.69189379937908,
+   "accel_saturated": 0,
+   "gyro_saturated": 0,
+   "skipped": 0,
+   "bridged_steps": 0,
+   "initial_roll_deg": 93.39296757669274,
+   "initial_pitch_deg": -0.3386730417728044
+  },
+  {
+   "tag": "GYVALN90",
+   "experiment_id": "GYVALN90_MPU6500_2M_20261213_000348",
+   "available": true,
+   "role": "validation",
+   "axis": "y",
+   "reference_deg": -90.0,
+   "profile_letter": "B",
+   "profile_id": "validated_default",
+   "initialized": true,
+   "startup_reasons": "",
+   "calibration_study_projected_deg": -89.056442,
+   "navigation_s": 90.1,
+   "status": "ok",
+   "motion_start_s": 4.32,
+   "motion_end_s": 9.77,
+   "vertical_rotation_deg": -89.07967855650574,
+   "vertical_rotation_error_deg": 0.9203214434942595,
+   "vertical_rotation_error_pct": -1.0225793816602884,
+   "vertical_rotation_end_of_recording_deg": -89.393929176329,
+   "rotation_after_motion_deg": -0.3142506198232553,
+   "tilt_change_final_deg": 1.2730992240727634,
+   "final_horizontal_m": 507.04154533992914,
+   "final_vertical_m": 119.36223143758332,
+   "max_speed_m_s": 16.14390055022926,
+   "accel_saturated": 0,
+   "gyro_saturated": 0,
+   "skipped": 0,
+   "bridged_steps": 0,
+   "initial_roll_deg": 92.76397850752664,
+   "initial_pitch_deg": -0.25145105856099165
+  },
+  {
+   "tag": "GYVALN90",
+   "experiment_id": "GYVALN90_MPU6500_2M_20261213_000348",
+   "available": true,
+   "role": "validation",
+   "axis": "y",
+   "reference_deg": -90.0,
+   "profile_letter": "C",
+   "profile_id": "experimental_gyro_scale",
+   "initialized": true,
+   "startup_reasons": "",
+   "calibration_study_projected_deg": -89.056442,
+   "navigation_s": 90.1,
+   "status": "ok",
+   "motion_start_s": 4.32,
+   "motion_end_s": 9.77,
+   "vertical_rotation_deg": -88.64959970634438,
+   "vertical_rotation_error_deg": 1.3504002936556248,
+   "vertical_rotation_error_pct": -1.500444770728472,
+   "vertical_rotation_end_of_recording_deg": -88.96275583293249,
+   "rotation_after_motion_deg": -0.31315612658811176,
+   "tilt_change_final_deg": 1.2747678295397789,
+   "final_horizontal_m": 505.5809243919804,
+   "final_vertical_m": 119.38825659474676,
+   "max_speed_m_s": 16.123477080591595,
+   "accel_saturated": 0,
+   "gyro_saturated": 0,
+   "skipped": 0,
+   "bridged_steps": 0,
+   "initial_roll_deg": 92.76397850752664,
+   "initial_pitch_deg": -0.25145105856099165
+  },
+  {
+   "tag": "GYVALP90",
+   "experiment_id": "GYVALP90_MPU6500_2M_20261213_000105",
+   "available": true,
+   "role": "validation",
+   "axis": "y",
+   "reference_deg": 90.0,
+   "profile_letter": "B",
+   "profile_id": "validated_default",
+   "initialized": true,
+   "startup_reasons": "",
+   "calibration_study_projected_deg": 90.923919,
+   "navigation_s": 90.1,
+   "status": "ok",
+   "motion_start_s": 2.46,
+   "motion_end_s": 7.15,
+   "vertical_rotation_deg": 90.90761622407503,
+   "vertical_rotation_error_deg": 0.9076162240750278,
+   "vertical_rotation_error_pct": 1.0084624711944754,
+   "vertical_rotation_end_of_recording_deg": 89.94836377414327,
+   "rotation_after_motion_deg": -0.9592524499317534,
+   "tilt_change_final_deg": 2.01161711834318,
+   "final_horizontal_m": 493.61065829401826,
+   "final_vertical_m": 128.25532557455588,
+   "max_speed_m_s": 13.251958833932251,
+   "accel_saturated": 0,
+   "gyro_saturated": 0,
+   "skipped": 0,
+   "bridged_steps": 0,
+   "initial_roll_deg": 93.51805299969317,
+   "initial_pitch_deg": 0.14020736140627418
+  },
+  {
+   "tag": "GYVALP90",
+   "experiment_id": "GYVALP90_MPU6500_2M_20261213_000105",
+   "available": true,
+   "role": "validation",
+   "axis": "y",
+   "reference_deg": 90.0,
+   "profile_letter": "C",
+   "profile_id": "experimental_gyro_scale",
+   "initialized": true,
+   "startup_reasons": "",
+   "calibration_study_projected_deg": 90.923919,
+   "navigation_s": 90.1,
+   "status": "ok",
+   "motion_start_s": 2.46,
+   "motion_end_s": 7.15,
+   "vertical_rotation_deg": 90.46945774215317,
+   "vertical_rotation_error_deg": 0.4694577421531676,
+   "vertical_rotation_error_pct": 0.5216197135035195,
+   "vertical_rotation_end_of_recording_deg": 89.51450626671338,
+   "rotation_after_motion_deg": -0.9549514754397848,
+   "tilt_change_final_deg": 2.0000035244974117,
+   "final_horizontal_m": 488.3726011787153,
+   "final_vertical_m": 128.32477363375702,
+   "max_speed_m_s": 13.136522353579778,
+   "accel_saturated": 0,
+   "gyro_saturated": 0,
+   "skipped": 0,
+   "bridged_steps": 0,
+   "initial_roll_deg": 93.51805299969317,
+   "initial_pitch_deg": 0.14020736140627418
+  },
+  {
+   "tag": "GZ360P01",
+   "experiment_id": "GZ360P01_MPU6500_2M_20261212_201524",
+   "available": true,
+   "role": "diagnostic",
+   "axis": "z",
+   "reference_deg": 360.0,
+   "profile_letter": "B",
+   "profile_id": "validated_default",
+   "initialized": false,
+   "startup_reasons": "gyro_std_exceeded;gyro_deviation_exceeded;accel_std_exceeded;accel_deviation_exceeded",
+   "calibration_study_projected_deg": 359.15997
+  },
+  {
+   "tag": "GZ360P01",
+   "experiment_id": "GZ360P01_MPU6500_2M_20261212_201524",
+   "available": true,
+   "role": "diagnostic",
+   "axis": "z",
+   "reference_deg": 360.0,
+   "profile_letter": "C",
+   "profile_id": "experimental_gyro_scale",
+   "initialized": false,
+   "startup_reasons": "gyro_std_exceeded;gyro_deviation_exceeded;accel_std_exceeded;accel_deviation_exceeded",
+   "calibration_study_projected_deg": 359.15997
+  },
+  {
+   "tag": "GZCALN01",
+   "experiment_id": "GZCALN01_MPU6500_2M_20261212_204254",
+   "available": true,
+   "role": "fit",
+   "axis": "z",
+   "reference_deg": -360.0,
+   "profile_letter": "B",
+   "profile_id": "validated_default",
+   "initialized": true,
+   "startup_reasons": "",
+   "calibration_study_projected_deg": -362.17864,
+   "navigation_s": 90.1,
+   "status": "ok",
+   "motion_start_s": 5.46,
+   "motion_end_s": 25.28,
+   "vertical_rotation_deg": -362.29482014526207,
+   "vertical_rotation_error_deg": -2.294820145262065,
+   "vertical_rotation_error_pct": 0.6374500403505736,
+   "vertical_rotation_end_of_recording_deg": -363.1787515029678,
+   "rotation_after_motion_deg": -0.8839313577057624,
+   "tilt_change_final_deg": 0.7967422107223894,
+   "final_horizontal_m": 50.76814900315273,
+   "final_vertical_m": -30.365425263436503,
+   "max_speed_m_s": 3.683231463012443,
+   "accel_saturated": 0,
+   "gyro_saturated": 0,
+   "skipped": 0,
+   "bridged_steps": 0,
+   "initial_roll_deg": 2.194467876606829,
+   "initial_pitch_deg": 5.16583255736159
+  },
+  {
+   "tag": "GZCALN01",
+   "experiment_id": "GZCALN01_MPU6500_2M_20261212_204254",
+   "available": true,
+   "role": "fit",
+   "axis": "z",
+   "reference_deg": -360.0,
+   "profile_letter": "C",
+   "profile_id": "experimental_gyro_scale",
+   "initialized": true,
+   "startup_reasons": "",
+   "calibration_study_projected_deg": -362.17864,
+   "navigation_s": 90.1,
+   "status": "ok",
+   "motion_start_s": 5.46,
+   "motion_end_s": 25.28,
+   "vertical_rotation_deg": -361.2028358162431,
+   "vertical_rotation_error_deg": -1.2028358162431232,
+   "vertical_rotation_error_pct": 0.3341210600675342,
+   "vertical_rotation_end_of_recording_deg": -362.08385160600125,
+   "rotation_after_motion_deg": -0.8810157897581234,
+   "tilt_change_final_deg": 0.8090307457305818,
+   "final_horizontal_m": 72.14458956458108,
+   "final_vertical_m": -30.31545083186003,
+   "max_speed_m_s": 4.054276993214039,
+   "accel_saturated": 0,
+   "gyro_saturated": 0,
+   "skipped": 0,
+   "bridged_steps": 0,
+   "initial_roll_deg": 2.194467876606829,
+   "initial_pitch_deg": 5.16583255736159
+  },
+  {
+   "tag": "GZCALN02",
+   "experiment_id": "GZCALN02_MPU6500_2M_20261212_204900",
+   "available": true,
+   "role": "fit",
+   "axis": "z",
+   "reference_deg": -360.0,
+   "profile_letter": "B",
+   "profile_id": "validated_default",
+   "initialized": false,
+   "startup_reasons": "gyro_std_exceeded;gyro_deviation_exceeded;gyro_mean_out_of_bias_range;accel_std_exceeded;accel_deviation_exceeded;gravity_direction_changed",
+   "calibration_study_projected_deg": -362.84754
+  },
+  {
+   "tag": "GZCALN02",
+   "experiment_id": "GZCALN02_MPU6500_2M_20261212_204900",
+   "available": true,
+   "role": "fit",
+   "axis": "z",
+   "reference_deg": -360.0,
+   "profile_letter": "C",
+   "profile_id": "experimental_gyro_scale",
+   "initialized": false,
+   "startup_reasons": "gyro_std_exceeded;gyro_deviation_exceeded;gyro_mean_out_of_bias_range;accel_std_exceeded;accel_deviation_exceeded;gravity_direction_changed",
+   "calibration_study_projected_deg": -362.84754
+  },
+  {
+   "tag": "GZCALN03R2",
+   "experiment_id": "GZCALN03R2_MPU6500_2M_20261212_205714",
+   "available": true,
+   "role": "fit",
+   "axis": "z",
+   "reference_deg": -360.0,
+   "profile_letter": "B",
+   "profile_id": "validated_default",
+   "initialized": false,
+   "startup_reasons": "gyro_std_exceeded;gyro_deviation_exceeded;accel_std_exceeded;accel_deviation_exceeded",
+   "calibration_study_projected_deg": -361.93019
+  },
+  {
+   "tag": "GZCALN03R2",
+   "experiment_id": "GZCALN03R2_MPU6500_2M_20261212_205714",
+   "available": true,
+   "role": "fit",
+   "axis": "z",
+   "reference_deg": -360.0,
+   "profile_letter": "C",
+   "profile_id": "experimental_gyro_scale",
+   "initialized": false,
+   "startup_reasons": "gyro_std_exceeded;gyro_deviation_exceeded;accel_std_exceeded;accel_deviation_exceeded",
+   "calibration_study_projected_deg": -361.93019
+  },
+  {
+   "tag": "GZCALP01",
+   "experiment_id": "GZCALP01_MPU6500_2M_20261212_204010",
+   "available": true,
+   "role": "fit",
+   "axis": "z",
+   "reference_deg": 360.0,
+   "profile_letter": "B",
+   "profile_id": "validated_default",
+   "initialized": false,
+   "startup_reasons": "accel_std_exceeded;accel_deviation_exceeded",
+   "calibration_study_projected_deg": 363.16422
+  },
+  {
+   "tag": "GZCALP01",
+   "experiment_id": "GZCALP01_MPU6500_2M_20261212_204010",
+   "available": true,
+   "role": "fit",
+   "axis": "z",
+   "reference_deg": 360.0,
+   "profile_letter": "C",
+   "profile_id": "experimental_gyro_scale",
+   "initialized": false,
+   "startup_reasons": "accel_std_exceeded;accel_deviation_exceeded",
+   "calibration_study_projected_deg": 363.16422
+  },
+  {
+   "tag": "GZCALP02",
+   "experiment_id": "GZCALP02_MPU6500_2M_20261212_204650",
+   "available": true,
+   "role": "fit",
+   "axis": "z",
+   "reference_deg": 360.0,
+   "profile_letter": "B",
+   "profile_id": "validated_default",
+   "initialized": false,
+   "startup_reasons": "gyro_std_exceeded;gyro_deviation_exceeded;accel_std_exceeded;accel_deviation_exceeded",
+   "calibration_study_projected_deg": 362.78645
+  },
+  {
+   "tag": "GZCALP02",
+   "experiment_id": "GZCALP02_MPU6500_2M_20261212_204650",
+   "available": true,
+   "role": "fit",
+   "axis": "z",
+   "reference_deg": 360.0,
+   "profile_letter": "C",
+   "profile_id": "experimental_gyro_scale",
+   "initialized": false,
+   "startup_reasons": "gyro_std_exceeded;gyro_deviation_exceeded;accel_std_exceeded;accel_deviation_exceeded",
+   "calibration_study_projected_deg": 362.78645
+  },
+  {
+   "tag": "GZCALP03",
+   "experiment_id": "GZCALP03_MPU6500_2M_20261212_205149",
+   "available": true,
+   "role": "fit",
+   "axis": "z",
+   "reference_deg": 360.0,
+   "profile_letter": "B",
+   "profile_id": "validated_default",
+   "initialized": true,
+   "startup_reasons": "",
+   "calibration_study_projected_deg": 363.17398,
+   "navigation_s": 90.1,
+   "status": "ok",
+   "motion_start_s": 9.1,
+   "motion_end_s": 25.13,
+   "vertical_rotation_deg": 363.17026543289967,
+   "vertical_rotation_error_deg": 3.1702654328996687,
+   "vertical_rotation_error_pct": 0.8806292869165746,
+   "vertical_rotation_end_of_recording_deg": 363.0807930105094,
+   "rotation_after_motion_deg": -0.08947242239025854,
+   "tilt_change_final_deg": 0.7120278874937952,
+   "final_horizontal_m": 104.6548985454983,
+   "final_vertical_m": -59.69505511849097,
+   "max_speed_m_s": 3.8374241194663417,
+   "accel_saturated": 0,
+   "gyro_saturated": 0,
+   "skipped": 0,
+   "bridged_steps": 0,
+   "initial_roll_deg": 2.224844675430083,
+   "initial_pitch_deg": 5.177563956901113
+  },
+  {
+   "tag": "GZCALP03",
+   "experiment_id": "GZCALP03_MPU6500_2M_20261212_205149",
+   "available": true,
+   "role": "fit",
+   "axis": "z",
+   "reference_deg": 360.0,
+   "profile_letter": "C",
+   "profile_id": "experimental_gyro_scale",
+   "initialized": true,
+   "startup_reasons": "",
+   "calibration_study_projected_deg": 363.17398,
+   "navigation_s": 90.1,
+   "status": "ok",
+   "motion_start_s": 9.1,
+   "motion_end_s": 25.13,
+   "vertical_rotation_deg": 362.0778960586007,
+   "vertical_rotation_error_deg": 2.077896058600686,
+   "vertical_rotation_error_pct": 0.5771933496113016,
+   "vertical_rotation_end_of_recording_deg": 361.9889353952591,
+   "rotation_after_motion_deg": -0.08896066334159514,
+   "tilt_change_final_deg": 0.7274241268393477,
+   "final_horizontal_m": 103.39161169437078,
+   "final_vertical_m": -59.6800985699775,
+   "max_speed_m_s": 3.916634376819975,
+   "accel_saturated": 0,
+   "gyro_saturated": 0,
+   "skipped": 0,
+   "bridged_steps": 0,
+   "initial_roll_deg": 2.224844675430083,
+   "initial_pitch_deg": 5.177563956901113
+  },
+  {
+   "tag": "GZVALN180",
+   "experiment_id": "GZVALN180_MPU6500_2M_20261212_213657",
+   "available": true,
+   "role": "validation",
+   "axis": "z",
+   "reference_deg": -180.0,
+   "profile_letter": "B",
+   "profile_id": "validated_default",
+   "initialized": true,
+   "startup_reasons": "",
+   "calibration_study_projected_deg": -177.00059,
+   "navigation_s": 90.11,
+   "status": "ok",
+   "motion_start_s": 11.44,
+   "motion_end_s": 21.98,
+   "vertical_rotation_deg": -176.69541171699493,
+   "vertical_rotation_error_deg": 3.3045882830050743,
+   "vertical_rotation_error_pct": -1.8358823794472636,
+   "vertical_rotation_end_of_recording_deg": -171.9099077435683,
+   "rotation_after_motion_deg": 4.785503973426614,
+   "tilt_change_final_deg": 4.22511209364096,
+   "final_horizontal_m": 517.9209845269978,
+   "final_vertical_m": -27.76653994834541,
+   "max_speed_m_s": 15.867731196023948,
+   "accel_saturated": 0,
+   "gyro_saturated": 0,
+   "skipped": 0,
+   "bridged_steps": 0,
+   "initial_roll_deg": 1.8079701329760554,
+   "initial_pitch_deg": 3.5009695886280916
+  },
+  {
+   "tag": "GZVALN180",
+   "experiment_id": "GZVALN180_MPU6500_2M_20261212_213657",
+   "available": true,
+   "role": "validation",
+   "axis": "z",
+   "reference_deg": -180.0,
+   "profile_letter": "C",
+   "profile_id": "experimental_gyro_scale",
+   "initialized": true,
+   "startup_reasons": "",
+   "calibration_study_projected_deg": -177.00059,
+   "navigation_s": 90.11,
+   "status": "ok",
+   "motion_start_s": 11.44,
+   "motion_end_s": 21.98,
+   "vertical_rotation_deg": -176.15645323742953,
+   "vertical_rotation_error_deg": 3.843546762570469,
+   "vertical_rotation_error_pct": -2.135303756983594,
+   "vertical_rotation_end_of_recording_deg": -171.38186236239324,
+   "rotation_after_motion_deg": 4.774590875036296,
+   "tilt_change_final_deg": 4.33099317603124,
+   "final_horizontal_m": 476.2448056323616,
+   "final_vertical_m": -27.016390323698495,
+   "max_speed_m_s": 14.778096250138459,
+   "accel_saturated": 0,
+   "gyro_saturated": 0,
+   "skipped": 0,
+   "bridged_steps": 0,
+   "initial_roll_deg": 1.8079701329760554,
+   "initial_pitch_deg": 3.5009695886280916
+  },
+  {
+   "tag": "GZVALN90",
+   "experiment_id": "GZVALN90_MPU6500_2M_20261212_213033",
+   "available": true,
+   "role": "validation",
+   "axis": "z",
+   "reference_deg": -90.0,
+   "profile_letter": "B",
+   "profile_id": "validated_default",
+   "initialized": true,
+   "startup_reasons": "",
+   "calibration_study_projected_deg": -90.862863,
+   "navigation_s": 90.1,
+   "status": "ok",
+   "motion_start_s": 15.29,
+   "motion_end_s": 20.05,
+   "vertical_rotation_deg": -90.86131258943111,
+   "vertical_rotation_error_deg": -0.8613125894311082,
+   "vertical_rotation_error_pct": 0.957013988256787,
+   "vertical_rotation_end_of_recording_deg": -92.62468961680156,
+   "rotation_after_motion_deg": -1.7633770273704528,
+   "tilt_change_final_deg": 3.3340047774293873,
+   "final_horizontal_m": 82.20497881889993,
+   "final_vertical_m": -4.142975265640808,
+   "max_speed_m_s": 3.2651212834633556,
+   "accel_saturated": 0,
+   "gyro_saturated": 0,
+   "skipped": 0,
+   "bridged_steps": 0,
+   "initial_roll_deg": 1.606390335373223,
+   "initial_pitch_deg": 3.2307695359281015
+  },
+  {
+   "tag": "GZVALN90",
+   "experiment_id": "GZVALN90_MPU6500_2M_20261212_213033",
+   "available": true,
+   "role": "validation",
+   "axis": "z",
+   "reference_deg": -90.0,
+   "profile_letter": "C",
+   "profile_id": "experimental_gyro_scale",
+   "initialized": true,
+   "startup_reasons": "",
+   "calibration_study_projected_deg": -90.862863,
+   "navigation_s": 90.1,
+   "status": "ok",
+   "motion_start_s": 15.29,
+   "motion_end_s": 20.05,
+   "vertical_rotation_deg": -90.58557805230362,
+   "vertical_rotation_error_deg": -0.5855780523036174,
+   "vertical_rotation_error_pct": 0.6506422803373526,
+   "vertical_rotation_end_of_recording_deg": -92.34516207548438,
+   "rotation_after_motion_deg": -1.7595840231807642,
+   "tilt_change_final_deg": 3.405769023077929,
+   "final_horizontal_m": 45.30698211000571,
+   "final_vertical_m": -4.039372449384291,
+   "max_speed_m_s": 2.472542628913597,
+   "accel_saturated": 0,
+   "gyro_saturated": 0,
+   "skipped": 0,
+   "bridged_steps": 0,
+   "initial_roll_deg": 1.606390335373223,
+   "initial_pitch_deg": 3.2307695359281015
+  },
+  {
+   "tag": "GZVALP180",
+   "experiment_id": "GZVALP180_MPU6500_2M_20261212_213355",
+   "available": true,
+   "role": "validation",
+   "axis": "z",
+   "reference_deg": 180.0,
+   "profile_letter": "B",
+   "profile_id": "validated_default",
+   "initialized": false,
+   "startup_reasons": "gyro_std_exceeded;gyro_deviation_exceeded;accel_std_exceeded;accel_deviation_exceeded;gravity_direction_changed",
+   "calibration_study_projected_deg": 179.94282
+  },
+  {
+   "tag": "GZVALP180",
+   "experiment_id": "GZVALP180_MPU6500_2M_20261212_213355",
+   "available": true,
+   "role": "validation",
+   "axis": "z",
+   "reference_deg": 180.0,
+   "profile_letter": "C",
+   "profile_id": "experimental_gyro_scale",
+   "initialized": false,
+   "startup_reasons": "gyro_std_exceeded;gyro_deviation_exceeded;accel_std_exceeded;accel_deviation_exceeded;gravity_direction_changed",
+   "calibration_study_projected_deg": 179.94282
+  },
+  {
+   "tag": "GZVALP90R2",
+   "experiment_id": "GZVALP90R2_MPU6500_2M_20261212_212811",
+   "available": true,
+   "role": "validation",
+   "axis": "z",
+   "reference_deg": 90.0,
+   "profile_letter": "B",
+   "profile_id": "validated_default",
+   "initialized": true,
+   "startup_reasons": "",
+   "calibration_study_projected_deg": 91.186903,
+   "navigation_s": 90.1,
+   "status": "ok",
+   "motion_start_s": 2.95,
+   "motion_end_s": 12.84,
+   "vertical_rotation_deg": 91.29767947251155,
+   "vertical_rotation_error_deg": 1.2976794725115468,
+   "vertical_rotation_error_pct": 1.4418660805683854,
+   "vertical_rotation_end_of_recording_deg": 93.37867044746574,
+   "rotation_after_motion_deg": 2.08099097495419,
+   "tilt_change_final_deg": 4.6423466089717165,
+   "final_horizontal_m": 405.56361655855994,
+   "final_vertical_m": -52.432033882392794,
+   "max_speed_m_s": 13.574086758003537,
+   "accel_saturated": 0,
+   "gyro_saturated": 0,
+   "skipped": 0,
+   "bridged_steps": 0,
+   "initial_roll_deg": 4.772601048592812,
+   "initial_pitch_deg": 4.6182942385996615
+  },
+  {
+   "tag": "GZVALP90R2",
+   "experiment_id": "GZVALP90R2_MPU6500_2M_20261212_212811",
+   "available": true,
+   "role": "validation",
+   "axis": "z",
+   "reference_deg": 90.0,
+   "profile_letter": "C",
+   "profile_id": "experimental_gyro_scale",
+   "initialized": true,
+   "startup_reasons": "",
+   "calibration_study_projected_deg": 91.186903,
+   "navigation_s": 90.1,
+   "status": "ok",
+   "motion_start_s": 2.95,
+   "motion_end_s": 12.84,
+   "vertical_rotation_deg": 91.0216827580551,
+   "vertical_rotation_error_deg": 1.0216827580551069,
+   "vertical_rotation_error_pct": 1.1352030645056743,
+   "vertical_rotation_end_of_recording_deg": 93.09654955428687,
+   "rotation_after_motion_deg": 2.0748667962317597,
+   "tilt_change_final_deg": 4.697746693076429,
+   "final_horizontal_m": 438.1791292589047,
+   "final_vertical_m": -52.82411903742481,
+   "max_speed_m_s": 14.53269739131172,
+   "accel_saturated": 0,
+   "gyro_saturated": 0,
+   "skipped": 0,
+   "bridged_steps": 0,
+   "initial_roll_deg": 4.772601048592812,
+   "initial_pitch_deg": 4.6182942385996615
+  }
+ ],
+ "long_recording": {
+  "not_run": "only on explicit request (--include-long)"
+ },
+ "benchmark": {
+  "format": "raptor-imu-ins-benchmark/1",
+  "platform": {
+   "system": "Windows",
+   "release": "10",
+   "machine": "AMD64",
+   "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+   "python": "3.11.4",
+   "implementation": "CPython",
+   "numpy": "1.24.3",
+   "device_model": null,
+   "class": "pc"
+  },
+  "input": {
+   "recording": "IMUSTATICV1_MPU6500_10M_20261212_214555",
+   "samples": 60000,
+   "profile": "validated_default"
+  },
+  "measured": "pipeline.process(raw) per sample: calibration + navigation (+ covariance), single thread, no I/O",
+  "modes": {
+   "navigation_only": {
+    "timing": {
+     "startup_window_samples": {
+      "samples": 3000,
+      "mean_us": 10.3205,
+      "median_us": 10.0,
+      "p95_us": 11.5,
+      "p99_us": 14.2,
+      "max_us": 67.9,
+      "achievable_rate_hz_from_mean": 96894.53030376435,
+      "achievable_rate_hz_from_p99": 70422.5352112676,
+      "cpu_fraction_at_100hz_from_mean": 0.00103205
+     },
+     "navigation_samples": {
+      "samples": 57000,
+      "mean_us": 28.31971403508772,
+      "median_us": 30.0,
+      "p95_us": 33.0,
+      "p99_us": 38.3,
+      "max_us": 4677.3,
+      "achievable_rate_hz_from_mean": 35311.091021647124,
+      "achievable_rate_hz_from_p99": 26109.660574412534,
+      "cpu_fraction_at_100hz_from_mean": 0.002831971403508772
+     }
+    },
+    "wall_time_s": 1.6959741000027861,
+    "memory": {
+     "tracemalloc_peak_kib": 935.99609375,
+     "tracemalloc_current_kib": 331.40234375,
+     "note": "Python allocations of the pipeline object and its processing (excluding the input list and the interpreter/modules); the pipeline keeps no per-sample history, so memory does not grow with time"
+    },
+    "navigation_status": "ok",
+    "memory_samples": 6000
+   },
+   "with_covariance": {
+    "timing": {
+     "startup_window_samples": {
+      "samples": 3000,
+      "mean_us": 15.259033333333333,
+      "median_us": 14.8,
+      "p95_us": 16.8,
+      "p99_us": 21.5,
+      "max_us": 98.3,
+      "achievable_rate_hz_from_mean": 65534.950881554316,
+      "achievable_rate_hz_from_p99": 46511.62790697674,
+      "cpu_fraction_at_100hz_from_mean": 0.0015259033333333333
+     },
+     "navigation_samples": {
+      "samples": 57000,
+      "mean_us": 151.4056947368421,
+      "median_us": 151.4,
+      "p95_us": 162.5,
+      "p99_us": 211.4,
+      "max_us": 7923.6,
+      "achievable_rate_hz_from_mean": 6604.771384181406,
+      "achievable_rate_hz_from_p99": 4730.368968779565,
+      "cpu_fraction_at_100hz_from_mean": 0.01514056947368421
+     }
+    },
+    "wall_time_s": 8.753381600006833,
+    "memory": {
+     "tracemalloc_peak_kib": 971.6806640625,
+     "tracemalloc_current_kib": 380.0869140625,
+     "note": "Python allocations of the pipeline object and its processing (excluding the input list and the interpreter/modules); the pipeline keeps no per-sample history, so memory does not grow with time"
+    },
+    "navigation_status": "ok",
+    "memory_samples": 6000
+   }
+  },
+  "max_rss_kib_process": null
+ },
+ "figures": [
+  "ins_static_trajectory_xy.png",
+  "ins_static_states_B.png",
+  "ins_static_uncertainty_B.png",
+  "ins_static_drift.png",
+  "ins_static_gravity_residual.png",
+  "ins_static_attitude_profiles.png",
+  "ins_rotation_recordings.png",
+  "ins_synthetic_errors.png"
+ ]
+}

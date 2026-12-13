@@ -1,0 +1,91 @@
+{
+ "format": "raptor-imu-ins-benchmark/1",
+ "platform": {
+  "system": "Windows",
+  "release": "10",
+  "machine": "AMD64",
+  "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+  "python": "3.11.4",
+  "implementation": "CPython",
+  "numpy": "1.24.3",
+  "device_model": null,
+  "class": "pc"
+ },
+ "input": {
+  "recording": "IMUSTATICV1_MPU6500_10M_20261212_214555",
+  "samples": 60000,
+  "profile": "validated_default"
+ },
+ "measured": "pipeline.process(raw) per sample: calibration + navigation (+ covariance), single thread, no I/O",
+ "modes": {
+  "navigation_only": {
+   "timing": {
+    "startup_window_samples": {
+     "samples": 3000,
+     "mean_us": 10.3205,
+     "median_us": 10.0,
+     "p95_us": 11.5,
+     "p99_us": 14.2,
+     "max_us": 67.9,
+     "achievable_rate_hz_from_mean": 96894.53030376435,
+     "achievable_rate_hz_from_p99": 70422.5352112676,
+     "cpu_fraction_at_100hz_from_mean": 0.00103205
+    },
+    "navigation_samples": {
+     "samples": 57000,
+     "mean_us": 28.31971403508772,
+     "median_us": 30.0,
+     "p95_us": 33.0,
+     "p99_us": 38.3,
+     "max_us": 4677.3,
+     "achievable_rate_hz_from_mean": 35311.091021647124,
+     "achievable_rate_hz_from_p99": 26109.660574412534,
+     "cpu_fraction_at_100hz_from_mean": 0.002831971403508772
+    }
+   },
+   "wall_time_s": 1.6959741000027861,
+   "memory": {
+    "tracemalloc_peak_kib": 935.99609375,
+    "tracemalloc_current_kib": 331.40234375,
+    "note": "Python allocations of the pipeline object and its processing (excluding the input list and the interpreter/modules); the pipeline keeps no per-sample history, so memory does not grow with time"
+   },
+   "navigation_status": "ok",
+   "memory_samples": 6000
+  },
+  "with_covariance": {
+   "timing": {
+    "startup_window_samples": {
+     "samples": 3000,
+     "mean_us": 15.259033333333333,
+     "median_us": 14.8,
+     "p95_us": 16.8,
+     "p99_us": 21.5,
+     "max_us": 98.3,
+     "achievable_rate_hz_from_mean": 65534.950881554316,
+     "achievable_rate_hz_from_p99": 46511.62790697674,
+     "cpu_fraction_at_100hz_from_mean": 0.0015259033333333333
+    },
+    "navigation_samples": {
+     "samples": 57000,
+     "mean_us": 151.4056947368421,
+     "median_us": 151.4,
+     "p95_us": 162.5,
+     "p99_us": 211.4,
+     "max_us": 7923.6,
+     "achievable_rate_hz_from_mean": 6604.771384181406,
+     "achievable_rate_hz_from_p99": 4730.368968779565,
+     "cpu_fraction_at_100hz_from_mean": 0.01514056947368421
+    }
+   },
+   "wall_time_s": 8.753381600006833,
+   "memory": {
+    "tracemalloc_peak_kib": 971.6806640625,
+    "tracemalloc_current_kib": 380.0869140625,
+    "note": "Python allocations of the pipeline object and its processing (excluding the input list and the interpreter/modules); the pipeline keeps no per-sample history, so memory does not grow with time"
+   },
+   "navigation_status": "ok",
+   "memory_samples": 6000
+  }
+ },
+ "max_rss_kib_process": null
+}

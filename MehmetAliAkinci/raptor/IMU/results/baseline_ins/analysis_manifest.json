@@ -1,0 +1,134 @@
+{
+ "format": "raptor-imu-analysis-manifest/1",
+ "analysis": "baseline_ins_evaluation",
+ "created_utc": "2026-12-13T10:29:52+00:00",
+ "command": "python -m algorithms.baseline_ins evaluate --allow-experimental",
+ "inputs": {
+  "IMUSTATICV1_MPU6500_10M_20261212_214555": {
+   "csv_sha256": "527f0c577f21bfb5e0e34be15380c7122ebe66688b36095c958a009501909c1b",
+   "nominal_rate_hz": 100.0
+  },
+  "GXCALN01_MPU6500_2M_20261212_232852": {
+   "csv_sha256": "9b6a75daf9e2c152689973be3c67d5cfe0f19f08f772ae3637bf496a07bf5928",
+   "nominal_rate_hz": 100.0
+  },
+  "GXCALN02_MPU6500_2M_20261212_233422": {
+   "csv_sha256": "86f9929712357620272233c6b79f4c03dc6a95692f9c2b9a3e06aefbdd4dd3b8",
+   "nominal_rate_hz": 100.0
+  },
+  "GXCALP01_MPU6500_2M_20261212_232527": {
+   "csv_sha256": "71d5271bad58893111891f8b681d214eab5bac66c39f0190fd389ec6cf27bd6c",
+   "nominal_rate_hz": 100.0
+  },
+  "GXCALP02_MPU6500_2M_20261212_233115": {
+   "csv_sha256": "f19deb90662d7f21d6121cac1050f446a3c80cb1ba05b7822c7196a7ac8c9db1",
+   "nominal_rate_hz": 100.0
+  },
+  "GXVALN90_MPU6500_2M_20261212_234012": {
+   "csv_sha256": "75b2e8b1fa6a56d7db9041ec4abc67536af0ebe115db80faa4db026287c0d037",
+   "nominal_rate_hz": 100.0
+  },
+  "GXVALP90_MPU6500_2M_20261212_233711": {
+   "csv_sha256": "41170b9afd477e2b6da7c81ad371b64ca42666095a0490fa2a4161e73fccff8a",
+   "nominal_rate_hz": 100.0
+  },
+  "GYCALN01_MPU6500_2M_20261212_235114": {
+   "csv_sha256": "b4fea7e298e03c914e2ecdbd61e819abf4df50c1e856280b0c7428dfb5c98fca",
+   "nominal_rate_hz": 100.0
+  },
+  "GYCALN02_MPU6500_2M_20261212_235754": {
+   "csv_sha256": "98936d1d2c28867ee89bb027f6a8c7c1b812fa5fb63a1bd1c5674da38c8bbb3e",
+   "nominal_rate_hz": 100.0
+  },
+  "GYCALP01_MPU6500_2M_20261212_234718": {
+   "csv_sha256": "c70bee85a3ee818f4d362a795aae0da9f9e2d719ddf22cc1aaae1aadb4620225",
+   "nominal_rate_hz": 100.0
+  },
+  "GYCALP02_MPU6500_2M_20261212_235438": {
+   "csv_sha256": "d58fd4af5b8cdbab644db7526dd6d994af65fb02e35b83bfb30a43d32c3dff36",
+   "nominal_rate_hz": 100.0
+  },
+  "GYVALN90_MPU6500_2M_20261213_000348": {
+   "csv_sha256": "3612abcdf7f296e973f251908020388b8fb01425cb3d1decb08d850051b52dcf",
+   "nominal_rate_hz": 100.0
+  },
+  "GYVALP90_MPU6500_2M_20261213_000105": {
+   "csv_sha256": "e72e6b14f72d2cf42afecd62d688e2419aa4763522f82086f372113f5f92cd70",
+   "nominal_rate_hz": 100.0
+  },
+  "GZ360P01_MPU6500_2M_20261212_201524": {
+   "csv_sha256": "45e8c8440b91b954b4a8201ac0fe6bee88f30211956863be48c85ae8fa37d974",
+   "nominal_rate_hz": 100.0
+  },
+  "GZCALN01_MPU6500_2M_20261212_204254": {
+   "csv_sha256": "4d54f65e465503191e8e84778d813b712487700160e862f9666f307744d16330",
+   "nominal_rate_hz": 100.0
+  },
+  "GZCALN02_MPU6500_2M_20261212_204900": {
+   "csv_sha256": "a9f0ec6a5357953720af2ddfe2fe2d35e1e64d3c9c94a5ae7617cb787ff42688",
+   "nominal_rate_hz": 100.0
+  },
+  "GZCALN03R2_MPU6500_2M_20261212_205714": {
+   "csv_sha256": "bd0d6d25ce83db3cd90d1b295bc6f2ac2b6db642710e09227fdf3f78f985e81c",
+   "nominal_rate_hz": 100.0
+  },
+  "GZCALP01_MPU6500_2M_20261212_204010": {
+   "csv_sha256": "c41374943e1890c126297cda4b37086d18965995720d8c2a14aef84dc7d8bed2",
+   "nominal_rate_hz": 100.0
+  },
+  "GZCALP02_MPU6500_2M_20261212_204650": {
+   "csv_sha256": "33413178160e5755e5e78ac232d2c729602a983114b298c3ae6d5853402d8a4c",
+   "nominal_rate_hz": 100.0
+  },
+  "GZCALP03_MPU6500_2M_20261212_205149": {
+   "csv_sha256": "6af9c7647bea965a2fb02d433cf6bb48c6b980494b91c2aaf0aa5edacd05d959",
+   "nominal_rate_hz": 100.0
+  },
+  "GZVALN180_MPU6500_2M_20261212_213657": {
+   "csv_sha256": "1e1e9eb5e7db93872f2a5b5d74cea98e48a530c90410d0f7aae690a204af321b",
+   "nominal_rate_hz": 100.0
+  },
+  "GZVALN90_MPU6500_2M_20261212_213033": {
+   "csv_sha256": "683906a93825fe309ad00c99173a26cbe2f8a04d79838895ed1d05401cc2394b",
+   "nominal_rate_hz": 100.0
+  },
+  "GZVALP180_MPU6500_2M_20261212_213355": {
+   "csv_sha256": "2084e47166cd5f381568c5eeb0881a6890652b4d47b49cc68e339b5e0e4cae90",
+   "nominal_rate_hz": 100.0
+  },
+  "GZVALP90R2_MPU6500_2M_20261212_212811": {
+   "csv_sha256": "64a7bcc4e6a1c2c67aefeedab552b0ceabb7bec904b257d1a99ecfbab21efd1c",
+   "nominal_rate_hz": 100.0
+  }
+ },
+ "config_sha256": "067ae65fa63c749f8eaea6e861140aa1310bafb5d8f7345e05e6cd20efa0ec55",
+ "profiles": {
+  "A": "acbe72f2acb5095a9716415c4d2bb2417a5468ca49b3189b66d7ca43570fae8f",
+  "B": "5578eb67efdf1a2142953647566c0605e06eeae0924afe427f501324d424416f",
+  "C": "76b2222ddafc9f22aa3eb561e3d22c392b8080f87ed91981d915dd9fdea2e1e8"
+ },
+ "software": {
+  "python": "3.11.4",
+  "numpy": "1.24.3",
+  "matplotlib": "3.10.1",
+  "pyyaml": "6.0.3",
+  "pandas": "2.2.3",
+  "platform": "Windows-10-10.0.26300-SP0"
+ },
+ "outputs": [
+  "benchmark_pc.json",
+  "figures/ins_rotation_recordings.png",
+  "figures/ins_static_attitude_profiles.png",
+  "figures/ins_static_drift.png",
+  "figures/ins_static_gravity_residual.png",
+  "figures/ins_static_states_B.png",
+  "figures/ins_static_trajectory_xy.png",
+  "figures/ins_static_uncertainty_B.png",
+  "figures/ins_synthetic_errors.png",
+  "report.md",
+  "rotation_recordings.csv",
+  "static_checkpoints.csv",
+  "summary.json",
+  "synthetic_scenarios.csv"
+ ]
+}

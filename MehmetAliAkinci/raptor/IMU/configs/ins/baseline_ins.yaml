@@ -1,0 +1,78 @@
+# Classical strapdown INS baseline (RESEARCH.md stage S1). Read by algorithms.baseline_ins.config.
+# Unconstrained baseline: no ZUPT, ZARU, NHC, external aiding or measurement update of any kind. Nothing here
+# clamps, resets or filters the navigation solution. Changing a value changes the baseline every later stage is
+# compared against: record the reason in LOG.md and bump config_version.
+#
+# Calibration constants are NOT stored here: the INS consumes the calibrated stream of calibration/ (profile A/B/C).
+format: raptor-imu-ins-config/1
+config_id: baseline_ins_stage1
+config_version: 1.0.0
+status: baseline
+description: >-
+  Quaternion strapdown INS in a local level z-up frame: exact exponential-map attitude update with the midpoint
+  (trapezoidal mean) body rate, trapezoidal velocity and position integration, gravity compensation, optional
+  15-state error covariance propagation without measurement updates.
+
+mechanization:
+  # midpoint: theta = (w[k-1] + w[k]) / 2 * dt, then q <- q (x) exp(theta)
+  # midpoint_coning: theta + (w[k-1] x w[k]) * dt^2 / 12 (two-sample coning term for a linearly varying rate)
+  attitude_integration: midpoint
+  velocity_integration: trapezoidal     # v[k] = v[k-1] + (a[k-1] + a[k]) / 2 * dt
+  position_integration: trapezoidal     # p[k] = p[k-1] + (v[k-1] + v[k]) / 2 * dt
+  # Gravity used for compensation; must equal the calibration profile's gravity_m_s2 (checked at start).
+  gravity_m_s2: 9.80665
+  earth_rotation: neglected             # 7.29e-5 rad/s = 0.0042 deg/s, below the residual gyro bias
+  quaternion_normalization: every_step
+
+integrity:
+  # A step longer than one sample period (missing, rejected or saturated samples) is integrated as ONE step with the
+  # true dt only up to this limit; the solution is then latched DEGRADED. A longer step is never bridged: the
+  # navigation stops (INVALID) and needs a new stationary initialization (a new segment with its own origin).
+  max_integration_gap_s: 0.05
+  # A saturated accelerometer sample is skipped (true specific force unknown) and bridged like a missing sample.
+  accel_saturation: skip_and_degrade
+  # A saturated gyroscope sample makes the attitude unknowable: navigation stops.
+  gyro_saturation: invalidate
+  on_invalid: stop
+
+initialization:
+  # Position and velocity at the first navigation epoch (the robot is stationary during the startup window).
+  position_m: [0.0, 0.0, 0.0]
+  velocity_m_s: [0.0, 0.0, 0.0]
+  # Yaw of the body frame in the navigation frame at the first epoch: an arbitrary relative heading reference.
+  yaw_deg: 0.0
+  # Profiles B and C reuse the calibrator's startup window (30 s, stationarity checks of the profile). Profile A has no
+  # startup window, so the INS runs the SAME estimator with the default profile's settings on the uncorrected
+  # stream, with one change: the calibrated-norm check is widened to this value, because an uncalibrated
+  # accelerometer is allowed the datasheet zero-g offset (+-60 mg x/y, +-80 mg z) plus +-3 % sensitivity
+  # (up to about 1.1 m/s^2 at 1 g). No gyro bias from this window is applied in profile A.
+  raw_profile_window:
+    settings_from_profile: validated_default
+    max_accel_norm_error_m_s2: 1.2
+
+covariance:
+  # 15 error states: d_position (3), d_velocity (3), d_attitude (3, nav frame), d_gyro_bias (3, body),
+  # d_accel_bias (3, body). Propagation only; there is NO measurement update in this baseline. Needs numpy;
+  # navigation itself does not (Raspberry Pi: navigation-only mode).
+  enabled: true
+  noise_model: configs/noise/mpu6500_noise_model.yaml
+  # Continuous white-noise densities N (gyro, accel) and the bias random-walk coefficients K are taken from the
+  # noise model: N measured (5 h static run), K = recommended provisional values (upper bounds; K was not
+  # identifiable). Bias instability B is NOT used as a driving noise.
+  initial:
+    velocity_sigma_m_s: 0.001             # assumption: the robot is at rest during the startup window
+    # Initial residual bias uncertainty per calibration profile status. "noise_model" = the provisional recommended
+    # value of the noise model (after a 30 s startup bias and the validated accelerometer calibration).
+    validated:
+      gyro_bias_sigma_rad_s: noise_model
+      accel_bias_sigma_m_s2: noise_model
+    experimental:
+      gyro_bias_sigma_rad_s: noise_model
+      accel_bias_sigma_m_s2: noise_model
+    baseline:
+      # Uncalibrated sensor (profile A): datasheet tolerances, not measurements.
+      gyro_bias_sigma_rad_s: 0.0872665     # 5 deg/s, MPU-6500 initial zero-rate tolerance
+      accel_bias_sigma_m_s2: 0.588399      # 60 mg, MPU-6500 initial zero-g tolerance (x, y)
+
+output:
+  euler_convention: ZYX                  # R = Rz(yaw) Ry(pitch) Rx(roll)

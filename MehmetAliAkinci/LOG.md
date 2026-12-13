@@ -2,6 +2,103 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-13 - Classical strapdown INS baseline (IMU stage S1): implementation, evaluation, live runner
+- **Record ID:** maa-2026-12-13-baseline-strapdown-ins
+- **Source:** Claude Code; work date 2026-12-13; user task "RAPTOR - Stage 1: Classical Strapdown INS Baseline" (pasted task document). Follows maa-2026-12-13-imu-calibration-infrastructure (commit 6bab82c). Data: IMUSTATICV1 and the 23 registered rotation recordings of 2026-12-12, recorded and downloaded by the user (roles in `raptor/IMU/configs/calibration/experiments.yaml`).
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:**
+  - Implemented the unaided quaternion strapdown INS in `raptor/IMU/algorithms/baseline_ins/`. Navigation is standard library + PyYAML, so it runs on the Pi; the covariance is optional and needs numpy. Modules:
+    - `quaternion.py`: Hamilton product, scalar first, active rotation; exact exponential map with a series below 1e-3 rad; Euler ZYX; yaw unwrapping;
+    - `mechanization.py`: midpoint rotation vector with an optional two-sample coning term; trapezoidal velocity and position; `a_N = R f + (0, 0, -9.80665)`;
+    - `initialization.py`: stationary 30 s window, roll and pitch from gravity, yaw 0 relative;
+    - `navigator.py`: `StrapdownNavigator` with the timestamp and integrity policy, and `NavigationPipeline` (raw -> `ImuCalibrator` -> navigator), the same object for replay and live;
+    - `covariance.py`: 15-state error covariance (dp, dv, dtheta, dbg, dba) with exact discrete propagation, from `calibration.NoiseModel`;
+    - `state.py`, `config.py` (strict loader of `configs/ins/baseline_ins.yaml`), `replay.py`, `live.py`, `cli.py`.
+  - Evaluation in `raptor/IMU/analysis/navigation_evaluation/`:
+    - `synthetic_suite.py`: 20 deterministic scenarios with truth, pure Python. The generators in `analysis/synthetic_motion.py` are independent of the navigator.
+    - `metrics.py`, `figures.py`, `study.py`, `report.py`: numpy and matplotlib, PC only.
+    - `benchmark.py`: pure Python.
+    - Outputs: `raptor/IMU/results/baseline_ins/` (report, summary, 3 small CSVs, 8 figures, manifest, PC benchmark).
+  - Scripts `scripts/ins.ps1` (PC) and `scripts/ins.sh` (Pi).
+  - 66 new tests: `tests/test_ins_core.py`, `test_ins_pipeline.py`, `test_ins_covariance.py`, `test_ins_synthetic.py`, `test_ins_replay.py`, `test_ins_live.py`.
+  - `.gitignore`: `datasets/live_ins/` ignored, `results/baseline_ins/*.csv` kept.
+  - Docs: `algorithms/baseline_ins/README.md` (replaces the placeholder), `RESEARCH.md` (S1 status), the IMU README (Turkish section), `datasets/README.md`, the IMU LOG and this README.
+  - No calibration coefficient, calibration module file, recorder or raw recording was changed. The Pi was not accessed, and no hardware-facing command was run.
+  - Commands, in `raptor/IMU`: `python -m algorithms.baseline_ins evaluate --allow-experimental`, `python -m algorithms.baseline_ins replay IMUSTATICV1`, `python -m unittest discover -s tests -t .`.
+- **Decisions:**
+  - **Decision:** Midpoint (trapezoidal) rotation vector with the exact exponential map, normalized every step; trapezoidal velocity and position; coning term optional and off by default. **Alternatives considered:** first-order quaternion update; RK4; coning correction on by default. **Reason:** The scheme is exact for constant rate and acceleration and second order otherwise (measured ratio 4.00 when halving dt), and it is cheap in pure Python. The coning term halves the attitude error only under sustained coning (0.071 -> 0.036 deg in 10 s at 10 deg / 1 rev/s), which a slow ground robot does not produce. It stays configurable and tested.
+  - **Decision:** Navigation in pure Python; the covariance is a separate optional numpy component; the live runner imports no analysis package. **Alternatives considered:** numpy throughout; no covariance. **Reason:** The Pi has no numpy. Later stages need P (ZUPT/ZARU updates). A test enforces that navigation-only mode loads no numpy, matplotlib, pandas or scipy.
+  - **Decision:** Integrity policy:
+    - dt comes from the integer sensor timestamps;
+    - duplicates, backward timestamps and non-finite samples are skipped;
+    - a step longer than one period and up to 50 ms (configurable) is integrated with the true dt and latches DEGRADED;
+    - a longer step is not integrated and sets INVALID;
+    - a saturated gyro sample sets INVALID, and a saturated accelerometer sample is skipped and bridged;
+    - there is no automatic recovery: only a new stationary initialization (new segment, new origin) resumes.
+
+    **Alternatives considered:** bridge every gap; reset or resume after a gap; clip saturated values. **Reason:** The task forbids silent bridging and treating later valid samples as restoring lost accuracy. The rotation during gyro saturation is unknowable. 50 ms (5 samples) keeps the linear interpolation error small for slow motion.
+  - **Decision:** Profile A initializes from its own 30 s window with profile B's stationarity thresholds, except the accelerometer-norm limit (1.2 m/s^2), and applies no gyro correction. **Alternatives considered:** reuse profile B's startup result; skip the checks for A. **Reason:** The task requires an equivalent stationary initialization without corrections. The raw norm error on IMUSTATICV1 is 0.45 m/s^2, above B's 0.15 m/s^2 limit.
+  - **Decision:** Startup samples are never integrated. The window-closing sample is the first epoch (t = 0, p = 0, v = 0), and yaw = 0 is a relative reference. **Alternatives considered:** start at the first sample after the window; integrate the window. **Reason:** The task requires navigation time to start at the first valid sample after initialization. Absolute heading is not observable.
+  - **Decision:** P0 includes the leveling correlation between tilt and accelerometer bias (`dtheta_h = M C0 dba / g`).
+    - Initial bias sigmas: from the noise model for B and C; datasheet tolerances for A (5 deg/s, 60 mg).
+    - The bias random walk K uses the provisional upper bounds, labelled provisional; the bias instability B is not used as process noise.
+
+    **Alternatives considered:** diagonal P0; B converted to a random walk. **Reason:** A diagonal P0 would predict drift from a bias that leveling has already absorbed (a test shows the correlation cancels it exactly). The task forbids converting B to a random walk.
+  - **Decision:** Rotation recordings are scored by the accumulated rotation about the navigation vertical, from quaternion increments, 1 s after the last sample above 5 deg/s; the end-of-recording value is reported alongside. **Alternatives considered:** Euler yaw at the end of the recording. **Reason:** ZYX yaw is singular at pitch +-90 deg (sensor x up). After the hand rotation, slow handling added up to 4.8 deg (GZVALN180), which is not part of the reference.
+  - **Decision:** Profile C (experimental) is evaluated offline only with the explicit `--allow-experimental` flag, as the task's optional comparison; profile B remains the default. **Alternatives considered:** omit C. **Reason:** The task asks for A, B and optionally C, and C needs explicit authorization by design.
+  - **Decision:** The live runner reuses `acquisition/` unchanged: driver, FIFO reader, timestamp manager, CSV writer, events, and the shared I2C sensor lock. It records the raw samples in recorder format next to `navigation.csv`. **Alternatives considered:** a new driver; reading the recorder's growing file. **Reason:** There is no conflicting driver, and the recorder and the INS can never own the IMU at the same time. A simulated session replays to a bit-identical navigation.csv.
+- **Results / measurements:**
+  - **Observed** (PC, offline replay of measured recordings; raw checksums verified before and after every replay):
+    - IMUSTATICV1, profile B, 570.55 s of navigation (57,056 epochs, 3,000 startup samples, status ok, no gap):
+      - final position (-9853, 18302, -273) m: horizontal drift 20,786 m, vertical 273 m, position RMSE 7,466 m;
+      - final speed 122 m/s;
+      - roll change -2.60 deg, pitch change -0.20 deg, relative yaw +3.42 deg;
+      - 3D orientation change 4.587688 deg; the independent numpy integration of the same calibrated rates differs by 1.7e-12 deg (published calibration-study value 4.5876875);
+      - gravity residual at the first epoch 0.019 m/s^2;
+      - the attitude-change term carries 100 % of the horizontal drift; mean residual rate (-0.0054, -0.0003, +0.0060) deg/s;
+      - checkpoints of the horizontal drift: 0.22 / 3.2 / 6.6 / 100 / 2,390 / 20,786 m at 10 / 30 / 60 / 120 / 300 / 570 s.
+    - Profile C: 20,940 m horizontal and 4.5965 deg orientation change.
+    - Profile A: 812 km horizontal, 582 km vertical and 168 deg orientation change (uncorrected bias about 1.1 deg/s).
+    - Covariance (B): final 1-sigma horizontal 62.6 km per axis, attitude 7.0 deg; actual error 0.06-0.46 sigma at the checkpoints, so the covariance is conservative. Health: PSD, maximum asymmetry before symmetrization 6e-8.
+    - Rotation recordings: 14 of 23 navigated. The other 9 are rejected by the startup checks because they move in the first 30 s.
+      - Profile B against the calibration study's projected-rate angle: median |difference| 0.029 deg, 12 of 14 within 0.2 deg, maximum 4.3 deg (GXCALN02, a diagnostic recording with a saturated accelerometer sample, marked degraded).
+      - Against the hand references: mean |error| 1.04 % (max 1.84 %) with B, 0.65 % (max 2.14 %) with C.
+    - PC benchmark only (Windows, Python 3.11.4, per sample including calibration): navigation only mean 28.3 us, median 30.0, p95 33.0, p99 38.3, max 4,677 us; with covariance mean 151.4, p95 162.5, max 7,924 us. Peak Python allocation about 0.94-0.97 MiB.
+    - **The Pi was not measured.**
+  - **Simulation:**
+    - Synthetic suite (full pipeline: inverted profile B, a raw gyro offset removed by the startup window, 30 s prefix): 20/20 scenarios pass.
+      - Exact cases at round-off: at most 5e-10 m and 5e-12 deg.
+      - Second-order cases at 100 Hz: up to 5.4e-4 m and 1.05e-3 deg; ratio 100 / 200 Hz = 4.000 in every case.
+      - A 720 deg turn at 240 deg/s unwraps to 720.0000 deg.
+      - Accelerometer bias follows `b t^2 / 2` exactly. With the bias present at leveling, the horizontal part is absorbed.
+      - Gyro bias matches the analytic `g (t/b - sin(bt)/b^2)` to 5e-5 relative.
+      - Noise: Monte Carlo NEES 6.51 over 30 runs (99 % interval 4.50-7.75).
+      - Fault cases: 30 ms gap -> degraded; 260 ms -> invalid and frozen; duplicate -> identical output; backward timestamp, non-finite and accelerometer saturation -> skipped and degraded; gyro saturation -> invalid.
+    - Live runner against the register-level simulated sensor with a fake clock: profile A runs at 100 Hz output and replays bit-identically. Profile B's startup is rejected (exit 2), as the simulated scene has a 0.44 m/s^2 norm error. A held sensor lock is refused (exit 3).
+  - **Theoretical expectations:**
+    - A 1 deg tilt error leaks 0.171 m/s^2 of gravity, about 0.31 km of error after 60 s.
+    - A constant horizontal gyro bias b gives `g b t^3 / 6`; the mean residual rate predicts (-2.6, 23.7) km against the measured (-9.9, 18.3) km. The order agrees, and the bias is not constant.
+    - Neglected: Earth rotation (0.0042 deg/s), Coriolis and transport rate.
+  - **Verification:**
+    - Full IMU suite on the PC (Windows, Python 3.11.4): 238 tests, OK, 4 skipped (allantools not installed; 3 POSIX-signal recorder tests). That is the 172 tests that existed before this task (same count as in 6bab82c; baseline run at the start of this session: 172 OK, 4 skipped) plus 66 new ones.
+    - Two consecutive full runs passed. No intermittent failure was observed, and no unresolved intermittent IMU test failure is recorded in LOG.md.
+    - `tools` tests 7 OK. CLI and script smoke tests (validate, show-config, replay, startup rejection exit 2) passed.
+    - The Pi test suite was not run.
+  - **Unverified imported claims:** The task document's robot envelope (about 5 m radius, up to 30 min, slow motion with stops and turns) was not verified. The hardware description (Pi 4, MPU6500, 100 Hz, +-2 g, +-250 deg/s) matches the recording metadata.
+- **Problems / open questions:**
+  - The live runner is implemented but not hardware-validated. Pi CPU time, memory and real-time behaviour are not measured.
+  - There is no dynamic dataset with independent ground truth, so the moving-robot accuracy of S1 is unknown.
+  - The mounting is assumed (identity), and the lever arm is not applied.
+  - The K values are provisional, and the linearized covariance is meaningless for profile A after seconds.
+  - Gyro saturation ends a run (conservative): turns above 250 deg/s are not supported.
+- **Next steps:**
+  - With authorization: deploy, then on the Pi run `./scripts/ins.sh test`, `./scripts/ins.sh benchmark --no-covariance`, and a stationary `./scripts/ins.sh live --duration-s 600 --covariance off` session with the recorder stopped; replay that session on the PC.
+  - Stage S2:
+    - add a stationary detector (accelerometer variance plus gyro magnitude, or SHOE) in a subclass using `_after_propagation`;
+    - add ZUPT (velocity = 0) and ZARU (rate = 0, observes the gyro bias) as error-state updates on this covariance, with thresholds from the noise model tuned on labelled sessions that are not used for evaluation;
+    - compare against S1 on IMUSTATICV1 and on future dynamic data, leaving the S1 baseline unchanged.
+  - Measure the mounting; record motion sessions with ground truth (S7).
+
 ### 2026-12-13 - MPU6500 calibration infrastructure: profiles, startup gyro bias, reproducible calibration study
 - **Record ID:** maa-2026-12-13-imu-calibration-infrastructure
 - **Source:** Claude Code; work date 2026-12-13; user task "RAPTOR - Complete IMU Characterization and Calibration Infrastructure" (pasted task document). Data: the calibration recordings of 2026-12-12 (six-position sets CALS01-03, inclined poses CALTILT*, rotations GX*/GY*/GZ*, static IMUSTATICV1), recorded and downloaded by the user; roles in `raptor/IMU/configs/calibration/experiments.yaml`. The historical coefficients and results come from the task document (a manual analysis of 2026-12-12/13 whose scripts were not preserved). Follows maa-2026-12-12-mpu6500-characterization.

@@ -6,6 +6,8 @@
 !/datasets/raw/*/.gitkeep
 /datasets/processed/*
 !/datasets/processed/.gitkeep
+# Live INS sessions (raw samples + navigation output) are datasets too
+/datasets/live_ins/
 # A download in progress
 *.partial/
 # Per-sample analysis outputs can be large; small JSON reports in results/ are kept.
@@ -14,6 +16,8 @@
 !/results/*/characterization/drift_comparison.csv
 # The calibration study tables are small summaries (one row per recording or checkpoint).
 !/results/calibration_study/*.csv
+# The baseline INS evaluation tables are small summaries (one row per check, checkpoint or recording).
+!/results/baseline_ins/*.csv
 # Pi runtime state, virtual environment, deploy stamp
 /run/
 /.venv/

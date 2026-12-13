@@ -22,9 +22,12 @@ poses), `dynamic` (motion with reference). Only `static` exists so far: the cali
 2026-12-12 were also recorded as `static` (the sensor rests in every pose; each rotation recording is rest, one
 manual turn, rest). Their fit/validation/diagnostic/excluded roles are fixed in
 `../configs/calibration/experiments.yaml`, not in the folder name. `processed/` is for derived data, for
-example `processed/<experiment_id>/<profile_id>/calibrated.csv` from `python -m calibration replay`. Nothing
-derived is ever written into a raw folder. Analysis outputs go to `../results/<experiment_id>/` and
-`../results/calibration_study/`.
+example `processed/<experiment_id>/<profile_id>/calibrated.csv` from `python -m calibration replay`, and
+`processed/<experiment_id>/baseline_ins/<profile_id>/navigation.csv` from `python -m algorithms.baseline_ins replay`.
+Nothing derived is ever written into a raw folder. Analysis outputs go to `../results/<experiment_id>/`,
+`../results/calibration_study/` and `../results/baseline_ins/`. Sessions of the live INS runner
+(`python -m algorithms.baseline_ins live`) go to `live_ins/<TAG>_<MODEL>_<YYYYMMDD_HHMMSS>/`: raw samples in this
+format plus `navigation.csv`, so a session can be replayed offline. Like the raw recordings they are not in Git.
 
 ## Experiment id
 

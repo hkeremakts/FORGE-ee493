@@ -3,6 +3,30 @@
 Newest first. Short technical notes for this folder; the authoritative project record (decisions, evidence,
 Git outcome) is `MehmetAliAkinci/LOG.md`, Record ID given per entry.
 
+## 2026-12-13 - Classical strapdown INS baseline (stage S1)
+
+Main record: `maa-2026-12-13-baseline-strapdown-ins`.
+
+**Built:** `algorithms/baseline_ins/` (pure-Python navigation: quaternion, mechanization, initialization, navigator and
+pipeline, replay, live runner, CLI; numpy covariance), `configs/ins/baseline_ins.yaml`, `analysis/synthetic_motion.py`,
+`analysis/navigation_evaluation/` (synthetic suite, metrics, figures, study, report, benchmark), `scripts/ins.ps1`,
+`scripts/ins.sh`, 66 tests (`tests/test_ins_*.py`), `results/baseline_ins/`.
+
+**Result:**
+- Synthetic suite: 20/20 scenarios pass, second-order convergence confirmed.
+- IMUSTATICV1, profile B: 20.8 km horizontal and 273 m vertical drift after 570.55 s; orientation change 4.587688
+  deg, equal to the independent integration.
+- Rotation recordings: 14 of 23 navigated; profile B agrees with the calibration study's angles (median 0.03 deg).
+
+The full report is `results/baseline_ins/report.md`.
+
+**Found while evaluating:** the end-of-recording rotation of GZVALN180 and GZVALP90R2 differed from the calibration
+study by 5 deg and 2 deg. At the end of the hand rotation they agree (0.3 and 0.1 deg); the rest is slow handling
+after the turn. The table therefore reports both values.
+
+**Open:** the live runner is implemented but not hardware-validated; Pi processing time is not measured; no dynamic
+data with ground truth exist.
+
 ## 2026-12-13 - Calibration module, profiles and reproducible calibration study
 
 Main record: `maa-2026-12-13-imu-calibration-infrastructure`.

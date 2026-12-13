@@ -4,8 +4,9 @@ Bu klasör, yalnızca IMU (ivmeölçer + jiroskop) ile konumlandırma araştırm
 yol haritası [RESEARCH.md](RESEARCH.md)) **veri ve kalibrasyon** temelidir. Çalışan kısımlar: tek MPU ile ham
 kayıt, kayıt doğrulama, PC'ye aktarma, statik hata karakterizasyonu (Allan sapması, ısınma, gürültü, statik
 drift) ve bütün algoritmaların ortak kullanacağı **kalibrasyon modülü** (`calibration/`, profil A/B/C,
-açılışta gyro bias kestirimi, eksen/montaj dönüşümü, zaman damgası denetimi). Konumlandırma algoritması,
-füzyon veya sinir ağı **henüz yok**; `algorithms/` yalnız yer tutucudur.
+açılışta gyro bias kestirimi, eksen/montaj dönüşümü, zaman damgası denetimi). İlk konumlandırma algoritması
+olarak **klasik strapdown INS (S1, yardımsız)** `algorithms/baseline_ins/` içinde var (çevrimdışı doğrulandı; canlı
+çalıştırıcı donanımda doğrulanmadı). ZUPT/ZARU, NHC, füzyon veya sinir ağı **henüz yok**.
 
 Kayıt formatı, birimler, eksenler ve zaman damgası sınırları: [datasets/README.md](datasets/README.md).
 Teknik geçmiş: [LOG.md](LOG.md) ve üst klasördeki `MehmetAliAkinci/LOG.md`.
@@ -111,6 +112,37 @@ Açılış prosedürü: sensörü besle, **20 dk ısınmasını bekle**, robotu 
 modülü bu pencerede üç eksen gyro bias'ını ölçer ve duruş denetimi geçmezse kalibrasyon vermez
 (`startup_failed`). Deney kayıtları ve rolleri (fit / doğrulama / tanı / dışlanan):
 `configs/calibration/experiments.yaml`. Fiziksel kalibrasyon deneyleri bu verilerle tamamlandı.
+
+## Klasik strapdown INS (S1)
+
+Kalibre IMU akışından 100 Hz konum, hız ve kuaterniyon tutum hesaplar; isteğe bağlı 15 durumlu hata kovaryansı
+(numpy) yayar. Hiçbir yardım yok (ZUPT, ZARU, NHC, UWB yok): sürüklenme bastırılmaz, duruşta hız sıfırlanmaz, z
+kırpılmaz. Ayrıntı (çerçeveler, denklemler, zaman damgası politikası, kovaryans, sınırlamalar):
+[algorithms/baseline_ins/README.md](algorithms/baseline_ins/README.md). Üretilen rapor:
+[results/baseline_ins/report.md](results/baseline_ins/report.md).
+
+```powershell
+# PC, FORGE-ee493 klasöründe:
+.\MehmetAliAkinci\raptor\IMU\scripts\ins.ps1 replay IMUSTATICV1                  # -> datasets\processed\<id>\baseline_ins\<profil>\
+.\MehmetAliAkinci\raptor\IMU\scripts\ins.ps1 evaluate -AllowExperimental -Open   # sentetik + IMUSTATICV1 + dönüşler + PC süre ölçümü
+.\MehmetAliAkinci\raptor\IMU\scripts\ins.ps1 test
+```
+
+```bash
+# Pi, ~/raptor/IMU içinde. Canlı çalıştırıcı DONANIMDA DOĞRULANMADI; ham kaydedici çalışırken başlamaz (aynı I2C kilidi):
+./scripts/ins.sh live-sim --covariance off            # simüle sensör, donanım yok
+./scripts/stop.sh && ./scripts/ins.sh live --duration-s 600 --covariance off   # 20 dk ısınma, 30 s kıpırdatma
+./scripts/ins.sh benchmark --no-covariance             # Pi işlem süresi (henüz ölçülmedi)
+```
+
+Sonuçlar (2026-12-13):
+- Sentetik (benzetim): 20/20 senaryo geçti, ikinci mertebe yakınsama.
+- IMUSTATICV1, profil B (ölçüm, çevrimdışı), 570.55 s duruşta:
+  - 20.8 km yatay ve 273 m düşey sürüklenme; tamamı tutum değişiminden yatay düzleme sızan yerçekimi;
+  - 3B tutum değişimi 4.587688° (bağımsız hesapla 2e-12° fark);
+  - kovaryans temkinli: gerçek hata 0.06-0.46 sigma.
+- Dönüş kayıtları: 23 kaydın 14'ü seyredildi. Elle verilen referansa göre profil B ortalama %1.04, profil C %0.65.
+- PC süre ölçümü (yalnız bu PC, Pi değil): yalnız seyir 28 µs/örnek, kovaryansla 151 µs/örnek.
 
 ## Donanım
 
@@ -307,5 +339,7 @@ tutmuyor ve bilerek silinmedi (bir test kaydı, veri değil).
   ilk örneğe kadar geçen süre **bilinmiyor**. Sonraki kayıtlarda `--sensor-power-on` kullan.
 - Pi'nin gücü kesilirse kayıt eksik kalır; son ~10 s ve kesik son satır kaybolabilir. UPS yok.
 - Ham veri Git'te değil; uzun süreli yedek (Drive/LFS) henüz yok: tek kopyalar Pi ve PC'dedir.
+- Strapdown INS (S1) yardımsızdır: duruşta bile dakikalar içinde kilometrelerce sürüklenir. Canlı çalıştırıcı
+  donanımda doğrulanmadı, Pi'deki işlem süresi ölçülmedi, hareketli robot için yer gerçeği verisi yok (S7).
 - Gece `unattended-upgrades` çalışabilir (Pi'de etkin; otomatik yeniden başlatma ayarı kapalı); disk/CPU
   yükü FIFO'yu taşırırsa kayıp sayılır ve raporlanır.

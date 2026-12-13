@@ -24,7 +24,7 @@ taken), **not started**.
 | 3 | Accelerometer six-position calibration | **done** (validated) | diagonal bias + scale; [CALIBRATION.md](CALIBRATION.md) |
 | 4 | Gyroscope calibration | **done** (bias method validated; scale experimental) | startup bias; scale candidate in profile C only |
 | - | Shared calibration module | **done** (offline replay; not yet run in a live stream) | `calibration/`, profiles A/B/C, tests |
-| S1 | Quaternion strapdown INS baseline | not started | `algorithms/baseline_ins/` |
+| S1 | Quaternion strapdown INS baseline | **done** (offline; live runner implemented, not hardware-validated) | `algorithms/baseline_ins/`, `results/baseline_ins/` |
 | S2 | Stationary detection, ZUPT, ZARU | not started | `algorithms/baseline_ins/` |
 | S3 | Non-holonomic constraints (differential drive) | not started | `algorithms/baseline_ins/` |
 | S4 | RINS-W implementation or adaptation | not started | `algorithms/rins_w/` |
@@ -114,7 +114,7 @@ MPU6500
   -> calibration module (calibration/, profile B by default)      done (offline replay; live use with S1)
   -> sensor-to-body transformation (configs/mounting/)            done; mounting itself only assumed
   -> standardized calibrated IMU stream (CalibratedImuSample)     done
-       +-- classical strapdown INS                                S1
+       +-- classical strapdown INS                                S1 done (offline; live not hardware-validated)
        +-- INS + ZUPT + ZARU                                      S2
        +-- INS + NHC                                              S3
        +-- RINS-W                                                 S4
@@ -138,10 +138,25 @@ Rules for every stage:
 - No method is reported without a reproduction or a test. No pretrained network is assumed to fit RAPTOR
   without verification.
 
-## Stage 1. Quaternion strapdown INS baseline (not started)
+## Stage 1. Quaternion strapdown INS baseline (done offline, 2026-12-13)
 
 Goal: the reference that every other method must beat, and a measurement of how fast IMU-only error grows on
 RAPTOR. Location `algorithms/baseline_ins/`.
+
+**Status.** Items 1-6 are implemented: see [algorithms/baseline_ins/README.md](algorithms/baseline_ins/README.md)
+and the generated [evaluation report](results/baseline_ins/report.md).
+- Synthetic suite (simulation): 20/20 scenarios pass, second-order convergence confirmed.
+- IMUSTATICV1, profile B (measured, offline replay):
+  - 20.8 km horizontal and 273 m vertical drift after 570.55 s at rest, all of it from gravity leaking through the
+    attitude change;
+  - 3D orientation change 4.587688 deg, recomputed and equal to the independent integration to 2e-12 deg;
+  - the propagated covariance is conservative (actual error 0.06-0.46 sigma).
+- Rotation recordings: 14 of 23 navigated (the other 9 move during the startup window and are rejected).
+- The live runner on the Pi is implemented but not hardware-validated, and the Pi processing time is not
+  measured.
+
+The plan as written before the implementation follows; the implementation decisions (gap limit 50 ms, gyro
+saturation invalidates, profile A leveling window, leveling correlation in P0) are recorded in LOG.md.
 
 1. Mechanization in the local-level nav frame (z up, `g = 9.80665 m/s^2` unless a local value is measured). The
    attitude quaternion `q_nav_body` is propagated with the exact rotation-vector update
