@@ -1,13 +1,13 @@
 person,v_target_mps,direction,v_measured_mps_approx,deviation_pct,within_10_pct,method
-p1,0.5,to_right,0.29,-42,no,"tracked in the video between x=-0.8 and +0.6 m, distance assumed 4.2 m"
-p1,0.5,to_left,0.37,-26,no,"tracked in the video between x=-0.8 and +0.6 m, distance assumed 4.2 m"
-p1,1.0,to_right,0.82,-18,no,"tracked in the video between x=-0.8 and +0.6 m, distance assumed 4.2 m"
-p1,1.0,to_left,0.86,-14,no,"tracked in the video between x=-0.8 and +0.6 m, distance assumed 4.2 m"
-p2,0.5,to_right,0.71,42,no,"tracked in the video between x=-0.8 and +0.6 m, distance assumed 4.2 m"
-p2,0.5,to_left,0.71,42,no,"tracked in the video between x=-0.8 and +0.6 m, distance assumed 4.2 m"
-p2,1.0,to_right,1.31,31,no,"tracked in the video between x=-0.8 and +0.6 m, distance assumed 4.2 m"
-p2,1.0,to_left,1.31,31,no,"tracked in the video between x=-0.8 and +0.6 m, distance assumed 4.2 m"
-p3,0.5,to_right,0.57,14,no,"tracked in the video between x=-0.8 and +0.6 m, distance assumed 4.2 m"
-p3,0.5,to_left,0.62,24,no,"tracked in the video between x=-0.8 and +0.6 m, distance assumed 4.2 m"
-p3,1.0,to_right,0.98,-2,yes,"tracked in the video between x=-0.8 and +0.6 m, distance assumed 4.2 m"
-p3,1.0,to_left,1.11,11,no,"tracked in the video between x=-0.8 and +0.6 m, distance assumed 4.2 m"
+p1,0.5,to_right,0.27,-45,no,mean speed between x=-0.8 and +0.8 m (4 m assumed; x=0 from the 0 m/s clips)
+p1,0.5,to_left,0.34,-31,no,mean speed between x=-0.8 and +0.8 m (4 m assumed; x=0 from the 0 m/s clips)
+p1,1.0,to_right,0.76,-24,no,mean speed between x=-0.8 and +0.8 m (4 m assumed; x=0 from the 0 m/s clips)
+p1,1.0,to_left,0.8,-20,no,mean speed between x=-0.8 and +0.8 m (4 m assumed; x=0 from the 0 m/s clips)
+p2,0.5,to_right,0.68,35,no,mean speed between x=-0.8 and +0.8 m (4 m assumed; x=0 from the 0 m/s clips)
+p2,0.5,to_left,0.67,33,no,mean speed between x=-0.8 and +0.8 m (4 m assumed; x=0 from the 0 m/s clips)
+p2,1.0,to_right,1.07,7,yes,mean speed between x=-0.8 and +0.8 m (4 m assumed; x=0 from the 0 m/s clips)
+p2,1.0,to_left,1.04,4,yes,mean speed between x=-0.8 and +0.8 m (4 m assumed; x=0 from the 0 m/s clips)
+p3,0.5,to_right,0.54,8,yes,mean speed between x=-0.8 and +0.8 m (4 m assumed; x=0 from the 0 m/s clips)
+p3,0.5,to_left,0.56,13,no,mean speed between x=-0.8 and +0.8 m (4 m assumed; x=0 from the 0 m/s clips)
+p3,1.0,to_right,0.98,-2,yes,mean speed between x=-0.8 and +0.8 m (4 m assumed; x=0 from the 0 m/s clips)
+p3,1.0,to_left,1.04,4,yes,mean speed between x=-0.8 and +0.8 m (4 m assumed; x=0 from the 0 m/s clips)

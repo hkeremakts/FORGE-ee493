@@ -15,8 +15,11 @@ plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9.5, "text.color
                      "axes.edgecolor": "#cccccc", "xtick.color": TEXT2, "ytick.color": TEXT2,
                      "axes.labelcolor": TEXT2})
 
-HFOV, VFOV = 62.2, 48.8   # Pi Camera V2 (IMX219), full-view mode scaled to 640x480
-H_CAM = 0.25              # assumed camera height (m); measure on the robot
+HFOV, VFOV = 53.5, 41.4   # OV5647, the camera used in the test, full-view mode scaled to 640x480
+H_CAM = 0.23              # camera height in the test (m)
+# OD-1 as recorded: mean bearing of the label centre (deg) at 1..6 m, None = not recorded (results/module_test/tables.md)
+LEFT = [-20.5, -20.5, -19.0, -16.8, -15.8, None]
+RIGHT = [18.7, 15.4, 13.5, 12.0, None, None]
 
 # ---------------- Figure 1: top view ----------------
 fig, ax = plt.subplots(figsize=(7.2, 6.4))
@@ -27,7 +30,7 @@ ax.add_patch(Polygon([(0, 0), (-R * math.sin(a), R * math.cos(a)), (R * math.sin
                      closed=True, color="#eef4fc", zorder=0))
 for s in (-1, 1):
     ax.plot([0, s * R * math.sin(a)], [0, R * math.cos(a)], color="#9cc3ef", lw=1, ls="--", zorder=1)
-ax.text(2.35, 2.2, f"FOV edge\n±{HFOV/2:.1f}°", ha="left", fontsize=8, color=TEXT2)
+ax.text(1.55, 1.6, f"FOV edge\n±{HFOV/2:.1f}°", ha="left", fontsize=8, color=TEXT2)
 # distance arcs
 for d in range(1, 7):
     th = [math.radians(t) for t in range(-35, 36)]
@@ -40,28 +43,33 @@ for b in (-25, 0, 25):
     ax.plot([0, 6.3 * math.sin(t)], [0, 6.3 * math.cos(t)], color="#bbbbbb", lw=0.8, zorder=1)
     ax.text(6.55 * math.sin(t), 6.55 * math.cos(t), f"θ = {b:+d}°" if b else "θ = 0°", ha="center",
             fontsize=8.5, color=TEXT)
-    for d in range(1, 7):
-        ax.scatter(d * math.sin(t), d * math.cos(t), s=34, color=BLUE, zorder=4, edgecolor="white", linewidth=1.2)
+for d in range(1, 7):
+    for b, real in ((-25, LEFT[d - 1]), (0, 0), (25, RIGHT[d - 1])):
+        t = math.radians(b if real is None else real)
+        ax.scatter(d * math.sin(t), d * math.cos(t), s=34, color="white" if real is None else BLUE, zorder=4,
+                   edgecolor="#999999" if real is None else "white", linewidth=1.2)
+    for b in (-15, 0, 15):                               # OD-8 marks (RC car)
+        t = math.radians(b)
+        ax.scatter(d * math.sin(t), d * math.cos(t), s=120, facecolor="none", edgecolor="#8e44ad", marker="D", linewidth=1.3, zorder=5)
 # OD-4 walking path at 4 m
 ax.annotate("", xy=(1.5, 4.0), xytext=(-1.5, 4.0),
             arrowprops=dict(arrowstyle="<->", color=ORANGE, lw=1.8), zorder=3)
 for x in (-1.0, 1.0):
     ax.plot([x, x], [3.85, 4.15], color=ORANGE, lw=1.8, zorder=3)
-ax.text(0, 4.18, "OD-4 walking path (timing marks 2.0 m apart)", ha="center", va="bottom", fontsize=8, color=ORANGE)
+ax.text(1.62, 4.0, "OD-4 walking\npath", ha="left", va="center", fontsize=8, color=ORANGE)
 # OD-3 occluder board 0.5 m in front of the 4 m position
 ax.add_patch(Rectangle((-0.6, 3.45), 0.6, 0.08, color=AQUA, zorder=3))
-ax.text(-0.65, 3.42, "OD-3 board", ha="right", va="top", fontsize=8, color="#00876c")
-# lux meter at measurement position
-ax.scatter([0.3], [4.0], marker="s", s=36, color="#444444", zorder=5)
-ax.text(0.38, 3.86, "lux meter", fontsize=7.5, color=TEXT2, va="top")
+ax.text(-0.3, 3.38, "OD-3 board", ha="center", va="top", fontsize=8, color="#00876c")
 # camera
 ax.add_patch(FancyBboxPatch((-0.18, -0.22), 0.36, 0.22, boxstyle="round,pad=0.02", color=TEXT, zorder=5))
-ax.text(0, -0.45, "Robot camera (Pi Camera V2) at height h_cam,\noptical axis along θ = 0°, pitch 0°",
-        ha="center", va="top", fontsize=8.5)
-ax.scatter([], [], s=34, color=BLUE, label="OD-1 person positions (18)")
-ax.legend(loc="upper left", frameon=False, fontsize=8.5)
+ax.text(0.35, -0.1, "Robot camera (OV5647) at height h_cam,\noptical axis along θ = 0°, pitch 0°",
+        ha="left", va="center", fontsize=8.5)
+ax.scatter([], [], s=34, color=BLUE, label="OD-1 person, recorded (15)")
+ax.scatter([], [], s=34, color="white", edgecolor="#999999", label="OD-1 person, planned, not recorded (3)")
+ax.scatter([], [], s=90, facecolor="none", edgecolor="#8e44ad", marker="D", label="OD-8 RC car marks (18)")
+ax.legend(loc="lower left", frameon=False, fontsize=8)
 ax.set_xlim(-3.9, 3.9)
-ax.set_ylim(-1.2, 7.0)
+ax.set_ylim(-1.5, 7.0)
 ax.set_aspect("equal")
 ax.set_xlabel("Lateral position x (m)")
 ax.set_ylabel("Distance along optical axis y (m)")

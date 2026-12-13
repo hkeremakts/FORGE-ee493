@@ -2,6 +2,49 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-13 – Test Document: RC car test added, lighting test removed, results filled in
+- **What I did:** (with Claude Code) FR4.2. New version of our part of the Test Document, based on the team version:
+  [test_document/RAPTOR_Test_Document_Object_Detection_v1.docx](test_document/RAPTOR_Test_Document_Object_Detection_v1.docx)
+  (and `.pdf`). Added the guided mode `quick_photos.py --car`, `eval_module_test.py --car` and `rc_car_expected.py`.
+- **Decisions:**
+  - **Decision:** take the lighting test OD-2 out for now. **Alternatives considered:** keep the empty table.
+    **Reason:** choice of the folder owner. The number OD-2 stays free.
+  - **Decision:** RC car test OD-8 with 90 photos: 1–6 m × left / centre / right (±15°) × 5 headings (0–180°).
+    **Alternatives considered:** vary one parameter at a time; ±25° as in OD-1. **Reason:** one set of photos answers all
+    three questions; ±25° is at the edge of the picture and did not fit in the room.
+  - **Decision:** expected RC car recall from its size in the picture. **Alternatives considered:** design targets.
+    **Reason:** it can be measured on the public test split (556 cars, round 3: 82 % below 20 px, 96–98 % above 40 px).
+- **Results / measurements:** checks V6 (mAP50-95 0.772 again) and V8 (100.5 ms for a 100 ms delay) passed. The bearing
+  error in Table OD-1 is now against the floor mark, as the document defines it: rows 1.2 (3.42°, limit 3°) and 1.11
+  (2.18°, limit 2°) miss their target. Criterion (c) still holds (1.11° pooled).
+  Standard deviations added to all averages in the tables. For that the speed test was run again and is now saved in
+  `results/module_test/timing.csv`: GPU laptop, round 3: 13.7 ± 1.6 ms per image, at most 20.4 ms (first run: 18.0 ms).
+- **Problems / open questions:**
+  - The expected RC car values assume a car of 0.40 × 0.20 × 0.15 m. Measure the real car before the evaluation.
+  - Open: checks V1 a/b, V2, V5, V7; OD-6 (criterion d); CPU laptop (criterion e).
+- **Next steps:** take the 90 RC car photos, label them, fill Table OD-8; give the new version to the team.
+
+### 2026-12-13 – Object detection module test: Tables OD-1, OD-3, OD-4 and OD-5 filled
+- **What I did:** (with Claude Code) FR4.2. Cut 90 frames out of the OD-4 clips, labelled 276 images (294 persons), wrote
+  `scripts/eval_module_test.py` (matching and metrics of Section 9) and `scripts/module_test_tables.py`, and filled the
+  tables: [raptor-detection/results/module_test/tables.md](raptor-detection/results/module_test/tables.md).
+- **Decisions:**
+  - **Decision:** no more person recordings; only OD-2 (light) and a new RC car test will be added.
+    **Alternatives considered:** repeat the OD-4 walks, second set of OD-5, OD-6. **Reason:** choice of the folder owner.
+  - **Decision:** fill the tables with the round-3 model and show round 4 next to it.
+    **Alternatives considered:** round 4 only. **Reason:** the Test Document froze round 3 before the test.
+  - **Decision:** take the OD-4 frames between x = −0.8 and +0.8 m. **Alternatives considered:** ±1.0 m as planned.
+    **Reason:** most walks did not reach ±1.0 m on both sides.
+- **Results / measurements:** (τ = 0.25) recall 100 % in every recorded row except OD-3 at the 75 % level: 6 of 9 (measured
+  53 % hidden on average), the same for both models. No false person box in the 276 images. Bearing MAE at θ = 0°, d ≥ 2 m:
+  1.1°. GPU laptop: at most 18 ms per image. Round 4 draws its boxes too wide at 1 m (mean IoU 0.87, round 3: 0.97).
+- **Problems / open questions:**
+  - The labels were drafted by YOLO11x and checked by eye, not drawn by hand: IoU is probably too good. Second annotator
+    (check V7) is missing.
+  - Pass criterion (d) needs OD-6 (person-free images), criterion (e) needs the CPU laptop.
+  - Correction: 5 of 12 walking clips are within ±10 % of the target speed, not 1 of 12 as written on 12 December.
+- **Next steps:** OD-2 and RC car data; choose the model version; rewrite the Test Document.
+
 ### 2026-12-12 – Object detection module test: OD-1, OD-3, OD-4 and OD-5 recorded (first part)
 - **What I did:** (with Claude Code) FR4.2. Recorded test photos and videos with the Pi camera at robot height (640×480),
   sorted them by test, distance and arrangement in `raptor-detection/data/test_photos/`, and wrote a CSV list for each set.
@@ -20,8 +63,8 @@ Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
   - OD-1: 5 m right, 6 m left and 6 m right are missing. Left/right are at about 11–22°, not 25°. Exposure data of
     person 1 are missing.
   - OD-3: hidden share about 16 / 33 / 54 % (by eye) instead of 25 / 50 / 75 %, distance about 4.6 m instead of 4 m.
-  - OD-4: only 1 of 12 walking clips is within ±10 % of the planned speed (`od4_speed_check.csv`, accurate to about
-    10 %). No timing marks are visible.
+  - OD-4: only 5 of 12 walking clips are within ±10 % of the planned speed (`od4_speed_check.csv`; corrected on
+    13 December, first value was 1 of 12). No timing marks are visible.
   - OD-5: only the first set of positions. In "three overlapping" the rear persons are hidden too little (0–20 %).
     A fourth person took the place of person 3.
   - The Test Document names the round-3 model, the current model is round 4.

@@ -47,17 +47,24 @@ in the camera image, and tracks the target across frames so the robot can follow
   [raptor-detection/results/fps_benchmark.md](raptor-detection/results/fps_benchmark.md).
 - **Test Document (2026-12-04):** object detection part written: procedure, device verification, empty test tables
   OD-1 to OD-7, analysis methods. Generator of this first version in [test_document/](test_document/).
-  **Use the team document:** [RAPTOR_Subsystem_Test_Documents.pdf](../documents/RAPTOR_Subsystem_Test_Documents.pdf)
+  **Team version (plan):** [RAPTOR_Subsystem_Test_Documents.pdf](../documents/RAPTOR_Subsystem_Test_Documents.pdf)
   (all three subsystems; object detection on pages 26–39). It has the expected values and newer pass criteria, and names
   the round-3 model.
+- **Our document v1 (2026-12-13), with results:**
+  [test_document/RAPTOR_Test_Document_Object_Detection_v1.docx](test_document/RAPTOR_Test_Document_Object_Detection_v1.docx).
+  Lighting test OD-2 removed for now, RC car test OD-8 added (90 photos, not recorded yet). Not in the team document yet.
 - **Module test (2026-12-12), in progress:** OD-1, OD-3 and OD-4 recorded, OD-5 half done. Photos, videos and lists:
   [raptor-detection/data/test_photos/](raptor-detection/data/test_photos/). The deviations from the plan are in
-  [LOG.md](LOG.md). No results yet.
+  [LOG.md](LOG.md). **Filled tables:**
+  [raptor-detection/results/module_test/tables.md](raptor-detection/results/module_test/tables.md) (recall 100 % except at
+  about half hidden: 67 %; labels still need the second annotator).
+  - Evaluate again: `python scripts/eval_module_test.py`, then `python scripts/module_test_tables.py`.
+  - RC car (OD-8): `python scripts/quick_photos.py --rotate --car`, later `python scripts/eval_module_test.py --car`.
   - Photos: `python scripts/quick_photos.py --rotate`. Walking clips: `python scripts/od4_video.py --rotate`.
   - The `.h264` clips are stored upside down, rotate them by 180° when reading.
 - **Next:**
-  - before the module test: measure `h_cam`; write the evaluation script for the test images;
-  - finish the recordings: repeat OD-4 clips, second set of OD-5, OD-6, OD-2; then label the images by hand;
+  - measure the RC car and `h_cam`; take the 90 RC car photos (OD-8); second annotator for 10 % of the labels;
+  - give the new Test Document version to the team;
   - live detection + tracking demo (step 10) with the round-4 model;
   - our own Pi-camera recordings at robot height (independent test set), see the rounds table in
     [raptor-detection/PLAN.md](raptor-detection/PLAN.md);
