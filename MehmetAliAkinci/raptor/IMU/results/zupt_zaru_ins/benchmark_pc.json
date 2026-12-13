@@ -1,0 +1,218 @@
+{
+ "format": "raptor-imu-s2-benchmark/1",
+ "platform": {
+  "system": "Windows",
+  "release": "10",
+  "machine": "AMD64",
+  "processor": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+  "python": "3.11.4",
+  "implementation": "CPython",
+  "numpy": "1.24.3",
+  "device_model": null,
+  "class": "pc"
+ },
+ "target_us_per_sample": 10000.0,
+ "input": {
+  "recording": "IMUSTATICV1_MPU6500_10M_20261212_214555",
+  "samples": 60000,
+  "profile": "validated_default"
+ },
+ "measured": "single thread, no I/O, per sample; components timed inside the full pipeline",
+ "components": {
+  "calibration": {
+   "samples": 60000,
+   "mean_us": 13.057773333333333,
+   "median_us": 12.9,
+   "p95_us": 19.2,
+   "p99_us": 21.2,
+   "max_us": 7231.9,
+   "achievable_rate_hz_from_mean": 76582.73539235377,
+   "achievable_rate_hz_from_p99": 47169.81132075472,
+   "cpu_fraction_at_100hz_from_mean": 0.0013057773333333333
+  },
+  "detector": {
+   "samples": 57000,
+   "mean_us": 18.31410350877193,
+   "median_us": 18.1,
+   "p95_us": 22.1,
+   "p99_us": 74.6,
+   "max_us": 227.5,
+   "achievable_rate_hz_from_mean": 54602.727320014805,
+   "achievable_rate_hz_from_p99": 13404.825737265417,
+   "cpu_fraction_at_100hz_from_mean": 0.0018314103508771929
+  },
+  "zupt_update": {
+   "samples": 5690,
+   "mean_us": 366.9384182776801,
+   "median_us": 358.2,
+   "p95_us": 459.8,
+   "p99_us": 550.7,
+   "max_us": 1198.0,
+   "achievable_rate_hz_from_mean": 2725.2529312514,
+   "achievable_rate_hz_from_p99": 1815.8707100054476,
+   "cpu_fraction_at_100hz_from_mean": 0.03669384182776801
+  },
+  "zaru_update": {
+   "samples": 568,
+   "mean_us": 370.9177816901408,
+   "median_us": 363.9,
+   "p95_us": 476.8,
+   "p99_us": 542.7,
+   "max_us": 631.8,
+   "achievable_rate_hz_from_mean": 2696.015260965259,
+   "achievable_rate_hz_from_p99": 1842.6386585590565,
+   "cpu_fraction_at_100hz_from_mean": 0.03709177816901408
+  },
+  "covariance_propagation": {
+   "samples": 56999,
+   "mean_us": 108.01728626818014,
+   "median_us": 104.0,
+   "p95_us": 124.9,
+   "p99_us": 169.4,
+   "max_us": 511.6,
+   "achievable_rate_hz_from_mean": 9257.777477553434,
+   "achievable_rate_hz_from_p99": 5903.18772136954,
+   "cpu_fraction_at_100hz_from_mean": 0.010801728626818014
+  }
+ },
+ "pipelines": {
+  "baseline": {
+   "timing": {
+    "startup_window_samples": {
+     "samples": 3000,
+     "mean_us": 10.692866666666667,
+     "median_us": 10.4,
+     "p95_us": 11.8,
+     "p99_us": 14.4,
+     "max_us": 74.6,
+     "achievable_rate_hz_from_mean": 93520.29078575748,
+     "achievable_rate_hz_from_p99": 69444.44444444444,
+     "cpu_fraction_at_100hz_from_mean": 0.0010692866666666668
+    },
+    "navigation_samples": {
+     "samples": 57000,
+     "mean_us": 181.6013894736842,
+     "median_us": 182.4,
+     "p95_us": 197.4,
+     "p99_us": 256.7,
+     "max_us": 5332.1,
+     "achievable_rate_hz_from_mean": 5506.56579720118,
+     "achievable_rate_hz_from_p99": 3895.5979742890536,
+     "cpu_fraction_at_100hz_from_mean": 0.01816013894736842
+    }
+   },
+   "wall_time_s": 10.404663399996934,
+   "throughput_samples_per_s": 5766.644983442489,
+   "navigation_status": "ok",
+   "meets_10ms_target_p99_on_this_pc": true,
+   "memory": {
+    "tracemalloc_peak_kib": 1022.61328125,
+    "samples": 6000
+   }
+  },
+  "zupt": {
+   "timing": {
+    "startup_window_samples": {
+     "samples": 3000,
+     "mean_us": 15.416433333333332,
+     "median_us": 15.1,
+     "p95_us": 16.4,
+     "p99_us": 21.8,
+     "max_us": 79.6,
+     "achievable_rate_hz_from_mean": 64865.84661821909,
+     "achievable_rate_hz_from_p99": 45871.55963302752,
+     "cpu_fraction_at_100hz_from_mean": 0.0015416433333333333
+    },
+    "navigation_samples": {
+     "samples": 57000,
+     "mean_us": 226.94993333333332,
+     "median_us": 185.3,
+     "p95_us": 570.8,
+     "p99_us": 655.0,
+     "max_us": 7628.5,
+     "achievable_rate_hz_from_mean": 4406.258179116745,
+     "achievable_rate_hz_from_p99": 1526.7175572519084,
+     "cpu_fraction_at_100hz_from_mean": 0.022694993333333333
+    }
+   },
+   "wall_time_s": 13.004867399999057,
+   "throughput_samples_per_s": 4613.657191153241,
+   "navigation_status": "ok",
+   "meets_10ms_target_p99_on_this_pc": true,
+   "memory": {
+    "tracemalloc_peak_kib": 1022.5478515625,
+    "samples": 6000
+   }
+  },
+  "zaru": {
+   "timing": {
+    "startup_window_samples": {
+     "samples": 3000,
+     "mean_us": 15.485299999999999,
+     "median_us": 15.2,
+     "p95_us": 16.7,
+     "p99_us": 19.8,
+     "max_us": 82.0,
+     "achievable_rate_hz_from_mean": 64577.373379915145,
+     "achievable_rate_hz_from_p99": 50505.0505050505,
+     "cpu_fraction_at_100hz_from_mean": 0.00154853
+    },
+    "navigation_samples": {
+     "samples": 57000,
+     "mean_us": 179.27997719298244,
+     "median_us": 165.3,
+     "p95_us": 201.1,
+     "p99_us": 483.5,
+     "max_us": 7773.4,
+     "achievable_rate_hz_from_mean": 5577.867733235873,
+     "achievable_rate_hz_from_p99": 2068.252326783868,
+     "cpu_fraction_at_100hz_from_mean": 0.017927997719298244
+    }
+   },
+   "wall_time_s": 10.286773200001335,
+   "throughput_samples_per_s": 5832.73285348531,
+   "navigation_status": "ok",
+   "meets_10ms_target_p99_on_this_pc": true,
+   "memory": {
+    "tracemalloc_peak_kib": 1022.61328125,
+    "samples": 6000
+   }
+  },
+  "combined": {
+   "timing": {
+    "startup_window_samples": {
+     "samples": 3000,
+     "mean_us": 15.377133333333333,
+     "median_us": 15.0,
+     "p95_us": 16.6,
+     "p99_us": 21.0,
+     "max_us": 79.4,
+     "achievable_rate_hz_from_mean": 65031.627047954324,
+     "achievable_rate_hz_from_p99": 47619.04761904762,
+     "cpu_fraction_at_100hz_from_mean": 0.0015377133333333332
+    },
+    "navigation_samples": {
+     "samples": 57000,
+     "mean_us": 233.92504210526315,
+     "median_us": 187.2,
+     "p95_us": 585.8,
+     "p99_us": 673.6,
+     "max_us": 7684.5,
+     "achievable_rate_hz_from_mean": 4274.873656109094,
+     "achievable_rate_hz_from_p99": 1484.5605700712588,
+     "cpu_fraction_at_100hz_from_mean": 0.023392504210526317
+    }
+   },
+   "wall_time_s": 13.400093200005358,
+   "throughput_samples_per_s": 4477.580797719826,
+   "navigation_status": "ok",
+   "meets_10ms_target_p99_on_this_pc": true,
+   "memory": {
+    "tracemalloc_peak_kib": 1022.61328125,
+    "samples": 6000
+   }
+  }
+ },
+ "max_rss_kib_process": null,
+ "note": "PC measurement only. The Raspberry Pi has not been measured (no hardware access in this stage): run `python -m algorithms.zupt_zaru_ins benchmark` on the Pi before any claim."
+}

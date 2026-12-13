@@ -18,6 +18,10 @@
 !/results/calibration_study/*.csv
 # The baseline INS evaluation tables are small summaries (one row per check, checkpoint or recording).
 !/results/baseline_ins/*.csv
+# The ZUPT/ZARU (S2) evaluation tables are small summaries (one row per mode, scenario, recording or setting).
+!/results/zupt_zaru_ins/*.csv
+# The NHC (S3) evaluation tables are small summaries (one row per scenario x variant, setting or recording).
+!/results/nhc_ins/*.csv
 # Pi runtime state, virtual environment, deploy stamp
 /run/
 /.venv/

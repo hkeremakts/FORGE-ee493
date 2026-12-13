@@ -1,0 +1,704 @@
+{
+ "rule": {
+  "margin": 1.5,
+  "window_quantile": 0.999,
+  "instant_quantile": 0.9999,
+  "aggregation": "median over development recordings of the per-recording quantile",
+  "norm_floor": "0.0276 m/s^2 independent-data calibration residual (CALIBRATION.md), times the margin"
+ },
+ "detector_window_s": 0.5,
+ "profile": "validated_default",
+ "partition": {
+  "file": "configs/ins/zupt_zaru_partitions.yaml",
+  "version": "1.0.0",
+  "sha256": "b023b4b462ed103b77f8d2e289790def380bdf609ef4f5a46cae0d845d63ccf1",
+  "development": {
+   "stationary": [
+    "CALS01XPOS",
+    "CALS01XNEG",
+    "CALS01YPOS",
+    "CALS01YNEG",
+    "CALS01ZPOS",
+    "CALS01ZNEG",
+    "CALS02XPOS",
+    "CALS02XNEG",
+    "CALS02YPOS",
+    "CALS02YNEG",
+    "CALS02ZPOS",
+    "CALS02ZNEG"
+   ],
+   "motion": [
+    "GXCALP01",
+    "GXCALP02",
+    "GXCALN01",
+    "GYCALP01",
+    "GYCALP02",
+    "GYCALN01",
+    "GYCALN02",
+    "GZCALP01",
+    "GZCALP02",
+    "GZCALP03",
+    "GZCALN01",
+    "GZCALN02",
+    "GZCALN03R2"
+   ]
+  },
+  "evaluation": {
+   "regression": [
+    "IMUSTATICV1"
+   ],
+   "stationary": [
+    "CALS03XPOS",
+    "CALS03XNEG",
+    "CALS03YPOS",
+    "CALS03YNEG",
+    "CALS03ZPOS",
+    "CALS03ZNEG",
+    "CALTILT01R2",
+    "CALTILT02",
+    "CALTILT03",
+    "CALTILT04"
+   ],
+   "motion": [
+    "GXVALP90",
+    "GXVALN90",
+    "GYVALP90",
+    "GYVALN90",
+    "GZVALP90R2",
+    "GZVALN90",
+    "GZVALP180",
+    "GZVALN180"
+   ],
+   "diagnostic": [
+    "GXCALN02",
+    "GZ360P01"
+   ],
+   "long_duration_optional": [
+    "ALLAN"
+   ]
+  },
+  "excluded": {
+   "CALTILT01": "incorrect initial placement (calibration registry)",
+   "SMOKE": "acquisition smoke test, not a calibration or navigation recording"
+  }
+ },
+ "inputs_sha256": {
+  "CALS01XPOS_MPU6500_2M_20261212_144842": "b2b421d8f0ad319d41458221375298fba8ececcf3bd1c357309ccb4d37934ff2",
+  "CALS01XNEG_MPU6500_2M_20261212_150824": "ee893f47cd5e728f74edeadc704237eb7f89baeb81c0fa0257a5d4d2d79a8be6",
+  "CALS01YPOS_MPU6500_2M_20261212_152105": "15e5460fb22b3281f597195e08c5113ece8146432b4b334170e8a12f32bd836a",
+  "CALS01YNEG_MPU6500_2M_20261212_153329": "f3d1387118e79dc3f6d18656b00cca9bd0734d5b2f094de1bb7ab22fd3d92028",
+  "CALS01ZPOS_MPU6500_2M_20261212_124208": "8b22e6e9dcddda48d98b68d06e5d3479d822e4728fdc2bd075700ca9fb849f53",
+  "CALS01ZNEG_MPU6500_2M_20261212_131046": "3e937cce228ca37e4188852db16130bca4a8ce714a0cba59d326867f27de4489",
+  "CALS02XPOS_MPU6500_2M_20261212_170429": "a39d16e1701b716c28bca52c15ab423a19a9034c7e5abe9dc86b24617e385386",
+  "CALS02XNEG_MPU6500_2M_20261212_171027": "10768420a03bb8af950d20110a456186136fe9f1e4bac9b5fb3cc9844268a4ef",
+  "CALS02YPOS_MPU6500_2M_20261212_164258": "d03cd74eaf3214a79204a6887dd32342a5dd7f939874646fe429b04e0a852423",
+  "CALS02YNEG_MPU6500_2M_20261212_162804": "72dc5b8bb0a2251a7d89fcc5c0e55d23ce620a634b0c4340960c3dd1b3b9fc4a",
+  "CALS02ZPOS_MPU6500_2M_20261212_164952": "04069a7574b045a4880afbf96be71ce3967eb7b507d591b13469653e0e6d96fc",
+  "CALS02ZNEG_MPU6500_2M_20261212_165709": "2ddb31d6c6ad229640196034ab5c562ea5ab742c47007533799bc91c0f494b72",
+  "GXCALP01_MPU6500_2M_20261212_232527": "71d5271bad58893111891f8b681d214eab5bac66c39f0190fd389ec6cf27bd6c",
+  "GXCALP02_MPU6500_2M_20261212_233115": "f19deb90662d7f21d6121cac1050f446a3c80cb1ba05b7822c7196a7ac8c9db1",
+  "GXCALN01_MPU6500_2M_20261212_232852": "9b6a75daf9e2c152689973be3c67d5cfe0f19f08f772ae3637bf496a07bf5928",
+  "GYCALP01_MPU6500_2M_20261212_234718": "c70bee85a3ee818f4d362a795aae0da9f9e2d719ddf22cc1aaae1aadb4620225",
+  "GYCALP02_MPU6500_2M_20261212_235438": "d58fd4af5b8cdbab644db7526dd6d994af65fb02e35b83bfb30a43d32c3dff36",
+  "GYCALN01_MPU6500_2M_20261212_235114": "b4fea7e298e03c914e2ecdbd61e819abf4df50c1e856280b0c7428dfb5c98fca",
+  "GYCALN02_MPU6500_2M_20261212_235754": "98936d1d2c28867ee89bb027f6a8c7c1b812fa5fb63a1bd1c5674da38c8bbb3e",
+  "GZCALP01_MPU6500_2M_20261212_204010": "c41374943e1890c126297cda4b37086d18965995720d8c2a14aef84dc7d8bed2",
+  "GZCALP02_MPU6500_2M_20261212_204650": "33413178160e5755e5e78ac232d2c729602a983114b298c3ae6d5853402d8a4c",
+  "GZCALP03_MPU6500_2M_20261212_205149": "6af9c7647bea965a2fb02d433cf6bb48c6b980494b91c2aaf0aa5edacd05d959",
+  "GZCALN01_MPU6500_2M_20261212_204254": "4d54f65e465503191e8e84778d813b712487700160e862f9666f307744d16330",
+  "GZCALN02_MPU6500_2M_20261212_204900": "a9f0ec6a5357953720af2ddfe2fe2d35e1e64d3c9c94a5ae7617cb787ff42688",
+  "GZCALN03R2_MPU6500_2M_20261212_205714": "bd0d6d25ce83db3cd90d1b295bc6f2ac2b6db642710e09227fdf3f78f985e81c"
+ },
+ "pooled_windows": 107555,
+ "thresholds": {
+  "gyro_rms": {
+   "yaml_key": "entry_thresholds.gyro_rms_deg_s",
+   "median_of_recording_q999_si": 0.0017290068062732734,
+   "pooled_q999_si": 0.00463232383468287,
+   "pooled_max_si": 0.007321729128401477,
+   "margin": 1.5,
+   "floor_si": null,
+   "derived_si": 0.00259351020940991,
+   "derived_config_units": 0.14859718912327816
+  },
+  "gyro_axis_std": {
+   "yaml_key": "entry_thresholds.gyro_axis_std_deg_s",
+   "median_of_recording_q999_si": 0.0011793280762298587,
+   "pooled_q999_si": 0.004008969006756633,
+   "pooled_max_si": 0.005679793267741114,
+   "margin": 1.5,
+   "floor_si": null,
+   "derived_si": 0.001768992114344788,
+   "derived_config_units": 0.10135578214388029
+  },
+  "accel_norm_dev": {
+   "yaml_key": "entry_thresholds.accel_norm_deviation_m_s2",
+   "median_of_recording_q999_si": 0.022671768731640264,
+   "pooled_q999_si": 0.03587163501540066,
+   "pooled_max_si": 0.038875420003252614,
+   "margin": 1.5,
+   "floor_si": 0.0414,
+   "derived_si": 0.0414,
+   "derived_config_units": 0.0414
+  },
+  "accel_axis_std": {
+   "yaml_key": "entry_thresholds.accel_axis_std_m_s2",
+   "median_of_recording_q999_si": 0.02245880722943794,
+   "pooled_q999_si": 0.05073758436640021,
+   "pooled_max_si": 0.1363891516791742,
+   "margin": 1.5,
+   "floor_si": null,
+   "derived_si": 0.033688210844156914,
+   "derived_config_units": 0.033688210844156914
+  },
+  "motion_energy": {
+   "yaml_key": "entry_thresholds.motion_energy",
+   "median_of_recording_q999_si": 8.177719794196548,
+   "pooled_q999_si": 32.26883822974279,
+   "pooled_max_si": 171.02392828339734,
+   "margin": 1.5,
+   "floor_si": null,
+   "derived_si": 12.266579691294822,
+   "derived_config_units": 12.266579691294822
+  },
+  "accel_change": {
+   "yaml_key": "exit_tests.accel_change_m_s2",
+   "median_of_recording_q999_si": 0.014091963478476407,
+   "margin": 1.5,
+   "derived_si": 0.02113794521771461,
+   "derived_config_units": 0.02113794521771461
+  }
+ },
+ "instant_exit": {
+  "gyro_deg_s": 0.331074438019099,
+  "accel_norm_deviation_m_s2": 0.1009123614002151,
+  "accel_norm_deviation_floor_m_s2": 0.1009123614002151,
+  "accel_norm_deviation_median_q9999_m_s2": 0.05891678971161142,
+  "accel_change_m_s2": 0.10500543259114574
+ },
+ "per_recording": [
+  {
+   "tag": "CALS01XPOS",
+   "experiment_id": "CALS01XPOS_MPU6500_2M_20261212_144842",
+   "ready_samples": 9012,
+   "windows": 8963,
+   "gyro_rms_q999": 0.0017623911283154241,
+   "gyro_rms_max": 0.0017801911934064753,
+   "gyro_axis_std_q999": 0.0011806800703316681,
+   "gyro_axis_std_max": 0.0012005487717005477,
+   "accel_norm_dev_q999": 0.031502264054999875,
+   "accel_norm_dev_max": 0.0327416531194995,
+   "accel_axis_std_q999": 0.02130345172182475,
+   "accel_axis_std_max": 0.02194320224031986,
+   "motion_energy_q999": 9.944083147349946,
+   "motion_energy_max": 10.26684726622792,
+   "instant_gyro_q9999_rad_s": 0.0036840306797131196,
+   "instant_gyro_max_rad_s": 0.003728216377170559,
+   "instant_accel_dev_q9999_m_s2": 0.06016303761504266,
+   "instant_accel_dev_median_m_s2": 0.024959230192235005,
+   "instant_accel_dev_max_m_s2": 0.06448464262448717,
+   "accel_change_q999_m_s2": 0.012873430786305432,
+   "instant_accel_change_q9999_m_s2": 0.06450115842363348,
+   "stationary_windows_second_pass": 8933
+  },
+  {
+   "tag": "CALS01XNEG",
+   "experiment_id": "CALS01XNEG_MPU6500_2M_20261212_150824",
+   "ready_samples": 9011,
+   "windows": 8962,
+   "gyro_rms_q999": 0.001742362650239882,
+   "gyro_rms_max": 0.0017694319965483425,
+   "gyro_axis_std_q999": 0.001240412157744671,
+   "gyro_axis_std_max": 0.0012700201185728468,
+   "accel_norm_dev_q999": 0.020440398951787186,
+   "accel_norm_dev_max": 0.02097632173180841,
+   "accel_axis_std_q999": 0.021894849831931785,
+   "accel_axis_std_max": 0.02225127472576878,
+   "motion_energy_q999": 7.417588960459679,
+   "motion_energy_max": 7.5887543214625435,
+   "instant_gyro_q9999_rad_s": 0.0037967644938948675,
+   "instant_gyro_max_rad_s": 0.0038110960673781356,
+   "instant_accel_dev_q9999_m_s2": 0.05334804500014432,
+   "instant_accel_dev_median_m_s2": 0.014208473042925718,
+   "instant_accel_dev_max_m_s2": 0.0557877902703261,
+   "accel_change_q999_m_s2": 0.016057799727198882,
+   "instant_accel_change_q9999_m_s2": 0.07247294993706208,
+   "stationary_windows_second_pass": 8932
+  },
+  {
+   "tag": "CALS01YPOS",
+   "experiment_id": "CALS01YPOS_MPU6500_2M_20261212_152105",
+   "ready_samples": 9011,
+   "windows": 8962,
+   "gyro_rms_q999": 0.0017020982378747906,
+   "gyro_rms_max": 0.0017347676826436431,
+   "gyro_axis_std_q999": 0.001166629316675194,
+   "gyro_axis_std_max": 0.0011872271659144696,
+   "accel_norm_dev_q999": 0.025641447359384496,
+   "accel_norm_dev_max": 0.025947041867993903,
+   "accel_axis_std_q999": 0.022058210140383814,
+   "accel_axis_std_max": 0.022357024542479974,
+   "motion_energy_q999": 8.249196887070923,
+   "motion_energy_max": 8.453936083213097,
+   "instant_gyro_q9999_rad_s": 0.003904825732123877,
+   "instant_gyro_max_rad_s": 0.00400448108059622,
+   "instant_accel_dev_q9999_m_s2": 0.05393976146153062,
+   "instant_accel_dev_median_m_s2": 0.01884246894112529,
+   "instant_accel_dev_max_m_s2": 0.054327709984832495,
+   "accel_change_q999_m_s2": 0.012784406733736847,
+   "instant_accel_change_q9999_m_s2": 0.07033956231990258,
+   "stationary_windows_second_pass": 8932
+  },
+  {
+   "tag": "CALS01YNEG",
+   "experiment_id": "CALS01YNEG_MPU6500_2M_20261212_153329",
+   "ready_samples": 9012,
+   "windows": 8963,
+   "gyro_rms_q999": 0.0017183711496898265,
+   "gyro_rms_max": 0.0017363258451124066,
+   "gyro_axis_std_q999": 0.001154572155014085,
+   "gyro_axis_std_max": 0.00119604557214145,
+   "accel_norm_dev_q999": 0.008103591216764072,
+   "accel_norm_dev_max": 0.008768455323693303,
+   "accel_axis_std_q999": 0.02166850329929273,
+   "accel_axis_std_max": 0.022654592251684622,
+   "motion_energy_q999": 6.113780260322221,
+   "motion_energy_max": 6.278986511652093,
+   "instant_gyro_q9999_rad_s": 0.003686015705113744,
+   "instant_gyro_max_rad_s": 0.0039144926869505905,
+   "instant_accel_dev_q9999_m_s2": 0.04061014599034813,
+   "instant_accel_dev_median_m_s2": 0.007356191014052271,
+   "instant_accel_dev_max_m_s2": 0.047428126696720696,
+   "accel_change_q999_m_s2": 0.014034219980539261,
+   "instant_accel_change_q9999_m_s2": 0.0659542872201541,
+   "stationary_windows_second_pass": 8933
+  },
+  {
+   "tag": "CALS01ZPOS",
+   "experiment_id": "CALS01ZPOS_MPU6500_2M_20261212_124208",
+   "ready_samples": 9012,
+   "windows": 8963,
+   "gyro_rms_q999": 0.001721499518000936,
+   "gyro_rms_max": 0.001750433008487069,
+   "gyro_axis_std_q999": 0.0011532823778914907,
+   "gyro_axis_std_max": 0.001174495163446585,
+   "accel_norm_dev_q999": 0.016813508539646613,
+   "accel_norm_dev_max": 0.017193277061725354,
+   "accel_axis_std_q999": 0.02285940431849207,
+   "accel_axis_std_max": 0.023351612401810228,
+   "motion_energy_q999": 6.761573329580661,
+   "motion_energy_max": 6.939747991328082,
+   "instant_gyro_q9999_rad_s": 0.003644133248498326,
+   "instant_gyro_max_rad_s": 0.003714488272366905,
+   "instant_accel_dev_q9999_m_s2": 0.06714654887760806,
+   "instant_accel_dev_median_m_s2": 0.01307190742475317,
+   "instant_accel_dev_max_m_s2": 0.0687691830896977,
+   "accel_change_q999_m_s2": 0.012799839837474057,
+   "instant_accel_change_q9999_m_s2": 0.06380456195101013,
+   "stationary_windows_second_pass": 8933
+  },
+  {
+   "tag": "CALS01ZNEG",
+   "experiment_id": "CALS01ZNEG_MPU6500_2M_20261212_131046",
+   "ready_samples": 9011,
+   "windows": 8962,
+   "gyro_rms_q999": 0.007024380515153665,
+   "gyro_rms_max": 0.007321729128401477,
+   "gyro_axis_std_q999": 0.005449825224478298,
+   "gyro_axis_std_max": 0.005679793267741114,
+   "accel_norm_dev_q999": 0.03776477579516073,
+   "accel_norm_dev_max": 0.038875420003252614,
+   "accel_axis_std_q999": 0.12980598308202107,
+   "accel_axis_std_max": 0.1363891516791742,
+   "motion_energy_q999": 158.89995949092625,
+   "motion_energy_max": 171.02392828339734,
+   "instant_gyro_q9999_rad_s": 0.018778368293309134,
+   "instant_gyro_max_rad_s": 0.021137096406359874,
+   "instant_accel_dev_q9999_m_s2": 0.2841693416190286,
+   "instant_accel_dev_median_m_s2": 0.028355132107792613,
+   "instant_accel_dev_max_m_s2": 0.2901555840321244,
+   "accel_change_q999_m_s2": 0.035880205288669975,
+   "instant_accel_change_q9999_m_s2": 0.12359487149254751,
+   "stationary_windows_second_pass": 8641
+  },
+  {
+   "tag": "CALS02XPOS",
+   "experiment_id": "CALS02XPOS_MPU6500_2M_20261212_170429",
+   "ready_samples": 9013,
+   "windows": 8964,
+   "gyro_rms_q999": 0.0018011740471479542,
+   "gyro_rms_max": 0.0018362032314473667,
+   "gyro_axis_std_q999": 0.0011662079888229353,
+   "gyro_axis_std_max": 0.001177571237179155,
+   "accel_norm_dev_q999": 0.023660498091083833,
+   "accel_norm_dev_max": 0.024283733571241584,
+   "accel_axis_std_q999": 0.02204770858499407,
+   "accel_axis_std_max": 0.02246985881288459,
+   "motion_energy_q999": 8.106242701322174,
+   "motion_energy_max": 8.312887835954278,
+   "instant_gyro_q9999_rad_s": 0.0037466954417866845,
+   "instant_gyro_max_rad_s": 0.003829549261747491,
+   "instant_accel_dev_q9999_m_s2": 0.05767054180818019,
+   "instant_accel_dev_median_m_s2": 0.017460298565111998,
+   "instant_accel_dev_max_m_s2": 0.06084589544922636,
+   "accel_change_q999_m_s2": 0.014618231613011174,
+   "instant_accel_change_q9999_m_s2": 0.06776677357834729,
+   "stationary_windows_second_pass": 8934
+  },
+  {
+   "tag": "CALS02XNEG",
+   "experiment_id": "CALS02XNEG_MPU6500_2M_20261212_171027",
+   "ready_samples": 9014,
+   "windows": 8965,
+   "gyro_rms_q999": 0.0016811007289733698,
+   "gyro_rms_max": 0.0017073081839583358,
+   "gyro_axis_std_q999": 0.0011980771857729821,
+   "gyro_axis_std_max": 0.0012251943727482463,
+   "accel_norm_dev_q999": 0.008260137968283473,
+   "accel_norm_dev_max": 0.008715077148695016,
+   "accel_axis_std_q999": 0.025221438049249596,
+   "accel_axis_std_max": 0.025798377802367205,
+   "motion_energy_q999": 6.554649462982405,
+   "motion_energy_max": 6.8617235544802195,
+   "instant_gyro_q9999_rad_s": 0.0039038745816880817,
+   "instant_gyro_max_rad_s": 0.00410080354045324,
+   "instant_accel_dev_q9999_m_s2": 0.043022032102147084,
+   "instant_accel_dev_median_m_s2": 0.00739207568508693,
+   "instant_accel_dev_max_m_s2": 0.04662966698474946,
+   "accel_change_q999_m_s2": 0.01414970697641355,
+   "instant_accel_change_q9999_m_s2": 0.07141689602520997,
+   "stationary_windows_second_pass": 8935
+  },
+  {
+   "tag": "CALS02YPOS",
+   "experiment_id": "CALS02YPOS_MPU6500_2M_20261212_164258",
+   "ready_samples": 9012,
+   "windows": 8963,
+   "gyro_rms_q999": 0.00171385246030008,
+   "gyro_rms_max": 0.0017678118469796349,
+   "gyro_axis_std_q999": 0.0011920216914482272,
+   "gyro_axis_std_max": 0.0012259040770935036,
+   "accel_norm_dev_q999": 0.025373853415491324,
+   "accel_norm_dev_max": 0.02568895950048855,
+   "accel_axis_std_q999": 0.023579454875078933,
+   "accel_axis_std_max": 0.024131870438390338,
+   "motion_energy_q999": 8.649228861507213,
+   "motion_energy_max": 8.820771186796655,
+   "instant_gyro_q9999_rad_s": 0.00392767585998123,
+   "instant_gyro_max_rad_s": 0.004013492231784078,
+   "instant_accel_dev_q9999_m_s2": 0.05378280814568912,
+   "instant_accel_dev_median_m_s2": 0.01871787635151989,
+   "instant_accel_dev_max_m_s2": 0.054511552153167386,
+   "accel_change_q999_m_s2": 0.011530133921946704,
+   "instant_accel_change_q9999_m_s2": 0.06474793161087866,
+   "stationary_windows_second_pass": 8933
+  },
+  {
+   "tag": "CALS02YNEG",
+   "experiment_id": "CALS02YNEG_MPU6500_2M_20261212_162804",
+   "ready_samples": 9013,
+   "windows": 8964,
+   "gyro_rms_q999": 0.0016851409277791813,
+   "gyro_rms_max": 0.0017281165268144662,
+   "gyro_axis_std_q999": 0.0011689006012529522,
+   "gyro_axis_std_max": 0.0011869430576372532,
+   "accel_norm_dev_q999": 0.009032130371702383,
+   "accel_norm_dev_max": 0.009878176125848626,
+   "accel_axis_std_q999": 0.02907706211483756,
+   "accel_axis_std_max": 0.029191456366225877,
+   "motion_energy_q999": 11.197169755278837,
+   "motion_energy_max": 11.679790180580422,
+   "instant_gyro_q9999_rad_s": 0.003999118027376883,
+   "instant_gyro_max_rad_s": 0.004163076951748085,
+   "instant_accel_dev_q9999_m_s2": 0.12049567117894182,
+   "instant_accel_dev_median_m_s2": 0.0075612440368075795,
+   "instant_accel_dev_max_m_s2": 0.15744660002673072,
+   "accel_change_q999_m_s2": 0.01165466244003837,
+   "instant_accel_change_q9999_m_s2": 0.1634090280190973,
+   "stationary_windows_second_pass": 8903
+  },
+  {
+   "tag": "CALS02ZPOS",
+   "experiment_id": "CALS02ZPOS_MPU6500_2M_20261212_164952",
+   "ready_samples": 9011,
+   "windows": 8962,
+   "gyro_rms_q999": 0.0017365140945456105,
+   "gyro_rms_max": 0.0017827046568800304,
+   "gyro_axis_std_q999": 0.0011779760821280492,
+   "gyro_axis_std_max": 0.001227278865333645,
+   "accel_norm_dev_q999": 0.021683039372196698,
+   "accel_norm_dev_max": 0.022147144988998946,
+   "accel_axis_std_q999": 0.021543319525021615,
+   "accel_axis_std_max": 0.021907801721221847,
+   "motion_energy_q999": 7.215800355033188,
+   "motion_energy_max": 7.4697065649761285,
+   "instant_gyro_q9999_rad_s": 0.003800577435142813,
+   "instant_gyro_max_rad_s": 0.003804165447596422,
+   "instant_accel_dev_q9999_m_s2": 0.07349246578187697,
+   "instant_accel_dev_median_m_s2": 0.015110188767041066,
+   "instant_accel_dev_max_m_s2": 0.07692261288099722,
+   "accel_change_q999_m_s2": 0.016590773256212714,
+   "instant_accel_change_q9999_m_s2": 0.06966768113495839,
+   "stationary_windows_second_pass": 8932
+  },
+  {
+   "tag": "CALS02ZNEG",
+   "experiment_id": "CALS02ZNEG_MPU6500_2M_20261212_165709",
+   "ready_samples": 9011,
+   "windows": 8962,
+   "gyro_rms_q999": 0.0022029573464688286,
+   "gyro_rms_max": 0.0023086791903140376,
+   "gyro_axis_std_q999": 0.0017319336387131973,
+   "gyro_axis_std_max": 0.0018847036526319,
+   "accel_norm_dev_q999": 0.03245031869647626,
+   "accel_norm_dev_max": 0.03270589735232754,
+   "accel_axis_std_q999": 0.02705062968470544,
+   "accel_axis_std_max": 0.027668534946348265,
+   "motion_energy_q999": 15.280510761430167,
+   "motion_energy_max": 15.643144660612705,
+   "instant_gyro_q9999_rad_s": 0.00431989919890178,
+   "instant_gyro_max_rad_s": 0.004792410709279198,
+   "instant_accel_dev_q9999_m_s2": 0.09151995714861012,
+   "instant_accel_dev_median_m_s2": 0.02482009527785145,
+   "instant_accel_dev_max_m_s2": 0.09512411491067319,
+   "accel_change_q999_m_s2": 0.016483456100038662,
+   "instant_accel_change_q9999_m_s2": 0.08238055661954438,
+   "stationary_windows_second_pass": 8932
+  }
+ ],
+ "development_motion": [
+  {
+   "tag": "GXCALP01",
+   "available": true,
+   "ready_samples": 9012,
+   "fraction_of_windows_above_entry": {
+    "gyro_rms": 0.14716054892335156,
+    "gyro_axis_std": 0.14704897913644985,
+    "accel_norm_dev": 0.046859310498716944,
+    "accel_axis_std": 0.1956934062255941,
+    "motion_energy": 0.19022648666741046
+   },
+   "max": {
+    "gyro_rms": 1.9856692298343477,
+    "gyro_axis_std": 0.9729930441073633,
+    "accel_norm_dev": 0.2403798559731669,
+    "accel_axis_std": 2.0024163697107817,
+    "motion_energy": 3842065.9003705042
+   }
+  },
+  {
+   "tag": "GXCALP02",
+   "available": true,
+   "ready_samples": 0,
+   "startup_rejected": [
+    "gyro_std_exceeded",
+    "gyro_deviation_exceeded",
+    "gyro_mean_out_of_bias_range",
+    "accel_std_exceeded",
+    "accel_deviation_exceeded"
+   ]
+  },
+  {
+   "tag": "GXCALN01",
+   "available": true,
+   "ready_samples": 9013,
+   "fraction_of_windows_above_entry": {
+    "gyro_rms": 0.18150379294957608,
+    "gyro_axis_std": 0.18150379294957608,
+    "accel_norm_dev": 0.0321285140562249,
+    "accel_axis_std": 0.22746541722445338,
+    "motion_energy": 0.2242302543507363
+   },
+   "max": {
+    "gyro_rms": 1.669353776615765,
+    "gyro_axis_std": 0.4849612624249527,
+    "accel_norm_dev": 0.3579865103776356,
+    "accel_axis_std": 1.5765143835425024,
+    "motion_energy": 2711967.4730282407
+   }
+  },
+  {
+   "tag": "GYCALP01",
+   "available": true,
+   "ready_samples": 9012,
+   "fraction_of_windows_above_entry": {
+    "gyro_rms": 0.15709025995760348,
+    "gyro_axis_std": 0.15709025995760348,
+    "accel_norm_dev": 0.05388820707352449,
+    "accel_axis_std": 0.16590427312283834,
+    "motion_energy": 0.19100747517572242
+   },
+   "max": {
+    "gyro_rms": 1.609055375319692,
+    "gyro_axis_std": 0.8542781343932523,
+    "accel_norm_dev": 0.25642286368015554,
+    "accel_axis_std": 1.3569318833458601,
+    "motion_energy": 2529434.927595848
+   }
+  },
+  {
+   "tag": "GYCALP02",
+   "available": true,
+   "ready_samples": 9011,
+   "fraction_of_windows_above_entry": {
+    "gyro_rms": 0.19281410399464405,
+    "gyro_axis_std": 0.19281410399464405,
+    "accel_norm_dev": 0.10455255523320688,
+    "accel_axis_std": 0.29000223164472216,
+    "motion_energy": 0.44487837536264224
+   },
+   "max": {
+    "gyro_rms": 1.4606624567454707,
+    "gyro_axis_std": 0.6516641464499772,
+    "accel_norm_dev": 0.1249302180369316,
+    "accel_axis_std": 0.9467663192407764,
+    "motion_energy": 2076311.0241128926
+   }
+  },
+  {
+   "tag": "GYCALN01",
+   "available": true,
+   "ready_samples": 0,
+   "startup_rejected": [
+    "gyro_std_exceeded",
+    "gyro_deviation_exceeded",
+    "accel_std_exceeded",
+    "accel_deviation_exceeded"
+   ]
+  },
+  {
+   "tag": "GYCALN02",
+   "available": true,
+   "ready_samples": 9011,
+   "fraction_of_windows_above_entry": {
+    "gyro_rms": 0.21680428475786656,
+    "gyro_axis_std": 0.22093282749386298,
+    "accel_norm_dev": 0.09261325596964963,
+    "accel_axis_std": 0.22037491631332293,
+    "motion_energy": 0.25719705422896677
+   },
+   "max": {
+    "gyro_rms": 1.098570923931999,
+    "gyro_axis_std": 0.42568716075878815,
+    "accel_norm_dev": 0.18705106275852934,
+    "accel_axis_std": 0.8849445303244398,
+    "motion_energy": 1174540.2741012876
+   }
+  },
+  {
+   "tag": "GZCALP01",
+   "available": true,
+   "ready_samples": 0,
+   "startup_rejected": [
+    "accel_std_exceeded",
+    "accel_deviation_exceeded"
+   ]
+  },
+  {
+   "tag": "GZCALP02",
+   "available": true,
+   "ready_samples": 0,
+   "startup_rejected": [
+    "gyro_std_exceeded",
+    "gyro_deviation_exceeded",
+    "accel_std_exceeded",
+    "accel_deviation_exceeded"
+   ]
+  },
+  {
+   "tag": "GZCALP03",
+   "available": true,
+   "ready_samples": 9011,
+   "fraction_of_windows_above_entry": {
+    "gyro_rms": 0.19928587368890874,
+    "gyro_axis_std": 0.1998437848694488,
+    "accel_norm_dev": 0.012050881499665253,
+    "accel_axis_std": 0.23499218924347243,
+    "motion_energy": 0.23956706092390093
+   },
+   "max": {
+    "gyro_rms": 1.2818637786292773,
+    "gyro_axis_std": 0.7531081551899359,
+    "accel_norm_dev": 0.09513323232395088,
+    "accel_axis_std": 1.2985318702327553,
+    "motion_energy": 1599461.6685345867
+   }
+  },
+  {
+   "tag": "GZCALN01",
+   "available": true,
+   "ready_samples": 9011,
+   "fraction_of_windows_above_entry": {
+    "gyro_rms": 0.230863646507476,
+    "gyro_axis_std": 0.23220263334077215,
+    "accel_norm_dev": 0.0001115822361080116,
+    "accel_axis_std": 0.2326489622852042,
+    "motion_energy": 0.23789332738228075
+   },
+   "max": {
+    "gyro_rms": 1.0346904837040398,
+    "gyro_axis_std": 0.45905782217288005,
+    "accel_norm_dev": 0.062369094696531846,
+    "accel_axis_std": 0.6178239310370446,
+    "motion_energy": 1041986.9771409404
+   }
+  },
+  {
+   "tag": "GZCALN02",
+   "available": true,
+   "ready_samples": 0,
+   "startup_rejected": [
+    "gyro_std_exceeded",
+    "gyro_deviation_exceeded",
+    "gyro_mean_out_of_bias_range",
+    "accel_std_exceeded",
+    "accel_deviation_exceeded",
+    "gravity_direction_changed"
+   ]
+  },
+  {
+   "tag": "GZCALN03R2",
+   "available": true,
+   "ready_samples": 0,
+   "startup_rejected": [
+    "gyro_std_exceeded",
+    "gyro_deviation_exceeded",
+    "accel_std_exceeded",
+    "accel_deviation_exceeded"
+   ]
+  }
+ ],
+ "note": "Derived from development recordings only; evaluation recordings never enter this function.",
+ "config_comparison": {
+  "gyro_rms": {
+   "derived_si": 0.00259351020940991,
+   "config_si": 0.002617993877991494,
+   "config_minus_derived_rel": 0.00944035943747255
+  },
+  "gyro_axis_std": {
+   "derived_si": 0.001768992114344788,
+   "config_si": 0.0019198621771937625,
+   "config_minus_derived_rel": 0.0852858877241829
+  },
+  "accel_norm_dev": {
+   "derived_si": 0.0414,
+   "config_si": 0.042,
+   "config_minus_derived_rel": 0.014492753623188486
+  },
+  "accel_axis_std": {
+   "derived_si": 0.033688210844156914,
+   "config_si": 0.034,
+   "config_minus_derived_rel": 0.009255141428716356
+  },
+  "motion_energy": {
+   "derived_si": 12.266579691294822,
+   "config_si": 13.0,
+   "config_minus_derived_rel": 0.05979012301413256
+  },
+  "accel_change": {
+   "derived_si": 0.02113794521771461,
+   "config_si": 0.022,
+   "config_minus_derived_rel": 0.04078233590855118
+  }
+ }
+}

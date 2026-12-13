@@ -1,0 +1,45 @@
+# Data partition of RESEARCH.md stage S2 (ZUPT/ZARU error-state INS), fixed BEFORE any S2 result was computed
+# (2026-12-13). Read by analysis.aided_evaluation.partitions, which refuses to derive a detector threshold from a
+# recording outside `development` and refuses overlaps between the partitions.
+#
+# development   used to set the detector thresholds (stationary noise statistics, motion statistics)
+# evaluation    never used to set a threshold or a filter parameter
+# Recordings are referenced by tag (configs/calibration/experiments.yaml). Changing this file changes the meaning of
+# every S2 result: record the reason in LOG.md and bump partition_version.
+format: raptor-imu-s2-partitions/1
+partition_version: 1.0.0
+development:
+  stationary:
+    # Six-position sets 1 and 2 (role "fit" of the accelerometer calibration: their calibrated norm error is
+    # optimistic; the norm-deviation threshold therefore gets the independent-data calibration residual as a floor).
+    tags: [CALS01XPOS, CALS01XNEG, CALS01YPOS, CALS01YNEG, CALS01ZPOS, CALS01ZNEG,
+           CALS02XPOS, CALS02XNEG, CALS02YPOS, CALS02YNEG, CALS02ZPOS, CALS02ZNEG]
+  motion:
+    # Gyroscope scale-fit rotations (hand rotations about one sensor axis).
+    tags: [GXCALP01, GXCALP02, GXCALN01, GYCALP01, GYCALP02, GYCALN01, GYCALN02,
+           GZCALP01, GZCALP02, GZCALP03, GZCALN01, GZCALN02, GZCALN03R2]
+  noise_model:
+    # Used only through configs/noise/mpu6500_noise_model.yaml (per-sample sigmas that normalize the motion energy).
+    source: ALLAN_MPU6500_5H_20261212_025715
+evaluation:
+  regression:
+    # Historical regression dataset: NOT unseen project-level validation (it validated the accelerometer
+    # calibration and is the S1 reference). Used here only to compare modes; never to set a threshold.
+    tags: [IMUSTATICV1]
+  stationary:
+    tags: [CALS03XPOS, CALS03XNEG, CALS03YPOS, CALS03YNEG, CALS03ZPOS, CALS03ZNEG,
+           CALTILT01R2, CALTILT02, CALTILT03, CALTILT04]
+  motion:
+    tags: [GXVALP90, GXVALN90, GYVALP90, GYVALN90, GZVALP90R2, GZVALN90, GZVALP180, GZVALN180]
+  diagnostic:
+    # Reported, flagged: large transverse motion / a saturated sample.
+    tags: [GXCALN02, GZ360P01]
+  long_duration_optional:
+    # Source of the noise model (disclosed); evaluated only on explicit request (--include-long).
+    tags: [ALLAN]
+excluded:
+  CALTILT01: incorrect initial placement (calibration registry)
+  SMOKE: acquisition smoke test, not a calibration or navigation recording
+synthetic:
+  # Synthetic scenarios are evaluation only (no threshold or parameter is fitted to them).
+  seeds: {scenario_base: 2026121300, monte_carlo_base: 2026121400}

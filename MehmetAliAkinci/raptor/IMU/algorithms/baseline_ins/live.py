@@ -149,8 +149,13 @@ class LiveRunner:
     def __init__(self, profile, mounting, config, *, covariance="auto", duration_s=None, tag="INSLIVE",
                  out_root=LIVE_ROOT, simulate=False, acquisition_config=acq_config.DEFAULT_CONFIG,
                  status_file=STATUS_FILE, udp=None, udp_rate_hz=10.0, print_interval_s=1.0, clock=time.monotonic_ns,
-                 sleep=time.sleep, install_signals=True, quiet=False, simulator_factory=None):
+                 sleep=time.sleep, install_signals=True, quiet=False, simulator_factory=None, pipeline_factory=None,
+                 label="algorithms.baseline_ins.live"):
         self.profile, self.mounting, self.config = profile, mounting, config
+        # pipeline_factory(profile, mounting, config, covariance=, period_ns=, accel_full_scale_g=,
+        # gyro_full_scale_dps=) lets a later stage run its own pipeline in this runner (default: the S1 pipeline).
+        self.pipeline_factory = pipeline_factory or NavigationPipeline
+        self.label = label
         if covariance == "auto":
             self.covariance = config.covariance_enabled and numpy_available()
         elif covariance in ("on", True):
@@ -204,7 +209,7 @@ class LiveRunner:
             self.bus = (self.simulator_factory or (lambda clock: SimulatedMPU(clock=clock)))(self.clock)
         else:
             try:
-                self.lock = SensorLock(bus_number, address, label="algorithms.baseline_ins.live")
+                self.lock = SensorLock(bus_number, address, label=self.label)
             except SensorBusy as busy:
                 raise Refused(str(busy)) from None
             others = other_readers()
@@ -262,9 +267,9 @@ class LiveRunner:
             raise reg.SensorError("register read-back mismatch: " + "; ".join(result.mismatches))
         scales = Scales(reg.ACCEL_LSB_PER_G[settings.accel_afs_sel], reg.GYRO_LSB_PER_DPS[settings.gyro_fs_sel],
                         model.temp_lsb_per_c, model.temp_offset_c)
-        pipeline = NavigationPipeline(self.profile, self.mounting, self.config, covariance=self.covariance,
-                                      period_ns=settings.period_ns, accel_full_scale_g=accel_g,
-                                      gyro_full_scale_dps=gyro_dps)
+        pipeline = self.pipeline_factory(self.profile, self.mounting, self.config, covariance=self.covariance,
+                                         period_ns=settings.period_ns, accel_full_scale_g=accel_g,
+                                         gyro_full_scale_dps=gyro_dps)
         self.session_dir = self._session_dir(model.name)
         self.events = EventLog(self.session_dir / schema.EVENTS_NAME, clock=self.clock)
         self.events.emit("ins_live_created", session=self.session_dir.name, model=model.name,
@@ -273,7 +278,8 @@ class LiveRunner:
         write_json_atomic(self.session_dir / schema.METADATA_NAME, metadata)
         self.raw_writer = CsvWriter(self.session_dir / schema.CSV_NAME, scales, self.events)
         self.raw_writer.start()
-        self.nav_writer = RowWriter(self.session_dir / "navigation.csv", OUTPUT_HEADER)
+        self.nav_writer = RowWriter(self.session_dir / "navigation.csv",
+                                    getattr(pipeline, "output_header", OUTPUT_HEADER))
         self.nav_writer.start()
         if self.udp:
             host, port = self.udp.rsplit(":", 1)

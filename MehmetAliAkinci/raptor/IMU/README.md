@@ -5,8 +5,9 @@ yol haritası [RESEARCH.md](RESEARCH.md)) **veri ve kalibrasyon** temelidir. Ça
 kayıt, kayıt doğrulama, PC'ye aktarma, statik hata karakterizasyonu (Allan sapması, ısınma, gürültü, statik
 drift) ve bütün algoritmaların ortak kullanacağı **kalibrasyon modülü** (`calibration/`, profil A/B/C,
 açılışta gyro bias kestirimi, eksen/montaj dönüşümü, zaman damgası denetimi). İlk konumlandırma algoritması
-olarak **klasik strapdown INS (S1, yardımsız)** `algorithms/baseline_ins/` içinde var (çevrimdışı doğrulandı; canlı
-çalıştırıcı donanımda doğrulanmadı). ZUPT/ZARU, NHC, füzyon veya sinir ağı **henüz yok**.
+olarak **klasik strapdown INS (S1, yardımsız)** `algorithms/baseline_ins/` içinde, ikinci aşama olarak
+**ZUPT/ZARU hata-durumlu INS (S2)** `algorithms/zupt_zaru_ins/` içinde var (ikisi de çevrimdışı doğrulandı; canlı
+çalıştırıcı donanımda doğrulanmadı). Üçüncü aşama **NHC (S3) tamam (çevrimdışı)**: `algorithms/nhc_ins/`; sentetik senaryolar, Monte Carlo, statik ve elle döndürme kayıtları ve simüle canlı çalıştırma ile doğrulandı. Hareket eden robotta ve Pi'de **doğrulanmadı**. Füzyon veya sinir ağı **henüz yok**.
 
 Kayıt formatı, birimler, eksenler ve zaman damgası sınırları: [datasets/README.md](datasets/README.md).
 Teknik geçmiş: [LOG.md](LOG.md) ve üst klasördeki `MehmetAliAkinci/LOG.md`.
@@ -143,6 +144,76 @@ Sonuçlar (2026-12-13):
   - kovaryans temkinli: gerçek hata 0.06-0.46 sigma.
 - Dönüş kayıtları: 23 kaydın 14'ü seyredildi. Elle verilen referansa göre profil B ortalama %1.04, profil C %0.65.
 - PC süre ölçümü (yalnız bu PC, Pi değil): yalnız seyir 28 µs/örnek, kovaryansla 151 µs/örnek.
+
+## ZUPT/ZARU hata-durumlu INS (S2)
+
+S1'in üzerine nedensel (causal) bir durağanlık algılayıcısı ve iki gerçek Kalman ölçüm güncellemesi ekler:
+
+- **ZUPT:** duruşta hız = 0.
+- **ZARU:** duruşta açısal hız = 0. Gyro bias'ını gözlemler.
+
+Hata durumlu (error-state) filtre S1'in 15 durumlu kovaryansını kullanır; Joseph formu, kapılama (gating),
+enjeksiyon/sıfırlama uygular. Konum hiçbir zaman sıfırlanmaz, yaw zorlanmaz. `--mode baseline` S1'i bit bit
+yeniden üretir.
+
+Eşikler yalnız geliştirme kayıtlarından (altı-yüz kalibrasyonu, set 1-2) türetildi. Değerlendirme kayıtları ayrı
+tutuldu.
+
+Ayrıntı (denklemler, gözlenebilirlik, algılayıcı, sınırlamalar):
+[algorithms/zupt_zaru_ins/README.md](algorithms/zupt_zaru_ins/README.md). Rapor:
+[results/zupt_zaru_ins/report.md](results/zupt_zaru_ins/report.md).
+
+```powershell
+# PC, FORGE-ee493 klasöründe:
+.\MehmetAliAkinci\raptor\IMU\scripts\zupt.ps1 replay IMUSTATICV1 -Mode combined   # baseline | zupt | zaru | combined
+.\MehmetAliAkinci\raptor\IMU\scripts\zupt.ps1 detect GZVALP90R2                   # yalnız algılayıcı
+.\MehmetAliAkinci\raptor\IMU\scripts\zupt.ps1 evaluate -Open                      # TAM S2 değerlendirmesi (~15 dk; -IncludeLong ile 5 sa kayıt da)
+.\MehmetAliAkinci\raptor\IMU\scripts\zupt.ps1 test
+```
+
+```bash
+# Pi (BU AŞAMADA YAPILMADI; donanım erişimi yoktu). numpy gerekir:
+./scripts/zupt.sh live-sim                  # simüle sensör
+./scripts/stop.sh && ./scripts/zupt.sh live --duration-s 600   # DONANIMDA DOĞRULANMADI
+./scripts/zupt.sh benchmark                 # Pi süresi ölçülmeden iddia yok
+```
+
+Sonuçlar (2026-12-13):
+
+- **IMUSTATICV1** (ölçüm, çevrimdışı; S1'de kullanıldığı için regresyon verisi, görülmemiş doğrulama değil),
+  570.55 s duruş:
+
+  | mod | yatay | yaw |
+  |---|---|---|
+  | baseline (S1) | 20.8 km | +3.42° |
+  | ZUPT | 7 mm | −0.96° (dikey gyro bias gözlenemez) |
+  | ZARU | 725 m (eğim gözlenemez) | +0.035° |
+  | ZUPT + ZARU | 7 mm | +0.016° |
+
+  Sert hız sıfırlama (yalnız ablasyon) 0.11 m bırakır.
+- **Sentetik** (benzetim, 21 senaryo): duruşlar bulunduğunda sürüklenme kalkar (dur-kalk 121 m → 0.027 m).
+  Dürüst başarısızlıklar:
+  - sabit hız, sürünme ve çok yavaş dönüş duruş sanılır (IMU bunları ayıramaz);
+  - açılıştan sonra 0.075 m/s² ivmeölçer bias'ı, sıcaklık benzeri sürüklenme veya titreşim duruşları gizler.
+- **Monte Carlo** (25 koşu): oracle algılayıcıyla filtre temkinli (ANEES/dof 0.70). Gerçek algılayıcıyla 7 koşuda
+  duruşların çoğu kaçırılır: çekilen düşey ivmeölçer bias'ı 0.042 m/s² norm eşiğine ulaşıyor. Bunlardan 1'i
+  19 sigma ile bitiyor.
+- **Dönüş kayıtları:** 23 kaydın 14'ü; dönüş açısı S1 ile aynı. Hareketten sonra hız 1-7 mm/s'ye döner (S1:
+  2-19 m/s). Konum doğruluğu iddiası yok.
+- **5 saatlik ALLAN kaydı** (gürültü modelinin kaynağı; bağımsız kanıt değil): 0.56 m yatay, −0.05° yaw.
+- **PC süre ölçümü** (yalnız bu PC, Pi değil): birleşik mod 234 µs/örnek ortalama, p99 674 µs.
+
+## NHC destekli hata-durumlu INS (S3)
+
+`algorithms/nhc_ins/`: S2 ZUPT/ZARU ESKF'ye diferansiyel sürüşlü robot için holonomik olmayan kısıt (NHC) eklendi. Gövde çerçevesi x ileri, y sol, z yukarı; kısıt noktasının gövde hızı `v_c = C^T v_N + w x l` için yanal (y) ve dikey (z) bileşen yaklaşık sıfır kabul edilir, ileri (x) serbesttir. Gerçek Kalman güncellemesi (analitik Jacobian, ki-kare kapısı, düzeltme enjeksiyonu, kovaryans sıfırlama); hız, yükseklik, konum veya yaw doğrudan yazılmaz. Modlar: `nhc`, `nhc_zupt`, `nhc_zaru`, `nhc_zupt_zaru` (varsayılan); NHC kapalıyken çıktı S2 ile birebir aynıdır. Yapılandırma: `configs/ins/nhc_ins.yaml` (durum `candidate`; sigma 0.02 m/s ve eşikler yalnızca sentetik geliştirme tohumlarıyla ayarlandı; montaj ve kol uzunluğu doğrulanmamış varsayım). NHC modlarında ZUPT hız koruması: tahmini hız 0.2 m/s üstündeyse ZUPT atlanır (sabit hız belirsizliği), 10 s duruştan sonra koruma kalkar. Ayrıntılar, sonuçlar ve sınırlamalar: [algorithms/nhc_ins/README.md](algorithms/nhc_ins/README.md); rapor: [results/nhc_ins/report.md](results/nhc_ins/report.md); geçmiş: [HANDOFF.md](algorithms/nhc_ins/HANDOFF.md).
+
+Öne çıkan sonuçlar (simülasyon): kare yol + duruşlar yatay RMSE S2 3.22 m -> NHC+ZUPT+ZARU 0.04 m; sürekli virajlar 3.78 -> 0.09 m. Gerçek yanal kayma (V2) altında S1'den kötü (1.53 vs 0.88 m). Monte Carlo (25 koşu, çalışma zamanı dedektörü) ANEES/dof 0.67 (S2 8.4). PC: ~0.23 ms/örnek (100 Hz bütçesi 10 ms); Pi ölçülmedi.
+
+```bash
+python -m unittest tests.test_nhc_ins tests.test_nhc_s32 -v     # 31 odaklı test (~30 s)
+python -m algorithms.nhc_ins evaluate                           # tam değerlendirme (~35 dk; 5 saatlik kayıt isteğe bağlı: --include-long)
+.\scripts\nhc.ps1 live-sim                                       # simüle sensörle canlı (donanım yok)
+```
 
 ## Donanım
 
@@ -341,5 +412,12 @@ tutmuyor ve bilerek silinmedi (bir test kaydı, veri değil).
 - Ham veri Git'te değil; uzun süreli yedek (Drive/LFS) henüz yok: tek kopyalar Pi ve PC'dedir.
 - Strapdown INS (S1) yardımsızdır: duruşta bile dakikalar içinde kilometrelerce sürüklenir. Canlı çalıştırıcı
   donanımda doğrulanmadı, Pi'deki işlem süresi ölçülmedi, hareketli robot için yer gerçeği verisi yok (S7).
+- ZUPT/ZARU (S2):
+  - yalnız duruşlarda yardım eder; konum ve yaw gözlenemez;
+  - sabit hızlı hareket duruşla karıştırılabilir;
+  - eşikler masa üstü kayıtlardan geldi: robot titreşiminde yeniden türetilmeli;
+  - ivmeölçer norm testi kalibrasyon kalitesine bağlıdır (düşey bias > 0.042 m/s² tüm duruşları gizler).
+
+  Canlı ve hareketli doğrulama yapılmadı.
 - Gece `unattended-upgrades` çalışabilir (Pi'de etkin; otomatik yeniden başlatma ayarı kapalı); disk/CPU
   yükü FIFO'yu taşırırsa kayıp sayılır ve raporlanır.

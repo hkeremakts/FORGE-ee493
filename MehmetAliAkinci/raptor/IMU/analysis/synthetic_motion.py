@@ -113,6 +113,80 @@ class Scalar:
 ZERO = Scalar()
 
 
+class SumScalar:
+    """Sum of scalar profiles (each with value, d1, d2)."""
+
+    def __init__(self, *parts):
+        self.parts = parts
+
+    def value(self, t):
+        return sum(p.value(t) for p in self.parts)
+
+    def d1(self, t):
+        return sum(p.d1(t) for p in self.parts)
+
+    def d2(self, t):
+        return sum(p.d2(t) for p in self.parts)
+
+
+def _ramp_integral(u):
+    """int_0^u h(s) ds: 0 for u <= 0, u^2/2 + (cos(2 pi u) - 1) / (4 pi^2) on [0, 1], u - 1/2 beyond."""
+    if u <= 0.0:
+        return 0.0
+    if u >= 1.0:
+        return u - 0.5
+    return 0.5 * u * u + (math.cos(TWO_PI * u) - 1.0) / (TWO_PI * TWO_PI)
+
+
+class CruiseScalar:
+    """Position of a smooth accelerate - cruise - decelerate motion: the velocity rises from 0 to `speed` over
+    [t_start, t_start + t_ramp] (raised-cosine ramp), stays constant, and returns to 0 over [t_stop, t_stop + t_ramp].
+    Value, velocity and acceleration are exact; the cruise phase has zero acceleration (constant velocity)."""
+
+    def __init__(self, speed, t_start, t_ramp, t_stop):
+        if t_stop < t_start + t_ramp:
+            raise ValueError("t_stop must not precede the end of the acceleration ramp")
+        self.speed, self.t0, self.T, self.t1 = float(speed), float(t_start), float(t_ramp), float(t_stop)
+
+    def value(self, t):
+        return self.speed * self.T * (_ramp_integral((t - self.t0) / self.T) - _ramp_integral((t - self.t1) / self.T))
+
+    def d1(self, t):
+        return self.speed * (ramp((t - self.t0) / self.T) - ramp((t - self.t1) / self.T))
+
+    def d2(self, t):
+        return self.speed / self.T * (ramp_d((t - self.t0) / self.T) - ramp_d((t - self.t1) / self.T))
+
+
+class SineScalar:
+    """Vibration amp * E(t) * sin(2 pi f (t - t_on)) with a smooth envelope E rising over `fade` s after t_on and
+    falling over `fade` s after t_off (exact derivatives, no velocity jump)."""
+
+    def __init__(self, amp, freq_hz, t_on, t_off, fade=0.5):
+        self.amp, self.w, self.t_on, self.t_off, self.fade = float(amp), TWO_PI * float(freq_hz), t_on, t_off, fade
+
+    def _env(self, t):
+        u0, u1 = (t - self.t_on) / self.fade, (t - self.t_off) / self.fade
+        e = ramp(u0) - ramp(u1)
+        e1 = (ramp_d(u0) - ramp_d(u1)) / self.fade
+        e2 = (ramp_dd(u0) - ramp_dd(u1)) / (self.fade * self.fade)
+        return e, e1, e2
+
+    def value(self, t):
+        e, _, _ = self._env(t)
+        return self.amp * e * math.sin(self.w * (t - self.t_on))
+
+    def d1(self, t):
+        e, e1, _ = self._env(t)
+        a = self.w * (t - self.t_on)
+        return self.amp * (e1 * math.sin(a) + e * self.w * math.cos(a))
+
+    def d2(self, t):
+        e, e1, e2 = self._env(t)
+        a = self.w * (t - self.t_on)
+        return self.amp * (e2 * math.sin(a) + 2.0 * e1 * self.w * math.cos(a) - e * self.w * self.w * math.sin(a))
+
+
 # --- trajectories --------------------------------------------------------------------------------------------------
 
 class EulerTrajectory:
@@ -241,6 +315,8 @@ class SyntheticRun:
         self.t_ns, self.tau = [], []
         self.f_body, self.w_body = [], []
         self.truth_p, self.truth_v, self.truth_R, self.truth_euler = [], [], [], []
+        self.truth_w, self.truth_a = [], []  # true body rate and navigation acceleration (before any error)
+        self.gyro_bias, self.accel_bias = [], []   # injected body-frame biases per sample (truth, for evaluation)
         self.events = []                     # (sample index, description) of injected faults
         self.t_ns_override = {}              # sample index -> timestamp to emit (timestamp faults)
         self.dropped = set()                 # sample indices removed from the stream (gaps)
@@ -291,6 +367,10 @@ def sample(traj, rate_hz=100.0, prefix_s=0.0, duration_s=None, gravity=G):
         run.truth_v.append(v_n)
         run.truth_R.append(R)
         run.truth_euler.append(traj.euler(tt))
+        run.truth_w.append(tuple(w_b))
+        run.truth_a.append(tuple(a_n))
+        run.gyro_bias.append((0.0, 0.0, 0.0))
+        run.accel_bias.append((0.0, 0.0, 0.0))
     return run
 
 
@@ -302,7 +382,53 @@ def add_bias(run, accel=(0.0, 0.0, 0.0), gyro=(0.0, 0.0, 0.0), from_tau=None):
         if from_tau is None or tau >= from_tau:
             run.f_body[k] = tuple(f + b for f, b in zip(run.f_body[k], accel))
             run.w_body[k] = tuple(w + b for w, b in zip(run.w_body[k], gyro))
+            if run.gyro_bias:
+                run.gyro_bias[k] = tuple(x + b for x, b in zip(run.gyro_bias[k], gyro))
+                run.accel_bias[k] = tuple(x + b for x, b in zip(run.accel_bias[k], accel))
     run.events.append((None, f"bias accel={accel} gyro={gyro} from_tau={from_tau}"))
+
+
+def add_bias_profile(run, gyro=None, accel=None, from_tau=0.0, label="bias profile"):
+    """Time-varying body-frame biases gyro(tau), accel(tau) (callables returning 3 values) from from_tau on."""
+    for k, tau in enumerate(run.tau):
+        if tau < from_tau:
+            continue
+        bg = gyro(tau) if gyro else (0.0, 0.0, 0.0)
+        ba = accel(tau) if accel else (0.0, 0.0, 0.0)
+        run.w_body[k] = tuple(w + b for w, b in zip(run.w_body[k], bg))
+        run.f_body[k] = tuple(f + b for f, b in zip(run.f_body[k], ba))
+        run.gyro_bias[k] = tuple(x + b for x, b in zip(run.gyro_bias[k], bg))
+        run.accel_bias[k] = tuple(x + b for x, b in zip(run.accel_bias[k], ba))
+    run.events.append((None, label))
+
+
+def add_bias_random_walk(run, gyro_K, accel_K, seed=1, from_tau=0.0):
+    """Bias random walks (K per axis: sigma of the increment K sqrt(dt)) starting at zero at from_tau."""
+    rng = random.Random(seed)
+    dt = run.period_ns / 1e9
+    bg, ba = [0.0] * 3, [0.0] * 3
+    for k, tau in enumerate(run.tau):
+        if tau < from_tau:
+            continue
+        for i in range(3):
+            bg[i] += rng.gauss(0.0, gyro_K[i] * math.sqrt(dt))
+            ba[i] += rng.gauss(0.0, accel_K[i] * math.sqrt(dt))
+        run.w_body[k] = tuple(w + b for w, b in zip(run.w_body[k], bg))
+        run.f_body[k] = tuple(f + b for f, b in zip(run.f_body[k], ba))
+        run.gyro_bias[k] = tuple(x + b for x, b in zip(run.gyro_bias[k], bg))
+        run.accel_bias[k] = tuple(x + b for x, b in zip(run.accel_bias[k], ba))
+    run.events.append((None, f"bias random walk K_g={gyro_K} K_a={accel_K} seed={seed}"))
+
+
+def stationary_labels(run, reference=None, tol=1e-12):
+    """Ground-truth stationarity per sample: True when the true velocity, navigation acceleration and body rate are
+    all zero (|x| <= tol). `reference` (a SyntheticRun of the motion WITHOUT superimposed vibration) labels a
+    vibrating platform by its mean motion. Evaluation only: never passed to an estimator."""
+    ref = reference or run
+    out = []
+    for v, a, w in zip(ref.truth_v, ref.truth_a, ref.truth_w):
+        out.append(max(abs(x) for x in (*v, *a, *w)) <= tol)
+    return out
 
 
 def add_white_noise(run, accel_sigma, gyro_sigma, seed=1):

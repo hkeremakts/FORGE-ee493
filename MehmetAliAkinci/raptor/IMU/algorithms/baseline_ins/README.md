@@ -321,3 +321,13 @@ integrator more accurate would not change the static result. Only additional inf
 
 The baseline must stay unchanged so that every later stage is compared against the same reference: later stages
 subclass or wrap it, and do not edit it.
+
+Stage S2 ([../zupt_zaru_ins/README.md](../zupt_zaru_ins/README.md)) uses these points, plus three small hooks added
+for it on 2026-12-13 without changing any S1 result:
+
+- `StrapdownNavigator.output_type`: the per-sample record class;
+- `NavigationPipeline._make_navigator` / `output_header`: the navigator and the CSV header of a pipeline;
+- `pipeline_factory` (and `algorithm`, the output folder name): optional arguments of `replay.replay` and
+  `live.LiveRunner`, so S2 reuses the S1 replay and live runner.
+
+The tests check that S2 in `--mode baseline` reproduces S1 bit for bit, on a synthetic scenario and on IMUSTATICV1.

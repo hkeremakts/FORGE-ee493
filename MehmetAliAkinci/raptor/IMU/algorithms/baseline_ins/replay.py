@@ -29,8 +29,8 @@ RAW_ROOT = cal_replay.RAW_ROOT
 REPLAY_FORMAT = "raptor-imu-ins-replay/1"
 
 
-def default_out_dir(experiment_id, profile_id):
-    return PROCESSED_ROOT / experiment_id / "baseline_ins" / profile_id
+def default_out_dir(experiment_id, profile_id, algorithm="baseline_ins"):
+    return PROCESSED_ROOT / experiment_id / algorithm / profile_id
 
 
 def iter_navigation(folder, pipeline, metadata=None, limit=None):
@@ -44,27 +44,35 @@ def iter_navigation(folder, pipeline, metadata=None, limit=None):
 
 
 def replay(folder, profile, mounting=None, config=None, *, covariance=None, out_dir=None, write_csv=True,
-           csv_every=1, verify=True, sink=None, limit=None, progress=None):
+           csv_every=1, verify=True, sink=None, limit=None, progress=None, pipeline_factory=None,
+           algorithm="baseline_ins"):
     """Navigate a whole recording. Returns the metadata dict (also written as navigation_metadata.json).
 
     sink: optional callable receiving every NavOutput (used by the evaluation to keep arrays in memory).
-    csv_every: write every n-th navigation row (the first epoch and every non-propagated row are always written)."""
+    csv_every: write every n-th navigation row (the first epoch and every non-propagated row are always written).
+    pipeline_factory: optional callable(metadata) -> pipeline replacing NavigationPipeline.for_recording (a later
+    stage's pipeline with the same process()/finish()/metadata() interface); algorithm names the default output
+    folder datasets/processed/<id>/<algorithm>/<profile>/."""
     folder = Path(folder).resolve()
     metadata = cal_replay.load_metadata(folder)
-    out_dir = Path(out_dir) if out_dir else default_out_dir(folder.name, profile.profile_id)
+    out_dir = Path(out_dir) if out_dir else default_out_dir(folder.name, profile.profile_id, algorithm)
     if cal_replay._inside(out_dir, folder) or (write_csv and cal_replay._inside(out_dir, RAW_ROOT)):
         raise RawDataProtectionError(f"{out_dir}: output inside a raw recording folder is not allowed")
     before = cal_replay.verify_checksums(folder) if verify else None
     if before is not None and not all(before.values()):
         raise RawDataProtectionError(f"{folder}: checksum mismatch before replay: {before}")
 
-    pipeline = NavigationPipeline.for_recording(metadata, profile, mounting, config, covariance=covariance)
+    if pipeline_factory is None:
+        pipeline = NavigationPipeline.for_recording(metadata, profile, mounting, config, covariance=covariance)
+    else:
+        pipeline = pipeline_factory(metadata)
+    header = getattr(pipeline, "output_header", OUTPUT_HEADER)
     handle = writer = None
     if write_csv:
         out_dir.mkdir(parents=True, exist_ok=True)
         handle = open(out_dir / "navigation.csv", "w", newline="", encoding="utf-8")
         writer = csv.writer(handle, lineterminator="\n")
-        writer.writerow(OUTPUT_HEADER)
+        writer.writerow(header)
     rows = n = 0
     t_start = time.perf_counter()
     try:
@@ -93,7 +101,8 @@ def replay(folder, profile, mounting=None, config=None, *, covariance=None, out_
                   "row_limit": limit},
         "output": {"folder": display_path(out_dir) if write_csv else None, "csv": "navigation.csv" if write_csv else None,
                    "rows_written": rows, "navigation_epochs": n, "csv_every": csv_every,
-                   "columns": list(OUTPUT_HEADER), "column_notes": OUTPUT_COLUMNS_DOC},
+                   "columns": list(header),
+                   "column_notes": getattr(pipeline, "output_columns_doc", OUTPUT_COLUMNS_DOC)},
         "run": {"wall_time_s": elapsed, "python": sys.version.split()[0], "platform": platform.platform(),
                 "machine": platform.machine(), "note": "offline replay timing; not a real-time measurement"},
         **pipeline.metadata(),

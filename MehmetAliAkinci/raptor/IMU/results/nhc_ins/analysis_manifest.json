@@ -1,0 +1,129 @@
+{
+ "format": "raptor-imu-analysis-manifest/1",
+ "analysis": "nhc_ins_evaluation",
+ "created_utc": "2026-12-13T20:15:45+00:00",
+ "config": {
+  "path": "configs/ins/nhc_ins.yaml",
+  "sha256": "b2a33cb51e1f46c1089c05b8984083165e30f21e129abd7e362607253d90e3b5"
+ },
+ "inputs": {
+  "IMUSTATICV1_MPU6500_10M_20261212_214555": {
+   "csv_sha256": "527f0c577f21bfb5e0e34be15380c7122ebe66688b36095c958a009501909c1b",
+   "role": "evaluation_regression"
+  },
+  "GXCALN01_MPU6500_2M_20261212_232852": {
+   "csv_sha256": "9b6a75daf9e2c152689973be3c67d5cfe0f19f08f772ae3637bf496a07bf5928",
+   "role": "development_motion"
+  },
+  "GXCALN02_MPU6500_2M_20261212_233422": {
+   "csv_sha256": "86f9929712357620272233c6b79f4c03dc6a95692f9c2b9a3e06aefbdd4dd3b8",
+   "role": "evaluation_diagnostic"
+  },
+  "GXCALP01_MPU6500_2M_20261212_232527": {
+   "csv_sha256": "71d5271bad58893111891f8b681d214eab5bac66c39f0190fd389ec6cf27bd6c",
+   "role": "development_motion"
+  },
+  "GXCALP02_MPU6500_2M_20261212_233115": {
+   "csv_sha256": "f19deb90662d7f21d6121cac1050f446a3c80cb1ba05b7822c7196a7ac8c9db1",
+   "role": "development_motion"
+  },
+  "GXVALN90_MPU6500_2M_20261212_234012": {
+   "csv_sha256": "75b2e8b1fa6a56d7db9041ec4abc67536af0ebe115db80faa4db026287c0d037",
+   "role": "evaluation_motion"
+  },
+  "GXVALP90_MPU6500_2M_20261212_233711": {
+   "csv_sha256": "41170b9afd477e2b6da7c81ad371b64ca42666095a0490fa2a4161e73fccff8a",
+   "role": "evaluation_motion"
+  },
+  "GYCALN01_MPU6500_2M_20261212_235114": {
+   "csv_sha256": "b4fea7e298e03c914e2ecdbd61e819abf4df50c1e856280b0c7428dfb5c98fca",
+   "role": "development_motion"
+  },
+  "GYCALN02_MPU6500_2M_20261212_235754": {
+   "csv_sha256": "98936d1d2c28867ee89bb027f6a8c7c1b812fa5fb63a1bd1c5674da38c8bbb3e",
+   "role": "development_motion"
+  },
+  "GYCALP01_MPU6500_2M_20261212_234718": {
+   "csv_sha256": "c70bee85a3ee818f4d362a795aae0da9f9e2d719ddf22cc1aaae1aadb4620225",
+   "role": "development_motion"
+  },
+  "GYCALP02_MPU6500_2M_20261212_235438": {
+   "csv_sha256": "d58fd4af5b8cdbab644db7526dd6d994af65fb02e35b83bfb30a43d32c3dff36",
+   "role": "development_motion"
+  },
+  "GYVALN90_MPU6500_2M_20261213_000348": {
+   "csv_sha256": "3612abcdf7f296e973f251908020388b8fb01425cb3d1decb08d850051b52dcf",
+   "role": "evaluation_motion"
+  },
+  "GYVALP90_MPU6500_2M_20261213_000105": {
+   "csv_sha256": "e72e6b14f72d2cf42afecd62d688e2419aa4763522f82086f372113f5f92cd70",
+   "role": "evaluation_motion"
+  },
+  "GZ360P01_MPU6500_2M_20261212_201524": {
+   "csv_sha256": "45e8c8440b91b954b4a8201ac0fe6bee88f30211956863be48c85ae8fa37d974",
+   "role": "evaluation_diagnostic"
+  },
+  "GZCALN01_MPU6500_2M_20261212_204254": {
+   "csv_sha256": "4d54f65e465503191e8e84778d813b712487700160e862f9666f307744d16330",
+   "role": "development_motion"
+  },
+  "GZCALN02_MPU6500_2M_20261212_204900": {
+   "csv_sha256": "a9f0ec6a5357953720af2ddfe2fe2d35e1e64d3c9c94a5ae7617cb787ff42688",
+   "role": "development_motion"
+  },
+  "GZCALN03R2_MPU6500_2M_20261212_205714": {
+   "csv_sha256": "bd0d6d25ce83db3cd90d1b295bc6f2ac2b6db642710e09227fdf3f78f985e81c",
+   "role": "development_motion"
+  },
+  "GZCALP01_MPU6500_2M_20261212_204010": {
+   "csv_sha256": "c41374943e1890c126297cda4b37086d18965995720d8c2a14aef84dc7d8bed2",
+   "role": "development_motion"
+  },
+  "GZCALP02_MPU6500_2M_20261212_204650": {
+   "csv_sha256": "33413178160e5755e5e78ac232d2c729602a983114b298c3ae6d5853402d8a4c",
+   "role": "development_motion"
+  },
+  "GZCALP03_MPU6500_2M_20261212_205149": {
+   "csv_sha256": "6af9c7647bea965a2fb02d433cf6bb48c6b980494b91c2aaf0aa5edacd05d959",
+   "role": "development_motion"
+  },
+  "GZVALN180_MPU6500_2M_20261212_213657": {
+   "csv_sha256": "1e1e9eb5e7db93872f2a5b5d74cea98e48a530c90410d0f7aae690a204af321b",
+   "role": "evaluation_motion"
+  },
+  "GZVALN90_MPU6500_2M_20261212_213033": {
+   "csv_sha256": "683906a93825fe309ad00c99173a26cbe2f8a04d79838895ed1d05401cc2394b",
+   "role": "evaluation_motion"
+  },
+  "GZVALP180_MPU6500_2M_20261212_213355": {
+   "csv_sha256": "2084e47166cd5f381568c5eeb0881a6890652b4d47b49cc68e339b5e0e4cae90",
+   "role": "evaluation_motion"
+  },
+  "GZVALP90R2_MPU6500_2M_20261212_212811": {
+   "csv_sha256": "64a7bcc4e6a1c2c67aefeedab552b0ceabb7bec904b257d1a99ecfbab21efd1c",
+   "role": "evaluation_motion"
+  }
+ },
+ "parts_run_now": [
+  "nees_diagnosis",
+  "tuning",
+  "detector",
+  "recovery",
+  "scenarios",
+  "monte_carlo",
+  "observability",
+  "real_data",
+  "benchmark"
+ ],
+ "outputs": {
+  "detector_refinements.csv": "d558c202990cfab88bc84aec6a5a4e0b5ceda224c9515e483a4eaaad6d10b30a",
+  "figures/monte_carlo_anees.png": "0d45039b1b8b06c6a5f46c1b927738a7be5c805caa33179a135ce9e002c669c7",
+  "figures/nees_diagnosis.png": "3de2d8d2ea06cdee073d7208652a74003a818d068ee6f360e5e1c27a631debfe",
+  "figures/scenario_lateral_velocity_error.png": "3d71e4111730d20728cb1dc856d57eb55cb2fec20d5fb3f0e21389aface2098e",
+  "report.md": "7f8ddc834992e169f7ef18ecbc6765947d58f188a4f9d87194c7bd4187d6a55d",
+  "scenarios.csv": "8371654f61661f278d537e3b0b713b66f16e0a827f143a3ebbeff05fc831d7f6",
+  "summary.json": "1de41e37d777e219b48aa72865542ba67d60e7b2944d7e48fe0e8acf7de315c7",
+  "tuning.csv": "f30b1db22658619647445e1634af6a888c13579a8e0d67f4fb86cc8abe01c9ae"
+ },
+ "wall_time_s": 1435.3739767074585
+}

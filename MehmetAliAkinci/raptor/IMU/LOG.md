@@ -3,6 +3,86 @@
 Newest first. Short technical notes for this folder; the authoritative project record (decisions, evidence,
 Git outcome) is `MehmetAliAkinci/LOG.md`, Record ID given per entry.
 
+## 2026-12-13 - NHC-aided INS completed (stage S3.2; Stage 3 done offline)
+
+Main record: `maa-2026-12-13-nhc-s3-2-complete` (continues `maa-2026-12-13-nhc-core-s3-1`).
+
+**Built:** ZUPT speed guard (0.2 m/s, released after 10 s STATIONARY) in the NHC modes; optional adaptive NHC
+covariance; optional validity hold-off; optional S2 detector refinements (startup norm reference, bounded `f_ref`
+adaptation; S2 keys default off); `algorithms/nhc_ins/cli.py`, `scripts/nhc.{ps1,sh}`; `analysis/nhc_evaluation/`
+(scenarios with slip, bumps, mounting error and lever arm; study; report; benchmark); `tests/test_nhc_s32.py`;
+`results/nhc_ins/`. Config v0.4.0, status candidate (sigma 0.02 m/s, yaw check off, norm check 0.5 m/s^2).
+
+**Verified:** full suite 316 tests OK (4 skipped); `python -m algorithms.nhc_ins evaluate` (all parts, 24 min,
+5 h replay not run), manifest 8/8; S2 output bit for bit; S2 results manifest 33/33; raw checksums unchanged.
+
+**Early NEES spike:** a probe artefact (post-alignment bias step not modelled by P0), not a filter defect.
+
+**Limits:** synthetic tuning only; no moving-robot truth; sideways push worse than S1 (1.53 vs 0.88 m); Pi not
+measured.
+
+## 2026-12-13 - NHC core on the S2 ESKF (stage S3.1, partial)
+
+Main record: `maa-2026-12-13-nhc-core-s3-1`.
+
+**Built:** `algorithms/nhc_ins/` (measurement model with an analytical Jacobian and optional lever arm, config,
+navigator subclassing the S2 AidedNavigator), `configs/ins/nhc_ins.yaml` (experimental), `tests/test_nhc_ins.py`
+(18 tests). S2 `navigator.py` gained the `_aid()` hook (same logic, same order; outputs unchanged).
+
+**Verified:** 18/18 focused NHC tests, 41 S2 unit tests and 6 S2 evaluation tests pass. NHC disabled gives output
+identical to S2 (every S2 mode) and to S1 (baseline). Synthetic only; no real-data run, no tuning.
+
+**Pending (S3.2):** see `algorithms/nhc_ins/HANDOFF.md`. Stage 3 is NOT complete.
+
+## 2026-12-13 - ZUPT/ZARU error-state INS (stage S2)
+
+Main record: `maa-2026-12-13-zupt-zaru-eskf`.
+
+**Built:**
+
+- `algorithms/zupt_zaru_ins/`: causal stationary detector, error-state updates (Joseph form, gate, injection,
+  reset, divergence recovery), aided navigator and pipeline, CLI;
+- `configs/ins/zupt_zaru_ins.yaml` and `zupt_zaru_partitions.yaml`;
+- `analysis/aided_evaluation/`: thresholds, scenarios, oracle, metrics, synthetic evaluation, consistency,
+  observability, study, figures, report, benchmark;
+- additive helpers in `analysis/synthetic_motion.py` (cruise and sine profiles, bias profiles, labels);
+- `scripts/zupt.ps1` and `scripts/zupt.sh`;
+- 47 tests (`tests/test_zupt_zaru_*.py`);
+- `results/zupt_zaru_ins/`.
+
+S1 got three behaviour-preserving hooks (`output_type`, `_make_navigator`, `pipeline_factory`); the S1 results are
+reproduced bit for bit.
+
+**Result:**
+
+- **IMUSTATICV1:** combined mode 0.007 m horizontal and +0.016 deg yaw after 570.55 s, against 20.8 km and
+  +3.42 deg for S1. ZUPT alone 0.007 m but -0.96 deg yaw; ZARU alone 725 m.
+- **Synthetic:** the drift is removed wherever the detector finds the stops. Failures are documented (constant
+  velocity, slow rotation, accelerometer bias step, vibration, temperature-like drift).
+- **Monte Carlo:** with the oracle detector, conservative (full ANEES/dof 0.70). With the runtime detector, 8.4,
+  dominated by runs whose vertical accelerometer bias reaches the norm threshold.
+- **ALLAN 5 h:** 0.56 m and -0.05 deg.
+
+**Found while evaluating:**
+
+1. **No exit during smooth translation (synthetic 05).** A smooth horizontal acceleration changes |f| only by
+   a^2/2g, so the norm and variance tests do not end STATIONARY. Fix: the exit-only `accel_change` test.
+2. **Pooled-quantile thresholds 2.7x too large.** One development recording (CALS01ZNEG) contains a disturbance
+   that dominated the pooled quantile. Fix: the median over recordings. This was a design iteration after a
+   synthetic result; no evaluation recording was used.
+3. **Lock-out after false ZUPTs (synthetic 16).** The gate rejected every later true ZUPT. Fix: divergence recovery
+   after 1 s. Cost: 17b +3.8 m.
+4. **Fixed `accel_change` reference splits long stops.** The reference is set at entry, so slow specific-force
+   drift ends long stops: IMUSTATICV1 at 286.6 s, ALLAN 8 times in 5 h, each a 0.3 s gap. Open.
+5. **Norm test compares |f| with g.** A vertical accelerometer bias above 0.042 m/s^2 hides every stop. Candidate:
+   a startup-referenced norm. Open.
+
+**Open:**
+
+- the live runner is not hardware-validated, and the Pi timing is not measured;
+- no moving-robot ground truth;
+- the thresholds come from a quiet table and must be re-derived on robot data.
+
 ## 2026-12-13 - Classical strapdown INS baseline (stage S1)
 
 Main record: `maa-2026-12-13-baseline-strapdown-ins`.

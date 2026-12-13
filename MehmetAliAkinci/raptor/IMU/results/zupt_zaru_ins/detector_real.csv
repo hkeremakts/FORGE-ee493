@@ -1,0 +1,22 @@
+tag,group,available,experiment_id,ready_samples,stationary_fraction,entries,exits,exit_reasons,reference,recall_at_rest,reference_moving_samples,stationary_while_reference_moving,stationary_fraction_outside_reference_motion,startup_rejected
+IMUSTATICV1,regression,True,IMUSTATICV1_MPU6500_10M_20261212_214555,57056,0.997037998,2,2,accel_change:1;instant_accel:1;instant_accel_change:1,protocol label: sensor at rest for the whole recording,0.997037998,,,,
+CALS03XPOS,evaluation_stationary,True,CALS03XPOS_MPU6500_2M_20261212_175834,9011,0.991343913,1,0,,protocol label: sensor at rest for the whole recording,0.991343913,,,,
+CALS03XNEG,evaluation_stationary,True,CALS03XNEG_MPU6500_2M_20261212_175236,9011,0.991343913,1,0,,protocol label: sensor at rest for the whole recording,0.991343913,,,,
+CALS03YPOS,evaluation_stationary,True,CALS03YPOS_MPU6500_2M_20261212_181920,9011,0.991343913,1,0,,protocol label: sensor at rest for the whole recording,0.991343913,,,,
+CALS03YNEG,evaluation_stationary,True,CALS03YNEG_MPU6500_2M_20261212_181406,9012,0.964602752,2,1,instant_gyro:1,protocol label: sensor at rest for the whole recording,0.964602752,,,,
+CALS03ZPOS,evaluation_stationary,True,CALS03ZPOS_MPU6500_2M_20261212_180507,9011,0.991343913,1,0,,protocol label: sensor at rest for the whole recording,0.991343913,,,,
+CALS03ZNEG,evaluation_stationary,True,CALS03ZNEG_MPU6500_2M_20261212_181004,9011,0.969370769,3,2,instant_accel:1;instant_accel_change:1;motion_energy:1,protocol label: sensor at rest for the whole recording,0.969370769,,,,
+CALTILT01R2,evaluation_stationary,True,CALTILT01R2_MPU6500_2M_20261212_185702,9011,0.98013539,1,0,,protocol label: sensor at rest for the whole recording,0.98013539,,,,
+CALTILT02,evaluation_stationary,True,CALTILT02_MPU6500_2M_20261212_184823,9013,0.991345834,1,0,,protocol label: sensor at rest for the whole recording,0.991345834,,,,
+CALTILT03,evaluation_stationary,True,CALTILT03_MPU6500_2M_20261212_193059,9012,0.991344874,1,0,,protocol label: sensor at rest for the whole recording,0.991344874,,,,
+CALTILT04,evaluation_stationary,True,CALTILT04_MPU6500_2M_20261212_193445,9012,0.991344874,1,0,,protocol label: sensor at rest for the whole recording,0.991344874,,,,
+GXVALP90,evaluation_motion,True,GXVALP90_MPU6500_2M_20261212_233711,9012,0.916555704,3,2,accel_axis_std:1;gyro_axis_std:1;gyro_rms:1;motion_energy:2,"|w| > 5.0 deg/s (gyro-derived, not independent truth)",,159,0,0.933017056,
+GXVALN90,evaluation_motion,True,GXVALN90_MPU6500_2M_20261212_234012,0,,,,,,,,,,accel_std_exceeded;accel_deviation_exceeded
+GYVALP90,evaluation_motion,True,GYVALP90_MPU6500_2M_20261213_000105,9011,0.882365997,5,4,gyro_axis_std:1;gyro_rms:1;motion_energy:4,"|w| > 5.0 deg/s (gyro-derived, not independent truth)",,290,0,0.911707373,
+GYVALN90,evaluation_motion,True,GYVALN90_MPU6500_2M_20261213_000348,9011,0.91588059,3,2,accel_axis_std:2;gyro_axis_std:1;gyro_rms:1;motion_energy:2,"|w| > 5.0 deg/s (gyro-derived, not independent truth)",,319,0,0.949493787,
+GZVALP90R2,evaluation_motion,True,GZVALP90R2_MPU6500_2M_20261212_212811,9011,0.860947731,2,1,gyro_axis_std:1;gyro_rms:1;motion_energy:1,"|w| > 5.0 deg/s (gyro-derived, not independent truth)",,387,0,0.89958256,
+GZVALN90,evaluation_motion,True,GZVALN90_MPU6500_2M_20261212_213033,9011,0.896792809,5,4,instant_accel:3;instant_accel_change:4;instant_gyro:1,"|w| > 5.0 deg/s (gyro-derived, not independent truth)",,278,0,0.925340662,
+GZVALP180,evaluation_motion,True,GZVALP180_MPU6500_2M_20261212_213355,0,,,,,,,,,,gyro_std_exceeded;gyro_deviation_exceeded;accel_std_exceeded;accel_deviation_exceeded;gravity_direction_changed
+GZVALN180,evaluation_motion,True,GZVALN180_MPU6500_2M_20261212_213657,9012,0.837217044,4,3,accel_change:1;instant_accel_change:1;instant_gyro:1;motion_energy:1,"|w| > 5.0 deg/s (gyro-derived, not independent truth)",,643,0,0.901541403,
+GXCALN02,diagnostic,True,GXCALN02_MPU6500_2M_20261212_233422,9011,0.719564976,8,7,accel_axis_std:1;accel_change:1;instant_accel_change:2;instant_gyro:1;motion_energy:3,"|w| > 5.0 deg/s (gyro-derived, not independent truth)",,1322,0,0.843282612,
+GZ360P01,diagnostic,True,GZ360P01_MPU6500_2M_20261212_201524,0,,,,,,,,,,gyro_std_exceeded;gyro_deviation_exceeded;accel_std_exceeded;accel_deviation_exceeded

@@ -2,6 +2,310 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-13 - NHC-aided INS completed (IMU stage S3.2; Stage 3 done for the offline scope)
+- **Record ID:** maa-2026-12-13-nhc-s3-2-complete
+- **Source:** Claude Code; work date 2026-12-13; task brief "RAPTOR — S3.2: Complete NHC Stage" (pasted by the owner). Continues maa-2026-12-13-nhc-core-s3-1 and `raptor/IMU/algorithms/nhc_ins/HANDOFF.md`.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:**
+  - Diagnosed the S3.1 early velocity-NEES spike (no covariance change).
+  - Tuned the NHC covariance, validity thresholds and the ZUPT policy on synthetic DEVELOPMENT seeds only, with a truth-free constraint from the development rotation recordings.
+  - Added to `raptor/IMU/algorithms/nhc_ins/`:
+    - optional causal adaptive NHC covariance (`InnovationAdaptiveCovariance`);
+    - an optional validity hold-off;
+    - a ZUPT speed guard in the NHC modes (`NhcNavigator._zupt`, `zupt:` YAML section);
+    - `cli.py`, `__main__.py`, `README.md`, and the completion record in `HANDOFF.md`.
+  - Added to the S2 detector (`algorithms/zupt_zaru_ins/detector.py`, `config.py`, `navigator.py`) two opt-in refinements: a startup-relative norm reference (`set_norm_reference`) and bounded `f_ref` adaptation. The new keys default off, so S2 numbers are unchanged.
+  - Added reuse seams with S2-preserving defaults:
+    - `pipeline_cls` in `analysis/aided_evaluation/synthetic_eval.navigate` and `consistency.monte_carlo` (also `variants`, and NIS dof per update);
+    - `Study.pipeline_cls/algorithm` and `rotations(modes=...)` in `analysis/aided_evaluation/study.py`.
+  - New evaluation package `raptor/IMU/analysis/nhc_evaluation/`:
+    - closed-form vehicle trajectories with slip, heave, lever arm and mounting error;
+    - development and evaluation seeds;
+    - the study, report (with figures) and benchmark.
+  - Outputs in `results/nhc_ins/`: report, summary, three CSVs, three figures and the manifest.
+  - Tests: `tests/test_nhc_s32.py` (13 tests). Two S3.1 tests were adjusted to the tuned configuration; one pins the S3.1 sigma, and the reason is documented.
+  - Scripts: `scripts/nhc.ps1`, `scripts/nhc.sh`.
+  - Config: `configs/ins/nhc_ins.yaml` v0.4.0, status candidate.
+  - Docs: IMU README, RESEARCH, IMU LOG, README, new `CURRENT_STATE.md`.
+  - `.gitignore` now keeps `results/nhc_ins/*.csv`.
+  - No raw data, calibration profile, S1/S2 configuration or S2 result was changed. No Pi access, SSH or physical experiment.
+- **Decisions:**
+  - **Decision:** The S3.1 NEES spike is a probe artefact; covariance unchanged. **Alternatives considered:** inflate the initial velocity or attitude covariance. **Reason:** the probe injected the accelerometer bias as a step AFTER the stationary alignment. P0 models a bias present during the alignment: tilt and horizontal bias are correlated and cancel. Measured maximum velocity NEES: step after alignment 246; bias present during alignment 0.61. Inflating P0 would hide a modelling question instead of answering it.
+  - **Decision:** ZUPT speed guard in the NHC modes. A due ZUPT is skipped while |v_N| > 0.2 m/s, and the guard releases after 10 s of continuous STATIONARY. **Alternatives considered:**
+    - the S2 policy (recovery after 1 s, no guard);
+    - no recovery;
+    - guard 0.05 / 0.1 / 0.3 m/s;
+    - release never / 3 / 5 / 20 s.
+    **Reason:**
+    - On the development seeds the S2 policy left the geometric-mean RMSE ratio at 0.94 of S2 (false stops freeze a cruising robot); the guard brings it to 0.033.
+    - Without a release, hand-rotation recordings ended at rest with an estimated speed of 6 - 19 m/s, because every later ZUPT was locked out. With a 10 s release the maximum is 0.007 m/s.
+    - S2 modes are unchanged.
+  - **Decision:** sigma 0.02 m/s (lateral = vertical), tau 0.1 s, yaw-rate check off, specific-force check 0.5 m/s^2, hold-off 0. **Alternatives considered:** a grid of 5 sigmas x 2 taus, 4 x 4 thresholds and 3 hold-offs. **Reason:** pre-declared rule on development seeds: the minimum geometric mean, among candidates not worse than S2 on any scenario; the configured value is kept unless a candidate is better by more than 5 %. The final tuning run reproduces the YAML (`yaml_matches_choice` true).
+  - **Decision:** Adaptive NHC covariance, detector refinements and hold-off are implemented but stay OFF by default. **Alternatives considered:** enabling them. **Reason:**
+    - Adaptive R: scenario geometric mean 0.92x, worst 1.15x; Monte Carlo identical. Not a consistent gain.
+    - Detector refinements: they fix the static scale-error case (synthetic D1: 10.5 m to 0.001 m; IMUSTATICV1 exits 2 to 1), but add 4.4 s of false stationary time on the development seeds, above the pre-declared 1 s limit.
+    - Hold-off: no gain.
+  - **Decision:** Mark Stage 3 done for the offline scope and set config status `candidate`, the same evidence class as S2. **Alternatives considered:** keep it partial. **Reason:**
+    - every S3.2 item is implemented and verified offline;
+    - the robot-dependent items (motion truth, mounting, Pi timing) need hardware and are recorded as limitations.
+- **Results / measurements:**
+  - **Observed (PC):**
+    - Full suite `python -m unittest discover -s tests -t .` in `raptor/IMU`: 316 tests OK, 4 skipped.
+    - `python -m algorithms.nhc_ins evaluate` (all parts, 24 min, without `--include-long`): config sha256 b2a33cb51e...; manifest 8/8 checksums verify.
+    - S2 output reproduced bit for bit on IMUSTATICV1. Raw checksums unchanged.
+    - S2 results manifest 33/33 verify. The S2 YAML content is identical: the LF-normalized sha256 is 916507228e...; the working-tree sha differs only by CRLF line endings.
+    - Simulated live: `python -m algorithms.nhc_ins live --simulate --profile A --duration-s 45` ran to completion: 1500 outputs, exit 0. With the default profile B the simulated sensor's startup is rejected (accel_norm_error_exceeded); the S2 CLI behaves identically (existing behaviour).
+    - Benchmark (PC only): about 228 us/sample mean for `nhc_zupt_zaru`; worst p99 880 us against the 10 ms budget at 100 Hz.
+  - **Simulation**, evaluation seeds 2026121600+. Horizontal RMSE, NHC+ZUPT+ZARU vs S2 combined vs S1 baseline:
+    - square with stops: 0.04 vs 3.22 vs 5.05 m;
+    - continuous curves: 0.09 vs 3.78 vs 4.21 m;
+    - pivot with lever arm: 0.03 m; without the lever arm configured: 14.4 m;
+    - skid in fast turns: 1.12 m (NHC only: 27.3 m);
+    - sideways push: 1.53 m (S1: 0.88 m; worse than unaided);
+    - bumps: 0.15 m;
+    - mounting yaw 2 / 5 deg: 0.06 / 0.13 m.
+    - No PSD violation in any run.
+  - **Monte Carlo:** 25 runs, S2 seeds 2026121400+.
+    - Runtime detector: full-state ANEES/dof 0.67, final position RMS 0.056 m. S2: 8.40 and 28 m.
+    - Oracle detector: 0.67 (S2: 0.70).
+    - Mean NHC NIS 0.04 for 2 dof: R models slip that the synthetic truth does not have.
+  - **Observability (numerical):** rank 7 on a straight line with NHC only (position, forward velocity, yaw, pitch and the bias combinations unobservable). Rank 11 with turns or stops: position and yaw unobservable.
+  - **Real data (measured, no motion truth):**
+    - IMUSTATICV1 final horizontal drift 0.0056 m (S2: 0.0072 m).
+    - 14 hand-rotation recordings: median final displacement 1.19 m (S2: 0.59 m), max 8.5 m (S2: 18.1 m). Hand rotations violate NHC.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:**
+  - No moving-robot dataset with ground truth: dynamic accuracy on RAPTOR is unknown.
+  - Tuning is synthetic; real slip and vibration may need a larger sigma.
+  - Mounting and lever arm are unmeasured. The lever arm matters: in the pivot scenario, 0.03 m with it vs 14.4 m without.
+  - Under a sustained constraint violation the result can be worse than unaided (sideways push).
+  - A cruise slower than 0.2 m/s, or a false stop longer than 10 s, is still frozen.
+  - Pi timing and live hardware runs are not measured.
+  - The 5 h ALLAN replay was not run (optional).
+  - `python tools/worklog_guard.py check` reports pre-existing local files over 50 MB (not part of this change).
+- **Next steps:**
+  - Measure the IMU mounting and the lever arm on the robot.
+  - Record robot motion sessions with ground truth (straight, turns, stops, in-place turns) and register them in the partition file.
+  - Re-tune sigma, the validity thresholds and the guard on robot development recordings only.
+  - With authorization:
+    - deploy to the Pi;
+    - run `./scripts/nhc.sh test`, `benchmark` and `live-sim`.
+  - Stage S4 (RINS-W) only after that evidence.
+
+### 2026-12-13 - NHC core on the S2 ZUPT/ZARU ESKF (IMU stage S3.1, Stage 3 partial)
+- **Record ID:** maa-2026-12-13-nhc-core-s3-1
+- **Source:** Claude Code; work date 2026-12-13; task brief "RAPTOR — S3.1: NHC Core Implementation" (pasted by the owner).
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:**
+  - Implemented the S3.1 core of non-holonomic constraint (NHC) aiding in `raptor/IMU/algorithms/nhc_ins/`:
+    - `measurement.py`: constraint-point body velocity `v_c = C^T v_N + w_B x l_B`, analytical Jacobian `H = [0 | C^T | C^T [v_N x] | [l x] | 0]`, measurement builder for the enabled lateral (y) and/or vertical (z) axes. Gyro noise enters R through the lever arm.
+    - `config.py`: strict YAML loading (`configs/ins/nhc_ins.yaml`, status experimental, v0.1.0). Modes `nhc`, `nhc_zupt`, `nhc_zaru`, `nhc_zupt_zaru` (default), plus the S2 modes with NHC off.
+    - `navigator.py`: `NhcNavigator` / `NhcNavigationPipeline` subclass the S2 navigator and pipeline. The update uses the S2 `ErrorStateUpdater` (Joseph form, chi-square gate) and the S2 injection and covariance reset. It adds scheduling (`always` / `defer_to_zupt`), causal validity checks (yaw rate, roll/pitch rate, specific-force norm), a replaceable covariance callable for future adaptive R, and five output columns.
+    - `HANDOFF.md`: status, conventions, interfaces and the S3.2 checklist.
+  - S2 `algorithms/zupt_zaru_ins/navigator.py`: split `_after_propagation` into a new `_aid()` hook (detector + ZUPT + ZARU, returns whether a correction was injected). Same statements, same order.
+  - `tests/test_nhc_ins.py` (18 tests).
+  - Docs: IMU README (Turkish S3 section), RESEARCH.md (Stage 3 "partially implemented"), IMU LOG, this entry.
+  - No raw dataset, calibration profile, S1/S2 configuration or result file was changed. No Raspberry Pi access, deployment or physical experiment.
+- **Decisions:**
+  - **Decision:** Implement NHC as a subclass of the S2 `AidedNavigator` in a new package, using a new `_aid()` hook in S2. **Alternatives considered:** adding NHC branches inside the S2 navigator; copying the S2 navigator. **Reason:** S1/S2 code paths and numbers stay untouched (verified bit-exact), and the same 15-state covariance, updater, injection and reset are reused instead of duplicated.
+  - **Decision:** Measure the constraint-point velocity with a lever arm, `v_c = C^T v_N + w_B x l_B`, and add `[l x] Sg/dt [l x]^T` to R. **Alternatives considered:** IMU-point velocity only. **Reason:** with a non-zero offset, a turn in place gives a non-zero IMU lateral velocity that is not a violation (verified in the pivot test). The default lever arm is zero and unverified.
+  - **Decision:** Default schedule `defer_to_zupt`: skip NHC while the S2 detector reports STATIONARY and ZUPT is enabled. **Alternatives considered:** always apply. **Reason:** ZUPT already constrains the full velocity at a stop; applying both would count the same information twice. `always` stays selectable.
+  - **Decision:** Gate by probability (0.9999) with closed-form chi-square quantiles for 1 and 2 dof. **Alternatives considered:** a fixed chi-square value as in S2. **Reason:** the dimension depends on which axes are enabled.
+  - **Decision:** Sigmas 0.05 m/s and validity thresholds (90 deg/s yaw, 20 deg/s roll/pitch, 2 m/s^2 norm) are placeholders; config status `experimental`. **Alternatives considered:** tuning now. **Reason:** no RAPTOR motion data; tuning belongs to S3.2 on development data only.
+- **Results / measurements:**
+  - **Observed:** In `raptor/IMU` on the PC:
+    - `python -m unittest tests.test_nhc_ins`: 18 tests OK (about 14 s).
+    - `python -m unittest tests.test_zupt_zaru_detector tests.test_zupt_zaru_eskf tests.test_zupt_zaru_pipeline`: 41 OK.
+    - `python -m unittest tests.test_zupt_zaru_evaluation`: 6 OK.
+    - The full suite (`unittest discover`) was not run in S3.1.
+  - **Simulation:**
+    - Jacobian: every block matches central finite differences, with and without a lever arm.
+    - With NHC disabled, the output equals S2 in every S2 mode and S1 in baseline mode, row for row.
+    - 20 s synthetic planar drive (0.5 m/s, optional 90 deg turn) with a 0.03 m/s^2 lateral accelerometer bias:
+      - maximum body-lateral velocity error: S1 baseline 0.60 m/s (straight) and 0.40 m/s (curved);
+      - NHC only: 0.072 m/s and 0.067 m/s;
+      - no PSD violation.
+    - Exact motion (no bias or noise): NHC does not disturb the solution.
+    - Turn in place about a pivot 0.15 m behind the IMU (up to 60 deg/s), with the matching lever arm: residuals stay below 2e-3 m/s. Without the lever arm they exceed 0.1 m/s.
+  - **Theoretical expectations:** NHC bounds lateral and vertical velocity error but does not observe forward velocity or yaw; accelerometer biases are only partly observable and couple through attitude.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:**
+  - Stage 3 is not complete.
+  - Sigmas and validity thresholds are untuned.
+  - The mounting and lever arm are unmeasured assumptions.
+  - Early-epoch velocity NEES transient (about 69 at 2 s, below 8 by 4 s) in one probe; not yet investigated.
+  - There is no CLI or replay path for the NHC modes yet.
+- **Next steps:** S3.2 in the same package, following the checklist in `raptor/IMU/algorithms/nhc_ins/HANDOFF.md`:
+  - detector and validity improvements;
+  - adaptive covariance;
+  - constraint-violation scenarios;
+  - all ablations;
+  - real-data replay;
+  - synthetic comparisons;
+  - Monte Carlo consistency;
+  - benchmarks;
+  - simulated live verification;
+  - full regression;
+  - final documentation.
+
+### 2026-12-13 - ZUPT/ZARU error-state INS (IMU stage S2) with causal stationary detection
+- **Record ID:** maa-2026-12-13-zupt-zaru-eskf
+- **Source:** Claude Code; work date 2026-12-13; user task "RAPTOR - Stage 2: ZUPT/ZARU Error-State INS" (pasted task document). Follows maa-2026-12-13-baseline-strapdown-ins (commit ac6291d) and maa-2026-12-13-imu-calibration-infrastructure (commit 6bab82c). Data: existing recordings only (IMUSTATICV1, calibration sets 1-3, tilt recordings, the 23 rotation recordings, ALLAN_MPU6500_5H) plus synthetic data. The Raspberry Pi was not accessed, and no hardware command or physical experiment was run. Git staging, commit and push were left to the user, as the task requires.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:**
+  - Implemented the S2 aided INS in `raptor/IMU/algorithms/zupt_zaru_ins/`:
+    - `detector.py`: causal rolling-window stationary detector (pure Python, running sums).
+    - `eskf.py`: generic `Measurement` interface, Joseph update, chi-square gate, Schmidt consider states, injection and reset Jacobian, velocity-covariance inflation for recovery.
+    - `navigator.py`: `AidedNavigator` / `AidedNavigationPipeline` subclass the S1 navigator and pipeline; ZUPT/ZARU scheduling; extra output columns.
+    - `config.py`, `cli.py`, `__main__.py`.
+  - Configuration:
+    - `configs/ins/zupt_zaru_ins.yaml` (status candidate; base = the unchanged S1 config);
+    - `configs/ins/zupt_zaru_partitions.yaml`: development / evaluation partition of the recordings, synthetic seeds. IMUSTATICV1 is listed as a regression dataset.
+  - Evaluation in `raptor/IMU/analysis/aided_evaluation/`:
+    - threshold derivation (development partition only);
+    - 21 labelled synthetic scenarios (the 17 task types, 09/11/17 split into variants) and an oracle detector for separate upper-bound runs;
+    - metrics, Monte Carlo consistency, numerical observability, update-rate ablation, threshold sensitivity;
+    - the study, figures (18), report and PC benchmark.
+    - Additive generators in `analysis/synthetic_motion.py`.
+  - The S1 code got three behaviour-preserving hooks: `StrapdownNavigator.output_type`; `NavigationPipeline._make_navigator` / `output_header`; `pipeline_factory` / `algorithm` in `replay.py` and `live.py`.
+  - Scripts `scripts/zupt.ps1` (PC) and `scripts/zupt.sh` (Pi; documented, not run on the Pi). One command runs the complete evaluation: `zupt.ps1 evaluate`.
+  - 47 new tests: `tests/test_zupt_zaru_detector.py` (12), `test_zupt_zaru_eskf.py` (12), `test_zupt_zaru_pipeline.py` (17), `test_zupt_zaru_evaluation.py` (6).
+  - Results in `raptor/IMU/results/zupt_zaru_ins/` (2.3 MB):
+    - `report.md`, `summary.json`, 10 CSV tables, 18 figures;
+    - `analysis_manifest.json` with the SHA-256 of inputs, configuration, partition, profile and outputs.
+
+    `.gitignore` now keeps `results/zupt_zaru_ins/*.csv`. The per-sample navigation CSVs stay in `datasets/processed/` (not in Git).
+  - Docs:
+    - `algorithms/zupt_zaru_ins/README.md` (mathematics, conventions, detector, observability, results, limitations, Pi notes);
+    - `algorithms/baseline_ins/README.md` (the hooks);
+    - `RESEARCH.md` (S2 status);
+    - the IMU README (Turkish S2 section);
+    - the IMU LOG and this README.
+  - No raw recording, calibration coefficient, calibration module file or S1 result was changed. Raw checksums are verified before and after every replay.
+  - Commands, in `raptor/IMU`:
+    - `python -m algorithms.zupt_zaru_ins evaluate --include-long` (about 22 min on the PC);
+    - `python -m algorithms.zupt_zaru_ins replay IMUSTATICV1 --mode combined`;
+    - `python -m unittest discover -s tests -t .`.
+- **Decisions:**
+  - **Decision:** Error-state (indirect) Kalman filter on the unchanged S1 propagation and 15-state covariance: ZUPT and ZARU are Joseph-form updates with chi-square gating (99.99 %), followed by injection (global left attitude error) and the reset Jacobian G = I + 0.5 [dtheta x]. Every update goes through one generic `Measurement` interface. **Alternatives considered:** hard velocity reset; a new full-state EKF; the standard covariance update. **Reason:** The task requires genuine Kalman updates with consistent cross-covariances, and S1 must stay the unchanged baseline. Joseph form stays PSD for any gain, which a unit test checks over 300 updates. The hard reset is kept only as a labelled ablation, because it ignores the velocity/attitude/bias correlations: it leaves 0.11 m of drift on IMUSTATICV1 against 7 mm for the update.
+  - **Decision:** ZARU measures the mean CALIBRATED rate over a 1 s window, and the prediction is `bg_ins`. R = S_g/T + (7.3e-5 rad/s)^2 absorbs the Earth rate as bias. The attitude is never forced. **Alternatives considered:** measuring the bias-corrected rate (h = 0); including the Earth rate in the model. **Reason:** Measuring the already-corrected rate would subtract the residual bias twice; a unit test checks the converged estimate. Earth rotation is neglected throughout S1/S2 (0.004 deg/s, below the residual bias uncertainty). Treating it as bias is consistent with that.
+  - **Decision:** For repeated ZUPTs within one stop, R is inflated by max(1, tau/interval) with tau = 0.1 s, and the update interval is 0.1 s. **Alternatives considered:** an independent update at every sample. **Reason:** Successive zero-velocity pseudo-measurements of one stop share the same model error, so treating 100 per second as independent would make the filter overconfident. The rate ablation quantifies the effect (results table).
+  - **Decision:** Stationary detector: causal 0.5 s window of the calibrated stream BEFORE the INS residual-bias correction.
+    - Tests: gyro rms, gyro per-axis std, accelerometer norm deviation, accelerometer per-axis std, SHOE-like motion energy.
+    - Entry: all tests pass continuously for 0.3 s.
+    - Exit: a statistic exceeds 1.5 times its threshold; or the new exit-only `accel_change` test fires (window mean of f against its value at entry); or 2 consecutive samples exceed instantaneous limits.
+    - Modes: gyro / accel / combined; combined is the default.
+
+    **Alternatives considered:** a GLRT/SHOE likelihood threshold alone; the filter's own velocity estimate in the detector; no exit test. **Reason:**
+    - Using filter estimates in the detector would create a feedback loop.
+    - A smooth horizontal acceleration changes |f| only by a^2/2g. In synthetic scenario 05 (1 m translations at 0.39 m/s^2), the first version (norm and variance tests, pooled thresholds) classified 31.9 s of motion as rest.
+    - The accel_change test sees the change of the specific-force direction. Together with the revised thresholds (next decision), scenario 05 drops to 1.6 s. With the revised thresholds but without accel_change, the sensitivity subset gives 92.8 s of false stationary time instead of 84.5 s, and an exit latency of 1.65 s instead of 0.27 s.
+  - **Decision (revised during this task, before any evaluation recording was used):** Detector thresholds are derived only from the development partition (the twelve six-position recordings of calibration sets 1 and 2):
+    - window tests: 1.5 times the median over recordings of each recording's 99.9 % quantile;
+    - instantaneous tests: 1.5 times the median of the 99.99 % quantiles;
+    - accelerometer norm tests floored at 1.5 times the profile B norm error measured on independent data (0.0276 m/s^2).
+
+    **Alternatives considered:** the pooled 99.9 % quantile over all development samples (the first version, v0); thresholds from the noise model alone; thresholds tuned on the synthetic scenarios. **Reason:**
+    - One development recording (CALS01ZNEG) contains a short disturbance that dominated the pooled quantile and made the accelerometer thresholds 2.7 times larger. With v0, the synthetic stop-and-go scenario 05 had no true-negative samples during motion.
+    - The change was made after seeing the synthetic result. It is a disclosed design iteration, not blind validation. No evaluation recording entered either version.
+    - Tuning on the synthetic scenarios would fit the simulator's own noise model.
+  - **Decision:** Divergence recovery: if all ZUPTs of one stationary interval are gated out for 1 s, the velocity covariance is inflated by the squared residual and the update is retried once. This is logged as `recovered` and is configurable (`recovery_after_s: off`). **Alternatives considered:** no recovery; a hard velocity reset after a long rejection; a larger gate. **Reason:**
+    - Synthetic scenario 16 (sharp and smooth starts): false ZUPTs during the smooth accelerations left a velocity error above the gate. Every later true stop was then rejected, and the final error reached 28 m.
+    - Inflation is equivalent to admitting unmodelled velocity process noise. It keeps P PSD and the cross-covariances valid, unlike a reset.
+    - Cost: a constant velocity misread as rest for more than 1 s is accepted. Scenario 17b (0.5 m/s cruise): 27.0 m without recovery, 30.8 m with. Scenario 07 (constant velocity): 26.3 m without, 21.0 m with. Both are reported, with `combined_no_recovery_ablation` as the ablation.
+  - **Decision:** The S1 code received only three behaviour-preserving hooks: `output_type`, `_make_navigator` / `output_header`, and `pipeline_factory` / `algorithm` in replay and live. S2 subclasses the S1 navigator and pipeline. **Alternatives considered:** copying the S1 navigator; editing its propagation. **Reason:** One causal pipeline serves replay and live, and S1 stays the bit-identical baseline. Tests check this on synthetic data and on IMUSTATICV1, and the evaluation checks it on the full IMUSTATICV1 run against `results/baseline_ins/summary.json`.
+  - **Decision:** Truth comparison in the synthetic scenarios rotates the truth by -yaw0 into the INS heading frame. **Alternatives considered:** comparing in the truth frame. **Reason:** The INS starts at yaw 0 by convention (yaw is unobservable at rest). Without the alignment, scenario 04 (initial yaw 30 deg) showed a 30 deg "error" that is a convention artifact.
+  - **Decision:** The 5 h ALLAN recording is replayed only on request (`--include-long`), in combined mode, with every 50th epoch kept for the metrics. Detector statistics and update counts are kept for every epoch. **Alternatives considered:** keep every epoch; omit the recording. **Reason:** It is the noise-model source, so it is not independent evidence. Its role is disclosed in the report. Keeping 1.8 M epochs as Python rows would need several GB. The decimated sink gives the identical final metrics and detector statistics on IMUSTATICV1 (checked).
+- **Results / measurements:**
+  - **Observed** (PC, offline replay of measured recordings, profile B, full configuration; `results/zupt_zaru_ins/report.md`):
+    - **IMUSTATICV1** (regression dataset, used in S1; at rest; 570.55 s after the 30 s startup window; all modes read the identical calibrated stream):
+      - baseline mode = S1 exactly: 20,785.5 m horizontal, 273.3 m vertical, 122.2 m/s, yaw +3.4216 deg, 3D attitude change 4.587688 deg; position difference to `results/baseline_ins/summary.json` 0.000 m;
+      - combined: 0.0072 m horizontal, 0.0017 m vertical, yaw +0.016 deg, attitude change 0.043 deg. Horizontal 0.001 / 0.001 / 0.002 / 0.007 m at 60 / 120 / 300 / 570.55 s, against S1's 6.6 / 100 / 2,390 / 20,786 m;
+      - ZUPT only: 0.0071 m, yaw -0.957 deg (vertical gyro bias unobservable without ZARU);
+      - ZARU only: 725 m horizontal, 9.9 m vertical, yaw +0.035 deg (tilt and velocity unobserved);
+      - hard-reset ablation: 0.110 m.
+      - Updates (combined): ZUPT 5,690/5,690 accepted, mean NIS 0.18; ZARU 567/568, mean NIS 2.80; no PSD violation; no recovery.
+      - Detector: STATIONARY 99.7 % of the run, 2 exits. At 286.6 s, accel_change crossed 0.022 m/s^2 by slow drift against the entry reference. At 569.95 s, a real disturbance (norm deviation -0.22 m/s^2, gyro 0.17 deg/s) occurs in the last 0.6 s; the final speed of 0.020 m/s includes it. At the last stationary sample the speed was 0.002 m/s.
+      - Final bias estimates: gyro (-0.0006, 0.0011, 0.0086) deg/s; accelerometer (0.0021, 0.0023, -0.0003) m/s^2.
+    - **Detector on the evaluation partition:**
+      - 10 rest recordings (calibration set 3, tilt recordings): stationary fraction 0.965-0.991 against the protocol label.
+      - 8 motion and 2 diagnostic recordings: the 7 that pass the startup window have 0 stationary samples while |w| > 5 deg/s. That gyro-derived reference is not independent, so no confusion matrix is claimed.
+      - The other 3 fail the startup window.
+    - **Rotation recordings:** 14 of 23 navigate; 9 fail the startup window, as in S1.
+      - Combined mode leaves the rotation angle within 0.001-0.20 deg of S1.
+      - After the motion, the speed returns to 1-7 mm/s, against 2.1-19.4 m/s for S1.
+      - Divergence recovery fired in 5 recordings.
+
+      No position accuracy is claimed (hand-held, no truth).
+    - **ALLAN 5 h** (noise-model source, long-duration behaviour only; combined): 0.556 m horizontal, 0.289 m vertical, yaw -0.048 deg after 5.00 h; yaw sigma 0.77 deg; ZUPT 179,197 accepted; ZARU 17,900 accepted and 14 gated.
+      - Start: the detector first entered STATIONARY at 33.7 s and stayed from 70 s on, because the accelerometer norm deviation (0.04-0.05 m/s^2) and the motion energy exceeded the thresholds after the cold power-on. Most of the drift accrued in that period: 0.29 m at 60 s, 0.55 m at 600 s.
+      - Exits: 8 of 11 by accel_change drift (one per 100-2,700 s).
+    - **PC benchmark** (Windows, Python 3.11.4, 57,000 IMUSTATICV1 samples, per sample including calibration):
+      - pipelines: baseline mean 182 us, p99 257 us, max 5.3 ms; combined mean 234 us, p99 674 us, max 7.7 ms (all maxima below the 10 ms target, on this PC only);
+      - components: ZUPT update 367 us, ZARU update 371 us, detector 18 us, covariance propagation 108 us;
+      - peak Python allocation about 1.0 MiB.
+      - **The Pi was not measured.**
+  - **Simulation** (synthetic scenarios with the filter's own noise model; `synthetic_*.csv`):
+    - **Drift removed where the stops are found** (final horizontal error, combined vs. S1 baseline):
+      - long rest: 0.006 m vs. 5,270 m; with gyro bias drift: 0.003 m vs. 5,214 m;
+      - inclined rest: 0.002 m vs. 384 m;
+      - stop-and-go: 0.027 m vs. 121 m (oracle 0.015 m);
+      - square with stops: 0.037 m vs. 41 m;
+      - short bursts: 0.12 m vs. 11 m;
+      - transitions: 1.66 m vs. 41 m (oracle 0.018 m; without recovery 28.4 m).
+    - **Honest failures:**
+      - 03: accelerometer bias step of 0.075 m/s^2 after startup. No stop is detected: 31.0 m = baseline (oracle 0.14 m).
+      - 14 / 15: temperature-like bias drift; noise x1.5 with biases. Recall 0.17 / 0.025; 1,224 m / 542 m (baseline 3,233 / 3,768 m; oracle 0.05 / 0.15 m).
+      - 11a / 11b: vibration at the stops. Entry latency 14.7 s / recall 0.04; 0.66 / 2.70 m.
+      - 06, 07, 17b, 17c: slow back-and-forth, constant velocity, 0.5 m/s cruise, 0.02 m/s creep. Classified stationary for 46 / 40 / 60 / 64 s; 07 ends at 21.0 m, 17b at 30.8 m (above ZARU-only, 2.0 m), 17c at 1.24 m.
+      - 08: rotation at 0.1 deg/s. Classified stationary; ZARU NIS 39.7; 0.23 m.
+      - Hard reset (ablation): 1.02 m on stop-and-go, against 0.027 m for the update.
+    - **Monte Carlo** (25 runs of the square with stops; seeds 2026121400 + run; biases drawn from the noise model):
+      - Oracle detector: ANEES/dof position 0.19, velocity 0.41, attitude 0.64, gyro bias 1.01, accelerometer bias 0.88, full 0.70, so conservative. ZUPT NIS mean 0.10 (R is a robot design value; the simulated stops are exactly still), ZARU NIS mean 2.03.
+      - Runtime detector: full ANEES/dof 8.4.
+        - 6 runs detect no stop, because the drawn vertical accelerometer bias of 0.044-0.076 m/s^2 exceeds the 0.042 m/s^2 norm threshold. These runs are unaided but consistent (0.27-1.46 sigma).
+        - 1 run (bias -0.041 m/s^2) detects intermittently and ends at 12.7 m = 19 sigma. It dominates the mean.
+        - The other 18 runs end within 0.69 sigma.
+    - **Update-rate ablation** (oracle detector): ZUPT every 0.01 s without the R inflation raises the stop-and-go velocity NEES from 0.72 to 1.14 and shrinks the final velocity sigma from 0.003 to 0.001 m/s. At 0.1 s and 1 s the inflation factor is 1.
+    - **Unobservable states over 300 s at rest:** the horizontal sigma grows (0.013 -> 0.077 m) and is never reset. The yaw sigma grows to 3.3 deg with ZUPT only and 0.16 deg combined. The vertical gyro-bias sigma stays at 0.0119 deg/s without ZARU.
+    - **Threshold sensitivity:**
+      - x0.5: nothing is detected.
+      - x0.75: the worst real rest recording drops to 0.
+      - x1.5-x3: synthetic F1 0.72 against 0.66, with more false stationary time (99-109 s against 84 s on the subset).
+
+      The derived x1 is kept: it was derived before the sweep, and the sweep is reported, not used for tuning.
+    - **Live = replay:** the simulated-sensor live run produces a navigation CSV identical to its offline replay (test).
+  - **Theoretical expectations** (numerical observability with the runtime matrices; every theoretical unobservable direction is in the null space, and together they span it):
+    - ranks: static ZUPT 8, ZARU 3, combined 9 (level or tilted); two stops 90 deg apart in yaw: combined 11, ZUPT 10;
+    - position and yaw are never observable;
+    - the tilt / horizontal accelerometer-bias pair is separable only after a heading change.
+  - **Verification:**
+    - Full IMU suite on the PC (Windows, Python 3.11.4): 285 tests, OK, 4 skipped (the same 4 as before: allantools not installed, 3 POSIX-signal recorder tests). That is the 238 of S1 plus 47 new ones.
+    - Two full runs in this session passed, the second after the last code change: 285 tests, OK, 4 skipped, 119 s. No intermittent failure was observed. The intermittent calibration error mentioned in the task has no identified root cause and is not claimed fixed.
+    - `validate`: config sha256 916507228e..., partitions 25 development / 22 evaluation, no overlap.
+    - Script syntax checked (PowerShell parser, `bash -n`); `zupt.ps1 validate` and `zupt.ps1 report` run.
+    - The complete evaluation (`evaluate --include-long`, 21.7 min) ran twice with identical deterministic results. All 33 output checksums in `analysis_manifest.json` verify.
+    - `python tools/worklog_guard.py check` exits 1 only because of pre-existing local files over 50 MB that are not part of this change: the raw ALLAN recording (gitignored) and the J-Link installers under `raptor/UWB/`. Both LOG files gain lines only (0 deleted). `git diff --check` is clean.
+    - The Pi suite was not run.
+  - **Unverified imported claims:**
+    - The task's historical numbers (S1 Profile B checkpoints, 238 tests, 9 of 23 startup failures) were checked and match.
+    - The task's statement that one calibration test fails intermittently was not reproduced in this session.
+- **Problems / open questions:**
+  - **Live and timing:** the live runner is implemented but not hardware-validated; the Pi CPU time is not measured.
+  - **No moving-robot validation:** there is no moving-robot dataset with ground truth, so the S2 accuracy in motion is unknown.
+  - **Quiet-table thresholds:** robot vibration and motor noise will need a re-derivation on robot development recordings.
+  - **The norm test compares |f| with g:** a residual vertical accelerometer bias near or above 0.042 m/s^2 hides the stops (03, Monte Carlo). After a cold start, warm-up delays the detection (ALLAN).
+  - **The accel_change reference is fixed at entry:** slow drift splits long stops into pieces (0.3 s gaps).
+  - **Inherent ambiguity:** constant velocity and slow rotation below the thresholds are indistinguishable from rest for an IMU-only detector. Divergence recovery makes a long false stop worse (17b).
+  - **Provisional values:** sigma_zupt (0.01 m/s) and tau (0.1 s) are design values, and the bias random-walk K values remain provisional upper bounds.
+- **Next steps:**
+  - **On the Pi (with authorization):** deploy, then run `./scripts/zupt.sh test`, `./scripts/zupt.sh benchmark` and a stationary `./scripts/zupt.sh live --duration-s 600` with the recorder stopped. Replay the session on the PC.
+  - **Detector:**
+    - try a startup-referenced norm test (|f| against its startup-window mean) and a slowly updated accel_change reference on the development partition;
+    - re-derive the thresholds on robot recordings (development partition) with motors running.
+  - **Stage S3:** non-holonomic constraints for the differential-drive robot, through the same `Measurement` interface. They also address part of the constant-velocity ambiguity.
+  - **Stage S7:** record motion sessions with independent ground truth and measure the mounting.
+
 ### 2026-12-13 - Classical strapdown INS baseline (IMU stage S1): implementation, evaluation, live runner
 - **Record ID:** maa-2026-12-13-baseline-strapdown-ins
 - **Source:** Claude Code; work date 2026-12-13; user task "RAPTOR - Stage 1: Classical Strapdown INS Baseline" (pasted task document). Follows maa-2026-12-13-imu-calibration-infrastructure (commit 6bab82c). Data: IMUSTATICV1 and the 23 registered rotation recordings of 2026-12-12, recorded and downloaded by the user (roles in `raptor/IMU/configs/calibration/experiments.yaml`).

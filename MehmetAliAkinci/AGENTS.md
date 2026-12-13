@@ -38,3 +38,24 @@ Start agents in this directory. If starting at the repository root, explicitly r
 - Before push inspect status, upstream, and all outgoing commits (`git log @{upstream}..HEAD`) and their paths. Do not push unrelated local commits without authorization. Never force push.
 - On rejection, pull safely and recheck before retrying. On divergence/conflicts, preserve all records and user work; report the issue and ask for help when resolution is uncertain. Never resolve LOG by discarding an entire side.
 - Final response must state actual validation and commit/push outcomes. Never claim a successful push before observing it. Do not create a recursive log/commit merely to record the previous push.
+
+
+## Token and Context Efficiency Protocol
+
+- Read only files directly relevant to the active task.
+- Start with the current project state and active task documents.
+- Do not recursively inspect the repository unless technically necessary.
+- Use targeted searches and read relevant line ranges instead of entire large files.
+- Do not load historical development logs unless required.
+- Process raw sensor data, CSV files, and large logs using deterministic scripts.
+- Return concise statistical summaries rather than complete raw outputs.
+- Reuse existing utilities and validated implementations.
+- Run targeted tests during development and the full regression suite at task completion.
+- Avoid redundant test execution unless required by the validation protocol.
+- Do not continuously poll long-running processes.
+- Do not create subagents unless their expected benefit justifies additional token consumption.
+- Avoid unrelated refactoring and unnecessary documentation.
+- Keep progress messages concise.
+- Update CURRENT_STATE.md and HANDOFF.md before completing a development phase.
+- Preserve all existing safety, correctness, validation, and Git scope requirements.
+- Never reduce engineering reliability solely to save tokens.

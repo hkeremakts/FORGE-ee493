@@ -1,0 +1,201 @@
+{
+ "method": "rank of the stacked H Phi (runtime transition and Jacobians), unit-norm columns, tolerance 1e-09 x largest singular value; update every 0.1 s while stationary; theoretical directions checked for membership of the numerical null space",
+ "cases": {
+  "static_level_zupt": {
+   "rank": 8,
+   "expected_rank": 8,
+   "matches_theory": true,
+   "unobservable_dimension": 7,
+   "singular_values_normalized": [
+    1.9284390991691533,
+    1.928439099169153,
+    1.3675898867915313,
+    0.5179700048723921,
+    0.5179700048723913,
+    0.36013594869927684,
+    0.11326833117936223,
+    0.1132683311793622,
+    2.7647962356437627e-16,
+    2.7477545865258286e-16,
+    7.526357737153177e-17,
+    1.7935501797919114e-17,
+    7.249911909632993e-18,
+    2.5473316876273345e-33,
+    0.0
+   ],
+   "theoretical_unobservable_directions": {
+    "position_x": true,
+    "position_y": true,
+    "position_z": true,
+    "yaw": true,
+    "tilt_accel_bias_x": true,
+    "tilt_accel_bias_y": true,
+    "vertical_gyro_bias": true
+   },
+   "theory_spans_null_space": true
+  },
+  "static_level_zaru": {
+   "rank": 3,
+   "expected_rank": 3,
+   "matches_theory": true,
+   "unobservable_dimension": 12,
+   "singular_values_normalized": [
+    1.0000000000000002,
+    1.0000000000000002,
+    1.0000000000000002,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "theoretical_unobservable_directions": {
+    "dpx": true,
+    "dpy": true,
+    "dpz": true,
+    "dvx": true,
+    "dvy": true,
+    "dvz": true,
+    "dthx": true,
+    "dthy": true,
+    "dthz": true,
+    "dbax": true,
+    "dbay": true,
+    "dbaz": true
+   },
+   "theory_spans_null_space": true
+  },
+  "static_level_zupt_zaru": {
+   "rank": 9,
+   "expected_rank": 9,
+   "matches_theory": true,
+   "unobservable_dimension": 6,
+   "singular_values_normalized": [
+    1.928383970469835,
+    1.9283839704698342,
+    1.367589886791531,
+    1.0000000000000002,
+    0.5180328904670305,
+    0.5180328904670303,
+    0.3601359486992765,
+    0.11391745621005206,
+    0.11391745621005203,
+    2.7336914252972093e-16,
+    2.6269380557360777e-16,
+    5.3377648675626677e-17,
+    8.040205350265861e-18,
+    1.894143829887529e-18,
+    0.0
+   ],
+   "theoretical_unobservable_directions": {
+    "position_x": true,
+    "position_y": true,
+    "position_z": true,
+    "yaw": true,
+    "tilt_accel_bias_x": true,
+    "tilt_accel_bias_y": true
+   },
+   "theory_spans_null_space": true
+  },
+  "static_tilted_zupt_zaru": {
+   "rank": 9,
+   "expected_rank": 9,
+   "matches_theory": true,
+   "unobservable_dimension": 6,
+   "singular_values_normalized": [
+    2.1339243618207218,
+    1.9533406508710962,
+    1.3675898867915306,
+    0.5688256607906543,
+    0.5254576600824876,
+    0.36013594869927656,
+    0.12939815943726385,
+    0.11656801725438039,
+    0.028753233850425615,
+    1.8802871834977953e-16,
+    1.771991181865542e-16,
+    6.464471160641448e-17,
+    4.559757566901727e-17,
+    1.1748759276480001e-17,
+    0.0
+   ],
+   "theoretical_unobservable_directions": {
+    "position_x": true,
+    "position_y": true,
+    "position_z": true,
+    "yaw": true,
+    "tilt_accel_bias_x": true,
+    "tilt_accel_bias_y": true
+   },
+   "theory_spans_null_space": true
+  },
+  "two_stops_90deg_yaw_zupt_zaru": {
+   "rank": 11,
+   "expected_rank": 11,
+   "matches_theory": true,
+   "unobservable_dimension": 4,
+   "singular_values_normalized": [
+    1.9154482360466152,
+    1.9154482360466132,
+    1.356003205840059,
+    1.0,
+    0.5581679855694052,
+    0.5581679855694048,
+    0.40156606648406734,
+    0.13841489540272633,
+    0.1384148954027263,
+    0.01865131743212307,
+    0.018651317432123067,
+    5.4806104482015067e-17,
+    2.4450954614523358e-17,
+    6.772992528025282e-18,
+    0.0
+   ],
+   "theoretical_unobservable_directions": {
+    "position_x": true,
+    "position_y": true,
+    "position_z": true,
+    "yaw": true
+   },
+   "theory_spans_null_space": true
+  },
+  "two_stops_90deg_yaw_zupt": {
+   "rank": 10,
+   "expected_rank": 10,
+   "matches_theory": true,
+   "unobservable_dimension": 5,
+   "singular_values_normalized": [
+    1.915449577890422,
+    1.9154495778904217,
+    1.3560032058400573,
+    0.5581669855285577,
+    0.5581669855285573,
+    0.40156606648406773,
+    0.13840975816738096,
+    0.13840975816738088,
+    0.018581433459497226,
+    0.018581433459497157,
+    3.094003470443509e-17,
+    2.5972605635163973e-17,
+    6.193370951208256e-18,
+    5.0409088442488864e-33,
+    0.0
+   ],
+   "theoretical_unobservable_directions": {
+    "position_x": true,
+    "position_y": true,
+    "position_z": true,
+    "yaw": true,
+    "vertical_gyro_bias": true
+   },
+   "theory_spans_null_space": true
+  }
+ }
+}

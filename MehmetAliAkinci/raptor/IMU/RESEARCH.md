@@ -25,8 +25,8 @@ taken), **not started**.
 | 4 | Gyroscope calibration | **done** (bias method validated; scale experimental) | startup bias; scale candidate in profile C only |
 | - | Shared calibration module | **done** (offline replay; not yet run in a live stream) | `calibration/`, profiles A/B/C, tests |
 | S1 | Quaternion strapdown INS baseline | **done** (offline; live runner implemented, not hardware-validated) | `algorithms/baseline_ins/`, `results/baseline_ins/` |
-| S2 | Stationary detection, ZUPT, ZARU | not started | `algorithms/baseline_ins/` |
-| S3 | Non-holonomic constraints (differential drive) | not started | `algorithms/baseline_ins/` |
+| S2 | Stationary detection, ZUPT, ZARU | **done** (offline + synthetic; live runner implemented, not hardware-validated; no moving-robot validation) | `algorithms/zupt_zaru_ins/`, `results/zupt_zaru_ins/` |
+| S3 | Non-holonomic constraints (differential drive) | **done** (offline + synthetic; simulated live; not validated on a moving robot; Pi not measured) | `algorithms/nhc_ins/`, `results/nhc_ins/` |
 | S4 | RINS-W implementation or adaptation | not started | `algorithms/rins_w/` |
 | S5 | AI-IMU dead-reckoning implementation or adaptation | not started | `algorithms/ai_imu/` |
 | S6 | Hybrid physics- and learning-based localization | not started | `algorithms/hybrid/` |
@@ -115,7 +115,7 @@ MPU6500
   -> sensor-to-body transformation (configs/mounting/)            done; mounting itself only assumed
   -> standardized calibrated IMU stream (CalibratedImuSample)     done
        +-- classical strapdown INS                                S1 done (offline; live not hardware-validated)
-       +-- INS + ZUPT + ZARU                                      S2
+       +-- INS + ZUPT + ZARU                                      S2 done (offline; live not hardware-validated)
        +-- INS + NHC                                              S3
        +-- RINS-W                                                 S4
        +-- AI-IMU dead reckoning                                  S5
@@ -177,15 +177,45 @@ saturation invalidates, profile A leveling window, leveling correlation in P0) a
 6. Outputs: trajectory CSV, metadata (calibration, noise model, configuration, Git commit), metrics against a
    reference when one exists (S7).
 
-## Stage 2. Stationary detection, ZUPT and ZARU (not started)
+## Stage 2. Stationary detection, ZUPT and ZARU (done offline, 2026-12-13)
 
-A stationary detector (accelerometer variance and gyro magnitude test, or a generalized likelihood-ratio test
-such as SHOE). Thresholds come from the noise model and are tuned on labelled sessions that are not used for
-evaluation. Zero-velocity updates (ZUPT) and zero-angular-rate updates (ZARU, which also observe the gyro bias)
-go into the error-state filter of S1. The startup estimator is a special case and stays unchanged. Measure
-false detections, and the drift reduction against S1 on the same data.
+**Status.** Implemented in `algorithms/zupt_zaru_ins/`
+([README](algorithms/zupt_zaru_ins/README.md), [evaluation report](results/zupt_zaru_ins/report.md)):
 
-## Stage 3. Non-holonomic constraints for differential drive (not started)
+- a causal stationary detector: gyro / accelerometer / combined tests with hysteresis, thresholds from the
+  development partition only;
+- ZUPT and ZARU as Joseph-form Kalman updates on the S1 15-state error covariance, with gating, injection and
+  reset, and divergence recovery;
+- modes baseline / zupt / zaru / combined. The baseline mode reproduces S1 bit for bit.
+
+Results:
+
+- **IMUSTATICV1** (measured, offline, regression dataset): 0.007 m horizontal drift after 570.55 s in combined
+  mode, against 20.8 km for S1; yaw +0.016 deg, against +3.42 deg.
+- **Synthetic stop-and-go scenarios** (simulation): the drift is removed when the detector finds the stops.
+- **Documented failures:**
+  - constant velocity, creep and slow rotation are classified as rest (inherent to an IMU-only detector);
+  - an accelerometer bias or vibration beyond the quiet-table statistics hides the stops;
+  - in the Monte Carlo, 7 of 25 runs lose most stops because the drawn vertical accelerometer bias reaches the
+    0.042 m/s^2 norm threshold.
+- **Not done:** live operation on the Pi and moving-robot accuracy. Both need hardware and ground truth (S7).
+
+Next iteration candidates:
+
+- a startup-referenced accelerometer norm test;
+- a slowly updated `accel_change` reference;
+- thresholds re-derived on robot development data (vibration);
+- NHC in S3, which also resolves part of the constant-velocity ambiguity for a ground robot.
+
+The plan as written before the implementation: a stationary detector (accelerometer variance and gyro magnitude
+test, or a generalized likelihood-ratio test such as SHOE). Thresholds come from the noise model and are tuned on
+labelled sessions that are not used for evaluation. Zero-velocity updates (ZUPT) and zero-angular-rate updates
+(ZARU, which also observe the gyro bias) go into the error-state filter of S1. The startup estimator is a special
+case and stays unchanged. Measure false detections, and the drift reduction against S1 on the same data.
+
+## Stage 3. Non-holonomic constraints for differential drive (done, offline)
+
+Status 2026-12-13 (S3.1 + S3.2): `algorithms/nhc_ins/` implements the Kalman NHC update on the S2 ESKF (analytical Jacobian, optional lever arm, chi-square gate, scheduling, causal validity checks), a ZUPT speed guard against the constant-velocity ambiguity, optional adaptive NHC covariance, and optional S2 detector refinements. Tuned on synthetic development seeds only; evaluated on synthetic evaluation seeds (8 scenarios incl. slip, bumps, mounting error), 25 Monte Carlo runs on the S2 seeds, IMUSTATICV1 and the 23 rotation recordings; simulated live verified. Results: `results/nhc_ins/report.md`; documentation `algorithms/nhc_ins/README.md`. NOT validated on a moving robot (no motion ground truth); mounting and lever arm are unverified assumptions; Pi timing not measured. The plan below is unchanged.
 
 Pseudo-measurements: body lateral and vertical velocity are about 0, with a noise that covers wheel slip and
 turning. They need the **verified** sensor-to-body rotation and the lever arm, so the mounting must be measured on
@@ -237,6 +267,8 @@ profile. Its fusion follows the S6 rule: no naive averaging of correlated estima
 
 Exists: raw acquisition, integrity checks, static characterization, the calibration module (profiles,
 startup bias, frames, timestamps, noise model, offline replay), the reproducible calibration study and the tests.
-Not yet: any navigation filter, network or fusion code. `algorithms/*` hold only README placeholders. An
-experimental, opt-in strapdown estimator exists in `fusion/estimators.py` (LOG maa-2026-12-11-imu-drift-second-pass).
-It is not validated against ground truth and is not reused as a result.
+Since 2026-12-13: the S1 strapdown INS (`algorithms/baseline_ins/`) and the S2 ZUPT/ZARU error-state INS
+(`algorithms/zupt_zaru_ins/`), and the S3 NHC-aided INS (`algorithms/nhc_ins/`, offline and simulated only). Not yet: RINS-W, AI-IMU, network or fusion code (`algorithms/rins_w`, `ai_imu`,
+`hybrid` hold only README placeholders). An experimental, opt-in strapdown estimator exists in
+`fusion/estimators.py` (LOG maa-2026-12-11-imu-drift-second-pass). It is not validated against ground truth and is
+not reused as a result.

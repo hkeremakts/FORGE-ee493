@@ -1,0 +1,47 @@
+number,scenario,kind,detail
+05,stop_and_go,detector_false_stationary,"157 moving samples classified stationary (1.57 s, longest 0.18 s)"
+05,stop_and_go,false_zupt_accepted,14 ZUPTs accepted while truly moving (4 rejected by the gate)
+05,stop_and_go,zupt_nis_high,mean NIS 6.5 (3 expected if consistent)
+06,slow_forward_backward,detector_false_stationary,"4586 moving samples classified stationary (45.86 s, longest 7.63 s)"
+06,slow_forward_backward,false_zupt_accepted,462 ZUPTs accepted while truly moving (0 rejected by the gate)
+06,slow_forward_backward,false_zaru_accepted,42 ZARUs accepted while truly moving
+07,constant_velocity,detector_false_stationary,"4004 moving samples classified stationary (40.04 s, longest 39.77 s)"
+07,constant_velocity,false_zupt_accepted,391 ZUPTs accepted while truly moving (10 rejected by the gate)
+07,constant_velocity,false_zaru_accepted,39 ZARUs accepted while truly moving
+07,constant_velocity,zupt_nis_high,mean NIS 44.3 (3 expected if consistent)
+08,slow_and_in_place_rotation,detector_false_stationary,"8361 moving samples classified stationary (83.61 s, longest 59.99 s)"
+08,slow_and_in_place_rotation,false_zupt_accepted,836 ZUPTs accepted while truly moving (0 rejected by the gate)
+08,slow_and_in_place_rotation,false_zaru_accepted,41 ZARUs accepted while truly moving
+08,slow_and_in_place_rotation,zaru_nis_high,mean NIS 39.7 (3 expected if consistent)
+09a,square_with_stops,detector_false_stationary,"99 moving samples classified stationary (0.99 s, longest 0.18 s)"
+09a,square_with_stops,false_zupt_accepted,9 ZUPTs accepted while truly moving (0 rejected by the gate)
+09b,square_without_stops,detector_false_stationary,"1371 moving samples classified stationary (13.71 s, longest 3.39 s)"
+09b,square_without_stops,false_zupt_accepted,94 ZUPTs accepted while truly moving (50 rejected by the gate)
+09b,square_without_stops,false_zaru_accepted,11 ZARUs accepted while truly moving
+09b,square_without_stops,zupt_nis_high,mean NIS 141.8 (3 expected if consistent)
+10,short_bursts_and_stops,detector_false_stationary,"7 moving samples classified stationary (0.07 s, longest 0.01 s)"
+11a,vibration_mild,detector_false_stationary,"56 moving samples classified stationary (0.56 s, longest 0.56 s)"
+11a,vibration_mild,false_zupt_accepted,5 ZUPTs accepted while truly moving (0 rejected by the gate)
+12,saturation,detector_false_stationary,"79 moving samples classified stationary (0.79 s, longest 0.18 s)"
+12,saturation,false_zupt_accepted,5 ZUPTs accepted while truly moving (2 rejected by the gate)
+12,saturation,navigation_invalid,gyro_saturation
+13,timestamp_gaps_invalid,detector_false_stationary,"69 moving samples classified stationary (0.69 s, longest 0.18 s)"
+13,timestamp_gaps_invalid,false_zupt_accepted,5 ZUPTs accepted while truly moving (0 rejected by the gate)
+13,timestamp_gaps_invalid,navigation_invalid,gap_too_large (310.0 ms > 50.0 ms)
+14,temperature_like_bias,detector_false_stationary,"68 moving samples classified stationary (0.68 s, longest 0.18 s)"
+14,temperature_like_bias,false_zupt_accepted,7 ZUPTs accepted while truly moving (0 rejected by the gate)
+14,temperature_like_bias,false_zaru_accepted,1 ZARUs accepted while truly moving
+15,combined_mems_errors,detector_false_stationary,"14 moving samples classified stationary (0.14 s, longest 0.14 s)"
+15,combined_mems_errors,false_zupt_accepted,2 ZUPTs accepted while truly moving (0 rejected by the gate)
+15,combined_mems_errors,zupt_nis_high,mean NIS 194.9 (3 expected if consistent)
+15,combined_mems_errors,zaru_nis_high,mean NIS 9.2 (3 expected if consistent)
+16,transitions,detector_false_stationary,"2114 moving samples classified stationary (21.14 s, longest 2.94 s)"
+16,transitions,false_zupt_accepted,187 ZUPTs accepted while truly moving (30 rejected by the gate)
+16,transitions,false_zaru_accepted,15 ZARUs accepted while truly moving
+17b,ambiguity_cruise,detector_false_stationary,"6013 moving samples classified stationary (60.13 s, longest 59.83 s)"
+17b,ambiguity_cruise,false_zupt_accepted,593 ZUPTs accepted while truly moving (10 rejected by the gate)
+17b,ambiguity_cruise,false_zaru_accepted,59 ZARUs accepted while truly moving
+17b,ambiguity_cruise,zupt_nis_high,mean NIS 33.6 (3 expected if consistent)
+17c,ambiguity_creep,detector_false_stationary,"6369 moving samples classified stationary (63.69 s, longest 62.95 s)"
+17c,ambiguity_creep,false_zupt_accepted,637 ZUPTs accepted while truly moving (0 rejected by the gate)
+17c,ambiguity_creep,false_zaru_accepted,63 ZARUs accepted while truly moving

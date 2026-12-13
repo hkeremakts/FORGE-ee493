@@ -28,7 +28,8 @@ from algorithms.baseline_ins import quaternion as quat
 from algorithms.baseline_ins.config import InsConfig
 from algorithms.baseline_ins.initialization import COLLECTING, FAILED_INIT, READY, StationaryInitializer
 from algorithms.baseline_ins.mechanization import Mechanization
-from algorithms.baseline_ins.state import InsFlag, NavOutput, NavState, NavStatus, Step
+from algorithms.baseline_ins.state import (OUTPUT_COLUMNS_DOC, OUTPUT_HEADER, InsFlag, NavOutput, NavState,
+                                           NavStatus, Step)
 
 NAVIGATOR_VERSION = "1.0.0"
 NAN3 = (math.nan, math.nan, math.nan)
@@ -47,7 +48,10 @@ class StrapdownNavigator:
 
     Extension points for later stages (not used here): residual bias corrections in NavState (bg_ins, ba_ins), the
     error covariance object (self.covariance) and _after_propagation(), where a stage-2 filter can add a
-    measurement update. In this baseline _after_propagation() does nothing."""
+    measurement update. In this baseline _after_propagation() does nothing. output_type is the per-sample record
+    class (a subclass may extend NavOutput with more columns)."""
+
+    output_type = NavOutput
 
     def __init__(self, config: InsConfig, calibrator: ImuCalibrator, covariance_factory=None):
         if abs(config.gravity_m_s2 - calibrator.profile.gravity_m_s2) > 1e-9:
@@ -219,7 +223,7 @@ class StrapdownNavigator:
         else:
             yaw_u = self._yaw.value if self._yaw.value is not None else euler[2]
         t = sample.t_sensor_ns
-        return NavOutput(sample_id=sample.sample_id, t_sensor_ns=t, t_host_ns=sample.t_host_ns,
+        return self.output_type(sample_id=sample.sample_id, t_sensor_ns=t, t_host_ns=sample.t_host_ns,
                          elapsed_s=(t - self.t0_ns) / 1e9 if t is not None else math.nan, dt_s=dt, step=step,
                          status=self.status, segment=self.segment, p=s.p, v=s.v, q=s.q, euler=euler,
                          yaw_unwrapped=yaw_u, gyro=w if w is not None else tuple(sample.gyro_rad_s),
@@ -298,7 +302,14 @@ class NavigationPipeline:
             from calibration.noise import NoiseModel
             self.noise_model = noise_model or NoiseModel.load(self.config.noise_model_file())
             factory = self._make_covariance
-        self.navigator = StrapdownNavigator(self.config, self.calibrator, factory)
+        self.navigator = self._make_navigator(factory)
+
+    output_header = OUTPUT_HEADER
+    output_columns_doc = OUTPUT_COLUMNS_DOC
+
+    def _make_navigator(self, covariance_factory):
+        """The navigator of this pipeline (a later stage overrides this to insert its own navigator)."""
+        return StrapdownNavigator(self.config, self.calibrator, covariance_factory)
 
     @classmethod
     def for_recording(cls, metadata, profile, mounting=None, config=None, **kw):

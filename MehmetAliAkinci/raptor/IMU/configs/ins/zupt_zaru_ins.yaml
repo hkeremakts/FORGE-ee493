@@ -1,0 +1,82 @@
+# ZUPT/ZARU error-state INS (RESEARCH.md stage S2). Read by algorithms.zupt_zaru_ins.config (strict: unknown keys
+# and non-finite values are refused). Propagation, integrity policy, initialization, noise model and initial
+# covariance come UNCHANGED from base_config (the S1 baseline). Changing a value changes every S2 result: record the
+# reason in LOG.md and bump config_version.
+format: raptor-imu-aided-ins-config/1
+config_id: zupt_zaru_ins_stage2
+config_version: 1.0.0
+status: candidate        # software-verified (synthetic, static recordings); NOT validated on a moving robot
+description: >-
+  S1 quaternion strapdown propagation with the 15-state error covariance, a causal rolling-window stationary
+  detector, and Kalman zero-velocity (ZUPT) and zero-angular-rate (ZARU) measurement updates with Joseph-form
+  covariance update, chi-square innovation gating, error injection and covariance reset.
+base_config: configs/ins/baseline_ins.yaml
+
+# baseline: no update (the detector still runs and is reported) | zupt | zaru | combined (default)
+mode: combined
+
+detector:
+  # gyro: rate tests only | accel: specific-force tests only (ZARU refused: it cannot see a rotation in place) |
+  # combined: all five tests
+  mode: combined
+  window_s: 0.5            # causal window: the current sample and the 49 before it
+  min_stationary_s: 0.3    # every test must pass for this long before STATIONARY is declared (entry hysteresis)
+  exit_factor: 1.5         # exit threshold = 1.5 x entry threshold (exit hysteresis)
+  # Thresholds derived from DEVELOPMENT recordings only (configs/ins/zupt_zaru_partitions.yaml; the 12 six-position
+  # recordings of sets 1-2, 108,143 ready samples): 1.5 x the median over recordings of each recording's 99.9 %
+  # quantile (windows) or 99.99 % quantile (single samples), rounded UP to two significant digits. The median, not
+  # the pooled quantile, because CALS01ZNEG contains a short disturbance. Norm deviation floored with the profile B
+  # norm error on INDEPENDENT data (0.0276 m/s^2). Reproduce: python -m algorithms.zupt_zaru_ins thresholds
+  # (results/zupt_zaru_ins/threshold_derivation.json).
+  entry_thresholds:
+    gyro_rms_deg_s: 0.15              # derived 0.149 (stationary noise alone gives about 0.09)
+    gyro_axis_std_deg_s: 0.11         # derived 0.101
+    accel_norm_deviation_m_s2: 0.042  # derived 0.0414 = floor 1.5 x 0.0276 (development median quantile 0.0227)
+    accel_axis_std_m_s2: 0.034        # derived 0.0337
+    motion_energy: 13                 # derived 12.3 (stationary median 5.8; about 6 expected for white noise)
+  # Exit-only test against the specific-force reference f_ref captured at the stationary entry: a smooth horizontal
+  # acceleration rotates f by a/g but changes its norm only by a^2 / 2g (second pass with the entry thresholds above).
+  exit_tests:
+    accel_change_m_s2: 0.022          # derived 0.0211
+  # Fast exit on the CURRENT sample (the window mean reacts late to a motion onset).
+  instant_exit:
+    gyro_deg_s: 0.34                  # derived 0.331
+    accel_norm_deviation_m_s2: 0.11   # derived 0.101 (floor 1.5 x (0.0276 + noise tail 0.0397))
+    accel_change_m_s2: 0.11           # derived 0.105, |f - f_ref|
+    consecutive_samples: 2
+  # Per-sample noise sigmas that normalize the motion energy: noise_model = rms of N * sqrt(fs) over the axes.
+  energy_normalization:
+    gyro_sigma_rad_s: noise_model
+    accel_sigma_m_s2: noise_model
+  reset_on_gap: true       # a timestamp gap or an unusable sample clears the window (state MOVING)
+
+zupt:
+  # kalman: genuine measurement update z = 0, h = v_N, H = [0 I 0 0 0] | hard_reset_ablation: v := 0 and the velocity
+  # covariance replaced (ABLATION ONLY, labelled as such in every output)
+  method: kalman
+  update_interval_s: 0.1   # one ZUPT every 10 samples while stationary (first one at the entry sample)
+  # Pseudo-measurement noise: residual real motion (vibration, creep) and detector uncertainty, not sensor noise.
+  sigma_m_s: 0.01
+  # Repeated ZUPTs closer than this are correlated (same stop, overlapping detector windows): R is inflated by
+  # max(1, correlation_time / update_interval), which keeps the information per second independent of the rate.
+  correlation_time_s: 0.1
+  gate_chi2: 21.108        # chi-square, 3 dof, 99.99 %; "off" disables the gate
+  # Divergence recovery: if every ZUPT of ONE stationary interval is gated out for this long, the velocity covariance
+  # is inflated by diag(residual^2) and the update retried once (logged as "recovered"). Without it a velocity error
+  # above the gate is never corrected and every later stop is rejected too (synthetic scenario 16). Cost: a constant
+  # velocity misread as a stop for longer than this is accepted (the ambiguity, scenario 17b). "off" disables.
+  recovery_after_s: 1.0
+
+zaru:
+  # Mean calibrated body rate over a NON-overlapping window while stationary (samples never reused between ZARUs).
+  window_s: 1.0
+  # R = Sg / T + floor^2 * I. Floor: Earth rate magnitude (7.3e-5 rad/s), neglected by the mechanization and absorbed
+  # into the residual bias at one orientation; an attitude change alters its projection by up to this order.
+  sigma_floor_rad_s: 7.3e-5
+  gate_chi2: 21.108
+
+estimation:
+  # estimate: corrected by the updates | consider: Schmidt consider state (kept in P with its correlations, never
+  # corrected; gain rows set to zero, Joseph update still exact)
+  gyro_bias: estimate
+  accel_bias: estimate
