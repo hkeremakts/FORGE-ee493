@@ -7,7 +7,7 @@ drift) ve bütün algoritmaların ortak kullanacağı **kalibrasyon modülü** (
 açılışta gyro bias kestirimi, eksen/montaj dönüşümü, zaman damgası denetimi). İlk konumlandırma algoritması
 olarak **klasik strapdown INS (S1, yardımsız)** `algorithms/baseline_ins/` içinde, ikinci aşama olarak
 **ZUPT/ZARU hata-durumlu INS (S2)** `algorithms/zupt_zaru_ins/` içinde var (ikisi de çevrimdışı doğrulandı; canlı
-çalıştırıcı donanımda doğrulanmadı). Üçüncü aşama **NHC (S3) tamam (çevrimdışı)**: `algorithms/nhc_ins/`; sentetik senaryolar, Monte Carlo, statik ve elle döndürme kayıtları ve simüle canlı çalıştırma ile doğrulandı. Hareket eden robotta ve Pi'de **doğrulanmadı**. Füzyon veya sinir ağı **henüz yok**.
+çalıştırıcı donanımda doğrulanmadı). Üçüncü aşama **NHC (S3) tamam (çevrimdışı)**: `algorithms/nhc_ins/`; sentetik senaryolar, Monte Carlo, statik ve elle döndürme kayıtları ve simüle canlı çalıştırma ile doğrulandı. Hareket eden robotta ve Pi'de **doğrulanmadı**. Dördüncü aşama **RINS-W (S4) kısmen uygulandı**: `algorithms/rins_w/` (upstream kod entegre edildi; eğitilmiş RAPTOR dedektörü **yok**, varsayılan olarak etiketli sezgisel yedek çalışır). AI-IMU ve füzyon **henüz yok**.
 
 Kayıt formatı, birimler, eksenler ve zaman damgası sınırları: [datasets/README.md](datasets/README.md).
 Teknik geçmiş: [LOG.md](LOG.md) ve üst klasördeki `MehmetAliAkinci/LOG.md`.
@@ -213,6 +213,18 @@ Sonuçlar (2026-12-13):
 python -m unittest tests.test_nhc_ins tests.test_nhc_s32 -v     # 31 odaklı test (~30 s)
 python -m algorithms.nhc_ins evaluate                           # tam değerlendirme (~35 dk; 5 saatlik kayıt isteğe bağlı: --include-long)
 .\scripts\nhc.ps1 live-sim                                       # simüle sensörle canlı (donanım yok)
+```
+
+## RINS-W (S4, kısmen uygulandı)
+
+`algorithms/rins_w/`: Brossard vd. (IROS 2019) RINS-W'nin **orijinal kodu** (commit 35fa92c, MIT lisansı) `upstream/` altına küçük ve işaretli bir yamayla alındı: invaryant EKF (`iekf.py`) ve sıfır-hız CNN dedektörü (`IMUNet`). RAPTOR kodu bunları sarmalar: örnek örnek nedensel filtre (upstream `forward` ile 1e-12 içinde aynı), isteğe bağlı kol uzunluğu, mevcut kalibrasyon (profil B), montaj, zaman damgaları ve boşluk işleme. Gövde çerçevesi x ileri, y sol, z yukarı (upstream ile aynı). Yapılandırma: `configs/ins/rins_w.yaml` (durum `experimental`).
+
+**Önemli:** RAPTOR için eğitilmiş dedektör ağırlığı **yok**. Upstream KAIST ağırlıkları manyetometre girdisi istediği için MPU6500 ile uyumsuz ve reddedilir. Varsayılan `auto` modu S2 kural tabanlı dedektörü **açıkça etiketli sezgisel yedek** olarak kullanır (`zupt_source=heuristic_fallback`, metadata'da uyarı); bu çıktılar RINS-W sonucu değildir. Eğitim ve değerlendirme S4.2'de: [HANDOFF.md](algorithms/rins_w/HANDOFF.md). Kaynak ve değişiklikler: [PROVENANCE.md](algorithms/rins_w/PROVENANCE.md). torch gerekir (yalnız PC'de denendi).
+
+```bash
+python -m unittest tests.test_rins_w -v                          # 27 odaklı test (~20 s)
+python -m algorithms.rins_w live --simulate --fast               # simüle canlı (donanım yok)
+python -m algorithms.rins_w replay KAYIT --out CIKTI_KLASORU      # ham kayıt üzerinde
 ```
 
 ## Donanım

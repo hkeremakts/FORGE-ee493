@@ -27,7 +27,7 @@ taken), **not started**.
 | S1 | Quaternion strapdown INS baseline | **done** (offline; live runner implemented, not hardware-validated) | `algorithms/baseline_ins/`, `results/baseline_ins/` |
 | S2 | Stationary detection, ZUPT, ZARU | **done** (offline + synthetic; live runner implemented, not hardware-validated; no moving-robot validation) | `algorithms/zupt_zaru_ins/`, `results/zupt_zaru_ins/` |
 | S3 | Non-holonomic constraints (differential drive) | **done** (offline + synthetic; simulated live; not validated on a moving robot; Pi not measured) | `algorithms/nhc_ins/`, `results/nhc_ins/` |
-| S4 | RINS-W implementation or adaptation | not started | `algorithms/rins_w/` |
+| S4 | RINS-W implementation or adaptation | partially implemented (S4.1: upstream integrated, no trained detector) | `algorithms/rins_w/` |
 | S5 | AI-IMU dead-reckoning implementation or adaptation | not started | `algorithms/ai_imu/` |
 | S6 | Hybrid physics- and learning-based localization | not started | `algorithms/hybrid/` |
 | S7 | Comparative motion experiments with independent ground truth | not started | dynamic datasets, common evaluation |
@@ -223,12 +223,21 @@ the robot first (status `measured`/`validated` in `configs/mounting/`). Evaluate
 errors and to slip during turns. Wheel odometry, when available, enters as a separate measurement, not by
 averaging outputs.
 
-## Stage 4. RINS-W (not started)
+## Stage 4. RINS-W (partially implemented)
 
 A faithful implementation or adaptation of Brossard et al. (IROS 2019). First reproduce the published results
 on the authors' data with their code (license and dependency check), and only then adapt: an invariant EKF with
 the wheeled-vehicle pseudo-measurements, switched by a motion-profile detector. The detector must be trained on
 labelled RAPTOR data. No pretrained weights are assumed to transfer. Differences from the paper are documented.
+
+S4.1 (2026-12-13, LOG `maa-2026-12-13-rins-w-s4-1`): the upstream code (commit 35fa92c, MIT) is vendored in
+`algorithms/rins_w/upstream/` with a minimal marked patch, and wrapped for causal per-sample use on the calibrated
+MPU6500 stream, with an optional lever arm (`algorithms/rins_w/README.md`, `PROVENANCE.md`). License and
+dependencies are checked. Findings: the only released weights (KAIST IMUNet) take magnetometer inputs and are
+refused; the released code does not train the covariance network (constant pseudo-measurement std 1, 2, 3 m/s).
+The published KAIST results were NOT reproduced (the KAIST Urban data is not available here). Until a RAPTOR
+detector is trained (S4.2, `algorithms/rins_w/HANDOFF.md`), the pipeline runs with the S2 detector as a labelled
+heuristic fallback, which is not a RINS-W result.
 
 ## Stage 5. AI-IMU dead reckoning (not started)
 
@@ -268,7 +277,8 @@ profile. Its fusion follows the S6 rule: no naive averaging of correlated estima
 Exists: raw acquisition, integrity checks, static characterization, the calibration module (profiles,
 startup bias, frames, timestamps, noise model, offline replay), the reproducible calibration study and the tests.
 Since 2026-12-13: the S1 strapdown INS (`algorithms/baseline_ins/`) and the S2 ZUPT/ZARU error-state INS
-(`algorithms/zupt_zaru_ins/`), and the S3 NHC-aided INS (`algorithms/nhc_ins/`, offline and simulated only). Not yet: RINS-W, AI-IMU, network or fusion code (`algorithms/rins_w`, `ai_imu`,
-`hybrid` hold only README placeholders). An experimental, opt-in strapdown estimator exists in
+(`algorithms/zupt_zaru_ins/`), and the S3 NHC-aided INS (`algorithms/nhc_ins/`, offline and simulated only). Since S4.1: the RINS-W integration (`algorithms/rins_w/`, upstream filter and detector network, no trained
+RAPTOR detector yet). Not yet: AI-IMU, hybrid or fusion code (`algorithms/ai_imu`, `hybrid` hold only README
+placeholders). An experimental, opt-in strapdown estimator exists in
 `fusion/estimators.py` (LOG maa-2026-12-11-imu-drift-second-pass). It is not validated against ground truth and is
 not reused as a result.

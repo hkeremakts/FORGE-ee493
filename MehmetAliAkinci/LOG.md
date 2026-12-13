@@ -2,6 +2,32 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-13 - RINS-W integration on the IMU stack (IMU stage S4.1; S4 partially implemented)
+- **Record ID:** maa-2026-12-13-rins-w-s4-1
+- **Source:** Claude Duet cloud task; work date 2026-12-13; task "S4.1 - RINS-W Integration" from the owner (Duet task thread). Paper arXiv:1903.02210; code https://github.com/mbrossar/RINS-W.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:**
+  - Inspected upstream RINS-W at commit 35fa92c14e8e5076ed9f0c9b860b165a260eeb62: IEKF, SO(3) code, IMUNet / BBBNet, dependencies (torch, numpy; matplotlib and termcolor only for plots and prints), MIT license, released weights.
+  - Vendored `src/iekf.py`, `networks.py`, `lie_algebra.py`, `utils.py`, `losses.py` and `LICENSE` into `raptor/IMU/algorithms/rins_w/upstream/` with a minimal patch (`upstream.patch`, edits marked `[RAPTOR]`): relative imports, no matplotlib, `torch.linalg.solve` / `torch.linalg.cross`, CPU instead of `.cuda()`, `is` -> `==` string comparison; trailing whitespace stripped.
+  - Added RAPTOR wrappers in `algorithms/rins_w/`: `filter.py` (StreamingIEKF: causal per-sample upstream filter, noise-model Q, optional lever arm), `detector.py` (streaming IMUNet, model-card loader, refusal of KAIST and untrained weights, labelled heuristic fallback on the S2 detector), `navigator.py` (RinsWPipeline on ImuCalibrator, MountingTransform, sensor timestamps, gap bridging), `config.py`, `cli.py` (show-config, check-weights, replay, live --simulate), `configs/ins/rins_w.yaml` (v0.1.0, experimental).
+  - Tests: `tests/test_rins_w.py` (27 tests, skipped without torch).
+  - Docs: `algorithms/rins_w/README.md`, `PROVENANCE.md`, `HANDOFF.md` (S4.2); IMU README, RESEARCH, IMU LOG, CURRENT_STATE, README.
+  - No S0-S3 code, configuration, calibration profile or raw data changed. No Pi access, SSH, physical experiment or model training. No weights or datasets committed.
+- **Decisions:**
+  - **Decision:** Vendor the upstream files with a minimal marked patch and wrap them, instead of re-implementing the filter. **Alternatives considered:** a clean re-implementation in numpy; a pip/submodule dependency on the upstream repo. **Reason:** the task requires reusing upstream code; the upstream repo is not a package and pins removed torch APIs; vendoring keeps the exact equations and a reviewable diff. The streaming wrapper is tested equal to upstream `BaseIEKF.forward` to 1e-12.
+  - **Decision:** Refuse the released KAIST IMUNet weights and run without a trained detector. **Alternatives considered:** feed zeros for the magnetometer channels; use random weights. **Reason:** the weights take 9 inputs (gyro, accel, magnetometer of an Xsens on a car); the MPU6500 has no magnetometer, so any output would be meaningless. Random weights would be presented as a model.
+  - **Decision:** Heuristic fallback = the S2 StationaryDetector (probability 1/0), labelled on every output row and in the metadata. **Alternatives considered:** no fallback (refuse to run); a new threshold detector. **Reason:** the task asks for an explicit fallback; reusing the validated S2 rule avoids a new untested detector.
+  - **Decision:** Keep the upstream constant pseudo-measurement std (1, 2, 3 m/s), N_init 200 instead of 1000, and Q from the MPU6500 noise model. **Alternatives considered:** S3's 0.02 m/s; upstream Q. **Reason:** std tuning needs development data (S4.2); RAPTOR already estimates the gyro bias in the 30 s startup window, so 2 s suffices for the IEKF start; the noise model is the measured MPU6500 noise, upstream Q is for an Xsens.
+  - **Decision:** Add an optional lever arm to the pseudo-measurement (default 0, identical to upstream). **Alternatives considered:** none (upstream assumes the IMU on the constraint point). **Reason:** S3 showed the lever arm is essential for pivot turns (14.4 m vs 0.03 m); same model `R^T v + w x l`.
+  - **Decision:** torch is not added to `requirements.txt`. **Alternatives considered:** add it now. **Reason:** the recorder and S1-S3 do not need it, and the Pi install is unverified; S4 tests skip without torch.
+- **Results / measurements:**
+  - **Observed (PC, Python 3.13, torch 2.15 CPU):** `python -m unittest tests.test_rins_w`: 27 tests OK (about 20 s). Full suite `python -m unittest discover -s tests -t .` in `raptor/IMU`: 343 tests (316 existing + 27 new), 15 skipped, 2 failures. The same 2 failures and 15 skips occur on main da69efd without this change in the same container: `test_nhc_ins.Configuration.test_modes_select_updates` (expects config status experimental, the S3.2 config is candidate) and `test_characterization.EndToEnd.test_read_only_state_is_reported_not_changed` (the container runs as root, so read-only folders stay writable). Not caused by S4.1; not fixed here. `check-weights` on the KAIST weights: reported incompatible, exit 2.
+  - **Simulation (synthetic, eval seeds):** oracle (truth) stops, std 0.05 m/s: square path horizontal RMSE 0.027 m, curves 0.040 m; pivot with lever arm 0.015 m vs 0.695 m without. Heuristic fallback, std (1, 2, 3): square 3.23 m, curves 2.36 m (S2 combined on the square: 3.22 m). Simulated live: mean 0.56 ms, p99 1.4 ms per sample, 0 overruns.
+  - **Theoretical:** lever-arm Jacobian checked by finite differences; IMUNet causal (receptive field 511 samples = 5.1 s).
+  - **Unverified imported claims:** the paper's KAIST results were not reproduced (data not available here).
+- **Problems / open questions:** No labelled RAPTOR data, so no trained detector; the fallback has the S2 false-stop problem in constant-velocity cruising (curves: 2038 ZUPT steps vs 402 true). torch on the Pi ARM64 not installed or timed. Mounting and lever arm not measured. The published raw recordings are not in Git, so replay was tested on a generated recording only.
+- **Next steps:** S4.2 per `raptor/IMU/algorithms/rins_w/HANDOFF.md`: labelled sessions, train IMUNet (6 inputs) with a model card, tune the std, Pi install and timing, hardware live runner, S7 evaluation. Work is on branch `mehmetali/imu-s4-rins-w`, not merged into main.
+
 ### 2026-12-13 - NHC-aided INS completed (IMU stage S3.2; Stage 3 done for the offline scope)
 - **Record ID:** maa-2026-12-13-nhc-s3-2-complete
 - **Source:** Claude Code; work date 2026-12-13; task brief "RAPTOR — S3.2: Complete NHC Stage" (pasted by the owner). Continues maa-2026-12-13-nhc-core-s3-1 and `raptor/IMU/algorithms/nhc_ins/HANDOFF.md`.

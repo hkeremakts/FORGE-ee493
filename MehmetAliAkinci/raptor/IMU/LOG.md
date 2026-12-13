@@ -3,6 +3,22 @@
 Newest first. Short technical notes for this folder; the authoritative project record (decisions, evidence,
 Git outcome) is `MehmetAliAkinci/LOG.md`, Record ID given per entry.
 
+## 2026-12-13 - RINS-W integration (stage S4.1; S4 partially implemented)
+
+Main record: `maa-2026-12-13-rins-w-s4-1`.
+
+**Built:** `algorithms/rins_w/` (vendored upstream RINS-W 35fa92c with a marked patch; streaming IEKF with optional
+lever arm; streaming IMUNet; model-card loader; labelled heuristic fallback; pipeline; CLI),
+`configs/ins/rins_w.yaml` (experimental), `tests/test_rins_w.py` (27 tests), README / PROVENANCE / HANDOFF.
+
+**Verified:** 27/27 focused tests; streaming == upstream forward (1e-12); lever Jacobian by finite differences;
+IMUNet streaming == batch and causal; oracle-stop synthetic RMSE < 0.1 m. S0-S3 files untouched.
+Full suite 343 tests: same 2 failures and 15 skips as main da69efd in this container (pre-existing S3.2 status
+assertion; root user defeats a read-only check).
+
+**Not available:** trained RAPTOR detector (KAIST weights need a magnetometer, refused); BBBNet not released
+trained; Pi/torch untested; no robot motion data.
+
 ## 2026-12-13 - NHC-aided INS completed (stage S3.2; Stage 3 done offline)
 
 Main record: `maa-2026-12-13-nhc-s3-2-complete` (continues `maa-2026-12-13-nhc-core-s3-1`).

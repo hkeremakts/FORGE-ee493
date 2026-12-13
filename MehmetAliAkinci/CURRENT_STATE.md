@@ -9,13 +9,15 @@ Updated 2026-12-13. Short pointer file; the record of decisions and evidence is 
 | S1 strapdown INS baseline | done (offline; live runner not hardware-validated) | `algorithms/baseline_ins/` |
 | S2 ZUPT/ZARU ESKF | done (offline + synthetic; no moving-robot validation) | `algorithms/zupt_zaru_ins/` |
 | S3 NHC-aided ESKF | done for the offline scope (synthetic, static and hand-rotation recordings, simulated live); not validated on a moving robot; Pi not measured | `algorithms/nhc_ins/` ([README](raptor/IMU/algorithms/nhc_ins/README.md), [HANDOFF](raptor/IMU/algorithms/nhc_ins/HANDOFF.md), [report](raptor/IMU/results/nhc_ins/report.md)) |
-| S4 RINS-W, S5 AI-IMU, hybrids | not started | - |
+| S4 RINS-W | partially implemented (S4.1): upstream IEKF and IMUNet integrated, causal replay and simulated live; no trained RAPTOR detector (labelled heuristic fallback); needs torch; Pi not measured | `algorithms/rins_w/` ([README](raptor/IMU/algorithms/rins_w/README.md), [HANDOFF](raptor/IMU/algorithms/rins_w/HANDOFF.md), [PROVENANCE](raptor/IMU/algorithms/rins_w/PROVENANCE.md)) |
+| S5 AI-IMU, hybrids | not started | - |
 
 ## Blocking evidence gaps
 
 - No robot motion recordings with ground truth.
 - The IMU mounting and the NHC lever arm are not measured.
-- No Raspberry Pi timing or live hardware run of S2/S3 (needs authorization).
+- No Raspberry Pi timing or live hardware run of S2/S3/S4 (needs authorization); torch not installed on the Pi.
+- No labelled stationary/moving RAPTOR data, so no trained RINS-W detector (S4.2).
 
 ## Next actions
 
@@ -23,10 +25,12 @@ Updated 2026-12-13. Short pointer file; the record of decisions and evidence is 
 2. Record and partition the robot motion sessions.
 3. Re-tune the S3 values on robot development data.
 4. Pi deployment, then `scripts/nhc.sh test`, `benchmark` and `live-sim`.
+5. S4.2: train the RAPTOR IMUNet detector on labelled sessions, tune the RINS-W pseudo-measurement std, time torch on the Pi.
 
 ## Validate (from `raptor/IMU`)
 
 ```bash
 python -m unittest discover -s tests -t .      # 316 tests (4 skipped on a PC with numpy)
 python -m algorithms.nhc_ins evaluate          # S3 evaluation, about 25 min
+python -m unittest tests.test_rins_w -v        # S4.1, 27 tests (needs torch; skipped without it)
 ```
