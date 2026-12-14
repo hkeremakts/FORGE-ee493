@@ -1,5 +1,7 @@
 # UWB + IMU füzyon çalışma alanı
 
+> UWB + IMU error-state fusion (2026-12-14): the new ESKF with direct UWB range updates lives in [uwb_ins/](uwb_ins/README.md) (English; terminal, replay and Pi live). This page and its planar EKF are unchanged.
+
 > Startup validation update (2026-12-11): fusion now rejects a calibration disturbed on any accelerometer or gyro axis. This does not fix lift/turn drift. See [resumed investigation](RESUME_AUDIT_20261211.md). No Pi deployment has been performed.
 
 > **Durum (11 Aralık 2026, sürüm 0.2.0):** Varsayılan IMU algoritması `tilt` (önceki davranış; eski kayıtlar aynı sonucu verir). Düzeneği kaldırınca ya da eğince duruşta görülen 3–4 m'lik sıçrama **varsayılan algoritmada sürüyor**; nedenleri ve sayılar [DRIFT_AUDIT_20261211.md](DRIFT_AUDIT_20261211.md) içinde. 0.2.0 Pi'de henüz çalıştırılmadı.

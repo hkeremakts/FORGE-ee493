@@ -1,13 +1,13 @@
-# S6 hybrid IMU-only INS checkpoint
+# UWB + IMU fusion checkpoint
 
-Updated 2026-12-14. **Complete** on branch `mehmetali/imu-s6-hybrid` (not merged into main); record `maa-2026-12-14-s6-hybrid`.
+Updated 2026-12-14. **Complete offline** (not committed; record `maa-2026-12-14-uwb-imu-eskf`). Details: [fusion/uwb_ins/README.md](fusion/uwb_ins/README.md).
 
-- Code: `raptor/IMU/algorithms/hybrid_ins/`; configs `configs/ins/hybrid_ins.yaml` (S6 deterministic 0.1.0) and `configs/ins/hybrid_ins_s3_nhc.yaml` (S3 NHC-only behind the fusion interface).
-- Evaluation: `cd raptor/IMU; python -m algorithms.hybrid_ins evaluate all --workers 4` (about 3 min; outputs `results/hybrid_ins/`, never overwritten). Acceptance criteria fixed before any run: `analysis/hybrid_evaluation/acceptance.py`.
-- Replay / live / benchmark: `python -m algorithms.hybrid_ins replay RECORDING`, `python -m algorithms.hybrid_ins live --simulate --duration-s 60`, `python -m algorithms.hybrid_ins benchmark`, `python -m algorithms.hybrid_ins validate`.
-- Outcome: 9/10 criteria pass; AC6 covariance consistency fails. S3 stays recommended; use the S3 NHC-only preset as the IMU core for UWB fusion.
-- Not done: learned ablations (S5 `model.npz` local-only; torch not installed), real-recording regression (raw data local-only), Pi timing.
+- Code: `fusion/uwb_ins/` (config, inertial selector, filter, engine, scenarios, evaluate, CLI, live_smoke); tests `fusion/tests/test_uwb_ins.py`.
+- Commands (from `MehmetAliAkinci/`): `python -m fusion.uwb_ins replay SESSION`, `simulate SCENARIO`, `live` (Pi), `evaluate --workers 4`, `params`, `pack OUT.tar.gz`.
+- Results: `fusion/uwb_ins/results/` (synthetic `table.md`, `summary.json`, `runs.csv`; real replays `real_replay.md`).
+- Validation: `python -m unittest discover -s fusion/tests -t .` 137 OK; live -> replay identical with fake sensors.
+- Not done: Pi access, physical tests (plan in the README), lever-arm / range-sigma measurement, browser page for `fusion.uwb_ins`, review of new live folders in `fusion_cli.py review`.
 
-Previous checkpoint (unified S1-S5 evaluation, complete): record `maa-2026-12-14-unified-s1-s5-complete`, outputs `raptor/IMU/results/comparative_evaluation/`.
+Next (owner priority, 2026-12-14): GUI integration, then physical deployment. Integration points: `UwbInsEngine(cfg, arena, start, emit=...)` emits JSON records (`estimate`, `uwb`, `event`; schema in `fusion/uwb_ins/engine.py` docstring); `__main__.cmd_live` already wires the existing reader threads into it. The browser runtime (`fusion/runtime.py`, `fusion/web/`) is still bound to the planar EKF; adding `fusion.uwb_ins` there is open work.
 
-Open: robot sessions with ground truth; measured mounting / lever arm; Pi latency; UWB+IMU fusion (next priority).
+Previous checkpoint (S6 hybrid IMU-only INS, complete): record `maa-2026-12-14-s6-hybrid`; `raptor/IMU/algorithms/hybrid_ins/`.
