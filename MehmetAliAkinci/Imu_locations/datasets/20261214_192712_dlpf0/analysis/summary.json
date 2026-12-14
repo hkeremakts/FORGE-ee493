@@ -1,0 +1,359 @@
+{
+  "recording": "20261214_192712_dlpf0",
+  "label": "dlpf0",
+  "note": "static, DLPF off, after 10 min warm-up",
+  "status": "complete",
+  "dlpf": {
+    "accel": {
+      "A_DLPF_CFG": 0,
+      "bandwidth_hz": 460,
+      "delay_ms": 1.94,
+      "internal_rate_hz": 1000
+    },
+    "gyro": {
+      "DLPF_CFG": 0,
+      "bandwidth_hz": 250,
+      "delay_ms": 0.97,
+      "internal_rate_hz": 8000
+    },
+    "source": "datasheet tables, see imu_driver.py docstring (expected values, not measured)"
+  },
+  "sensor": {
+    "address": "0x68",
+    "bus": 1,
+    "readback": {
+      "ACCEL_CONFIG": "0x00",
+      "ACCEL_CONFIG2": "0x00",
+      "CONFIG": "0x00",
+      "GYRO_CONFIG": "0x00",
+      "PWR_MGMT_1": "0x01",
+      "SMPLRT_DIV": "0x09"
+    },
+    "who_am_i": "0x70",
+    "written": {
+      "ACCEL_CONFIG": "0x00",
+      "ACCEL_CONFIG2": "0x00",
+      "CONFIG": "0x00",
+      "GYRO_CONFIG": "0x00",
+      "PWR_MGMT_1": "0x01",
+      "SMPLRT_DIV": "0x09"
+    }
+  },
+  "smplrt_div": 9,
+  "pi_status": [
+    {
+      "soc_temp_c": 37.972,
+      "throttled": "Can't open device file: /dev/vcio\nTry creating a device file with: sudo mknod /dev/vcio c 100 0"
+    },
+    {
+      "soc_temp_c": 37.972,
+      "throttled": "Can't open device file: /dev/vcio\nTry creating a device file with: sudo mknod /dev/vcio c 100 0"
+    }
+  ],
+  "recorder_stats": {
+    "cpu_percent_one_core": 1.4,
+    "duration_s": 60.0,
+    "failed_cycles": 0,
+    "gaps": 0,
+    "late_cycles": 0,
+    "long_gaps": 0,
+    "max_dt_ns": 10117298,
+    "mean_rate_hz": 100.0,
+    "outages": 0,
+    "read_errors": 0,
+    "reconfigure_failures": 0,
+    "reconfigures": 0,
+    "register_changes": 0,
+    "reopen_attempts": 0,
+    "reopens": 0,
+    "retried_samples": 0,
+    "samples": 6001,
+    "watchdog_checks": 59,
+    "watchdog_read_errors": 0
+  },
+  "timing": {
+    "samples": 6001,
+    "duration_s": 60.0,
+    "mean_rate_hz": 100.0,
+    "dt_ms": {
+      "mean": 10.000017288499999,
+      "std": 0.023265231800964306,
+      "p50": 9.9993975,
+      "p95": 10.03659505,
+      "p99": 10.05565196,
+      "max": 10.117298,
+      "min": 9.855516
+    },
+    "gaps_over_1p5_periods": 0,
+    "gaps_over_50ms": 0,
+    "flagged": {
+      "gap": 0,
+      "reinit": 0,
+      "retry": 0
+    }
+  },
+  "duplicates": {
+    "pairs": 6000,
+    "all_seven": 0,
+    "all_seven_pct": 0.0,
+    "gyro_xyz": 0,
+    "accel_xyz": 0,
+    "column_equal_pct": {
+      "ax": 3.45,
+      "ay": 3.58,
+      "az": 2.18,
+      "temp": 16.2,
+      "gx": 1.27,
+      "gy": 1.8,
+      "gz": 1.28
+    },
+    "chance_expected": {
+      "gyro_xyz": 0.02,
+      "accel_xyz": 0.162
+    }
+  },
+  "gyro_dps": {
+    "x": {
+      "mean_dps": 0.9646852751004616,
+      "std_dps": 0.16558751957798123,
+      "max_abs_dev_dps": 0.7509448170851944,
+      "std_lsb": 21.691965064715543,
+      "robust_std_dps": 0.16976335877862572,
+      "outliers": 0,
+      "outliers_gaussian_expected": 0.003,
+      "max_dev_over_robust_std": 4.4066729619137615
+    },
+    "y": {
+      "mean_dps": 0.0925939824278652,
+      "std_dps": 0.1307163831500589,
+      "max_abs_dev_dps": 0.48190695952710183,
+      "std_lsb": 17.123846192657716,
+      "robust_std_dps": 0.12449312977099236,
+      "outliers": 0,
+      "outliers_gaussian_expected": 0.003,
+      "max_dev_over_robust_std": 3.8629925315477722
+    },
+    "z": {
+      "mean_dps": -0.8496255713106375,
+      "std_dps": 0.15600069336828443,
+      "max_abs_dev_dps": 0.6160232836511945,
+      "std_lsb": 20.43609083124526,
+      "robust_std_dps": 0.15844580152671747,
+      "outliers": 0,
+      "outliers_gaussian_expected": 0.003,
+      "max_dev_over_robust_std": 3.9024108226860172
+    }
+  },
+  "accel_g": {
+    "x": {
+      "mean_g": 0.05172176707527912,
+      "std_g": 0.002163965293494889,
+      "max_abs_dev_g": 0.008092686049720882,
+      "std_lsb": 35.45440736862026,
+      "robust_std_g": 0.00217177734375,
+      "outliers": 0,
+      "outliers_gaussian_expected": 0.003,
+      "max_dev_over_robust_std": 3.7096991771212733
+    },
+    "y": {
+      "mean_g": 0.027983169797221298,
+      "std_g": 0.0021066302200694756,
+      "max_abs_dev_g": 0.007661361452778702,
+      "std_lsb": 34.51502952561829,
+      "robust_std_g": 0.00217177734375,
+      "outliers": 0,
+      "outliers_gaussian_expected": 0.003,
+      "max_dev_over_robust_std": 3.4848689239624084
+    },
+    "z": {
+      "mean_g": 1.0597226715469297,
+      "std_g": 0.0035017519134899764,
+      "max_abs_dev_g": 0.014068374671929673,
+      "std_lsb": 57.37270335061977,
+      "robust_std_g": 0.0036196289062499997,
+      "outliers": 0,
+      "outliers_gaussian_expected": 0.003,
+      "max_dev_over_robust_std": 3.9120464049642525
+    }
+  },
+  "accel_norm_g": {
+    "mean": 1.0613573879414842,
+    "std": 0.003495359354978393,
+    "p50": 1.0613591576771906,
+    "p95": 1.0670421786243691,
+    "p99": 1.0694213833049557,
+    "max": 1.0749582970093041,
+    "min": 1.0473213383027997
+  },
+  "events": {
+    "start": 1,
+    "stop": 1
+  },
+  "event_list": [],
+  "bias_vs_temperature": {
+    "bin_s": 10.0,
+    "bins": 6,
+    "temp_c": {
+      "mean": 23.800447786312827,
+      "std": 0.1120285691820437,
+      "p50": 23.827447809027465,
+      "p95": 24.019139185910685,
+      "p99": 24.06706203013149,
+      "max": 24.210830562793902,
+      "min": 23.396142211040225
+    },
+    "temp_span_c": 0.010159642974826966,
+    "fit": null,
+    "bin_temp_c": [
+      23.802096624434558,
+      23.80516368646467,
+      23.79994009644461,
+      23.798119028364166,
+      23.80228831581142,
+      23.795004043489843
+    ],
+    "bin_gyro_dps": [
+      [
+        0.9611832061068686,
+        0.09486259541984733,
+        -0.8491221374045804
+      ],
+      [
+        0.9665419847328244,
+        0.09503816793893108,
+        -0.8531679389312974
+      ],
+      [
+        0.9658473282442732,
+        0.09198473282442754,
+        -0.8489007633587787
+      ],
+      [
+        0.9620229007633602,
+        0.09295419847328237,
+        -0.842106870229007
+      ],
+      [
+        0.963526717557252,
+        0.08938167938931293,
+        -0.853435114503818
+      ],
+      [
+        0.9690839694656488,
+        0.09122900763358764,
+        -0.8510229007633578
+      ]
+    ],
+    "note": "span of the 10 s bin temperatures below 0.5 C or fewer than 3 bins: no slope fitted"
+  },
+  "bias_over_time": {
+    "block_s": 60.0,
+    "t_mid_s": [
+      30.0
+    ],
+    "minus_start_bias_mdps": {
+      "x": [
+        0.84
+      ],
+      "y": [
+        -2.38
+      ],
+      "z": [
+        1.52
+      ],
+      "yaw": [
+        1.5
+      ]
+    },
+    "temp_c": [
+      23.8
+    ]
+  },
+  "windows": {
+    "start_windows": 40,
+    "later_windows": 80,
+    "metrics": {
+      "omega_dps": {
+        "start_mean": 0.24144596790335085,
+        "start_std": 0.013189733610057824,
+        "all_windows": {
+          "mean": 0.2416661006890813,
+          "std": 0.014465094350986318,
+          "p50": 0.24184995154783448,
+          "p95": 0.2648107257066022,
+          "p99": 0.27608766852268674,
+          "max": 0.2792446997628763,
+          "min": 0.20872058643355992
+        },
+        "k": {
+          "3.0": {
+            "threshold": 0.28101516873352433,
+            "fraction_later_above": 0.0
+          },
+          "5.0": {
+            "threshold": 0.30739463595363997,
+            "fraction_later_above": 0.0
+          }
+        }
+      },
+      "acc_norm_var_g2": {
+        "start_mean": 1.201483563787291e-05,
+        "start_std": 2.7024351412483196e-06,
+        "all_windows": {
+          "mean": 1.1964190673492282e-05,
+          "std": 2.403705742639755e-06,
+          "p50": 1.160954440540735e-05,
+          "p95": 1.5601360166194996e-05,
+          "p99": 1.813358816342365e-05,
+          "max": 2.0284185713273276e-05,
+          "min": 7.280673474192497e-06
+        },
+        "k": {
+          "3.0": {
+            "threshold": 2.012214106161787e-05,
+            "fraction_later_above": 0.0
+          },
+          "5.0": {
+            "threshold": 2.552701134411451e-05,
+            "fraction_later_above": 0.0
+          }
+        }
+      }
+    },
+    "combined": {
+      "3.0": {
+        "fraction_later_above_either": 0.0,
+        "false_motion_declarations": 0
+      },
+      "5.0": {
+        "fraction_later_above_either": 0.0,
+        "false_motion_declarations": 0
+      }
+    }
+  },
+  "plain_heading": {
+    "tilt_of_sensor_z_from_up_deg": 3.1646438063142392,
+    "bias_dps": [
+      0.9638625954198471,
+      0.0949503816793894,
+      -0.8511450381679366
+    ],
+    "up_unit": [
+      0.0485538388567524,
+      0.026270860584676318,
+      0.9984750205270101
+    ],
+    "end_deg": 0.0893895205094149,
+    "max_abs_deg": 0.1409625800414571,
+    "minutes": 0.6666683955166667,
+    "end_over_minutes_deg_per_min": 0.13408393304761088,
+    "slope_deg_per_min": 0.19671835416700456
+  },
+  "sliding_drift": {
+    "init_s": 20.0,
+    "span_s": 300.0,
+    "runs": []
+  },
+  "allan": null,
+  "noise_expectation": null
+}

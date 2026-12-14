@@ -1,0 +1,108 @@
+{
+  "argv": [
+    "record.py",
+    "--label",
+    "static_10min",
+    "--duration",
+    "600",
+    "--note",
+    "COLD START: Pi up ~2 min, Pi temp 35.5C, throttled=0x0, flat desk, IMU on breadboard, no other I2C users, no motion"
+  ],
+  "columns": [
+    "t_mono_ns",
+    "ax",
+    "ay",
+    "az",
+    "temp",
+    "gx",
+    "gy",
+    "gz",
+    "flags"
+  ],
+  "created_local": "2026-12-14T19:16:49+0300",
+  "dlpf": {
+    "accel": {
+      "A_DLPF_CFG": 4,
+      "bandwidth_hz": 20,
+      "delay_ms": 19.8,
+      "internal_rate_hz": 1000
+    },
+    "gyro": {
+      "DLPF_CFG": 4,
+      "bandwidth_hz": 20,
+      "delay_ms": 9.9,
+      "internal_rate_hz": 1000
+    },
+    "source": "datasheet tables, see imu_driver.py docstring (expected values, not measured)"
+  },
+  "duration_s_requested": 600.0,
+  "flags": {
+    "1": "gap > 1.5 periods",
+    "2": "reinit window after re-configuration",
+    "4": "I2C retry"
+  },
+  "format": "imu_locations.raw/1",
+  "host": "forge-pi",
+  "label": "static_10min",
+  "note": "COLD START: Pi up ~2 min, Pi temp 35.5C, throttled=0x0, flat desk, IMU on breadboard, no other I2C users, no motion",
+  "pi_status_end": {
+    "soc_temp_c": 37.972,
+    "throttled": "Can't open device file: /dev/vcio\nTry creating a device file with: sudo mknod /dev/vcio c 100 0"
+  },
+  "pi_status_start": {
+    "soc_temp_c": 36.024,
+    "throttled": "Can't open device file: /dev/vcio\nTry creating a device file with: sudo mknod /dev/vcio c 100 0"
+  },
+  "python": "3.14.4",
+  "rate_hz_nominal": 100.0,
+  "reinit_s": 1.0,
+  "scales": {
+    "accel_lsb_per_g": 16384.0,
+    "gyro_lsb_per_dps": 131.0,
+    "temp_c": "raw / 333.87 + 21.0 (absolute value unverified)"
+  },
+  "sensor": {
+    "address": "0x68",
+    "bus": 1,
+    "readback": {
+      "ACCEL_CONFIG": "0x00",
+      "ACCEL_CONFIG2": "0x04",
+      "CONFIG": "0x04",
+      "GYRO_CONFIG": "0x00",
+      "PWR_MGMT_1": "0x01",
+      "SMPLRT_DIV": "0x09"
+    },
+    "who_am_i": "0x70",
+    "written": {
+      "ACCEL_CONFIG": "0x00",
+      "ACCEL_CONFIG2": "0x04",
+      "CONFIG": "0x04",
+      "GYRO_CONFIG": "0x00",
+      "PWR_MGMT_1": "0x01",
+      "SMPLRT_DIV": "0x09"
+    }
+  },
+  "stats": {
+    "cpu_percent_one_core": 1.4,
+    "duration_s": 600.0,
+    "failed_cycles": 0,
+    "gaps": 0,
+    "late_cycles": 0,
+    "long_gaps": 0,
+    "max_dt_ns": 10286281,
+    "mean_rate_hz": 100.0,
+    "outages": 0,
+    "read_errors": 0,
+    "reconfigure_failures": 0,
+    "reconfigures": 0,
+    "register_changes": 0,
+    "reopen_attempts": 0,
+    "reopens": 0,
+    "retried_samples": 0,
+    "samples": 60001,
+    "watchdog_checks": 594,
+    "watchdog_read_errors": 0
+  },
+  "status": "complete",
+  "watchdog_s": 1.0
+}
