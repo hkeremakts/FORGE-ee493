@@ -1,0 +1,2150 @@
+[
+[
+"Pi’de eski UWB canlı haritası (uwb_cli.py map live) çalışıyor ve etiketin seri portunu tutuyor; aynı portu iki program okuyamaz. Bu program onu kapatmaz. Kapatmak için PC’de: ..\\raptor\\UWB\\live_map.ps1 -Stop (haritanın sayfasında girilen alan değerlerini de PC’ye kopyalar). Sonra “Yeniden dene” (ya da 10 s bekleyin).",
+"The old UWB live map (uwb_cli.py map live) is running on the Pi and holds the tag's serial port; two programs cannot read the same port. This program does not close it. To close it, on the PC: ..\\raptor\\UWB\\live_map.ps1 -Stop (it also copies the arena values entered on the map page to the PC). Then “Retry” (or wait 10 s)."
+],
+[
+"Pi’de IMU kayıt ya da kalibrasyon programı (imu_odometry: live.py, calibrate_record.py, record_sensors.py) çalışıyor; IMU’yu iki program aynı anda okumamalı. Onu kendi terminalinde Ctrl+C ile durdurun, sonra “Yeniden dene”.",
+"An IMU recording or calibration program (imu_odometry: live.py, calibrate_record.py, record_sensors.py) is running on the Pi; two programs must not read the IMU at the same time. Stop it with Ctrl+C in its own terminal, then “Retry”."
+],
+[
+"Kaynak kutusu o kaynağın noktasını, izini ve yön okunu birlikte açar/kapatır. Soluk kesikli halka: son geçerli\n          konum, güncel değil. Mesafe çemberi: güncel UWB mesajında etiketin her anchor’a yatay mesafesi.",
+"A source box switches that source's point, trail and heading arrow on/off together. Faded dashed ring: last valid position, not current. Range circle: the tag's horizontal distance to each anchor in the current UWB message."
+],
+[
+"Bu kutular yalnız haritadaki çizimi değiştirir: üstteki X/Y değerleri, sensör okuma, hesap ve kayıt sürer.\n          Gizliyken iz birikmeye devam eder; açınca görünür. Seçimler bu tarayıcıda saklanır.",
+"These boxes change only the drawing on the map: the X/Y values above, sensor reading, computation and recording go on. While hidden, the trail keeps growing; it shows when switched on. The choices are stored in this browser."
+],
+[
+"Kapalıyken UWB konumu yine hesaplanır, gösterilir ve kaydedilir; yalnız füzyon onu kullanmaz (yalnız IMU ile ilerler,\n          belirsizlik artar). Açınca kapalıyken gelen ölçümler uygulanmaz.",
+"When off, the UWB position is still computed, shown and recorded; only the fusion does not use it (it runs on the IMU only, uncertainty grows). When switched on, measurements that came while it was off are not applied."
+],
+[
+"x0, y0: IMU’nun (robot referans noktasının) alandaki yeri, metre. yaw0: robotun burnunun yönü. 0° = +x ekseni,\n        sola (saat yönünün tersine) dönüş pozitif; −180…180 arası yazın.",
+"x0, y0: position of the IMU (the robot reference point) in the arena, metres. yaw0: direction of the robot's nose. 0° = +x axis, turning left (counter-clockwise) is positive; enter −180…180."
+],
+[
+"Yalnız gerçekten ölçtüğünüz alanları doldurun; boş bırakılan “ölçülmedi” sayılır.\n        Referans az önce biten oturuma yazılır. Rapor: python fusion_cli.py report data/sessions",
+"Fill in only the fields you really measured; an empty one counts as “not measured”. The reference is written to the session that just ended. Report: python fusion_cli.py report data/sessions"
+],
+[
+"Kayıt yeni bir deney başlatır: ilk 5 s robot kıpırdamaz (IMU kalibrasyonu). “Başlatmadan kaydet” yalnız ham UWB ve\n        IMU’yu yazar; IMU ve füzyon başlatılmaz.",
+"A recording starts a new experiment: the robot must not move for the first 5 s (IMU calibration). “Record without starting” writes only raw UWB and IMU; IMU and fusion are not started."
+],
+[
+"IMU başlangıç yönünü kendisi bilemez: robotu zemindeki bir çizgiye hizalayın ve o çizginin açısını girin.\n        Kayıt başlatılırken de bu değerler kullanılır.",
+"The IMU cannot know its start heading: align the robot with a line on the floor and enter that line's angle. These values are also used when a recording starts."
+],
+[
+"Kayıt sürüyor: alan ve anchor ayarları kayıt sırasında değiştirilemez (oturumun koordinat çerçevesi sabit kalmalı). Önce kaydı durdurun, sonra kaydedin.",
+"Recording in progress: the arena and anchor settings cannot change during a recording (the session's coordinate frame must stay fixed). Stop the recording first, then save."
+],
+[
+"IMU-only kayıtlarında UWB yoktur: yalnız IMU yolu, kaydın kendi başlangıç çerçevesinde (0, 0, yaw 0) çizilir.\n          UWB ya da füzyon uydurulmaz.",
+"IMU-only recordings have no UWB: only the IMU path is drawn, in the recording's own start frame (0, 0, yaw 0). UWB or fusion is never invented."
+],
+[
+"Deneysel IMU algoritması: yalnız araç gerçekten duruyorsa onaylayın, hareketten önce kaldırın. Sakin IMU, sabit hızla gitmeyi durmaktan ayıramaz.",
+"Experimental IMU algorithm: confirm only when the vehicle really stands still, remove it before moving. A calm IMU cannot tell constant speed from standing still."
+],
+[
+"Ölçülmemiş bir anchor’ın üç kutusunu da boş bırakın (TODO, kullanılmaz).\n      “Haritada seç” kaba bir x, y verir; şerit metre değerini yazın.",
+"Leave all three boxes of an unmeasured anchor empty (TODO, not used). “Pick on map” gives a rough x, y; type the tape-measure value."
+],
+[
+"Pi’deki program başka parametrelerle başlatılmış (-Set farklı); yenileri için fusion_live.ps1 -Stop ile durdurup yeniden başlatın.",
+"The program on the Pi was started with other parameters (-Set differs); to use the new ones, stop it with fusion_live.ps1 -Stop and start again."
+],
+[
+"Bu sayfanın sunucusuyla bağlantı yok: komut penceresindeki program kapandı mı? Sayfa yeniden bağlanmayı deniyor.",
+"No connection to this page's server: did the program in the command window close? The page keeps trying to reconnect."
+],
+[
+"Elle: x0, y0 ve yaw0 (zemin işareti, şerit metre). UWB’den: x0, y0 = kalibrasyondaki UWB ortalaması; yaw0 elle.",
+"By hand: x0, y0 and yaw0 (floor mark, tape measure). From UWB: x0, y0 = the UWB mean during calibration; yaw0 by hand."
+],
+[
+"Eski UWB haritasının sayfasında girilen alan değerleri henüz PC’ye kopyalanmadı (Pi’de raptor/uwb_cal/config/",
+"Arena values entered on the old UWB map page have not been copied to the PC yet (on the Pi: raptor/uwb_cal/config/"
+],
+[
+"onaylanan duruş filtrenin hızıyla uyuşmuyor, filtre fazla sürüklenmiş. Bilinen bir noktadan yeniden başlatın",
+"the confirmed rest does not match the filter's velocity, the filter has drifted too far. Start again from a known point"
+],
+[
+"Her “en büyük” değer “en küçük” değerden büyük olmalı (x en büyük > x en küçük, y en büyük > y en küçük).",
+"Every “max” value must be larger than the “min” value (x max > x min, y max > y min)."
+],
+[
+"Etiket yüksekliği (tag z) 0: etiket anteni gerçekten yerde değilse bu bir ölçüm değildir. Ölçüp girin.",
+"Tag height (tag z) 0: unless the tag antenna really is on the floor, this is not a measurement. Measure it and enter it."
+],
+[
+"Kayıt inceleme: oturumun kaydedilmiş alan ayarları değiştirilemez (oturum kendi kopyasıyla oynatılır).",
+"Recording review: the session's saved arena settings cannot change (the session plays with its own copy)."
+],
+[
+"Pi’deki füzyon programı durdu. Son satırları aşağıda; “Yeniden dene” onu yeniden kopyalayıp başlatır.",
+"The fusion program on the Pi stopped. Its last lines are below; “Retry” copies and starts it again."
+],
+[
+"Başlangıç konumu ve yönü girilmedi; IMU konum hesabı başlatılmadı. “Başlangıç Konumu”ndan başlatın.",
+"Start position and heading not entered; the IMU position is not being computed. Start it from “Start Position”."
+],
+[
+"Etiket–IMU ofseti 0,0 m: etiket IMU'nun tam üstünde değilse ölç ve -Set mount.tag_offset_m ile gir.",
+"Tag–IMU offset 0.0 m: if the tag is not exactly above the IMU, measure it and enter it with -Set mount.tag_offset_m."
+],
+[
+"KAYIT İNCELEME — CANLI DEĞİL. Açılan kayıt kendi zamanıyla oynatılır; canlı veriyle birleştirilmez.",
+"RECORDING REVIEW — NOT LIVE. The opened recording plays in its own time; it is never combined with live data."
+],
+[
+"ağ üzerinden yanıt gelmedi (zaman aşımı). Pi açık mı, Tailscale bu bilgisayarda ve Pi’de bağlı mı?",
+"no answer over the network (timeout). Is the Pi on, and is Tailscale connected on this computer and on the Pi?"
+],
+[
+"dosyasından okundu; sahada bugün kontrol edildikleri anlamına gelmez. Şerit metreyle kontrol edin.",
+"file; that does not mean they were checked in the field today. Check them with a tape measure."
+],
+[
+"Demo: değerler yalnız bu demo için uygulandı (hiçbir dosyaya yazılmadı); senaryo baştan başlıyor.",
+"Demo: values applied only to this demo (no file written); the scenario restarts."
+],
+[
+"Kaydedince: Pi’deki UWB konum çözücüsü bu değerleri hemen kullanır ve PC’deki dosya güncellenir.",
+"On save: the UWB position solver on the Pi uses these values at once and the file on the PC is updated."
+],
+[
+"Pi bağlı değil: kaydedince yalnız PC’deki dosya değişir; Pi programı başlatılınca onu kullanır.",
+"Pi not connected: saving changes only the PC file; the Pi program uses it when it starts."
+],
+[
+"Program Pi’de başladı ama hemen durdu. Pi’deki son satırlar aşağıda; düzeltip “Yeniden dene”.",
+"The program started on the Pi but stopped at once. The Pi's last lines are below; fix it, then “Retry”."
+],
+[
+"DEMO — SENTETİK VERİ. Sensör yok; anchor’lar ve hareket uydurmadır. Yalnız geliştirme için.",
+"DEMO — SYNTHETIC DATA. No sensor; anchors and motion are invented. For development only."
+],
+[
+". Sahada kontrol edilmedi; şerit metreyle doğrulayın. Kaydedene kadar hiçbir şey değişmez.",
+". Not checked in the field; verify with a tape measure. Nothing changes until you save."
+],
+[
+"Duruş onayını yalnız deneysel strapdown algoritması kullanır; tilt duruşu kendisi algılar.",
+"Only the experimental strapdown algorithm uses the rest confirmation; tilt detects rest by itself."
+],
+[
+"Kayıt inceleme: bu bir kayıt, canlı değil; kayıt başlatılamaz ve referans burada girilmez.",
+"Recording review: this is a recording, not live; no recording can start and no reference is entered here."
+],
+[
+"bir sayı olmalı: x, y ve z’nin üçünü de doldurun ya da ölçülmediyse üçünü de boş bırakın.",
+"must be a number: fill in all three of x, y and z, or leave all three empty if not measured."
+],
+[
+"kalibrasyondaki ivme yerçekimine uymuyor; ivmeölçer sapma/ölçek değerlerini kontrol edin",
+"acceleration during calibration does not match gravity; check the accelerometer bias/scale values"
+],
+[
+"Bu dosya demo için uydurulmuş anchor konumları içeriyor; gerçek alan için kullanılamaz.",
+"This file holds anchor positions invented for the demo; it cannot be used for the real arena."
+],
+[
+"Haritadaki “Görünüm › UWB” kutusundan ayrıdır: o yalnız çizimi gizler, hesaba dokunmaz.",
+"Separate from the map's “View › UWB” box: that only hides the drawing and does not touch the computation."
+],
+[
+"IMU verisi kesildi; IMU ve füzyon durduruldu (boşluk üzerinden hesaba devam edilmez).",
+"IMU data stopped; IMU and fusion stopped (no computing across the gap)."
+],
+[
+"kalibrasyon sırasında ivmeölçer ölçüm sınırına dayandı; sabit tutup yeniden başlatın",
+"accelerometer hit its measuring limit during calibration; keep it still and start again"
+],
+[
+"neredeyse aynı doğru üzerinde: konum hesaplanamaz. Birini doğrunun dışına taşıyın.",
+"are almost on one line: no position can be computed. Move one of them off the line."
+],
+[
+"Füzyon programı Pi’de hâlâ çalışıyor: .\\fusion_live.ps1 -Stop ile yeniden deneyin.",
+"The fusion program is still running on the Pi: try again with .\\fusion_live.ps1 -Stop."
+],
+[
+". Etiketin USB kablosunu ve portu başka bir programın kullanmadığını kontrol edin.",
+". Check the tag's USB cable and that no other program uses the port."
+],
+[
+"Canlı sistemde kayıt ya da demo açılmaz: kayıtlar için python fusion_cli.py review",
+"No recording or demo opens in the live system: for recordings use python fusion_cli.py review"
+],
+[
+"bu bilgisayarda ssh/scp komutu bulunamadı (Windows OpenSSH istemcisi kurulu mu?).",
+"no ssh/scp command on this computer (is the Windows OpenSSH client installed?)."
+],
+[
+"Program Pi’de çalışmaya devam ediyor olabilir; ulaşınca: .\\fusion_live.ps1 -Stop",
+"The program may still be running on the Pi; once reachable: .\\fusion_live.ps1 -Stop"
+],
+[
+"Durdurmak canlı haritayı kapatmaz; UWB, IMU ve füzyon gösterilmeye devam eder.",
+"Stopping does not close the live map; UWB, IMU and fusion keep being shown."
+],
+[
+"Zamanla sınırsız sürüklenir; ivmeölçer sapması ile başlangıç eğimi ayrılamıyor",
+"Drifts without limit over time; accelerometer bias and start tilt cannot be separated"
+],
+[
+"Çalışan IMU/füzyon deneyi durduruldu: yeni çerçevede yeni başlangıç gerekli.",
+"The running IMU/fusion experiment was stopped: a new start is needed in the new frame."
+],
+[
+".page). Önce PC’de: ..\\raptor\\UWB\\live_map.ps1 -Stop, sonra “Yeniden dene”.",
+".page). First on the PC: ..\\raptor\\UWB\\live_map.ps1 -Stop, then “Retry”."
+],
+[
+"Füzyon için gerekli veriler henüz hazır değil (IMU başlangıcı bekleniyor).",
+"The data fusion needs is not ready yet (waiting for the IMU start)."
+],
+[
+"Değerler geçerli; haritada önizleme. Kaydedene kadar hiçbir şey değişmez.",
+"Values valid; preview on the map. Nothing changes until you save."
+],
+[
+"“İzleri Temizle” yalnız çizilen izleri siler; hesap ve kayıt etkilenmez.",
+"“Clear Trails” deletes only the drawn trails; computation and recording are not affected."
+],
+[
+"Kaydedildi: Pi’deki UWB konum çözücüsü bu değerleri kullanıyor; PC’deki",
+"Saved: the UWB position solver on the Pi uses these values; on the PC,"
+],
+[
+"Pi’ye hiç ulaşılamadı: Pi’de bir şey durdurulmadı, oturum kopyalanmadı.",
+"The Pi could not be reached at all: nothing was stopped on the Pi, no session copied."
+],
+[
+"Duruş onayı gönderildi; sonucu Gelişmiş panelindeki “Duruş” satırında.",
+"Rest confirmation sent; the result is in the “Rest” row of the Advanced panel."
+],
+[
+"IMU okuyucusu kapalı (--no-imu); UWB haritası çalışmaya devam ediyor.",
+"IMU reader off (--no-imu); the UWB map keeps running."
+],
+[
+"Çalışan bir deney yok: önce başlangıç konumunu girip deneyi başlatın.",
+"No experiment running: first enter the start position and start the experiment."
+],
+[
+"Füzyonda UWB kapalı: yalnız IMU ile ilerliyor, belirsizlik artıyor (",
+"UWB is off in the fusion: it runs on the IMU only, uncertainty grows ("
+],
+[
+"UWB gelmiyor: füzyon yalnız IMU ile ilerliyor, belirsizlik artıyor (",
+"No UWB arriving: fusion runs on the IMU only, uncertainty grows ("
+],
+[
+"kalibrasyon sırasında sensör kıpırdadı; sabit tutup yeniden başlatın",
+"the sensor moved during calibration; keep it still and start again"
+],
+[
+"anchor ile konum hesaplanamaz. “Alan ve Anchor Ayarları”ndan girin.",
+"anchors: no position can be computed. Enter them in “Arena and Anchor Settings”."
+],
+[
+"Demo yalnız geliştirici komutuyla açılır: python fusion_cli.py demo",
+"The demo opens only with the developer command: python fusion_cli.py demo"
+],
+[
+"Yalnız filtre modelini; eğim ve ivmeölçer sapması hatasını kapsamaz",
+"Only the filter model; does not cover tilt and accelerometer bias error"
+],
+[
+"Pi’de füzyon programı çalışmıyor (durduruldu ya da zaten yoktu).",
+"The fusion program is not running on the Pi (stopped, or it was not there)."
+],
+[
+"dosyasına kaydedildi. Pi programı başlatılınca bunları kullanır.",
+"file. The Pi program uses them when it starts."
+],
+[
+"): gerçek ivme/dönüş o anda bilinmiyor, IMU konumuna güvenmeyin.",
+"): the real acceleration/rotation at that moment is unknown; do not trust the IMU position."
+],
+[
+"Kayıt inceleme: henüz bir kayıt açılmadı. “Kayıt Aç” ile seçin.",
+"Recording review: no recording opened yet. Choose one with “Open Recording”."
+],
+[
+"). Alan sınırlarını genişletin ya da anchor değerini düzeltin.",
+"). Widen the arena limits or correct the anchor value."
+],
+[
+"Pi’ye ulaşılıyor ama füzyon programı bu portta yanıt vermiyor",
+"The Pi is reachable but the fusion program does not answer on this port"
+],
+[
+"Çalışan IMU/füzyon deneyi durduruldu: yeni başlangıç gerekli.",
+"The running IMU/fusion experiment was stopped: a new start is needed."
+],
+[
+"Bu kayıtta UWB yok · çerçeve: kaydın başlangıcı (0, 0, yaw 0)",
+"This recording has no UWB · frame: the recording's start (0, 0, yaw 0)"
+],
+[
+"onay reddedildi: IMU sakin değil (titreşim ya da hareket var)",
+"confirmation refused: the IMU is not calm (vibration or motion)"
+],
+[
+"s kesikti); kesik sürede Pi hesaplamaya ve kayda devam etti.",
+"s); during the gap the Pi kept computing and recording."
+],
+[
+"Replay kayıttaki çıktılardan FARKLI (parametre değişti mi?).",
+"Replay DIFFERS from the outputs in the recording (did a parameter change?)."
+],
+[
+"bir doğruya yakın: o doğruya dik yönde büyük hata beklenir.",
+"are close to one line: expect a large error across that line."
+],
+[
+"IMU verisi bekleniyor; UWB haritası çalışmaya devam ediyor.",
+"Waiting for IMU data; the UWB map keeps running."
+],
+[
+"önce kaydı durdurun; referans az önce biten oturuma yazılır",
+"stop the recording first; the reference is written to the session that just ended"
+],
+[
+"dosyada yok: x, y, z girin ya da ölçülmediyse boş bırakın.",
+"is not in the file: enter x, y, z, or leave them empty if not measured."
+],
+[
+"Uygulayınca 5 s kalibrasyon yapılır; robotu kıpırdatmayın.",
+"Applying runs a 5 s calibration; do not move the robot."
+],
+[
+": yükseklik (z) yok, 0 sayılıyor; diğer anchor’larda var.",
+": no height (z), counted as 0; the other anchors have one."
+],
+[
+"jiroskop ölçüm sınırına dayandı, yönelim artık bilinmiyor",
+"gyroscope hit its measuring limit, heading is no longer known"
+],
+[
+"Önizleme yok: değerlerde hata var (haritada kayıtlı alan)",
+"No preview: the values have errors (map shows the saved arena)"
+],
+[
+"; ±2 g, ±250 °/s): o andaki gerçek değer kaydedilemedi.",
+"; ±2 g, ±250 °/s): the real value at that moment could not be recorded."
+],
+[
+"Pi’nin SSH kimliği bilinenle uyuşmuyor (known_hosts).",
+"The Pi's SSH identity does not match the known one (known_hosts)."
+],
+[
+"Pi’nin adresine ulaşıldı ama SSH bağlantıyı reddetti.",
+"The Pi's address was reached but SSH refused the connection."
+],
+[
+"Kayıt satırı atıldı veya yazma hatası var: diske bak.",
+"A recording line was dropped or there is a write error: check the disk."
+],
+[
+"Ya değerleri girin ya da “Başlatmadan kaydet”i seçin.",
+"Either enter the values or choose “Record without starting”."
+],
+[
+"UWB paketleri geliyor, geçerli konum hesaplanamıyor:",
+"UWB packets arrive, but no valid position can be computed:"
+],
+[
+"Robot bilinen bir noktadayken yeni başlangıç yapın.",
+"Make a new start while the robot is at a known point."
+],
+[
+"geldi. Elle başlatın ya da anchor’ları kontrol edin",
+"arrived. Start by hand or check the anchors"
+],
+[
+"ivmeölçer 50 ms’den uzun süre ölçüm sınırında kaldı",
+"accelerometer at its measuring limit for longer than 50 ms"
+],
+[
+"’dir gelmiyor; UWB haritası çalışmaya devam ediyor.",
+"without data; the UWB map keeps running."
+],
+[
+"Demo turu: dikdörtgen, kesinti, aykırı ölçüm, 360°",
+"Demo tour: rectangle, outage, outlier, 360°"
+],
+[
+"kullanılabilir. UWB konumu hesaplanamaz (NO FIX).",
+"can be used now. The UWB position cannot be computed (NO FIX)."
+],
+[
+"Kayıt inceleme: canlı bağlantı yok (CANLI DEĞİL).",
+"Recording review: no live connection (NOT LIVE)."
+],
+[
+"ölçüm vermezse büyük hata ya da NO FIX beklenir.",
+"gives no range, expect a large error or NO FIX."
+],
+[
+"“Alan ve Anchor Ayarları”ndan düzeltip kaydedin.",
+"Correct and save it in “Arena and Anchor Settings”."
+],
+[
+"Yumuşak başlangıç + sabit hız, titreşimsiz zemin",
+"Smooth start + constant speed, vibration-free floor"
+],
+[
+"Geç gelen veri (sırası bozuk, füzyona alınmadı):",
+"Late data (out of order, not used by the fusion):"
+],
+[
+"Kayıtlar python fusion_cli.py review ile açılır.",
+"Recordings open with python fusion_cli.py review."
+],
+[
+"İlk 5 s robotu kıpırdatmayın (IMU kalibrasyonu).",
+"Do not move the robot for the first 5 s (IMU calibration)."
+],
+[
+"Konum için en az 3 anchor gerekir; şu an yalnız",
+"A position needs at least 3 anchors; only"
+],
+[
+"Alan dosyasında hata var, program başlatılmadı:",
+"The arena file has an error, the program was not started:"
+],
+[
+"SSH anahtar dosyası bulunamadı ya da okunamadı:",
+"SSH key file not found or not readable:"
+],
+[
+"ölçülmedi. “Alan ve Anchor Ayarları”ndan girin.",
+"not measured. Enter them in “Arena and Anchor Settings”."
+],
+[
+"; eğim ve ivmeölçer sapması hatasını kapsamaz).",
+"; does not cover tilt and accelerometer bias error)."
+],
+[
+"IMU kalibrasyonu sürüyor; sensörü sabit tutun (",
+"IMU calibration running; keep the sensor still ("
+],
+[
+"UWB okuyucusu kapalı (--no-uwb ile başlatıldı).",
+"UWB reader off (started with --no-uwb)."
+],
+[
+"onay kendiliğinden kalktı: IMU hareket algıladı",
+"confirmation removed by itself: the IMU detected motion"
+],
+[
+"Pi’deki alan ayarları PC’deki dosyadan farklı.",
+"The arena settings on the Pi differ from the PC file."
+],
+[
+"Pi’deki programdan yanıt gelmedi (zaman aşımı)",
+"No answer from the program on the Pi (timeout)"
+],
+[
+"(IMU ve füzyon başlatılmadı: yalnız ham veri).",
+"(IMU and fusion not started: raw data only)."
+],
+[
+"Demo: kayıt ve referans yalnız canlı sistemde.",
+"Demo: recording and reference only in the live system."
+],
+[
+"olmadan diğer anchor’lar bir doğruya yakın: A",
+"missing, the other anchors are close to one line: if A"
+],
+[
+"); son konum güncel değil. Yeniden deneniyor.",
+"); the last position is not current. Retrying."
+],
+[
+"ağda Pi’ye giden yol yok. Tailscale bağlı mı?",
+"no network route to the Pi. Is Tailscale connected?"
+],
+[
+"Bu sayfa doğrudan Pi’deki programdan geliyor.",
+"This page comes straight from the program on the Pi."
+],
+[
+"IMU örneği geldi (IMU hızı düşük ya da kesik)",
+"IMU samples arrived (IMU rate low or interrupted)"
+],
+[
+"kullanılabilir anchor’lar aynı doğru üzerinde",
+"the usable anchors are on one line"
+],
+[
+"hata Durum panelinde (açıklama ve çözümüyle).",
+"error in the Status panel (with explanation and fix)."
+],
+[
+"İzler temizlendi (hesap ve kayıt etkilenmez).",
+"Trails cleared (computation and recording not affected)."
+],
+[
+"Kayıt satırı atıldı ya da diske yazılamadı.",
+"A recording line was dropped or could not be written to disk."
+],
+[
+"başlangıç türünü seçin (elle ya da UWB’den)",
+"choose the start type (by hand or from UWB)"
+],
+[
+").reduce((a, b) => a + b, 0)}, yazma hatası",
+"write errors"
+],
+[
+"Başlangıç Konumu panelinde değer girilmedi.",
+"No values entered in the Start Position panel."
+],
+[
+": konumu girilmemiş (TODO), kullanılmıyor.",
+": position not entered (TODO), not used."
+],
+[
+"Etiket yüksekliği (tag z) bir sayı olmalı.",
+"Tag height (tag z) must be a number."
+],
+[
+"UWB düzeltmeli, deneysel IMU algoritması (",
+"UWB-corrected, experimental IMU algorithm ("
+],
+[
+"Kayıt durduruluyor; canlı görüntü sürüyor.",
+"Stopping the recording; the live view continues."
+],
+[
+"Başlatmadan kaydet (yalnız ham UWB ve IMU)",
+"Record without starting (raw UWB and IMU only)"
+],
+[
+"Önceki bir oturumun dosyasından yüklendi:",
+"Loaded from the file of an earlier session:"
+],
+[
+"); UWB konum çözücüsü bunları kullanıyor.",
+"); the UWB position solver uses them."
+],
+[
+"Replay kayıttaki çıktıları birebir verdi.",
+"Replay gave exactly the outputs in the recording."
+],
+[
+"tekrar numarası 1 ya da daha büyük olmalı",
+"repeat number must be 1 or more"
+],
+[
+"tag z: etiket anteninin yerden yüksekliği",
+"tag z: height of the tag antenna above the floor"
+],
+[
+"IMU verisi yok; IMU konumu güncel değil.",
+"No IMU data; the IMU position is not current."
+],
+[
+"Başlangıç Konumu’ndaki değerlerle başlat",
+"Start with the values in Start Position"
+],
+[
+"Aşağıdaki satırlar son bilinen durumdur.",
+"The rows below are the last known state."
+],
+[
+"— kayıttaki çıktılar birebir tekrarlandı",
+"— outputs in the recording reproduced exactly"
+],
+[
+"Pi bağlı değil: değerler yalnız PC’deki",
+"Pi not connected: the values were saved only in the PC file"
+],
+[
+"); UWB haritası çalışmaya devam ediyor.",
+"); the UWB map keeps running."
+],
+[
+"Bu kayıtta UWB yok: füzyon gösterilmez.",
+"This recording has no UWB: no fusion shown."
+],
+[
+"Demo: sentetik veri, gerçek sensör yok.",
+"Demo: synthetic data, no real sensor."
+],
+[
+"m): robot kıpırdadı ya da UWB gürültülü",
+"m): the robot moved or UWB is noisy"
+],
+[
+"fusion/data/sessions içinde oturum yok.",
+"No sessions in fusion/data/sessions."
+],
+[
+"IMU kalibrasyonu IMU verisini bekliyor.",
+"IMU calibration is waiting for IMU data."
+],
+[
+"UWB verisi gelmeden konum hesaplanamaz.",
+"No position can be computed before UWB data arrives."
+],
+[
+"anchor kullanılabilir, en az 3 gerekli",
+"anchors usable, at least 3 needed"
+],
+[
+"’dir gelmiyor; son konum güncel değil.",
+"without data; the last position is not current."
+],
+[
+"Yerinde 360° dönüş (etiket 15 cm önde)",
+"360° turn on the spot (tag 15 cm ahead)"
+],
+[
+"Bu modda alan ayarları değiştirilemez.",
+"Arena settings cannot be changed in this mode."
+],
+[
+"IMU ve etiket nerede, nasıl sabitlendi",
+"Where and how the IMU and the tag are fixed"
+],
+[
+"Uygula ve Kaydet (çalışan deney durur)",
+"Apply and Save (the running experiment stops)"
+],
+[
+"Pi’deki program isteği reddetti (HTTP",
+"The program on the Pi refused the request (HTTP"
+],
+[
+"UWB’den başlangıç için robot dururken",
+"A start from UWB needs"
+],
+[
+"Dikdörtgen, UWB düzeltmesi 8 s kapalı",
+"Rectangle, UWB correction off for 8 s"
+],
+[
+"; robotu kıpırdatmayın (kalibrasyon).",
+"; do not move the robot (calibration)."
+],
+[
+"Durum: ayrıntı ve çözüm için tıklayın",
+"Status: click for details and the fix"
+],
+[
+"GERÇEK SİSTEM · sunucu bağlantısı yok",
+"REAL SYSTEM · no server connection"
+],
+[
+"Pi’ye bağlı değil, işlem yapılamadı:",
+"Not connected to the Pi, could not do it:"
+],
+[
+"UYARI: kayıt sürerken durduruluyor;",
+"WARNING: stopping while recording;"
+],
+[
+"Anchor yerleri bugün kontrol edildi",
+"Anchor positions checked today"
+],
+[
+"gizli (ölçüm, hesap ve kayıt sürer)",
+"hidden (measuring, computing and recording go on)"
+],
+[
+"imu_odometry/data içinde kayıt yok.",
+"No recordings in imu_odometry/data."
+],
+[
+"Giriş kuyruğu taştı: ölçüm atıldı.",
+"Input queue overflowed: a measurement was dropped."
+],
+[
+"IMU verisinde zaman boşluğu oluştu",
+"A time gap occurred in the IMU data"
+],
+[
+"\\n(ayrıntı ve çözüm için tıklayın)",
+"(click for details and the fix)"
+],
+[
+"Kopyalandı: fusion/data/sessions/",
+"Copied: fusion/data/sessions/"
+],
+[
+"zaten çalışan programa bağlanıldı",
+"connected to the program already running"
+],
+[
+"IMU-only kayıtları (imu_odometry)",
+"IMU-only recordings (imu_odometry)"
+],
+[
+"İşaret ve ölçülen bitiş referansı",
+"Mark and measured end reference"
+],
+[
+"bilinmiyor: sunucu bağlantısı yok",
+"unknown: no server connection"
+],
+[
+"Pi’de başlatma komutu çalışmadı:",
+"The start command did not work on the Pi:"
+],
+[
+"Pi’deki programa bağlanılamadı (",
+"Could not connect to the program on the Pi ("
+],
+[
+"SSH bağlantısı kurulurken koptu.",
+"The SSH connection broke while being set up."
+],
+[
+"SSH yanıt vermedi (zaman aşımı).",
+"SSH did not answer (timeout)."
+],
+[
+"Pi bağlı, UWB verisi bekleniyor.",
+"Pi connected, waiting for UWB data."
+],
+[
+"UWB aykırı ölçümleri (A3 +1,5 m)",
+"UWB outliers (A3 +1.5 m)"
+],
+[
+"Genişlik (x): — · Uzunluk (y): —",
+"Width (x): — · Length (y): —"
+],
+[
+"PC’deki alan dosyası okunamadı:",
+"Could not read the arena file on the PC:"
+],
+[
+"Raspberry Pi’ye bağlanılamıyor:",
+"Cannot connect to the Raspberry Pi:"
+],
+[
+"Sensör ölçüm sınırına dayandı (",
+"The sensor hit its measuring limit ("
+],
+[
+"mesafeler hiçbir konuma uymuyor",
+"the ranges fit no position"
+],
+[
+"tekrar numarası tam sayı olmalı",
+"repeat number must be a whole number"
+],
+[
+"Etiket–IMU ofseti bugün ölçüldü",
+"Tag–IMU offset measured today"
+],
+[
+"Pi’deki programın son satırları",
+"Last lines of the program on the Pi"
+],
+[
+"hesabı değiştirir, çizimi değil",
+"changes the computation, not the drawing"
+],
+[
+"Bilinmiyor: Pi’ye bağlı değil.",
+"Unknown: not connected to the Pi."
+],
+[
+"Pi’deki programa bağlanılıyor…",
+"Connecting to the program on the Pi…"
+],
+[
+"program bu oturumda başlatıldı",
+"program started in this session"
+],
+[
+"en az bir ölçülmüş değer girin",
+"enter at least one measured value"
+],
+[
+"Önce bir demo senaryosu seçin.",
+"Choose a demo scenario first."
+],
+[
+"Başlangıcı Uygula / Yeni Deney",
+"Apply Start / New Experiment"
+],
+[
+"GERÇEK SİSTEM · Pi bağlı değil",
+"REAL SYSTEM · Pi not connected"
+],
+[
+"— kayıttaki çıktılardan FARKLI",
+"— DIFFERENT from the outputs in the recording"
+],
+[
+"Pi’deki program akışı kapattı",
+"The program on the Pi closed the stream"
+],
+[
+"Pi’deki programa ulaşılamadı:",
+"Could not reach the program on the Pi:"
+],
+[
+"SSH anahtarı kabul edilmedi (",
+"SSH key not accepted ("
+],
+[
+"IMU verisi yok: füzyon durdu.",
+"No IMU data: fusion stopped."
+],
+[
+"Konum var ama zayıf (DEGRADED",
+"Position available but weak (DEGRADED"
+],
+[
+"kalibrasyondaki UWB konumları",
+"UWB positions during calibration"
+],
+[
+"Füzyon oturumları (UWB + IMU)",
+"Fusion sessions (UWB + IMU)"
+],
+[
+"ÖNİZLEME — henüz kaydedilmedi",
+"PREVIEW — not saved yet"
+],
+[
+"Program Pi’ye kopyalanamadı:",
+"Could not copy the program to the Pi:"
+],
+[
+"(x0, y0 UWB ortalamasından).",
+"(x0, y0 from the UWB mean)."
+],
+[
+"Son UWB konumu güncel değil.",
+"The last UWB position is not current."
+],
+[
+"Gecikmiş / sırası bozuk veri",
+"Late / out-of-order data"
+],
+[
+"UWB kesintisi ve geri gelişi",
+"UWB outage and return"
+],
+[
+"Ölçülen referans kaydedildi:",
+"Measured reference saved:"
+],
+[
+"IMU (robot referans noktası)",
+"IMU (robot reference point)"
+],
+[
+"x0, y0’ı haritada seç (kaba)",
+"Pick x0, y0 on the map (rough)"
+],
+[
+"Başlangıç noktasına tıklayın",
+"Click the start point"
+],
+[
+"KAYIT İNCELEME — CANLI DEĞİL",
+"RECORDING REVIEW — NOT LIVE"
+],
+[
+"Pi programının son satırları",
+"Last lines of the Pi program"
+],
+[
+"Referans şu oturuma yazılır:",
+"The reference is written to this session:"
+],
+[
+"Ölçüm sınırına dayanan örnek",
+"Sample at the measuring limit"
+],
+[
+"Program Pi’de başlatılıyor…",
+"Starting the program on the Pi…"
+],
+[
+"Program Pi’ye kopyalanıyor…",
+"Copying the program to the Pi…"
+],
+[
+"Kalibrasyon başladı: robotu",
+"Calibration started: do not move the robot for"
+],
+[
+"kullanılmıyor (yalnız IMU).",
+"not used (IMU only)."
+],
+[
+"Birikmiş yaw / toplam dönüş",
+"Accumulated yaw / total turn"
+],
+[
+"Düzeltmesiz (nedensel) x, y",
+"Uncorrected (causal) x, y"
+],
+[
+"UWB kabul / red / sıfırlama",
+"UWB accepted / rejected / reset"
+],
+[
+"Bağlantı yeniden kuruldu (",
+"Connection restored ("
+],
+[
+"Alan ayarları kaydedildi (",
+"Arena settings saved ("
+],
+[
+"Önceki bir dosyadan doldur",
+"Fill from an earlier file"
+],
+[
+"Örnek hızları ve veri yaşı",
+"Sample rates and data age"
+],
+[
+"köşe 1, dur, UWB kapandı …",
+"corner 1, stop, UWB off …"
+],
+[
+"şerit metre, zemin işareti",
+"tape measure, floor mark"
+],
+[
+"kullanılmıyor (yalnız IMU)",
+"not used (IMU only)"
+],
+[
+"Pi kontrol ediliyor (SSH)…",
+"Checking the Pi (SSH)…"
+],
+[
+"Pi’nin adresi çözülemedi.",
+"The Pi's address could not be resolved."
+],
+[
+"Program Pi’de başlatıldı.",
+"Program started on the Pi."
+],
+[
+"SSH başarısız (çıkış kodu",
+"SSH failed (exit code"
+],
+[
+"(başlangıç elle girildi).",
+"(start entered by hand)."
+],
+[
+"IMU ve füzyon durduruldu:",
+"IMU and fusion stopped:"
+],
+[
+"geçersiz IMU örneği geldi",
+"an invalid IMU sample arrived"
+],
+[
+"Bu kayıtta UWB alanı yok.",
+"This recording has no UWB arena."
+],
+[
+"henüz biten bir kayıt yok",
+"no finished recording yet"
+],
+[
+"listeden bir oturum seçin",
+"choose a session from the list"
+],
+[
+"Durum bilgisi bekleniyor…",
+"Waiting for status…"
+],
+[
+"güncel · zayıf (DEGRADED)",
+"current · weak (DEGRADED)"
+],
+[
+"sakin (kesin durma değil)",
+"calm (not necessarily stopped)"
+],
+[
+"Oturumlar kopyalanamadı:",
+"Could not copy the sessions:"
+],
+[
+"Demo: bir senaryo seçin.",
+"Demo: choose a scenario."
+],
+[
+"Parametreler ve dosyalar",
+"Parameters and files"
+],
+[
+"Yön okları (IMU, füzyon)",
+"Heading arrows (IMU, fusion)"
+],
+[
+"Alan ayarları okunamadı:",
+"Could not read the arena settings:"
+],
+[
+"onaylı, hız sıfırlanıyor",
+"confirmed, velocity being reset"
+],
+[
+"değeri bir sayı olmalı.",
+"value must be a number."
+],
+[
+"Duruş onayı kaldırıldı.",
+"Rest confirmation removed."
+],
+[
+"okuyucusu kapalı (--no-",
+"reader off (--no-"
+],
+[
+"Önce bir senaryo seçin.",
+"Choose a scenario first."
+],
+[
+"Alan ve Anchor Ayarları",
+"Arena and Anchor Settings"
+],
+[
+"Mesafe çemberleri (UWB)",
+"Range circles (UWB)"
+],
+[
+"açılmadan önce ölçülmüş",
+"measured before opening"
+],
+[
+"UWB paketleri geliyor (",
+"UWB packets arriving ("
+],
+[
+"PC’deki alan dosyası (",
+"The arena file on the PC ("
+],
+[
+"Pi’de yeni oturum yok.",
+"No new sessions on the Pi."
+],
+[
+"eksik ya da sayı değil",
+"missing or not a number"
+],
+[
+"Henüz biten kayıt yok.",
+"No finished recording yet."
+],
+[
+"Alanın tamamını göster",
+"Show the whole arena"
+],
+[
+").queued ?? 0}, atılan",
+"dropped"
+],
+[
+"son geçerli konum yaşı",
+"age of the last valid position"
+],
+[
+"EKSİK olarak kapanır.",
+"is closed as INCOMPLETE."
+],
+[
+"Henüz UWB verisi yok.",
+"No UWB data yet."
+],
+[
+"Konum alanın dışında.",
+"Position is outside the arena."
+],
+[
+"kalibrasyon sırasında",
+"during calibration"
+],
+[
+"RAPTOR konum haritası",
+"RAPTOR position map"
+],
+[
+"Geç / sırada bekleyen",
+"Late / queued"
+],
+[
+"Parametre özeti (sha)",
+"Parameter summary (sha)"
+],
+[
+"sayfa doğrudan Pi’den",
+"page straight from the Pi"
+],
+[
+"Referans kaydedildi (",
+"Reference saved ("
+],
+[
+"IMU verisi gelmiyor (",
+"No IMU data ("
+],
+[
+") alanın dışında (x:",
+") is outside the arena (x:"
+],
+[
+"bu dosya listede yok",
+"this file is not in the list"
+],
+[
+"Alan ayarları eksik:",
+"Arena settings missing:"
+],
+[
+"kalibrasyonda yalnız",
+"during calibration only"
+],
+[
+"Sabit bekleme (30 s)",
+"Standing still (30 s)"
+],
+[
+"Giriş kuyruğu taştı:",
+"Input queue overflowed:"
+],
+[
+"böyle bir oturum yok",
+"no such session"
+],
+[
+"Önce bir kayıt açın.",
+"Open a recording first."
+],
+[
+"Araç duruyor: onayla",
+"Vehicle standing still: confirm"
+],
+[
+"Duruş onayını kaldır",
+"Remove rest confirmation"
+],
+[
+": yazılmayı bekleyen",
+": waiting to be written"
+],
+[
+"DEMO — SENTETİK VERİ",
+"DEMO — SYNTHETIC DATA"
+],
+[
+"1 m + 90° sola + 1 m",
+"1 m + 90° left + 1 m"
+],
+[
+"IMU verisi geliyor (",
+"IMU data arriving ("
+],
+[
+"s IMU verisi gelmedi",
+"s without IMU data"
+],
+[
+"Alan ayarları eksik",
+"Arena settings missing"
+],
+[
+"Bu kayıtta IMU yok.",
+"This recording has no IMU."
+],
+[
+"Bu kayıtta UWB yok.",
+"This recording has no UWB."
+],
+[
+"UWB bağlantısı yok:",
+"No UWB connection:"
+],
+[
+"seri port açılamadı",
+"the serial port could not be opened"
+],
+[
+"Füzyonda UWB kullan",
+"Use UWB in fusion"
+],
+[
+"tag z bugün ölçüldü",
+"tag z measured today"
+],
+[
+"Son geçerli konum ·",
+"Last valid position ·"
+],
+[
+"Bağlantı kesildi (",
+"Connection lost ("
+],
+[
+"Pi’ye ulaşılamadı:",
+"Could not reach the Pi:"
+],
+[
+"Yeniden deneniyor…",
+"Retrying…"
+],
+[
+"mesafeler tutarsız",
+"the ranges are inconsistent"
+],
+[
+"1 m düz, sonra dur",
+"1 m straight, then stop"
+],
+[
+"Bağlantı ayrıntısı",
+"Connection details"
+],
+[
+"Kaynak ayrıntıları",
+"Source details"
+],
+[
+"Füzyon ayrıntıları",
+"Fusion details"
+],
+[
+": ölçülmedi (TODO)",
+": not measured (TODO)"
+],
+[
+"Durma düzeltmeli (",
+"Rest-corrected ("
+],
+[
+"Hz, en uzun boşluk",
+"Hz, longest gap"
+],
+[
+"canlı bağlantı yok",
+"no live connection"
+],
+[
+"ms, en uzun boşluk",
+"ms, longest gap"
+],
+[
+"Dosyadaki hatalar:",
+"Errors in the file:"
+],
+[
+"Hz (beklenen ~5).",
+"Hz (expected ~5)."
+],
+[
+"Bugün ölçüldü mü?",
+"Measured today?"
+],
+[
+"Konum ayrıntıları",
+"Position details"
+],
+[
+"Dosya ve açıklama",
+"File and explanation"
+],
+[
+"Başlangıç Konumu:",
+"Start Position:"
+],
+[
+"Son geçerli konum",
+"Last valid position"
+],
+[
+"konumuna tıklayın",
+"click its position"
+],
+[
+"kullanıcı kapattı",
+"switched off by the user"
+],
+[
+"· IMU sakin değil",
+"· IMU not calm"
+],
+[
+"” bir sayı değil.",
+"” is not a number."
+],
+[
+"Etiket–IMU ofseti",
+"Tag–IMU offset"
+],
+[
+"UWB etiket anteni",
+"UWB tag antenna"
+],
+[
+"Beklenmeyen hata:",
+"Unexpected error:"
+],
+[
+"IMU kalibrasyonu:",
+"IMU calibration:"
+],
+[
+"bir sayı olmalı.",
+"must be a number."
+],
+[
+"m dağıldı (sınır",
+"m spread (limit"
+],
+[
+"sensör açılamadı",
+"the sensor could not be opened"
+],
+[
+"bağlantısı yok (",
+"connection missing ("
+],
+[
+"ile başlatıldı).",
+")."
+],
+[
+"s kıpırdatmayın.",
+"s."
+],
+[
+"Anchor konumları",
+"Anchor positions"
+],
+[
+"Başlangıç Konumu",
+"Start Position"
+],
+[
+"Uygula ve Kaydet",
+"Apply and Save"
+],
+[
+"Demo (SENTETİK):",
+"Demo (SYNTHETIC):"
+],
+[
+"Liste alınamadı.",
+"Could not get the list."
+],
+[
+"anchor ölçülmüş)",
+"anchors measured)"
+],
+[
+"bağlantı kesildi",
+"connection lost"
+],
+[
+"deney çalışmıyor",
+"experiment not running"
+],
+[
+"· haritada gizli",
+"· hidden on the map"
+],
+[
+"Demo (sentetik):",
+"Demo (synthetic):"
+],
+[
+"aynı yerde (x =",
+"are at the same place (x ="
+],
+[
+"de güncellendi.",
+"was updated too."
+],
+[
+"UWB düzeltmeli.",
+"UWB-corrected."
+],
+[
+"Yazılım hatası:",
+"Software error:"
+],
+[
+"yalnız 3 anchor",
+"only 3 anchors"
+],
+[
+"IMU hızı düşük:",
+"IMU rate low:"
+],
+[
+"IMU-only kaydı:",
+"IMU-only recording:"
+],
+[
+"Kayıt başlıyor:",
+"Recording starts:"
+],
+[
+"UWB hızı düşük:",
+"UWB rate low:"
+],
+[
+"bir sayı olmalı",
+"must be a number"
+],
+[
+"Haritaya sığdır",
+"Fit map"
+],
+[
+"Sentetik gerçek",
+"Synthetic truth"
+],
+[
+"IMU ayrıntıları",
+"IMU details"
+],
+[
+"UWB ayrıntıları",
+"UWB details"
+],
+[
+"Durum panelinde",
+"in the Status panel"
+],
+[
+"PC alan dosyası",
+"PC arena file"
+],
+[
+"Test adı girin.",
+"Enter a test name."
+],
+[
+"ms, alış jitter",
+"ms, receive jitter"
+],
+[
+"onay kaldırıldı",
+"confirmation removed"
+],
+[
+"■ Kaydı Durdur…",
+"■ Stop Recording…"
+],
+[
+"Konum var (FIX,",
+"Position available (FIX,"
+],
+[
+"Kopyalanamadı:",
+"Could not copy:"
+],
+[
+"Başlatılamadı:",
+"Could not start:"
+],
+[
+"Filtre hatası:",
+"Filter error:"
+],
+[
+"filtre hatası:",
+"filter error:"
+],
+[
+"bir sayı değil",
+"is not a number"
+],
+[
+"Alan sınırları",
+"Arena limits"
+],
+[
+"· yalnız çizim",
+"· drawing only"
+],
+[
+"İzleri Temizle",
+"Clear Trails"
+],
+[
+", okuma hatası",
+", read errors"
+],
+[
+"Bu kayıtta yok",
+"Not in this recording"
+],
+[
+"Güncel değil ·",
+"Not current ·"
+],
+[
+"— duraklatıldı",
+"— paused"
+],
+[
+"— haritada yok",
+"— not on the map"
+],
+[
+"· Uzunluk (y):",
+"· Length (y):"
+],
+[
+"Demo senaryosu",
+"Demo scenario"
+],
+[
+"Yeniden deneme",
+"Retrying"
+],
+[
+"filtreden eski",
+"older than the filter"
+],
+[
+"Başlatılıyor…",
+"Starting…"
+],
+[
+"Pi bağlantısı",
+"Pi connection"
+],
+[
+"kullanılıyor.",
+"used."
+],
+[
+"ölçüm atıldı.",
+"measurement dropped."
+],
+[
+"IMU ve füzyon",
+"IMU and fusion"
+],
+[
+"Nasıl ölçüldü",
+"How it was measured"
+],
+[
+"z (yükseklik)",
+"z (height)"
+],
+[
+"Ölçülen nokta",
+"Measured point"
+],
+[
+"Genişlik (x):",
+"Width (x):"
+],
+[
+"Giriş kuyruğu",
+"Input queue"
+],
+[
+"Kayıt sürüyor",
+"Recording in progress"
+],
+[
+"aykırı (kapı)",
+"outlier (gate)"
+],
+[
+"son veri yaşı",
+"age of the last data"
+],
+[
+"— EKSİK kayıt",
+"— INCOMPLETE recording"
+],
+[
+"etiket anteni",
+"tag antenna"
+],
+[
+"Kaydedilemez:",
+"Cannot save:"
+],
+[
+"Kaydedilmedi:",
+"Not saved:"
+],
+[
+"σ neyi kapsar",
+"what σ covers"
+],
+[
+") okunamadı:",
+") could not be read:"
+],
+[
+"test adı boş",
+"test name empty"
+],
+[
+"Kaydı Başlat",
+"Start Recording"
+],
+[
+"Kaydı Durdur",
+"Stop Recording"
+],
+[
+"Son işlemler",
+"Recent actions"
+],
+[
+"yaw0 + dönüş",
+"yaw0 + turn"
+],
+[
+"Oynatma hızı",
+"Playback speed"
+],
+[
+"ALAN DIŞINDA",
+"OUTSIDE THE ARENA"
+],
+[
+"Alan dosyası",
+"Arena file"
+],
+[
+"Bağlantı yok",
+"No connection"
+],
+[
+"Füzyonda UWB",
+"UWB in fusion"
+],
+[
+"Haritada seç",
+"Pick on map"
+],
+[
+"Senaryo yok.",
+"No scenarios."
+],
+[
+"Yeniden dene",
+"Retry"
+],
+[
+"Yüklenemedi:",
+"Could not load:"
+],
+[
+"gösteriliyor",
+"shown"
+],
+[
+"kullanılıyor",
+"used"
+],
+[
+"— ayrıntılar",
+"— details"
+],
+[
+"FIX gerekir,",
+"FIX fixes while the robot stands still;"
+],
+[
+"kez (en uzun",
+"times (longest"
+],
+[
+"yazma hatası",
+"write errors"
+],
+[
+"Hz (beklenen",
+"Hz (expected"
+],
+[
+"Bu değerler",
+"These values"
+],
+[
+"ayrıntı yok",
+"no details"
+],
+[
+"σ çok büyük",
+"σ too large"
+],
+[
+"IMU boşluğu",
+"IMU gaps:"
+],
+[
+"Bağlanıyor…",
+"Connecting…"
+],
+[
+"Forma yükle",
+"Load into form"
+],
+[
+", geç döngü",
+", late loops"
+],
+[
+"Alan sürümü",
+"Arena version"
+],
+[
+"Yapılamadı:",
+"Failed:"
+],
+[
+"onaylanmadı",
+"not confirmed"
+],
+[
+"· son konum",
+"· last position"
+],
+[
+"— sorunlar:",
+"— problems:"
+],
+[
+"Form eksik.",
+"Form incomplete."
+],
+[
+"· IMU sakin",
+"· IMU calm"
+],
+[
+"sayı değil",
+"not a number"
+],
+[
+"Açılamadı:",
+"Could not open:"
+],
+[
+"x en büyük",
+"x max"
+],
+[
+"x en küçük",
+"x min"
+],
+[
+"y en büyük",
+"y max"
+],
+[
+"y en küçük",
+"y min"
+],
+[
+"İşaret koy",
+"Add mark"
+],
+[
+"CANLI · Pi",
+"LIVE · Pi"
+],
+[
+"Kesik süre",
+"Gap duration"
+],
+[
+"Sorun yok.",
+"No problems."
+],
+[
+"Uyarı yok.",
+"No warnings."
+],
+[
+"IMU verisi",
+"IMU data"
+],
+[
+"UWB verisi",
+"UWB data"
+],
+[
+"IMU konumu",
+"IMU position"
+],
+[
+"UWB konumu",
+"UWB position"
+],
+[
+"ivmeölçer",
+"accelerometer"
+],
+[
+"Çalışıyor",
+"Running"
+],
+[
+"ölçülmedi",
+"not measured"
+],
+[
+"Başlangıç",
+"Start"
+],
+[
+"Son durum",
+"Last status"
+],
+[
+"alan dışı",
+"outside arena"
+],
+[
+"geç geldi",
+"arrived late"
+],
+[
+"kayıt yok",
+"no recording"
+],
+[
+"(son red:",
+"(last rejected:"
+],
+[
+"Pi adresi",
+"Pi address"
+],
+[
+"Mesafeler",
+"Ranges"
+],
+[
+"en büyük",
+"max"
+],
+[
+"en küçük",
+"min"
+],
+[
+"Gelişmiş",
+"Advanced"
+],
+[
+"Kayıt Aç",
+"Open Recording"
+],
+[
+"Test adı",
+"Test name"
+],
+[
+"Uyarılar",
+"Warnings"
+],
+[
+"Veri yok",
+"No data"
+],
+[
+"Açıklama",
+"Explanation"
+],
+[
+"(kapalı)",
+"(off)"
+],
+[
+", atılan",
+", dropped"
+],
+[
+"; sırada",
+"; queued"
+],
+[
+"Bağlantı",
+"Connection"
+],
+[
+"imleç: x",
+"cursor: x"
+],
+[
+"veri yok",
+"no data"
+],
+[
+"· birim:",
+"· unit:"
+],
+[
+"s sonra.",
+"s later."
+],
+[
+"Haritada",
+"On the map"
+],
+[
+"bekleyen",
+"waiting"
+],
+[
+"Duraklat",
+"Pause"
+],
+[
+"Açıldı:",
+"Opened:"
+],
+[
+"İşaret:",
+"Mark:"
+],
+[
+"Görünüm",
+"View"
+],
+[
+"Kapat ✕",
+"Close ✕"
+],
+[
+"Ayrıntı",
+"Details"
+],
+[
+"Başlat…",
+"Start…"
+],
+[
+"IMU yok",
+"No IMU"
+],
+[
+"fix yok",
+"no fix"
+],
+[
+"geç yok",
+"none late"
+],
+[
+"· sürüm",
+"· version"
+],
+[
+"● KAYIT",
+"● REC"
+],
+[
+"hareket",
+"moving"
+],
+[
+", paket",
+", packets"
+],
+[
+"— bitti",
+"— finished"
+],
+[
+"Oturum:",
+"Session:"
+],
+[
+"Son NIS",
+"Last NIS"
+],
+[
+"s sonra",
+"s later"
+],
+[
+"(kesik:",
+"(gap:"
+],
+[
+"Ayarlar",
+"Settings"
+],
+[
+"Senaryo",
+"Scenario"
+],
+[
+"Hareket",
+"Motion"
+],
+[
+"Bağlı:",
+"Connected:"
+],
+[
+"işaret",
+"mark"
+],
+[
+"Baştan",
+"Restart"
+],
+[
+"Duruş:",
+"Rest:"
+],
+[
+"Füzyon",
+"Fusion"
+],
+[
+"Vazgeç",
+"Cancel"
+],
+[
+"Başlat",
+"Start"
+],
+[
+"Uyarı:",
+"Warning:"
+],
+[
+"güncel",
+"current"
+],
+[
+"kapalı",
+"off"
+],
+[
+"Bitti.",
+"Finished."
+],
+[
+"Etiket",
+"Tag"
+],
+[
+"Sonra:",
+"Then:"
+],
+[
+"Dosya:",
+"File:"
+],
+[
+", hata",
+", errors"
+],
+[
+"Kalite",
+"Quality"
+],
+[
+"örnek",
+"samples"
+],
+[
+"Durum",
+"Status"
+],
+[
+"Kayıt",
+"Recording"
+],
+[
+"İzler",
+"Trails"
+],
+[
+"Kapat",
+"Close"
+],
+[
+", hız",
+", rate"
+],
+[
+"Alan:",
+"Arena:"
+],
+[
+"Duruş",
+"Rest"
+],
+[
+"zayıf",
+"weak"
+],
+[
+"CANLI",
+"LIVE"
+],
+[
+"Konum",
+"Position"
+],
+[
+"Devam",
+"Resume"
+],
+[
+"ve A",
+"and A"
+],
+[
+"Kişi",
+"Person"
+],
+[
+"önce",
+"ago"
+],
+[
+"eski",
+"old"
+],
+[
+"boş",
+"empty"
+],
+[
+"ham",
+"raw"
+],
+[
+"Mod",
+"Mode"
+],
+[
+"Aç",
+"Open"
+]
+]

@@ -1,0 +1,15 @@
+# RAPTOR Ground Station (Python 3.13, Windows). Install PyTorch with CUDA FIRST:
+#   pip install torch==2.14.1 torchvision --index-url https://download.pytorch.org/whl/cu126
+# (same version as Kerem's GPU laptop, see HuseyinKeremAktas/raptor-detection/SETUP.md), then:
+#   pip install -r requirements.txt
+ultralytics==8.4.220
+lap
+PySide6
+pyqtgraph
+paramiko
+opencv-python
+imageio-ffmpeg
+pyyaml              # Mehmet Ali's fusion code (Position tab)
+# building the exe and running the tests
+pyinstaller
+pytest

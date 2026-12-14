@@ -1,0 +1,274 @@
+# pi_bridge.py output on the Pi, 2026-12-14 (Test C), shortened for the repo:
+#  - idle ESP32 status lines ("ESP32: DUR   | ...", every 250-500 ms while stopped) removed;
+#  - repeats of the same ESP32 answer in a row (keep-alive ">> DUR" 4x per second) shown once with a count.
+# Full log (29361 lines, 2.7 MB) stays on the Pi: ~/testC_2026-12-14_bridge.log
+16:38:46.681 opened /dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0 at 115200 baud, waiting 2.5 s for the ESP32 to restart ...
+16:38:49.182 listening for drive commands on UDP port 5005 (watchdog 0.50 s, max 60 %)
+16:42:16.039 Ctrl+C
+16:42:16.094 sent S to the ESP32, bridge stopped
+=== run 2 16:58:00
+16:58:00.322 opened /dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0 at 115200 baud, waiting 2.5 s for the ESP32 to restart ...
+16:58:02.822 listening for drive commands on UDP port 5005 (watchdog 0.50 s, max 60 %, ESP32 sketch: rpm (I/G/L/R <rpm>, 1 % = 2.5 rpm))
+16:58:02.843 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+16:58:18.352 laptop is 144.122.248.29:59029
+16:58:18.353 link OK, accepting drive commands (1 % = 2.5 rpm)
+16:58:18.373 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+16:58:18.501 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  29.5% | SAG hedef    75  olcum    0.0 rpm  pwm  29.5%
+16:58:18.643 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+16:58:18.750 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  44.5% | SAG hedef    75  olcum    0.0 rpm  pwm  44.5%
+16:58:18.904 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+16:58:18.992 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  59.5% | SAG hedef    75  olcum    0.0 rpm  pwm  59.5%
+16:58:19.159 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+16:58:19.240 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  60.0% | SAG hedef    75  olcum    0.0 rpm  pwm  60.0%
+16:58:19.430 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+16:58:19.501 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  60.0% | SAG hedef    75  olcum    0.0 rpm  pwm  60.0%
+16:58:19.691 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+16:58:19.747 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  60.0% | SAG hedef    75  olcum    0.0 rpm  pwm  60.0%
+16:58:19.997 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  60.0% | SAG hedef    75  olcum    0.0 rpm  pwm  60.0%
+16:58:20.241 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  60.0% | SAG hedef    75  olcum    0.0 rpm  pwm  60.0%
+16:58:20.366 WATCHDOG: no command for 0.50 s -> motors stopped
+16:58:20.387 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+16:58:21.360 emergency stop from laptop
+16:58:21.381 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+17:05:16.343 laptop is 144.122.248.29:61270
+17:05:16.364 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+             ... (same line 22 more times)
+17:05:23.255 WATCHDOG: no command for 0.50 s -> motors stopped
+17:05:23.276 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+17:05:24.522 link OK, accepting drive commands (1 % = 2.5 rpm)
+17:05:24.543 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+             ... (same line 49 more times)
+17:05:38.487 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:38.487 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm   0.0% | SAG hedef    75  olcum    0.0 rpm  pwm   0.0%
+17:05:38.737 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  35.5% | SAG hedef    75  olcum    0.0 rpm  pwm  35.5%
+17:05:38.758 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:38.990 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  50.5% | SAG hedef    75  olcum    0.0 rpm  pwm  50.5%
+17:05:39.040 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:39.247 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  60.0% | SAG hedef    75  olcum    0.0 rpm  pwm  60.0%
+17:05:39.343 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:39.491 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  60.0% | SAG hedef    75  olcum    0.0 rpm  pwm  60.0%
+17:05:39.562 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+             ... (same line 7 more times)
+17:05:42.291 WATCHDOG: no command for 0.50 s -> motors stopped
+17:05:42.312 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+17:05:42.349 link OK, accepting drive commands (1 % = 2.5 rpm)
+17:05:42.552 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:42.739 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  32.5% | SAG hedef    75  olcum    0.0 rpm  pwm  32.5%
+17:05:42.848 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:42.986 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  47.5% | SAG hedef    75  olcum    0.0 rpm  pwm  47.5%
+17:05:43.151 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:43.245 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  60.0% | SAG hedef    75  olcum    0.0 rpm  pwm  60.0%
+17:05:43.453 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:43.494 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  60.0% | SAG hedef    75  olcum    0.0 rpm  pwm  60.0%
+17:05:43.749 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  60.0% | SAG hedef    75  olcum    0.0 rpm  pwm  60.0%
+17:05:43.749 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:43.988 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  60.0% | SAG hedef    75  olcum    0.0 rpm  pwm  60.0%
+17:05:44.019 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+17:05:44.151 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:44.205 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+17:05:44.306 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:44.358 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+17:05:44.485 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:44.486 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  23.5% | SAG hedef    75  olcum    0.0 rpm  pwm  23.5%
+17:05:44.539 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+             ... (same line 11 more times)
+17:05:47.712 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:47.738 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  23.5% | SAG hedef    75  olcum    0.0 rpm  pwm  23.5%
+17:05:47.812 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+17:05:48.123 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:48.224 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+             ... (same line 1 more times)
+17:05:48.658 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:48.745 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  26.5% | SAG hedef    75  olcum    0.0 rpm  pwm  26.5%
+17:05:48.787 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+17:05:48.951 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:48.987 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  23.5% | SAG hedef    75  olcum    0.0 rpm  pwm  23.5%
+17:05:49.234 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  38.5% | SAG hedef    75  olcum    0.0 rpm  pwm  38.5%
+17:05:49.255 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:49.499 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  53.5% | SAG hedef    75  olcum    0.0 rpm  pwm  53.5%
+17:05:49.553 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:49.750 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  60.0% | SAG hedef    75  olcum    0.0 rpm  pwm  60.0%
+17:05:49.813 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:49.998 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  60.0% | SAG hedef    75  olcum    0.0 rpm  pwm  60.0%
+17:05:50.099 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:50.241 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  60.0% | SAG hedef    75  olcum    0.0 rpm  pwm  60.0%
+17:05:50.383 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:50.500 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  60.0% | SAG hedef    75  olcum    0.0 rpm  pwm  60.0%
+17:05:50.628 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:50.744 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  60.0% | SAG hedef    75  olcum    0.0 rpm  pwm  60.0%
+17:05:50.899 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:50.984 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  60.0% | SAG hedef    75  olcum    0.0 rpm  pwm  60.0%
+17:05:51.211 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:51.252 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  60.0% | SAG hedef    75  olcum    0.0 rpm  pwm  60.0%
+17:05:51.490 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  60.0% | SAG hedef    75  olcum    0.0 rpm  pwm  60.0%
+17:05:51.504 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:51.741 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  60.0% | SAG hedef    75  olcum    0.0 rpm  pwm  60.0%
+17:05:51.806 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:51.987 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  60.0% | SAG hedef    75  olcum    0.0 rpm  pwm  60.0%
+17:05:52.088 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:52.236 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  60.0% | SAG hedef    75  olcum    0.0 rpm  pwm  60.0%
+17:05:52.368 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:52.435 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+             ... (same line 2 more times)
+17:05:53.187 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:53.237 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  23.5% | SAG hedef    75  olcum    0.0 rpm  pwm  23.5%
+17:05:53.489 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:53.490 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  38.5% | SAG hedef    75  olcum    0.0 rpm  pwm  38.5%
+17:05:53.739 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  53.5% | SAG hedef    75  olcum    0.0 rpm  pwm  53.5%
+17:05:53.759 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:53.998 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  60.0% | SAG hedef    75  olcum    0.0 rpm  pwm  60.0%
+17:05:54.038 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:54.251 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  60.0% | SAG hedef    75  olcum    0.0 rpm  pwm  60.0%
+17:05:54.324 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:54.499 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  60.0% | SAG hedef    75  olcum    0.0 rpm  pwm  60.0%
+17:05:54.640 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:05:54.738 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  60.0% | SAG hedef    75  olcum    0.0 rpm  pwm  60.0%
+17:05:54.922 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+             ... (same line 288 more times)
+17:07:16.998 ESP32: ����������������������������������������������������������������  0.0 rpm  pwm   0.0% | SAG hedef     0  olcum    0.0 rpm  pwm   0.0%
+17:07:17.063 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+             ... (same line 123 more times)
+17:07:52.234 emergency stop from laptop
+17:07:52.255 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+             ... (same line 53 more times)
+17:08:07.188 emergency stop from laptop
+17:08:07.209 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+             ... (same line 147 more times)
+17:08:48.988 ESP32: ����������������������������������������������������������������  0.0 rpm  pwm   0.0% | SAG hedef     0  olcum    0.0 rpm  pwm   0.0%
+17:08:49.063 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+             ... (same line 2112 more times)
+17:18:45.986 ESP32: ����������������������������������������������������������������  0.0 rpm  pwm   0.0% | SAG hedef     0  olcum    0.0 rpm  pwm   0.0%
+17:18:46.015 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+             ... (same line 1675 more times)
+17:26:40.971 ESP32: ����������������������������������������������������������������  0.0 rpm  pwm   0.0% | SAG hedef     0  olcum    0.0 rpm  pwm   0.0%
+17:26:40.992 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+             ... (same line 150 more times)
+17:27:23.731 ESP32: ����������������������������������������������������������������  0.0 rpm  pwm   0.0% | SAG hedef     0  olcum    0.0 rpm  pwm   0.0%
+17:27:23.755 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+             ... (same line 891 more times)
+17:31:36.607 ESP32: ���������������������������������������������������������������� rpm
+17:31:36.923 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+             ... (same line 345 more times)
+17:33:14.609 ESP32: ���������������������������������������������������������������� rpm
+17:33:14.876 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+             ... (same line 598 more times)
+17:36:04.923 ESP32: ���������������������������������������������������������������� rpm
+17:36:05.238 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+             ... (same line 1080 more times)
+17:41:11.392 ESP32: ���������������������������������������������������������������� rpm
+17:41:11.690 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+             ... (same line 263 more times)
+17:42:26.959 ESP32: ����������������������������������������������������������������  0.0 rpm  pwm   0.0% | SAG hedef     0  olcum    0.0 rpm  pwm   0.0%
+17:42:27.095 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+             ... (same line 93 more times)
+17:42:53.652 ESP32: ���������������������������������������������������������������� rpm
+17:42:53.964 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+             ... (same line 1724 more times)
+17:51:01.698 ESP32: ����������������������������������������������������������������  0.0 rpm  pwm   0.0% | SAG hedef     0  olcum    0.0 rpm  pwm   0.0%
+17:51:01.729 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+             ... (same line 527 more times)
+17:53:31.194 ESP32: ���������������������������������������������������������������� rpm
+17:53:31.446 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+             ... (same line 620 more times)
+17:56:26.665 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:56:26.696 ESP32: ILERI | SOL hedef    75  olcum    0.0 rpm  pwm  23.5% | SAG hedef    75  olcum    0.0 rpm  pwm  23.5%
+17:56:26.716 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+             ... (same line 1 more times)
+17:56:27.050 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:56:27.202 ESP32: ILERI | SOL hedef    75  olcum   29.5 rpm  pwm  24.4% | SAG hedef    75  olcum   35.7 rpm  pwm  23.3%
+17:56:27.349 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:56:27.450 ESP32: ILERI | SOL hedef    75  olcum   69.4 rpm  pwm  22.0% | SAG hedef    75  olcum   74.9 rpm  pwm  19.6%
+17:56:27.633 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:56:27.703 ESP32: ILERI | SOL hedef    75  olcum   73.0 rpm  pwm  22.5% | SAG hedef    75  olcum   73.7 rpm  pwm  20.2%
+17:56:27.930 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:56:27.950 ESP32: ILERI | SOL hedef    75  olcum   74.2 rpm  pwm  22.5% | SAG hedef    75  olcum   75.2 rpm  pwm  20.1%
+17:56:28.195 ESP32: ILERI | SOL hedef    75  olcum   75.0 rpm  pwm  22.5% | SAG hedef    75  olcum   74.8 rpm  pwm  20.1%
+17:56:28.215 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+17:56:28.284 ESP32: >> SAGA   hedef SOL 75 rpm   SAG 38 rpm
+17:56:28.448 ESP32: SAGA  | SOL hedef    75  olcum   34.2 rpm  pwm  22.9% | SAG hedef    38  olcum    7.1 rpm  pwm  13.6%
+17:56:28.567 ESP32: >> SAGA   hedef SOL 75 rpm   SAG 38 rpm
+17:56:28.702 ESP32: SAGA  | SOL hedef    75  olcum   68.2 rpm  pwm  21.7% | SAG hedef    38  olcum   28.4 rpm  pwm  15.2%
+17:56:28.817 ESP32: >> SAGA   hedef SOL 75 rpm   SAG 38 rpm
+17:56:28.953 ESP32: SAGA  | SOL hedef    75  olcum   72.5 rpm  pwm  22.1% | SAG hedef    38  olcum   33.1 rpm  pwm  15.7%
+17:56:29.090 ESP32: >> SAGA   hedef SOL 75 rpm   SAG 38 rpm
+17:56:29.194 ESP32: SAGA  | SOL hedef    75  olcum   74.5 rpm  pwm  22.2% | SAG hedef    38  olcum   36.6 rpm  pwm  15.7%
+17:56:29.334 ESP32: >> SAGA   hedef SOL 75 rpm   SAG 38 rpm
+17:56:29.450 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+17:56:29.521 ESP32: >> SOLA   hedef SOL 38 rpm   SAG 75 rpm
+17:56:29.699 ESP32: SOLA  | SOL hedef    38  olcum    5.2 rpm  pwm  14.6% | SAG hedef    75  olcum   54.0 rpm  pwm  20.9%
+17:56:29.833 ESP32: >> SOLA   hedef SOL 38 rpm   SAG 75 rpm
+17:56:29.944 ESP32: SOLA  | SOL hedef    38  olcum   22.3 rpm  pwm  18.0% | SAG hedef    75  olcum   71.1 rpm  pwm  19.6%
+17:56:30.122 ESP32: >> SOLA   hedef SOL 38 rpm   SAG 75 rpm
+17:56:30.208 ESP32: SOLA  | SOL hedef    38  olcum   32.1 rpm  pwm  18.2% | SAG hedef    75  olcum   72.9 rpm  pwm  20.0%
+17:56:30.368 ESP32: >> SOLA   hedef SOL 38 rpm   SAG 75 rpm
+17:56:30.457 ESP32: SOLA  | SOL hedef    38  olcum   19.7 rpm  pwm  20.9% | SAG hedef    75  olcum   74.7 rpm  pwm  19.8%
+17:56:30.655 ESP32: >> SOLA   hedef SOL 38 rpm   SAG 75 rpm
+17:56:30.704 ESP32: SOLA  | SOL hedef    38  olcum   30.3 rpm  pwm  21.0% | SAG hedef    75  olcum   74.7 rpm  pwm  19.9%
+17:56:30.767 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+             ... (same line 3 more times)
+17:56:31.935 ESP32: >> SOLA   hedef SOL 38 rpm   SAG 75 rpm
+17:56:31.955 ESP32: SOLA  | SOL hedef    38  olcum    0.0 rpm  pwm  13.7% | SAG hedef    75  olcum    0.0 rpm  pwm  23.5%
+17:56:32.205 ESP32: SOLA  | SOL hedef    38  olcum   17.8 rpm  pwm  18.0% | SAG hedef    75  olcum   76.7 rpm  pwm  19.0%
+17:56:32.206 ESP32: >> SOLA   hedef SOL 38 rpm   SAG 75 rpm
+17:56:32.454 ESP32: SOLA  | SOL hedef    38  olcum   28.0 rpm  pwm  19.2% | SAG hedef    75  olcum   72.0 rpm  pwm  19.9%
+17:56:32.475 ESP32: >> SOLA   hedef SOL 38 rpm   SAG 75 rpm
+17:56:32.698 ESP32: SOLA  | SOL hedef    38  olcum   40.0 rpm  pwm  18.0% | SAG hedef    75  olcum   74.5 rpm  pwm  19.8%
+17:56:32.724 ESP32: >> SOLA   hedef SOL 38 rpm   SAG 75 rpm
+17:56:32.946 ESP32: SOLA  | SOL hedef    38  olcum   37.3 rpm  pwm  18.2% | SAG hedef    75  olcum   75.0 rpm  pwm  19.8%
+17:56:32.974 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+17:56:33.107 ESP32: >> SAGA   hedef SOL 75 rpm   SAG 38 rpm
+17:56:33.194 ESP32: SAGA  | SOL hedef    75  olcum   11.6 rpm  pwm  24.4% | SAG hedef    38  olcum    7.3 rpm  pwm  13.5%
+17:56:33.377 ESP32: >> SAGA   hedef SOL 75 rpm   SAG 38 rpm
+17:56:33.446 ESP32: SAGA  | SOL hedef    75  olcum   69.3 rpm  pwm  21.1% | SAG hedef    38  olcum   28.1 rpm  pwm  15.1%
+17:56:33.679 ESP32: >> SAGA   hedef SOL 75 rpm   SAG 38 rpm
+17:56:33.700 ESP32: SAGA  | SOL hedef    75  olcum   70.5 rpm  pwm  22.2% | SAG hedef    38  olcum   33.4 rpm  pwm  15.6%
+17:56:33.951 ESP32: SAGA  | SOL hedef    75  olcum   74.0 rpm  pwm  22.1% | SAG hedef    38  olcum   36.8 rpm  pwm  15.5%
+17:56:33.975 ESP32: >> SAGA   hedef SOL 75 rpm   SAG 38 rpm
+17:56:34.042 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+17:56:34.210 ESP32: >> GERI   hedef SOL -75 rpm   SAG -75 rpm
+17:56:34.447 ESP32: GERI  | SOL hedef   -75  olcum  -69.7 rpm  pwm -20.3% | SAG hedef   -75  olcum  -68.6 rpm  pwm -20.3%
+17:56:34.489 ESP32: >> GERI   hedef SOL -75 rpm   SAG -75 rpm
+17:56:34.692 ESP32: GERI  | SOL hedef   -75  olcum  -69.4 rpm  pwm -21.3% | SAG hedef   -75  olcum  -72.6 rpm  pwm -20.2%
+17:56:34.774 ESP32: >> GERI   hedef SOL -75 rpm   SAG -75 rpm
+17:56:34.959 ESP32: GERI  | SOL hedef   -75  olcum  -73.9 rpm  pwm -21.2% | SAG hedef   -75  olcum  -74.7 rpm  pwm -20.1%
+17:56:35.061 ESP32: >> GERI   hedef SOL -75 rpm   SAG -75 rpm
+17:56:35.199 ESP32: GERI  | SOL hedef   -75  olcum  -75.2 rpm  pwm -21.1% | SAG hedef   -75  olcum  -75.7 rpm  pwm -19.8%
+17:56:35.226 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+17:56:35.396 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:56:35.447 ESP32: ILERI | SOL hedef    75  olcum   -7.1 rpm  pwm  24.6% | SAG hedef    75  olcum   -7.8 rpm  pwm  24.7%
+17:56:35.693 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:56:35.694 ESP32: ILERI | SOL hedef    75  olcum   69.5 rpm  pwm  20.9% | SAG hedef    75  olcum   79.0 rpm  pwm  18.6%
+17:56:35.946 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:56:35.946 ESP32: ILERI | SOL hedef    75  olcum   70.0 rpm  pwm  22.2% | SAG hedef    75  olcum   71.8 rpm  pwm  19.8%
+17:56:36.211 ESP32: ILERI | SOL hedef    75  olcum   73.8 rpm  pwm  22.1% | SAG hedef    75  olcum   74.8 rpm  pwm  19.7%
+17:56:36.243 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:56:36.447 ESP32: ILERI | SOL hedef    75  olcum   74.9 rpm  pwm  22.2% | SAG hedef    75  olcum   75.0 rpm  pwm  19.7%
+17:56:36.498 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:56:36.693 ESP32: ILERI | SOL hedef    75  olcum   74.6 rpm  pwm  22.2% | SAG hedef    75  olcum   74.7 rpm  pwm  19.8%
+17:56:36.758 ESP32: >> ILERI   hedef SOL 75 rpm   SAG 75 rpm
+17:56:36.929 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+17:56:37.036 ESP32: >> SAGA   hedef SOL 75 rpm   SAG 38 rpm
+17:56:37.210 ESP32: SAGA  | SOL hedef    75  olcum   42.1 rpm  pwm  22.7% | SAG hedef    38  olcum    3.8 rpm  pwm  15.5%
+17:56:37.210 ESP32: >> SOLA   hedef SOL 38 rpm   SAG 75 rpm
+17:56:37.435 ESP32: >> GERI   hedef SOL -75 rpm   SAG -75 rpm
+17:56:37.456 ESP32: GERI  | SOL hedef   -75  olcum   11.1 rpm  pwm -25.3% | SAG hedef   -75  olcum   82.3 rpm  pwm -36.7%
+17:56:37.701 ESP32: >> SAGA   hedef SOL 75 rpm   SAG 38 rpm
+17:56:37.701 ESP32: SAGA  | SOL hedef    75  olcum  -74.1 rpm  pwm -19.8% | SAG hedef    38  olcum -100.9 rpm  pwm -18.8%
+17:56:37.766 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+17:56:37.818 ESP32: >> SOLA   hedef SOL 38 rpm   SAG 75 rpm
+17:56:37.919 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+             ... (same line 6 more times)
+17:56:39.806 emergency stop from laptop
+17:56:39.820 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+             ... (same line 320 more times)
+17:58:10.197 ESP32: ����������������������������������������������������������������  0.0 rpm  pwm   0.0% | SAG hedef     0  olcum    0.0 rpm  pwm   0.0%
+17:58:10.285 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+             ... (same line 632 more times)
+18:01:10.287 ESP32: ���������������������������������������������������������������� rpm
+18:01:10.588 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+             ... (same line 93 more times)
+18:01:37.206 ESP32: ����������������������������������������������������������������  0.0 rpm  pwm   0.0% | SAG hedef     0  olcum    0.0 rpm  pwm   0.0%
+18:01:37.232 ESP32: >> DUR   hedef SOL 0 rpm   SAG 0 rpm
+             ... (same line 992 more times)
+18:06:17.951 Ctrl+C
+18:06:18.007 sent S to the ESP32, bridge stopped

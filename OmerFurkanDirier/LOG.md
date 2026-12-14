@@ -2,6 +2,100 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-14 – Test C without motors, Test 9 on the robot, ground station v0.4.0 (odometry panel, start ramp)
+- **What I did:**
+  - Test C1–C2 on the real Pi and ESP32 (motors not connected), laptop on meturoam ([results](test_results/2026-12-14/RESULTS.md)). The ESP32 did not answer as expected: it ran a newer rpm-control program, and after a Pi reboot its CP2102 USB chip ran at a wrong speed (garbage, no line ends).
+  - `pi_bridge.py` (both copies): `--esp rpm | rpm-curve | pct` for the three ESP32 programs (Test 9 = default, 1 % = 4.5 rpm), serial speed re-set after opening (9600 → 115200), `O,<seq>` packet for an odometry reset, and a start ramp (`--ramp`, default 1.5 s from 0 to 100 %).
+  - Şevval's `test9_odometri.ino` compiled with arduino-cli (ESP32 core 3.3.13) and flashed by the team; a 450 rpm copy (MAKS_RPM 450, MAKS_YUZDE 100, slider 450) built for the team to flash. Neither is committed (her firmware).
+  - Ground station v0.4.0: telemetry parser for the Test 9 and earlier rpm lines; new **Odometry** panel (x, y, angle, path, target/measured rpm per wheel, path map like her phone page, Reset position); start ramp setting. Built and self-tested.
+- **Decisions:**
+  - **Decision:** Map laptop percent to Test 9 commands in the bridge (`I/G <rpm>`, `L/R` spin, 4.5 rpm per %), with `--esp` for the older programs. **Alternatives considered:** change the app to send rpm; ask for a percent command in the sketch. **Reason:** The UDP protocol and `laptop_drive.py` stay the same; the firmware is the motor team's.
+  - **Decision:** Re-set the baud rate (9600, then 115200) right after opening the port. **Alternatives considered:** unplug the ESP32 after every Pi reboot. **Reason:** Makes the driver program the CP2102 again; fixed the garbage at once.
+  - **Decision:** Show the odometry in the app from the serial status line instead of embedding her phone page. **Alternatives considered:** embed `http://192.168.4.1` in a browser view. **Reason:** The page is served on the ESP32's own Wi-Fi; the laptop would have to leave meturoam (Pi, camera, YOLO). The ESP32 computes the position itself and prints the same numbers on USB, so only drawing was needed.
+  - **Decision:** Start ramp in `pi_bridge.py`; starts, speeding up and direction changes (through 0) ramp, every stop stays immediate. **Alternatives considered:** ramp in the ESP32; ramp stops too. **Reason:** The wheels spun at starts (Test 9 jumps the target, so its controller gives ~60 % PWM in the first 50 ms); the bridge covers the app, `laptop_drive.py` and text commands without touching her firmware. User's choice to keep stops immediate for now.
+  - **Decision:** Run the bridge in tmux with `tee` and commit only a filtered log (274 lines). **Alternatives considered:** plain SSH session; commit the full 29 361-line log. **Reason:** A Wi-Fi test drops SSH; the full log is idle status lines (kept on the Pi).
+- **Results / measurements:**
+  - Over meturoam: W → `I 75` at the ESP32; watchdog 0.50 s, ESP32 `>> DUR` 21 ms later; X → stop in 21 ms; Ctrl+C → `S` within 55 ms. Raw UDP round trip min / median / max 3.5 / 4.4 / 46.8 ms; drive window RTT mean 17 / max 19 ms (LINK OK).
+  - Test 9 confirmed on the robot (status line, Wi-Fi page used from Şevval's phone).
+  - `pytest tests`: 44 passed (new: odometry panel, odometry reset, start ramp timing: 30 % after 0.2–0.5 s, direction change through 0, stop < 0.15 s, E-STOP mid-ramp < 0.1 s). v0.4.0 self-test passed.
+- **Problems / open questions:**
+  - The first app drive try did not move the wheels: `laptop_drive.py` was still open and two copies of the app were running (the bridge follows the highest packet number).
+  - The ESP32's original program was not backed up (esptool read-flash failed at 921600, 460800 and 115200 baud).
+  - Odometry angle: 5 spins showed −100°; `TI` 173.8 or 194.2 mm depending on the turn direction (to confirm).
+  - C3–C7 with motors, the odometry panel and the ramp on the real robot: not run yet.
+- **Next steps:** C3–C7 with motors; drive from v0.4.0 and tune the ramp; send v0.4.0 to Kerem and the Drive; single-controller lock in the bridge; suggest a ramp in the ESP32 to Şevval.
+
+### 2026-12-13 – Ground station v0.3.0: top-bar toggles, problem bar, friendlier layout
+- **What I did:**
+  - SSH, Bridge, Camera and YOLO in the top bar are now toggles (dot = real state, pressed look = what was asked for). Bridge stops/starts `pi_bridge.py` without disconnecting (motors stopped first; frees the ESP32's USB port); Camera stops/starts the stream (frees the camera for teammates). ESP32 stays an indicator.
+  - Problem bar under the top bar: the current problem in plain words with its fix (no ESP32, bridge stopped, camera used by another program, E-STOP on, Pi undervoltage/hot, YOLO error).
+  - Start-up guide in the video area when not connected; foldable right-column sections; tooltips everywhere; Settings dialog in tabs.
+  - After connecting, the app saves the Pi's current Wi-Fi and Tailscale addresses (the meturoam address had changed); a newly plugged-in ESP32 starts the bridge by itself; Pi CPU temperature and undervoltage in the top bar.
+- **Decisions:**
+  - **Decision:** The ESP32 dot is an indicator only. **Alternatives considered:** a menu (choose port, restart ESP32). **Reason:** User's choice; the app cannot switch the ESP32 itself.
+  - **Decision:** A click during a running start/stop is remembered and carried out afterwards. **Alternatives considered:** ignore clicks while busy. **Reason:** A stop takes up to about 3 s (clean bridge shutdown); a silently ignored click looked like a broken button in the test.
+  - **Decision:** Pi health from `/sys` (thermal zone, `rpi_volt` undervoltage alarm). **Alternatives considered:** `vcgencmd get_throttled`. **Reason:** The `raptor` user cannot open `/dev/vcio`; the `/sys` values need no sudo.
+- **Results / measurements:** Stand-in Pi test 24/24 (toggles, fast double-clicks, ESP32 plugged in later → bridge in 3–6 s, camera busy → problem bar → video back, addresses learned, health warnings, nothing left running). `pytest tests`: 37 passed; E-STOP 11/11, tabs 8/8.
+- **Problems / open questions:** The real Pi was off, so v0.3.0 is untested on it.
+- **Next steps:** Run v0.3.0 on the real Pi (then with the ESP32); Live position test with Mehmet Ali.
+
+### 2026-12-12 – Ground station v0.2.0: first real-Pi run, toggling E-STOP, Position tab (Mehmet Ali's fusion page)
+- **What I did:**
+  - First run of the app on the real Pi: it connected over meturoam (the Pi now has a new DHCP address, 144.122.86.172; also reachable over Tailscale 100.67.246.121) and started its camera stream. No ESP32 was plugged into the Pi, so driving was not tested.
+  - E-STOP button now toggles: red **E-STOP** → green **ACTIVATE** (1 s guard against a double-click), Space only stops, Esc no longer stops.
+  - New **Position** tab with Mehmet Ali's UWB / IMU / fusion page (`MehmetAliAkinci/fusion`) in three sub-tabs: Live (his station: copies his program to the Pi and runs it, only after Start), Recording Review, Demo. His code runs unchanged inside the app; the page is shown in English by an injected script and a 537-phrase table (`ground_station/gs/position/`).
+  - Built-in YOLO model is now Kerem's round 4 (his weights README: "Use round 4").
+- **Decisions:**
+  - **Decision:** Embed his page and translate it on display, instead of rewriting it.
+    **Alternatives considered:** Rewrite the page in Qt (panels as sub-tabs); copy and translate his HTML.
+    **Reason:** User asked to keep his work as it is but in English. His page changes almost daily; a rewrite or a copy would fall behind, an on-display translation keeps his updates (new phrases just stay Turkish until added).
+  - **Decision:** Sub-tabs = his three modes (Live / Recording Review / Demo); Live starts only with its own Start button.
+    **Alternatives considered:** Start with Connect; his side panels as sub-tabs.
+    **Reason:** User's choice. His page has no tabs; Live copies and runs his program on the shared Pi, which must not clash with his own runs.
+  - **Decision:** Runtime adapters inside the app only: ssh/scp/git without console windows, `StrictHostKeyChecking=accept-new`, an app copy of `arena_live.yaml` in `%APPDATA%\RAPTOR\position`.
+    **Alternatives considered:** Edit his files.
+    **Reason:** RULEBOOK rule 1 (never edit another member's folder); his tracked arena file must not be written by our app.
+- **Results / measurements:**
+  - His fusion tests: 116 passed with the app's Python (after adding PyYAML, which they need).
+  - In the app: Demo and Recording Review pages load; every panel (status, arena, start position, advanced, scenario) shows no Turkish text left. Keyboard driving and Space are off on the Position tab, and the top-bar E-STOP works there (8/8 checks). E-STOP toggle: 11/11 checks. `pytest tests`: 34 passed.
+- **Problems / open questions:**
+  - Live was not run from the app on the real Pi: it would deploy and run Mehmet Ali's program on the shared Pi; to do together with him.
+  - Two other computers were logged into the Pi often during the test and one took camera photos: coordinate camera use with the team.
+  - The local repo was 30 commits behind GitHub (pulled).
+- **Next steps:** Live position test with Mehmet Ali; drive test with the ESP32 (wheels off the ground first); upload the v0.2.0 zip to the Drive.
+
+### 2026-12-09 – Ground station app (Windows exe) for Pi connection, driving, YOLO and Pi Wi-Fi
+- **What I did:**
+  - Wrote [`ground_station/`](ground_station/): a PySide6 desktop app that replaces the four terminals of a test session. It connects to the Pi over SSH (key login, all addresses tried at once), uploads its Pi scripts to `~/raptor_app/`, starts and stops `pi_bridge.py` and `start_stream.sh`, and shows their output. It drives with W/A/S/D (power slider) and queued text commands (`5 f30` = 5 s forward at 30 %, also from .txt files), has E-STOP on Space/Esc/button, video with YOLO (Kerem's round-3 model built in; weights, confidence, tracker and device selectable), MP4/PNG recording, live graphs (wheel rpm, RTT, FPS), and a Pi Wi-Fi dialog (list, scan, add hotspot, switch with automatic switch-back).
+  - New Pi-side `wifi_helper.py`; `pi_bridge.py` copy that also sends `S` on SIGTERM/SIGHUP.
+  - Packaged as a one-folder PyInstaller exe with CUDA PyTorch, with a `--selftest` the build script runs.
+  - Requirements were agreed with the user first (question rounds): Wi-Fi switching + hotspots, YOLO in the exe with GPU, W/A/S/D + text commands, whole team on any PC, single dashboard, English.
+- **Decisions:**
+  - **Decision:** Text commands support only f and b for now.
+    **Alternatives considered:** 90° turns by encoder counts (≈592 counts per wheel from track 184 mm, wheel 65 mm, 836 counts/rev, unverified) or by calibrated time.
+    **Reason:** User's choice; no IMU, the sketch reports encoder counts only every 200 ms, and the drive hardware is not built yet.
+  - **Decision:** Hotspots go to a separate `/etc/wpa_supplicant/raptor-hotspots.conf`, read through `-I` added once to the wpa_supplicant override (with backup); Mehmet Ali's `raptor-wlan0.conf` is never written. Only the derived WPA key is stored.
+    **Alternatives considered:** `wpa_cli save_config` into his file (rewrites it, drops comments); runtime only (lost at reboot).
+    **Reason:** User's choice; it leaves his configuration untouched. The file is created before `-I` points to it, so wpa_supplicant can always start.
+  - **Decision:** A Wi-Fi switch runs detached on the Pi (systemd-run) and reverts unless the app reconnects and confirms within 90 s (30 s if the Pi cannot join).
+    **Alternatives considered:** Switch and hope; manual revert over the cable.
+    **Reason:** A wrong switch would otherwise leave the Pi unreachable without the cable.
+  - **Decision:** Drive heartbeat and text-command timing run in their own thread; the window must refresh the keyboard command every 0.4 s and a pause of the app cancels the queue.
+    **Alternatives considered:** Timing in the GUI timer.
+    **Reason:** A frozen window must stop the robot, and a timed command must end on time even when the window is busy.
+  - **Decision:** PyTorch 2.14.1+cu126 in the exe; one-folder build zipped for the Drive.
+    **Alternatives considered:** CUDA 13.0 build of 2.15; single-file exe.
+    **Reason:** Same version as Kerem's GPU laptop and works with most NVIDIA drivers; a 3 GB single-file exe would unpack itself on every start.
+- **Results / measurements:**
+  - `pytest tests`: 34 passed. They cover the parsers, the WPA key (IEEE 802.11i test vector), the Wi-Fi helper's file handling and one-time setup, the drive link against the real `pi_bridge.py` with a fake ESP32, and video/YOLO/recording against an ffmpeg H.264 TCP stream.
+  - Drive link vs. real bridge: text-command steps within ±10 ms; E-STOP reaches the ESP32 in <1 ms; frozen window → `S` within 0.6 s; app killed → Pi watchdog `S` after 0.5 s.
+  - Whole window driven against a stand-in Pi (MSYS2 sshd on localhost, fake rpicam-vid and ESP32): connect, J-Link skipped, W/A/S/D, text commands, Space E-STOP, YOLO, nothing left running after Disconnect, 10/10 checks.
+  - Packaging: torchvision 0.29 loads its operators from `_C_stable.pyd`, which PyInstaller's hook misses (`operator torchvision::nms does not exist`); fixed in the spec, and the self-test catches it.
+- **Problems / open questions:**
+  - Not run on the real Pi, ESP32 and camera yet. The Wi-Fi functions need the real wpa_supplicant (untested); GPU YOLO in the exe untested (no NVIDIA GPU here).
+  - Once, the whole app process stalled for about 1.7 s during a test (not reproducible, probably antivirus scanning a new file). The Pi watchdog stopped the motors as designed; the queue is now cancelled after such a pause.
+- **Next steps:** Run the app on the real Pi; tell Mehmet Ali before adding the first hotspot; GPU test on Kerem's laptop; upload the zip to the Drive and add the link.
+
 ### 2026-12-03 – First hardware run: network, camera stream and live YOLO
 - **What I did:**
   - Ran Test B and Tests D1, D2, D4, D5, D6 from [`TEST_PROCEDURE.md`](TEST_PROCEDURE.md) on the real Pi 4. Full record tables and screenshots: [`test_results/2026-12-03/RESULTS.md`](test_results/2026-12-03/RESULTS.md).

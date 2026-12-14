@@ -1,6 +1,6 @@
 # RAPTOR – Camera stream and Wi-Fi drive tests
 
-**Owner:** Ömer Furkan Dirier · **Written:** 2026-11-30 · **Status:** B, D1, D2, D4, D5, D6 run on 2026-12-03 ([results](test_results/2026-12-03/RESULTS.md)); A, C, D3, D7, D8 not run yet
+**Owner:** Ömer Furkan Dirier · **Written:** 2026-11-30 · **Status:** B, D1, D2, D4, D5, D6 run on 2026-12-03 ([results](test_results/2026-12-03/RESULTS.md)); C1–C2 run without motors on 2026-12-14 ([results](test_results/2026-12-14/RESULTS.md)); A, C3–C7, D3, D7, D8 not run yet
 
 > **Note (2026-12-03):** the camera on the Pi is currently an **OV5647 (Camera V1)**, not a Camera V2. Its full-view mode is `--mode 1296:972:10:P` (use it instead of `1640:1232:10:P` in D2 and D3; expected D3 width ≈ 1.01 m). `start_stream.sh` picks the right mode by itself. The Pi is on meturoam at `144.122.247.148` (hostname `forge-pi`); use that address instead of `raptor.local`. In Test C, always give the ESP32 port with `--port`: the UWB board's J-Link is also plugged into the Pi.
 **Related requirements:** FR5.1 (GUI latency < 0.5 s), FR5.2 (e-stop < 0.5 s), FR2.5 (stop within 1 s on comm loss), FR4.2 (detect target ≤ 2 s)
@@ -253,6 +253,14 @@ ssh <user>@192.168.77.2        # over the cable
 ---
 
 ## Test C – Wi-Fi drive
+
+> **Note (2026-12-14):** the robot now runs the motor team's **Test 9** program (`test9_odometri.ino`: rpm control on the
+> encoders, odometry, own Wi-Fi page). `pi_bridge.py` speaks it by default (`--esp rpm`, 1 % = 4.5 rpm; `--esp pct` for the
+> old `bts7960_test`), ramps starts and direction changes (`--ramp`, default 1.5 s to 100 %; stops stay immediate) and
+> re-sets the serial speed after opening the port. Run the bridge inside tmux so a Wi-Fi test does not kill it:
+> `tmux new -s testC`, then `python3 ~/wifi_drive/pi_bridge.py --port /dev/serial/by-id/usb-Silicon_Labs_CP2102_* 2>&1 | tee ~/testC_bridge.log`.
+> Test 9 stops at once on `S` and stops by itself 5 s after the last serial command (0.5 s after the last phone-page
+> command), so the notes on Şevval's older sketch at the end of this test no longer apply to it.
 
 **Goal:** drive the wheels from the laptop keyboard and prove that every failure stops the motors.
 **Safety:** wheels off the ground until C6 passes. Someone at the 12 V switch. Speed setting 30 % or less.
