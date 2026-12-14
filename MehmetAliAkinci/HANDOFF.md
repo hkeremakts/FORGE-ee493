@@ -1,13 +1,10 @@
-# S6 hybrid IMU-only INS checkpoint
+# Live localization page checkpoint
 
-Updated 2026-12-14. **Complete** on branch `mehmetali/imu-s6-hybrid` (not merged into main); record `maa-2026-12-14-s6-hybrid`.
+Updated 2026-12-14. **Complete** on branch `mehmetali/localization-gui-update` (from main 1ac4da2; not merged); record `maa-2026-12-14-localization-gui-update`.
 
-- Code: `raptor/IMU/algorithms/hybrid_ins/`; configs `configs/ins/hybrid_ins.yaml` (S6 deterministic 0.1.0) and `configs/ins/hybrid_ins_s3_nhc.yaml` (S3 NHC-only behind the fusion interface).
-- Evaluation: `cd raptor/IMU; python -m algorithms.hybrid_ins evaluate all --workers 4` (about 3 min; outputs `results/hybrid_ins/`, never overwritten). Acceptance criteria fixed before any run: `analysis/hybrid_evaluation/acceptance.py`.
-- Replay / live / benchmark: `python -m algorithms.hybrid_ins replay RECORDING`, `python -m algorithms.hybrid_ins live --simulate --duration-s 60`, `python -m algorithms.hybrid_ins benchmark`, `python -m algorithms.hybrid_ins validate`.
-- Outcome: 9/10 criteria pass; AC6 covariance consistency fails. S3 stays recommended; use the S3 NHC-only preset as the IMU core for UWB fusion.
-- Not done: learned ablations (S5 `model.npz` local-only; torch not installed), real-recording regression (raw data local-only), Pi timing.
+- Code: `fusion/estimator_ui.py`, `fusion/web.py`, `fusion/station.py`, `fusion/web/index.html`; contract `fusion/GUI_CONTRACT.md`; tests `fusion/tests/test_estimator_ui.py`.
+- Run: `.\fusion_live.ps1` (unchanged, PC, `http://127.0.0.1:8090/`); review `python fusion_cli.py review`; demo (synthetic) `python fusion_cli.py demo`. Tests: `python -m unittest discover -s fusion/tests -t .` from `MehmetAliAkinci` (129 OK).
+- Outcome: readouts show heading, update rate, validity and calibration / initialization / disconnection / degraded states; SİMÜLE always labelled; S1-S6 selector (recommended S3 NHC-only) sends only selections the backend reports as supported.
+- Open: the backend must implement GUI_CONTRACT.md section 5 (status block, `imu_estimator` control, session record); browser click test against a fake Pi; nothing run on the Pi.
 
-Previous checkpoint (unified S1-S5 evaluation, complete): record `maa-2026-12-14-unified-s1-s5-complete`, outputs `raptor/IMU/results/comparative_evaluation/`.
-
-Open: robot sessions with ground truth; measured mounting / lever arm; Pi latency; UWB+IMU fusion (next priority).
+Previous checkpoint: S6 hybrid IMU-only INS (record `maa-2026-12-14-s6-hybrid`), merged into main at 1ac4da2; details in `raptor/IMU/algorithms/hybrid_ins/HANDOFF.md`.

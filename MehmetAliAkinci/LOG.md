@@ -2,6 +2,32 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-14 - Live localization page: S1-S6 selection, sensor state and backend contract
+- **Record ID:** maa-2026-12-14-localization-gui-update
+- **Source:** Claude Code (Duet cloud task); work date 2026-12-14; owner request "update the existing RAPTOR live localization interface" (main at 1ac4da2, S6 merged); branch `mehmetali/localization-gui-update`.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:**
+  - Kept the existing page, map, colours, visibility boxes, arena panel, recording/review and `fusion_live.ps1` launch unchanged; extended them in place (no new GUI).
+  - Added `fusion/estimator_ui.py`: S1-S6 catalog with modes and config paths (recommended S3 `nhc`), checks of the backend's `imu_estimator` status block (contract `raptor.imu_estimator/1`), the page view (`legacy` / `contract` / `invalid` / `unknown`), alerts, and the request check.
+  - `fusion/web.py`: status carries `imu_estimator_view`; action `imu_estimator` forwarded only for selections the backend lists as supported; `GET /imu-estimators`. `fusion/station.py`: view when the Pi is not connected (`unknown`, nothing sent).
+  - `fusion/web/index.html`: per readout heading (IMU, fused), page update rate (Hz), validity; state text for calibration, initialization, interruption, failure, disconnection, degraded operation; SİMÜLE label (red with an alert in live mode); "IMU kestirici" box with S1-S6 selector and Uygula.
+  - Wrote `fusion/GUI_CONTRACT.md` (data contract and integration checklist for the separately developed fusion backend); 13 tests in `fusion/tests/test_estimator_ui.py` with explicitly labelled simulated backend blocks.
+- **Decisions:**
+  - **Decision:** the page sends an S1-S6 selection only when the backend reports it as supported; the current backend reports nothing, so the page names the algorithm that runs (`imu.algorithm`) and keeps Uygula disabled. **Alternatives considered:** send the selection anyway; map S1-S6 onto `tilt`/`strapdown`; run the S1-S6 code from the page server. **Reason:** the current core ignores unknown controls, so a sent selection would look applied while nothing changed; estimator changes are out of scope and belong to the backend work.
+  - **Decision:** update rate measured on the page (pose messages per data second, last 2 s); sensor sample rates stay in Gelişmiş. **Alternatives considered:** a new backend rate field for every source. **Reason:** works with the current backend; `rate_hz` in the contract is optional.
+  - **Decision:** recommended selection S3 `nhc`; S6 `s3_nhc` listed as the same computation behind the fusion interface. **Alternatives considered:** recommend S6 `s3_nhc`. **Reason:** owner request; LOG maa-2026-12-14-s6-hybrid.
+- **Results / measurements:**
+  - **Observed (tests, PC, no hardware):** `python -m unittest discover -s fusion/tests -t .` 129 tests OK (116 existing unchanged + 13 new). `node --check` on the page script: OK. Demo smoke run (`python fusion_cli.py demo --port 8392`, synthetic): page served, `/imu-estimators` lists S1-S6, status `synthetic: true`, view `legacy` (tilt), `imu_estimator` action refused with 400.
+  - **Simulation:** none beyond the synthetic demo; no estimator ran for this task.
+  - **Theoretical expectations:** None.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:**
+  - No browser test runner here (no Chrome or Playwright installed; not installed without approval): page behaviour checked by static tests and the HTTP smoke run only, not by clicks or pixels.
+  - The backend side of the contract (status block, control handling, session record) is not implemented; until then S1-S6 cannot be selected live.
+  - `raptor/IMU` suite not run (no file there changed). Not run on the Pi.
+- **Next steps:**
+  - Backend: implement GUI_CONTRACT.md section 5; then a browser check of the selector against a fake Pi.
+
 ### 2026-12-14 - S6 hybrid IMU-only INS implemented and evaluated
 - **Record ID:** maa-2026-12-14-s6-hybrid
 - **Source:** Claude Code (Duet cloud task); work date 2026-12-14; owner brief "RAPTOR — S6: Hybrid IMU Navigation" (main at 57cb77d); branch `mehmetali/imu-s6-hybrid`, not merged.

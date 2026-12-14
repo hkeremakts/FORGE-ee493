@@ -1,8 +1,12 @@
 # Current state - MehmetAliAkinci (localization, state estimation, sensor fusion)
 
-Updated 2026-12-14 (S6). Short pointer file; the record of decisions and evidence is [LOG.md](LOG.md).
+Updated 2026-12-14 (live localization page). Short pointer file; the record of decisions and evidence is [LOG.md](LOG.md).
 
-## S6 hybrid IMU-only INS (2026-12-14, branch `mehmetali/imu-s6-hybrid`, not merged)
+## Live localization page (2026-12-14, branch `mehmetali/localization-gui-update`, not merged)
+
+The existing fusion page ([fusion/README.md](fusion/README.md)) now shows heading, update rate, validity and calibration / initialization / disconnection / degraded states per source, labels simulated data, and has an S1-S6 IMU estimator selector (recommended S3 NHC-only). Selections are sent only when the backend reports them as supported ([GUI_CONTRACT.md](fusion/GUI_CONTRACT.md)); the current backend does not, so the page names the running `imu.algorithm`. Tests: 129 fusion tests OK (PC, no hardware). Next: backend side of the contract.
+
+## S6 hybrid IMU-only INS (2026-12-14, merged into main at 1ac4da2)
 
 [`algorithms/hybrid_ins/`](raptor/IMU/algorithms/hybrid_ins/README.md) ([report](raptor/IMU/results/hybrid_ins/report.md), [HANDOFF](raptor/IMU/algorithms/hybrid_ins/HANDOFF.md)): S3 core with independently gated ZUPT (stop-consistency guard), ZARU (own gyro gate) and NHC (deferred only to an accepted ZUPT); optional bounded S5 covariance and S4 ZUPT veto (off; not evaluated: weights / torch unavailable here); `FusionState` and `apply_measurement()` for UWB/VIO. S3 gating reproduces S3 bit for bit. Synthetic validation, 24 fresh seeds: median ATE S6 0.255 m, S3 NHC-only 0.501 m, S3 combined 0.682 m; false ZUPT 277 vs 1274; 9 of 10 predeclared criteria pass, **covariance consistency fails** (5 trajectories NEES/dof > 10 vs 0 for S3 NHC-only). Decision: S3 stays recommended; fusion core = S3 NHC-only preset `configs/ins/hybrid_ins_s3_nhc.yaml` behind the S6 interface; S6 deterministic stays opt-in. Next: UWB+IMU fusion.
 

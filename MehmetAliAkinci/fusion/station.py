@@ -33,7 +33,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from . import arena_edit, paths
+from . import arena_edit, estimator_ui, paths
 from livemap.state import SCHEMA, arena_message
 from localization.coordinate_system import load_config
 
@@ -518,6 +518,8 @@ class Station:
         if info['connected']:
             rows = [link] + [row for row in doc.get('conditions') or () if row.get('key') != 'link']
             pi_alerts = list(doc.get('alerts') or ())
+            if 'imu_estimator_view' not in doc:          # a Pi program older than the S1-S6 view
+                doc['imu_estimator_view'] = estimator_ui.view(doc.get('imu_estimator'), None, True)
             doc['alerts'] = ([{'text': link['text'], 'action': 'advanced'}] if link['level'] == 'warn' else []) + pi_alerts
         else:
             template = [{'key': key, 'title': TITLES[key], 'level': 'unknown', 'text': '', 'action': None}
@@ -525,6 +527,7 @@ class Station:
             rows = unknown_rows([link] + template, 'Bilinmiyor: Pi’ye bağlı değil.')
             doc['alerts'] = [{'text': link['text'], 'action': 'retry'}]
             doc['readers'] = None
+            doc['imu_estimator_view'] = estimator_ui.unknown_view('Pi’ye bağlı değil; çalışan IMU kestiricisi bilinmiyor.')
             local = (self.local or {}).get('fusion') or {}
             if local.get('arena_error'):
                 doc['alerts'].append({'text': 'PC’deki alan dosyası okunamadı: ' + local['arena_error'], 'action': 'arena'})
