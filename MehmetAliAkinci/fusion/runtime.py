@@ -130,7 +130,8 @@ class Runtime:
     def new_core(self, t0_ns=None):
         uwb_map = open_uwb_map(self.arena_path, self.mode, clock=lambda: 0.0, method=self.method, solver=self.solver)
         uwb_map.hub = self.hub
-        return FusionCore(self.config, uwb_map, self.mode, publish=self.hub.publish, output=self._output, t0_ns=t0_ns)
+        from .uwb_ins.gui_core import make_core
+        return make_core(self.config, uwb_map, self.mode, publish=self.hub.publish, output=self._output, t0_ns=t0_ns)
 
     def _output(self, record):
         if self.session is not None:
@@ -299,6 +300,8 @@ class Runtime:
                            'recording': None if session is None else {
                                'name': session.folder.name, 'pending_lines': session.pending(),
                                'dropped_lines': dict(session.dropped), 'write_errors': len(session.errors)}}
+        if hasattr(core, 'estimator_block'):
+            self.status_doc['imu_estimator'] = core.estimator_block(now_s)
 
     def stop(self, reason='program stopped', complete=False):
         """Ctrl+C or a fatal error: close the session as incomplete unless told otherwise."""
@@ -316,7 +319,8 @@ def replay_inputs(config, arena_path, inputs, mode='replay', publish=None, metho
     uwb_map = open_uwb_map(arena_path, mode, clock=lambda: 0.0, method=method, solver=solver)
     if publish is not None:
         uwb_map.hub.publish = publish
-    core = FusionCore(config, uwb_map, mode, publish=publish, output=outputs.append)
+    from .uwb_ins.gui_core import make_core
+    core = make_core(config, uwb_map, mode, publish=publish, output=outputs.append)
     for event in inputs:
         core.submit(event)
     core.finish()

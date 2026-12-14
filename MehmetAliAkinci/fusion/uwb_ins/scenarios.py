@@ -155,7 +155,7 @@ def build(scenario, ident, seed=0):
         packet = {'tag_id': 2, 'set_id': 1, 'sequence': seq, 'timestamp_ms': int(t / 1e6), 'ranges': ranges}
         recv = t + int((latency + rng.uniform(0.0, jitter)) * 1e9)
         arrival = recv + (int(0.3e9) if rng.random() < late_p else 0)
-        events.append((arrival, {'kind': 'uwb', 'seq': seq, 't_ns': recv, 't_recv_ns': recv, 'packet': packet}))
+        events.append((arrival, {'kind': 'uwb', 'seq': seq, 't_ns': int(recv), 't_recv_ns': int(recv), 'packet': packet}))
         seq += 1
         t += int(UWB_PERIOD_S * 1e9)
     for c in controls:

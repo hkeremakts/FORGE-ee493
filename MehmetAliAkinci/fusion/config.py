@@ -94,6 +94,8 @@ class EkfParams:
     gyro_noise_dps: float = 0.3         # deg/s/sqrt(Hz) on the vertical rate
     bias_walk_dps: float = 0.01         # deg/s/sqrt(s) random walk of the vertical rate bias
     gap_accel_sigma: float = 1.0        # m/s^2 assumed during an IMU gap (no accelerometer used)
+    engine: str = 'planar'              # 'planar': this EKF + imu_odometry; 'uwb_ins': fusion/uwb_ins (ESKF, S1-S6)
+                                        # default planar so old sessions replay unchanged; live/station/record/demo set uwb_ins
     clipped_accel_sigma: float = 20.0   # m/s^2 (2 g), strapdown only: what a clipped accelerometer sample may miss
     uwb_range_sigma_m: float = 0.06     # per-range sigma; start value from the T2-A1 raw static RMSE (59 mm, one link)
     uwb_sigma_min_m: float = 0.05       # floor of the position sigma
@@ -119,6 +121,8 @@ class EkfParams:
                                 'uwb_range_sigma_m', 'uwb_sigma_min_m', 'uwb_degraded_factor', 'uwb_gate_chi2',
                                 'uwb_reset_spread_m', 'uwb_timeout_s', 'zupt_sigma_mps', 'zupt_gate_chi2', 'zupt_period_s',
                                 'zaru_sigma_dps', 'nhc_sigma_mps'))
+        if self.engine not in ('planar', 'uwb_ins'):
+            raise ValueError("ekf.engine must be 'planar' or 'uwb_ins'")
         if self.uwb_degraded not in ('inflate', 'reject'):
             raise ValueError("ekf.uwb_degraded must be 'inflate' or 'reject'")
         if type(self.uwb_reset_after) is not int or self.uwb_reset_after < 2:

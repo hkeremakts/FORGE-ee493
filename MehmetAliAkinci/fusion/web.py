@@ -15,6 +15,7 @@ HTTP (no login: bind it to an address only you can reach, as the live map):
     GET  /trails         recent positions of each source, with breaks at data gaps
     GET  /arena-form     the "Alan ve Anchor Ayarları" form (?source=ID: an earlier arena file, read only)
     GET  /arena-sources  earlier arena files that sessions used
+    GET  /imu-estimators the S1-S6 choice list (estimator_ui.CATALOG); what the backend runs is in the status
     POST /arena-preview  {"form": {...}}: the arena the typed values would give (metres), nothing saved
     POST /arena          {"form": {...}}: use and save them (live), apply them (demo), refused (review)
     POST /control        {"name": ..., "value": {...}}: page actions, see FusionApp.control
@@ -39,7 +40,7 @@ from . import paths
 from livemap.server import Handler, Hub, MapServer
 from livemap.state import SCHEMA, pose_message
 
-from . import arena_edit
+from . import arena_edit, estimator_ui
 from .config import apply_overrides
 from .runtime import Runtime, compare_outputs, replay_inputs, session_config
 from .session import list_sessions, load_session, update_reference
@@ -281,8 +282,15 @@ class FusionApp:
         doc['warnings'] = status_warnings(doc, runtime.config, self.mode == 'live')
         rows = conditions(doc.get('facts') or empty_facts(), self.mode, doc['readers'], self.link_row(), self.no_uwb())
         doc['conditions'] = rows
-        doc['alerts'] = alerts(rows, doc)
+        estimator = estimator_ui.view(doc.get('imu_estimator'), runtime.config.imu.algorithm, self.mode == 'live')
+        doc['imu_estimator_view'] = estimator
+        doc['alerts'] = estimator_ui.alerts(estimator, self.mode == 'live') + alerts(rows, doc)
         return doc
+
+    def estimator_view(self):
+        runtime = self.runtime
+        return estimator_ui.view((runtime.status_doc or {}).get('imu_estimator'), runtime.config.imu.algorithm,
+                                 self.mode == 'live')
 
     def sessions(self):
         return {'sessions': [], 'imu_recordings': [], 'scenarios': []}
@@ -349,6 +357,12 @@ class FusionApp:
             self._send(name, {'enabled': value['enabled']})
             return {'ok': True, 'text': 'Duruş onayı gönderildi; sonucu Gelişmiş panelindeki “Duruş” satırında.'
                     if value['enabled'] else 'Duruş onayı kaldırıldı.'}
+        if name == 'imu_estimator':
+            # Sent only if the backend lists the selection as supported (GUI_CONTRACT.md); never assumed to run.
+            choice = estimator_ui.check_request(value, self.estimator_view())
+            self._send(name, choice)
+            return {'ok': True, 'text': f'İstek gönderildi: {estimator_ui.label(choice)}. Uygulandığını arka ucun '
+                                        'durum satırı gösterir (“Çalışan: …”).'}
         if name == 'marker':
             label = text(value.get('label'), 40) or 'işaret'
             self._send(name, {'label': label})
@@ -818,6 +832,8 @@ class FusionHandler(Handler):
                 self._json(200, app.arena_form(source))
             elif path == '/arena-sources':
                 self._json(200, app.arena_sources())
+            elif path == '/imu-estimators':
+                self._json(200, estimator_ui.catalog_document())
             else:
                 self._json(404, {'error': 'not found'})
         except (ValueError, OSError, KeyError) as exc:

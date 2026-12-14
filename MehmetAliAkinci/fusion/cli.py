@@ -423,6 +423,8 @@ def build_parser():
 
 def main(argv=None):
     args = build_parser().parse_args(argv)
+    if args.command in ('live', 'station', 'record'):   # demo scenarios rest 5 s; S0 needs 30 s: demo keeps planar
+        args.set = ['ekf.engine=uwb_ins'] + list(args.set)   # fusion/uwb_ins by default; --set ekf.engine=planar for the old EKF
     if getattr(args, 'serial', 1) is None:
         from .acquisition import DEFAULT_SERIAL
         args.serial = DEFAULT_SERIAL

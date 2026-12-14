@@ -227,3 +227,41 @@ class RecordedSessionTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class GuiRuntimeTest(unittest.TestCase):
+    """Browser runtime (fusion/runtime.py, ekf.engine=uwb_ins) -> fusion/uwb_ins/gui_core.py: the three sources are
+    published independently and the estimator block meets GUI_CONTRACT.md."""
+
+    def test_three_sources_and_contract(self):
+        import json
+        import tempfile
+        from fusion import estimator_ui
+        from fusion.config import FusionConfig, apply_overrides
+        from fusion.runtime import replay_inputs
+        from fusion.timebase import control_event
+        case = scenarios.build('dynamic', 0)
+        s = case.start
+        t0 = case.events[0]['t_ns']
+        events = [control_event(1, t0 - 3, 'imu_estimator', {'id': 'S9', 'mode': 'x'}),
+                  control_event(2, t0 - 2, 'imu_estimator', {'id': 'S6', 'mode': 'deterministic'}),
+                  control_event(3, t0 - 1, 'experiment_start',
+                                {'mode': 'manual', 'x0_m': s['x'], 'y0_m': s['y'], 'yaw0_deg': s['yaw_deg']})]
+        with tempfile.TemporaryDirectory() as tmp:
+            arena = Path(tmp) / 'arena.json'
+            arena.write_text(json.dumps(case.arena_doc), encoding='utf-8')
+            msgs = []
+            outs, core = replay_inputs(apply_overrides(FusionConfig(), ['ekf.engine=uwb_ins']), str(arena),
+                                       events + case.events, publish=msgs.append)
+        self.assertEqual(type(core).__name__, 'UwbInsCore')
+        self.assertEqual(core.phase, 'running')
+        valid = {m['source'] for m in msgs if m.get('type') == 'pose' and m['status'] != 'NO_FIX'}
+        self.assertEqual(valid, {'uwb', 'imu', 'fused'})
+        refused = [o for o in outs if o.get('what') == 'imu_estimator' and o.get('result') == 'refused']
+        self.assertEqual(len(refused), 1)                       # unsupported pair refused, never substituted
+        block = core.estimator_block(core.now_s())
+        self.assertEqual(block['active'], {'id': 'S6', 'mode': 'deterministic'})
+        self.assertFalse(block['simulated'])                    # replay of recorded-format inputs, not demo
+        self.assertIn(block['state'], ('running', 'degraded'))
+        self.assertGreater(block['rate_hz'], 50)
+        estimator_ui.view(block, None, False)                   # the page's own contract check accepts it

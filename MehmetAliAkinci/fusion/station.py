@@ -33,7 +33,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from . import arena_edit, paths
+from . import arena_edit, estimator_ui, paths
 from livemap.state import SCHEMA, arena_message
 from localization.coordinate_system import load_config
 
@@ -51,7 +51,10 @@ SSH_OPTIONS = ['-o', 'IdentitiesOnly=yes', '-o', 'BatchMode=yes', '-o', 'Connect
 CODE = ['fusion', 'imu_odometry/odometry.py', 'imu_odometry/recording.py', 'imu_odometry/live.py',
         'imu_odometry/i2c_guard.py', 'imu_odometry/accel_profile.py', 'imu_odometry/simulate.py', 'raptor/UWB/communication', 'raptor/UWB/localization', 'raptor/UWB/ranging',
         'raptor/UWB/livemap', 'raptor/UWB/uwb_cli.py', 'raptor/UWB/config/calibration/ACTIVE_PROFILE',
-        'raptor/UWB/config/calibration/models', 'raptor/UWB/config/calibration/profiles']
+        'raptor/UWB/config/calibration/models', 'raptor/UWB/config/calibration/profiles',
+        # fusion/uwb_ins (default engine): the reused IMU stages S0-S3/S6, their configs and imports
+        'raptor/IMU/algorithms', 'raptor/IMU/calibration', 'raptor/IMU/acquisition', 'raptor/IMU/configs',
+        'raptor/IMU/analysis/__init__.py', 'raptor/IMU/analysis/validate_dataset.py']
 PI_PROFILE = 'fusion/imu_profile.json'   # the profile chosen with --imu-profile, as copied to the Pi
 SAFE_NAME = re.compile(r'^[A-Za-z0-9_.-]+$')
 SAFE_SET = re.compile(r"^[A-Za-z0-9_.]+=[^'\\\n\r]*$")      # goes into the Pi's shell inside single quotes
@@ -189,6 +192,7 @@ def pack(archive, arena_path, root=paths.ROOT, stamp=None, imu_profile=None):
     def keep(info):
         parts = info.name.split('/')
         if ('__pycache__' in parts or parts[:2] == ['fusion', 'data'] or parts[:2] == ['fusion', 'tests']
+                or parts[:2] == ['fusion', 'analysis'] or parts[:3] == ['fusion', 'uwb_ins', 'results']
                 or info.name.endswith(('.pyc', '.tmp'))):
             return None
         info.uid = info.gid = 0
@@ -518,6 +522,8 @@ class Station:
         if info['connected']:
             rows = [link] + [row for row in doc.get('conditions') or () if row.get('key') != 'link']
             pi_alerts = list(doc.get('alerts') or ())
+            if 'imu_estimator_view' not in doc:          # a Pi program older than the S1-S6 view
+                doc['imu_estimator_view'] = estimator_ui.view(doc.get('imu_estimator'), None, True)
             doc['alerts'] = ([{'text': link['text'], 'action': 'advanced'}] if link['level'] == 'warn' else []) + pi_alerts
         else:
             template = [{'key': key, 'title': TITLES[key], 'level': 'unknown', 'text': '', 'action': None}
@@ -525,6 +531,7 @@ class Station:
             rows = unknown_rows([link] + template, 'Bilinmiyor: Pi’ye bağlı değil.')
             doc['alerts'] = [{'text': link['text'], 'action': 'retry'}]
             doc['readers'] = None
+            doc['imu_estimator_view'] = estimator_ui.unknown_view('Pi’ye bağlı değil; çalışan IMU kestiricisi bilinmiyor.')
             local = (self.local or {}).get('fusion') or {}
             if local.get('arena_error'):
                 doc['alerts'].append({'text': 'PC’deki alan dosyası okunamadı: ' + local['arena_error'], 'action': 'arena'})

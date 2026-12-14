@@ -1,12 +1,16 @@
 # Current state - MehmetAliAkinci (localization, state estimation, sensor fusion)
 
-Updated 2026-12-14 (UWB + IMU fusion). Short pointer file; the record of decisions and evidence is [LOG.md](LOG.md).
+Updated 2026-12-14 (UWB + IMU fusion; live localization page). Short pointer file; the record of decisions and evidence is [LOG.md](LOG.md).
 
 ## UWB + IMU error-state fusion (2026-12-14, `fusion/uwb_ins/`, record `maa-2026-12-14-uwb-imu-eskf`)
 
 [`fusion/uwb_ins/`](fusion/uwb_ins/README.md): one ESKF = the S3 NHC-only preset behind the S6 interface (S1-S6 selectable; S4/S5 IMU-only), direct calibrated per-anchor UWB range updates (solver-fix position updates selectable), tag lever arm, anchor XYZ, latency compensation, innovation gating with w-test, solver-residual anchor exclusion, re-initialisation, covariance floor, NIS consistency, VALID / DEGRADED / INVALID status with reasons; UWB-only / IMU-only / fused modes; replay, simulated live, live on the existing reader threads, Pi bundle (`pack`). **Synthetic only** (12 held-out trajectories per scenario): median tag RMSE fused range 0.030-0.061 m vs UWB-only 0.064-0.386 m; NLOS 0.039 vs 0.386 m; NEES/2 0.68-1.30 except anchor mismatch 7.3. No real UWB+IMU data: the 2026-12-10 sessions have no UWB ranges and fail the S0 startup. Pi not accessed. The browser fusion (`fusion/` 0.2.0) is unchanged.
 
-## S6 hybrid IMU-only INS (2026-12-14, branch `mehmetali/imu-s6-hybrid`, not merged)
+## Live localization page (2026-12-14, branch `mehmetali/localization-gui-update`, merged locally, commit pending; backend: `fusion/uwb_ins` via `gui_core.py`)
+
+The existing fusion page ([fusion/README.md](fusion/README.md)) now shows heading, update rate, validity and calibration / initialization / disconnection / degraded states per source, labels simulated data, and has an S1-S6 IMU estimator selector (recommended S3 NHC-only). Selections are sent only when the backend reports them as supported ([GUI_CONTRACT.md](fusion/GUI_CONTRACT.md)); the current backend does not, so the page names the running `imu.algorithm`. Tests: 129 fusion tests OK (PC, no hardware). Next: backend side of the contract.
+
+## S6 hybrid IMU-only INS (2026-12-14, merged into main at 1ac4da2)
 
 [`algorithms/hybrid_ins/`](raptor/IMU/algorithms/hybrid_ins/README.md) ([report](raptor/IMU/results/hybrid_ins/report.md), [HANDOFF](raptor/IMU/algorithms/hybrid_ins/HANDOFF.md)): S3 core with independently gated ZUPT (stop-consistency guard), ZARU (own gyro gate) and NHC (deferred only to an accepted ZUPT); optional bounded S5 covariance and S4 ZUPT veto (off; not evaluated: weights / torch unavailable here); `FusionState` and `apply_measurement()` for UWB/VIO. S3 gating reproduces S3 bit for bit. Synthetic validation, 24 fresh seeds: median ATE S6 0.255 m, S3 NHC-only 0.501 m, S3 combined 0.682 m; false ZUPT 277 vs 1274; 9 of 10 predeclared criteria pass, **covariance consistency fails** (5 trajectories NEES/dof > 10 vs 0 for S3 NHC-only). Decision: S3 stays recommended; fusion core = S3 NHC-only preset `configs/ins/hybrid_ins_s3_nhc.yaml` behind the S6 interface; S6 deterministic stays opt-in. Next: UWB+IMU fusion.
 
@@ -44,7 +48,7 @@ learned is worse than S3 on 18 of 20 held-out trajectories (median ATE 0.63 vs 0
 
 ## Next actions
 
-0. GUI integration of `fusion/uwb_ins` (estimate / status / anchor records into the existing map page), then Pi deployment and the physical tests P1-P7 in its README (needs an authorized Pi session); measure the tag / NHC lever arms and the range sigma first.
+0. GUI integration done offline (record `maa-2026-12-14-gui-uwb-ins-integration`; `.\fusion_live.ps1` runs `fusion/uwb_ins`). Next: commit the merge, then Pi deployment and the physical tests P1-P7 in its README (needs an authorized Pi session); measure the tag / NHC lever arms and the range sigma first.
 1. Measure the mounting and the lever arm.
 2. Record and partition the robot motion sessions.
 3. Re-tune the S3 values on robot development data; retrain the S5 network on robot sessions split by session.

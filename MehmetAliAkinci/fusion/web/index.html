@@ -96,6 +96,20 @@ button.info[aria-expanded=true] { background: var(--ink); color: var(--surface);
 #uwbswitch label { display: flex; gap: 7px; align-items: center; font-weight: 600; cursor: pointer; white-space: nowrap; }
 #uwbswitch input { width: 17px; height: 17px; margin: 0; }
 #uwbswitch small { display: flex; gap: 6px; align-items: center; color: var(--ink2); font-size: 12px; white-space: nowrap; }
+.ro .mt { grid-column: 1 / -1; font-size: 12px; color: var(--ink2); white-space: nowrap; }
+.ro .mt b { font-weight: 600; color: var(--ink); }
+.ro .mt .bad { color: var(--critical); font-weight: 700; }
+.ro .mt .warn { color: var(--warn-ink); font-weight: 600; }
+.ro.cal .st, .ro.deg .st { color: var(--warn-ink); font-weight: 600; }
+.ro.sim .st { color: var(--critical); font-weight: 700; }
+#estbox { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 3px 10px;
+          border: 1px dashed var(--edge); border-radius: 6px; max-width: 360px; }
+#estbox .row { display: flex; gap: 6px; align-items: center; }
+#estbox b { font-size: 13px; }
+#estbox select { max-width: 250px; }
+#estbox small { color: var(--ink2); font-size: 12px; line-height: 1.25; }
+#estbox small.error { color: var(--critical); font-weight: 600; }
+#estbox small.warn { color: var(--warn-ink); font-weight: 600; }
 .infobox.float { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; width: 320px; margin: 0;
                  background: var(--surface); border: 1px solid var(--edge); box-shadow: 0 4px 14px rgba(0,0,0,.18); }
 #player { display: flex; flex-direction: column; justify-content: center; gap: 2px; flex: 1 1 260px; min-width: 0; padding: 3px 10px;
@@ -203,13 +217,13 @@ td:first-child { color: var(--ink2); width: 40%; padding-right: 8px; }
   <div id="readouts">
     <button type="button" class="ro none" id="ro_uwb" data-src="uwb" aria-expanded="false" aria-controls="pop" style="--c: var(--uwb)"
             title="UWB ayrıntıları"><b class="nm">UWB</b><span class="v">X:<b id="uwb_x">—</b>m</span><span class="v">Y:<b id="uwb_y">—</b>m</span>
-      <span class="st" id="uwb_st">Veri yok</span><span class="caret" aria-hidden="true">▾</span></button>
+      <span class="st" id="uwb_st">Veri yok</span><span class="mt" id="uwb_mt"></span><span class="caret" aria-hidden="true">▾</span></button>
     <button type="button" class="ro none" id="ro_imu" data-src="imu" aria-expanded="false" aria-controls="pop" style="--c: var(--imu)"
             title="IMU ayrıntıları"><b class="nm">IMU</b><span class="v">X:<b id="imu_x">—</b>m</span><span class="v">Y:<b id="imu_y">—</b>m</span>
-      <span class="st" id="imu_st">Veri yok</span><span class="caret" aria-hidden="true">▾</span></button>
+      <span class="st" id="imu_st">Veri yok</span><span class="mt" id="imu_mt"></span><span class="caret" aria-hidden="true">▾</span></button>
     <button type="button" class="ro none" id="ro_fused" data-src="fused" aria-expanded="false" aria-controls="pop" style="--c: var(--fused)"
             title="Füzyon ayrıntıları"><b class="nm">Füzyon</b><span class="v">X:<b id="fused_x">—</b>m</span><span class="v">Y:<b id="fused_y">—</b>m</span>
-      <span class="st" id="fused_st">Veri yok</span><span class="caret" aria-hidden="true">▾</span></button>
+      <span class="st" id="fused_st">Veri yok</span><span class="mt" id="fused_mt"></span><span class="caret" aria-hidden="true">▾</span></button>
     <div id="uwbswitch">
       <label><input type="checkbox" id="c_uwb" checked> Füzyonda UWB kullan</label>
       <small>hesabı değiştirir, çizimi değil
@@ -218,6 +232,18 @@ td:first-child { color: var(--ink2); width: 40%; padding-right: 8px; }
         <p>Kapalıyken UWB konumu yine hesaplanır, gösterilir ve kaydedilir; yalnız füzyon onu kullanmaz (yalnız IMU ile ilerler,
           belirsizlik artar). Açınca kapalıyken gelen ölçümler uygulanmaz.</p>
         <p>Haritadaki “Görünüm › UWB” kutusundan ayrıdır: o yalnız çizimi gizler, hesaba dokunmaz.</p>
+      </div>
+    </div>
+    <div id="estbox">
+      <div class="row"><b>IMU kestirici</b>
+        <button type="button" class="info" aria-controls="i_est" aria-expanded="false" title="Açıklama">i</button></div>
+      <div class="row"><select id="c_est" title="S1–S6 ve modları"></select>
+        <button type="button" class="small" id="b_est">Uygula</button></div>
+      <small id="est_line">Bilinmiyor</small>
+      <div class="infobox float" id="i_est" hidden>
+        <p>Seçim yalnız arka uç onu desteklediğini bildirirse gönderilir; desteklemiyorsa hiçbir şey değişmez ve sayfa
+          hangi algoritmanın gerçekten çalıştığını yazar. Başka bir kestiriciye ya da simüle veriye kendiliğinden geçilmez.</p>
+        <p>Önerilen: S3 yalnız NHC (sentetik değerlendirmede kovaryansı tutarlı tek seçenek). Robot üzerinde doğrulanmadı.</p>
       </div>
     </div>
     <div id="player" class="hidden">
@@ -446,7 +472,7 @@ const REASON = {late: 'geç geldi', disabled_by_user: 'kullanıcı kapattı', no
 const SERVER_LOST = 'Bu sayfanın sunucusuyla bağlantı yok: komut penceresindeki program kapandı mı? Sayfa yeniden bağlanmayı deniyor.';
 const MAX_TRAIL = 6000;
 let arena = null, status = null, statusAt = 0, pageUp = false, tried = false, arenaId = null, lastExperiments = null;
-let poses = {}, valid = {}, trails = {}, broken = {};
+let poses = {}, valid = {}, trails = {}, broken = {}, arrivals = {}, estCatalog = null, estTouched = false;
 for (const m of METHODS) trails[m.key] = [];
 
 // ---- "Görünüm": drawing only. Kept in this browser (localStorage) and never sent to a server, so showing or
@@ -509,7 +535,7 @@ function connect() {
     else if (m.type === 'pose') onPose(m);
   };
 }
-function forget(keys) { for (const k of keys) { trails[k] = []; delete valid[k]; delete poses[k]; broken[k] = false; } }
+function forget(keys) { for (const k of keys) { trails[k] = []; delete valid[k]; delete poses[k]; delete arrivals[k]; broken[k] = false; } }
 function onArena(m) {
   if (m.session !== arenaId) { forget(Object.keys(trails)); lastExperiments = null; fitAuto = true; }
   arena = m; arenaId = m.session;
@@ -532,6 +558,8 @@ async function loadTrails(session) {      // after a reload or a reconnection: t
 function onPose(m) {              // every source is followed whether it is drawn or not
   const k = m.source;
   poses[k] = m;
+  const at = arrivals[k] || (arrivals[k] = []);                 // data times of the last messages: update rate
+  if (!at.length || m.t > at[at.length - 1]) { at.push(m.t); if (at.length > 400) at.splice(0, at.length - 400); }
   if (!m.pose || m.status === 'NO_FIX') { broken[k] = true; render(); return; }
   valid[k] = m;
   const t = trails[k] || (trails[k] = []), last = t[t.length - 1];
@@ -564,10 +592,110 @@ function readoutState(k) {        // [class, short text] of a readout at the top
   if (!tried) return ['none', 'Bağlanıyor…'];
   const [cls] = rowState(k), v = valid[k], p = poses[k];
   if (!pageUp || !piUp()) return [cls, 'Bağlantı yok' + (v ? ' · son konum ' + ageText(age(v)) + ' önce' : '')];
+  if (simulated(k) && mode() === 'live') return ['sim', 'SİMÜLE VERİ: canlı modda beklenmez, konum gerçek değil'];
+  const phase = phaseState(k);
+  if (phase) return phase;
   if (cls === 'none') return ['none', 'Veri yok'];
   if (cls === 'old') return ['old', 'Güncel değil · ' + ageText(age(v)) + ' önce'];
-  return ['ok', k === 'uwb' && p && p.status === 'DEGRADED' ? 'güncel · zayıf (DEGRADED)' : 'güncel'];
+  if (p && p.status === 'DEGRADED') return ['deg', k === 'uwb' ? 'güncel · zayıf (DEGRADED)' : 'güncel · kısıtlı (DEGRADED)'];
+  const ev = estView();
+  if (k !== 'uwb' && ev && ev.backend === 'contract' && ev.state === 'degraded') return ['deg', 'güncel · kısıtlı çalışma'];
+  return ['ok', 'güncel'];
 }
+
+// ---- IMU estimator (S1–S6) as the backend reports it (status.imu_estimator_view, see GUI_CONTRACT.md)
+const estView = () => (status && status.imu_estimator_view) || null;
+const experimentFacts = () => ((status && status.facts) || {}).experiment || (status && status.experiment) || {};
+function simulated(k) {           // synthetic data are always named: demo, a marked pose, or the backend's own flag
+  if (fusionInfo().synthetic || (status && status.synthetic)) return true;
+  const p = poses[k];
+  if (p && ((p.details && p.details.simulated === true) || (p.flags || []).includes('simulated'))) return true;
+  const ev = estView();
+  return k !== 'uwb' && !!(ev && ev.backend === 'contract' && ev.simulated);
+}
+function phaseState(k) {          // calibration / initialization / failure of IMU and fusion; null: nothing to add
+  if (k === 'uwb' || k === 'truth') return null;
+  const ex = experimentFacts(), ev = estView(), contract = ev && ev.backend === 'contract';
+  if (ex.phase === 'calibrating' || (contract && ev.state === 'calibrating'))
+    return ['cal', 'Kalibrasyon: robotu kıpırdatmayın' + (Number.isFinite(ex.calibration_left_s) ? ' · ' + fmt(ex.calibration_left_s, 0) + ' s' : '')];
+  if (contract && ev.state === 'initializing') return ['cal', 'Başlatılıyor: kestirici ilk değerleri kuruyor'];
+  if (contract && ev.state === 'failed') return ['cut', 'Kestirici hata bildirdi: Durum paneline bakın'];
+  if (contract && ev.state === 'disconnected') return ['cut', 'Kestirici sensör bağlantısı yok bildiriyor'];
+  if (ex.phase === 'interrupted') return ['cut', 'Kesildi: IMU verisi durdu, yeni başlangıç gerekir'];
+  if (ex.phase === 'failed') return ['cut', 'Başlatılamadı: Durum paneline bakın'];
+  if (ex.phase === 'idle' && !valid[k] && mode() === 'live') return ['none', 'Başlatılmadı: “Başlangıç Konumu” girin'];
+  return null;
+}
+function rateOf(k) {              // messages per data second over the last 2 s; null when stale or too few
+  const at = arrivals[k] || [], now = nowData();
+  if (at.length < 2 || now === null || now - at[at.length - 1] > staleS(k)) return null;
+  const recent = at.filter(t => t >= at[at.length - 1] - 2.0);
+  if (recent.length < 2) return null;
+  return (recent.length - 1) / (recent[recent.length - 1] - recent[0]);
+}
+function validity(k, cls) {       // [css class, text]: is the latest message a usable position?
+  const p = poses[k], ev = estView();
+  if (!p) return ['', '—'];
+  if (cls === 'old' || cls === 'cut') return ['warn', 'eski'];
+  if (p.status === 'NO_FIX' || (p.details && p.details.valid === false)) return ['bad', 'geçersiz'];
+  if (k !== 'uwb' && ev && ev.backend === 'contract' && ev.valid === false) return ['bad', 'geçersiz'];
+  if (p.status === 'DEGRADED') return ['warn', 'kısıtlı'];
+  return ['', 'geçerli'];
+}
+function renderMeta(k, cls) {
+  const v = valid[k], parts = [];
+  if (simulated(k)) parts.push(['bad', 'SİMÜLE']);
+  if (k !== 'uwb') {
+    const h = v && v.pose.heading !== null && v.pose.heading !== undefined && cls !== 'none' ? fmt(wrapDeg(v.pose.heading * 180 / Math.PI), 1) + '°' : '—';
+    parts.push(['', 'yön ' + h]);
+  }
+  const r = rateOf(k);
+  parts.push(['', r === null ? '— Hz' : fmt(r, r >= 10 ? 0 : 1) + ' Hz']);
+  parts.push(validity(k, cls));
+  const node = $(k + '_mt'), key = JSON.stringify(parts);
+  if (node.dataset.key === key) return;
+  node.dataset.key = key;
+  node.replaceChildren();
+  parts.forEach(([c, t], i) => { if (i) node.append(' · '); node.append(c ? el('span', c, t) : el('b', '', t)); });
+}
+async function loadEstimators() {
+  try {
+    estCatalog = await (await fetch('/imu-estimators')).json();
+  } catch (e) { estCatalog = null; return; }
+  const sel = $('c_est');
+  sel.replaceChildren();
+  for (const st of estCatalog.stages) {
+    const g = document.createElement('optgroup');
+    g.label = `${st.title} (${st.status_text})`;
+    for (const m of st.modes) {
+      const o = el('option', '', `${st.id} · ${m.label}${m.recommended ? ' (önerilen)' : ''}`);
+      o.value = st.id + '/' + m.mode; o.title = m.note || '';
+      g.append(o);
+    }
+    sel.append(g);
+  }
+  sel.value = estCatalog.recommended.id + '/' + estCatalog.recommended.mode;
+  render();
+}
+function renderEstimator() {
+  const ev = estView(), sel = $('c_est'), line = $('est_line');
+  const contract = !!(ev && ev.backend === 'contract');
+  const supported = new Set(((ev && ev.supported) || []).map(c => c.id + '/' + c.mode));
+  for (const o of sel.querySelectorAll('option')) o.disabled = contract && !supported.has(o.value);
+  const active = ev && ev.active ? ev.active.id + '/' + ev.active.mode : null;
+  if (!estTouched && active && document.activeElement !== sel) sel.value = active;
+  sel.disabled = !estCatalog;
+  $('b_est').disabled = !pageUp || !piUp() || !contract || !supported.has(sel.value) || sel.value === active;
+  const text = !pageUp ? 'Bilinmiyor: sunucu bağlantısı yok.' : ev ? ev.text : 'Bilinmiyor: arka uç kestirici bildirmedi.';
+  line.className = ev && (ev.level === 'error' || ev.level === 'warn') ? ev.level : '';
+  put(line, text); line.title = text;
+}
+$('c_est').onchange = () => { estTouched = true; renderEstimator(); };
+$('b_est').onclick = async () => {
+  const [id, md] = $('c_est').value.split('/');
+  if (await act('imu_estimator', {id, mode: md})) estTouched = false;
+  render();
+};
 function condition(key) { return ((status && status.conditions) || []).find(r => r.key === key); }
 function worst(...keys) {
   let best = null;
@@ -599,6 +727,7 @@ function renderReadouts() {
   for (const m of READOUTS) {
     const [cls, text] = readoutState(m.key), v = valid[m.key];
     $('ro_' + m.key).className = 'ro ' + cls;
+    renderMeta(m.key, cls);
     put($(m.key + '_x'), v && cls !== 'none' ? fmt(v.pose.x) : '—');
     put($(m.key + '_y'), v && cls !== 'none' ? fmt(v.pose.y) : '—');
     const st = text + (vis[m.key] ? '' : ' · haritada gizli');
@@ -610,6 +739,7 @@ function renderReadouts() {
   if (status && status.use_uwb !== undefined && document.activeElement !== $('c_uwb')) $('c_uwb').checked = !!status.use_uwb;
   $('c_uwb').disabled = !pageUp || !piUp();
   $('lay_circles').classList.toggle('dim', !vis.uwb);
+  renderEstimator();
 }
 
 // ---- status: one short line at the top; the Durum panel has every row with its explanation
@@ -769,6 +899,10 @@ function detailRows(k) {
   const m = METHODS.find(x => x.key === k), v = valid[k], rows = [['Durum', readoutState(k)[1]]];
   if (v) rows.push(['Son geçerli konum', `x ${fmt(v.pose.x)} m, y ${fmt(v.pose.y)} m · ${ageText(age(v))} önce`]);
   rows.push(['Ölçülen nokta', m.point]);
+  const r = rateOf(k);
+  rows.push(['Güncelleme hızı (sayfaya gelen)', r === null ? '—' : fmt(r, 1) + ' Hz']);
+  rows.push(['Geçerlilik', validity(k, readoutState(k)[0])[1] + (simulated(k) ? ' · SİMÜLE VERİ' : '')]);
+  if (k !== 'uwb' && estView()) rows.push(['IMU kestirici', estView().text]);
   rows.push(...techRows(k));
   if (k !== 'uwb' && startRow()) rows.push(startRow());
   if (k === 'fused' && status && status.use_uwb !== undefined) rows.push(['Füzyonda UWB', status.use_uwb ? 'kullanılıyor' : 'kullanılmıyor (yalnız IMU)']);
@@ -1291,6 +1425,7 @@ canvas.onmouseleave = () => put($('cursor'), '');
 window.onresize = redraw;
 setInterval(render, 500);      // ages run between messages
 render();
+loadEstimators();
 connect();
 </script>
 </body>

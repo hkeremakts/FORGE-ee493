@@ -2,6 +2,27 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-14 - Live localization page connected to fusion/uwb_ins (merge of the GUI branch)
+- **Record ID:** maa-2026-12-14-gui-uwb-ins-integration
+- **Source:** Claude Code; owner brief of 2026-12-14 (main edee0ab, merge of `mehmetali/localization-gui-update` d202843 in progress). Builds on maa-2026-12-14-uwb-imu-eskf.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:**
+  - Resolved the four documentation conflicts (CURRENT_STATE, HANDOFF, LOG, README) by keeping both sides; no LOG line removed.
+  - Added `fusion/uwb_ins/gui_core.py`: `UwbInsCore`, a subclass of the browser runtime's `FusionCore` that keeps its reorder buffer, controls, recording, start flow and status, and replaces only the estimators: two `UwbInsEngine`s on the same inputs (IMU-only and fused), the existing UWB map for UWB-only. Pose messages `uwb`, `imu`, `fused` stay independent; `status_doc['imu_estimator']` follows `fusion/GUI_CONTRACT.md` (`raptor.imu_estimator/1`).
+  - `ekf.engine` parameter (`planar` default, so old sessions replay unchanged; `fusion_cli.py live / station / record` set `uwb_ins`, `demo` keeps `planar`). `runtime.py` builds the core through `make_core`.
+  - Station deploy (`fusion_live.ps1`): the Pi archive now carries `raptor/IMU` algorithms, calibration, acquisition, configs; it no longer carries local `fusion/analysis` outputs (archive 192 MB -> 2.2 MB) or `fusion/uwb_ins/results`.
+  - `fusion/uwb_ins/scenarios.py`: UWB event times cast to int (numpy ints were rejected by the envelope check).
+- **Decisions:**
+  - **Decision:** subclass `FusionCore` instead of a new runtime. **Alternatives considered:** a separate web runtime for `fusion.uwb_ins`. **Reason:** anchor editing, map, recording, review and `fusion_live.ps1` keep working unchanged.
+  - **Decision:** S4/S5 selections drive the IMU-only track only; the fused track then uses S3 NHC-only and the status text says so. **Alternatives considered:** refusing S4/S5. **Reason:** brief (S4/S5 IMU-only); they have no measurement interface. Pairs whose code is missing (torch, evaluation modules: not in the Pi bundle) are not listed as supported; an unsupported request is refused, never substituted.
+- **Results / measurements:**
+  - **Observed:** `python -m unittest discover -s fusion/tests -t .` 151 tests OK (92 s, PC), including `GuiRuntimeTest` (three valid sources, refusal of an unsupported pair, contract block accepted by `estimator_ui.view`). Station archive unpacked in an empty folder: `supported_pairs()` lists S1, S2, S3 (2), S6 (2); `params --set ekf.engine=uwb_ins` works. Pi not accessed.
+  - **Simulation:** plumbing check only (synthetic dynamic H00 through the runtime): all three sources published; no accuracy evaluation run.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** the page start flow keeps its 5 s calibration text, but the reused IMU stages need 30 s at rest (the status shows `calibrating` until then); `demo` stays on the planar EKF; the merge is not committed (owner instruction).
+- **Next steps:** commit the merge; physical deployment with `.\fusion_live.ps1` and the tests P1-P7 in `fusion/uwb_ins/README.md`.
+
 ### 2026-12-14 - UWB + IMU error-state fusion (fusion/uwb_ins) implemented and evaluated offline
 - **Record ID:** maa-2026-12-14-uwb-imu-eskf
 - **Source:** Claude Code; work date 2026-12-14; owner brief "RAPTOR — UWB + IMU Fusion" (main at 1ac4da2, after S0-S6).
@@ -24,6 +45,32 @@ Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
   - **Unverified imported claims:** None.
 - **Problems / open questions:** no real UWB+IMU dataset (the 2026-12-10 sessions lack UWB and fail the S0 startup); `uwb.range_sigma_m` 0.06 m and `bias_floor_m` 0.03 m are not measured on the arena; tag lever arm, NHC lever arm and IMU mounting not measured; anchor-mismatch case overconfident; S3 NHC-only has no ZUPT, so long UWB outages at rest drift fast (S6 or S3 combined are selectable); S4/S5 are IMU-only (no measurement interface); Pi latency not measured; no browser page for `fusion.uwb_ins` (terminal status only); the new `live` session folders are not shown by `fusion_cli.py review`.
 - **Next steps:** owner priority: GUI integration of `fusion/uwb_ins` into the existing map page, then Pi deployment and the physical test plan in `fusion/uwb_ins/README.md` (static, straight line, loop, dropout, NLOS, anchor move); measure lever arms and range sigma; then re-check the default estimator and the floor on that data.
+
+### 2026-12-14 - Live localization page: S1-S6 selection, sensor state and backend contract
+- **Record ID:** maa-2026-12-14-localization-gui-update
+- **Source:** Claude Code (Duet cloud task); work date 2026-12-14; owner request "update the existing RAPTOR live localization interface" (main at 1ac4da2, S6 merged); branch `mehmetali/localization-gui-update`.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:**
+  - Kept the existing page, map, colours, visibility boxes, arena panel, recording/review and `fusion_live.ps1` launch unchanged; extended them in place (no new GUI).
+  - Added `fusion/estimator_ui.py`: S1-S6 catalog with modes and config paths (recommended S3 `nhc`), checks of the backend's `imu_estimator` status block (contract `raptor.imu_estimator/1`), the page view (`legacy` / `contract` / `invalid` / `unknown`), alerts, and the request check.
+  - `fusion/web.py`: status carries `imu_estimator_view`; action `imu_estimator` forwarded only for selections the backend lists as supported; `GET /imu-estimators`. `fusion/station.py`: view when the Pi is not connected (`unknown`, nothing sent).
+  - `fusion/web/index.html`: per readout heading (IMU, fused), page update rate (Hz), validity; state text for calibration, initialization, interruption, failure, disconnection, degraded operation; SİMÜLE label (red with an alert in live mode); "IMU kestirici" box with S1-S6 selector and Uygula.
+  - Wrote `fusion/GUI_CONTRACT.md` (data contract and integration checklist for the separately developed fusion backend); 13 tests in `fusion/tests/test_estimator_ui.py` with explicitly labelled simulated backend blocks.
+- **Decisions:**
+  - **Decision:** the page sends an S1-S6 selection only when the backend reports it as supported; the current backend reports nothing, so the page names the algorithm that runs (`imu.algorithm`) and keeps Uygula disabled. **Alternatives considered:** send the selection anyway; map S1-S6 onto `tilt`/`strapdown`; run the S1-S6 code from the page server. **Reason:** the current core ignores unknown controls, so a sent selection would look applied while nothing changed; estimator changes are out of scope and belong to the backend work.
+  - **Decision:** update rate measured on the page (pose messages per data second, last 2 s); sensor sample rates stay in Gelişmiş. **Alternatives considered:** a new backend rate field for every source. **Reason:** works with the current backend; `rate_hz` in the contract is optional.
+  - **Decision:** recommended selection S3 `nhc`; S6 `s3_nhc` listed as the same computation behind the fusion interface. **Alternatives considered:** recommend S6 `s3_nhc`. **Reason:** owner request; LOG maa-2026-12-14-s6-hybrid.
+- **Results / measurements:**
+  - **Observed (tests, PC, no hardware):** `python -m unittest discover -s fusion/tests -t .` 129 tests OK (116 existing unchanged + 13 new). `node --check` on the page script: OK. Demo smoke run (`python fusion_cli.py demo --port 8392`, synthetic): page served, `/imu-estimators` lists S1-S6, status `synthetic: true`, view `legacy` (tilt), `imu_estimator` action refused with 400.
+  - **Simulation:** none beyond the synthetic demo; no estimator ran for this task.
+  - **Theoretical expectations:** None.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:**
+  - No browser test runner here (no Chrome or Playwright installed; not installed without approval): page behaviour checked by static tests and the HTTP smoke run only, not by clicks or pixels.
+  - The backend side of the contract (status block, control handling, session record) is not implemented; until then S1-S6 cannot be selected live.
+  - `raptor/IMU` suite not run (no file there changed). Not run on the Pi.
+- **Next steps:**
+  - Backend: implement GUI_CONTRACT.md section 5; then a browser check of the selector against a fake Pi.
 
 ### 2026-12-14 - S6 hybrid IMU-only INS implemented and evaluated
 - **Record ID:** maa-2026-12-14-s6-hybrid

@@ -108,6 +108,21 @@ python -m unittest fusion.tests.test_uwb_ins                                # 21
 `config.json`. `replay` of that folder uses the recorded configuration and start, and reproduces the records exactly
 (checked offline with `live_smoke.py`).
 
+## Browser page (live localization page, `fusion_live.ps1`)
+
+Since 2026-12-14 the existing page runs this engine: `ekf.engine=uwb_ins` (set by `fusion_cli.py live / station /
+record`; `demo` and old sessions keep the planar EKF). `gui_core.UwbInsCore` keeps the page runtime (anchor editing,
+map, recording, review) and publishes three independent tracks: `uwb` (existing solver), `imu` (IMU-only engine),
+`fused` (ESKF). Estimator selection follows `fusion/GUI_CONTRACT.md`; default S3 `nhc`; S4/S5 drive only the IMU-only
+track and appear only where torch / their modules exist (not in the Pi bundle). The start needs 30 s at rest.
+
+```powershell
+cd MehmetAliAkinci\fusion
+.\fusion_live.ps1                                  # PC page http://127.0.0.1:8090/, estimators on the Pi
+.\fusion_live.ps1 -Set 'ekf.engine=planar'         # the previous planar EKF
+python fusion_cli.py review                         # recorded sessions, http://127.0.0.1:8091/
+```
+
 ## Raspberry Pi deployment (not performed yet)
 
 1. On the PC: `python -m fusion.uwb_ins pack uwb_ins_deploy.tar.gz` (about 190 files, 0.44 MB; no data, no weights).
