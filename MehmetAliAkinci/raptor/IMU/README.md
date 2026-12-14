@@ -7,7 +7,7 @@ drift) ve bütün algoritmaların ortak kullanacağı **kalibrasyon modülü** (
 açılışta gyro bias kestirimi, eksen/montaj dönüşümü, zaman damgası denetimi). İlk konumlandırma algoritması
 olarak **klasik strapdown INS (S1, yardımsız)** `algorithms/baseline_ins/` içinde, ikinci aşama olarak
 **ZUPT/ZARU hata-durumlu INS (S2)** `algorithms/zupt_zaru_ins/` içinde var (ikisi de çevrimdışı doğrulandı; canlı
-çalıştırıcı donanımda doğrulanmadı). Üçüncü aşama **NHC (S3) tamam (çevrimdışı)**: `algorithms/nhc_ins/`; sentetik senaryolar, Monte Carlo, statik ve elle döndürme kayıtları ve simüle canlı çalıştırma ile doğrulandı. Hareket eden robotta ve Pi'de **doğrulanmadı**. Füzyon veya sinir ağı **henüz yok**.
+çalıştırıcı donanımda doğrulanmadı). Üçüncü aşama **NHC (S3) tamam (çevrimdışı)**: `algorithms/nhc_ins/`; sentetik senaryolar, Monte Carlo, statik ve elle döndürme kayıtları ve simüle canlı çalıştırma ile doğrulandı. Hareket eden robotta ve Pi'de **doğrulanmadı**. Beşinci aşama **AI-IMU (S5) tamam (çevrimdışı)**: `algorithms/ai_imu/`; upstream IEKF yeniden kullanıldı, nedensel kovaryans ağı yalnız sentetik verilerle eğitildi (hareket eden robotta ve Pi'de **doğrulanmadı**). Füzyon (S6) ve RINS-W (S4) **henüz yok**.
 
 Kayıt formatı, birimler, eksenler ve zaman damgası sınırları: [datasets/README.md](datasets/README.md).
 Teknik geçmiş: [LOG.md](LOG.md) ve üst klasördeki `MehmetAliAkinci/LOG.md`.
@@ -213,6 +213,28 @@ Sonuçlar (2026-12-13):
 python -m unittest tests.test_nhc_ins tests.test_nhc_s32 -v     # 31 odaklı test (~30 s)
 python -m algorithms.nhc_ins evaluate                           # tam değerlendirme (~35 dk; 5 saatlik kayıt isteğe bağlı: --include-long)
 .\scripts\nhc.ps1 live-sim                                       # simüle sensörle canlı (donanım yok)
+```
+
+## AI-IMU ölü hesaplama (S5)
+
+`algorithms/ai_imu/`: Brossard vd. (IEEE T-IV 2020) AI-IMU. Değiştirilmemiş upstream kaynak
+(`third_party/ai-imu-dr`, MIT, sabit commit; Git dışında) IEKF'yi, Lie grubu matematiğini ve kovaryans ağlarını
+sağlar; S1 ön ucu (kalibrasyon, montaj, seviyeleme, zaman damgası ve boşluk politikası) aynen kullanılır. Ağın
+nedensel (gelecek örnek kullanmayan) sürümü, numpy-only çalışma zamanı, `fixed` / `learned` modları ve SHA-256 ile
+doğrulanan model paketleri eklendi. Model ağırlıkları ve sentetik eğitim verisi Git'e girmez
+([models/ai_imu/README.md](models/ai_imu/README.md)). Ayrıntılar ve sonuçlar:
+[algorithms/ai_imu/README.md](algorithms/ai_imu/README.md), [results/ai_imu/report.md](results/ai_imu/report.md).
+
+- **Ayrılmış 20 sentetik yörüngede yatay ATE (medyan):** S5 öğrenilmiş 0.63 m, S5 sabit 1.36 m, S3 yalnız NHC
+  0.45 m, S3 NHC+ZUPT+ZARU 0.15 m, S1 4.63 m. Öğrenilmiş kovaryans sabitten iyi (20'de 12; kayma, yavaş hareket,
+  sabit hız), S3'ten kötü.
+- **Statik 10 dk kayıt:** ZUPT olmadığı için S5 3.1-3.4 km kayar (S3 0.006 m).
+- **PC süre ölçümü** (Pi değil): S5 sabit 814 µs, öğrenilmiş 952 µs ortalama/örnek.
+
+```bash
+python -m unittest tests.test_ai_imu -v                         # 22 odaklı test (~30 s; torch testleri torch yoksa atlanır)
+python -m algorithms.ai_imu evaluate                            # tam değerlendirme (~12 dk, 8 işçi)
+python -m algorithms.ai_imu live --simulate --profile A --duration-s 45   # simüle sensörle canlı (donanım yok)
 ```
 
 ## Donanım

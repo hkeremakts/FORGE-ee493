@@ -156,6 +156,16 @@ class StrapdownNavigator:
             self.counts["dt_mismatch"] += 1
         self.max_dt_ns = max(self.max_dt_ns, dt_ns)
 
+        f_nav, a_nav, w, f = self._propagate(sample, dt)
+        self._last_input_used = True
+        self.counts["integrated_steps"] += 1
+        self._after_propagation(sample)
+        return self._output(sample, step, flags, dt, f_nav, a_nav, w, f)
+
+    def _propagate(self, sample, dt):
+        """Strapdown mechanization (and error covariance) over one accepted sample; updates self.state.
+        Returns (f_nav, a_nav, w, f). The integrity, gap and initialization policy above is shared; the IMU stage
+        S5 (algorithms.ai_imu) replaces only this step with the upstream invariant EKF."""
         s = self.state
         w = _sub(sample.gyro_rad_s, s.bg_ins)
         f = _sub(sample.accel_m_s2, s.ba_ins)
@@ -167,10 +177,7 @@ class StrapdownNavigator:
             self.covariance.propagate(quat.to_matrix(q_mid), f_mid, dt)
         s.t_ns, s.p, s.v, s.q = sample.t_sensor_ns, p, v, q
         self._w_prev, self._a_prev, self._f_nav_prev = w, a_nav, f_nav
-        self._last_input_used = True
-        self.counts["integrated_steps"] += 1
-        self._after_propagation(sample)
-        return self._output(sample, step, flags, dt, f_nav, a_nav, w, f)
+        return f_nav, a_nav, w, f
 
     def _after_propagation(self, sample):
         """Hook for later stages (stationary detection, ZUPT, ZARU, NHC). Intentionally empty in the baseline."""

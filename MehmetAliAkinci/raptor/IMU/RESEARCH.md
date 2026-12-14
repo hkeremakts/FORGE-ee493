@@ -28,7 +28,7 @@ taken), **not started**.
 | S2 | Stationary detection, ZUPT, ZARU | **done** (offline + synthetic; live runner implemented, not hardware-validated; no moving-robot validation) | `algorithms/zupt_zaru_ins/`, `results/zupt_zaru_ins/` |
 | S3 | Non-holonomic constraints (differential drive) | **done** (offline + synthetic; simulated live; not validated on a moving robot; Pi not measured) | `algorithms/nhc_ins/`, `results/nhc_ins/` |
 | S4 | RINS-W implementation or adaptation | not started | `algorithms/rins_w/` |
-| S5 | AI-IMU dead-reckoning implementation or adaptation | not started | `algorithms/ai_imu/` |
+| S5 | AI-IMU dead-reckoning implementation or adaptation | **done offline** (upstream IEKF reused, causal network, synthetic training and held-out evaluation, static / hand-rotation replay, simulated live; not validated on a moving robot; Pi not measured; not reproduced on KITTI) | `algorithms/ai_imu/`, `results/ai_imu/`, `models/ai_imu/` |
 | S6 | Hybrid physics- and learning-based localization | not started | `algorithms/hybrid/` |
 | S7 | Comparative motion experiments with independent ground truth | not started | dynamic datasets, common evaluation |
 | - | Optional dual IMU | not started | second sensor, redundancy study |
@@ -118,7 +118,7 @@ MPU6500
        +-- INS + ZUPT + ZARU                                      S2 done (offline; live not hardware-validated)
        +-- INS + NHC                                              S3
        +-- RINS-W                                                 S4
-       +-- AI-IMU dead reckoning                                  S5
+       +-- AI-IMU dead reckoning                                  S5 done (offline + synthetic; not hardware-validated)
        +-- hybrid localization                                    S6
   -> common evaluation infrastructure                             S7
 ```
@@ -230,13 +230,25 @@ on the authors' data with their code (license and dependency check), and only th
 the wheeled-vehicle pseudo-measurements, switched by a motion-profile detector. The detector must be trained on
 labelled RAPTOR data. No pretrained weights are assumed to transfer. Differences from the paper are documented.
 
-## Stage 5. AI-IMU dead reckoning (not started)
+## Stage 5. AI-IMU dead reckoning (done offline, 2026-12-14)
 
 A faithful implementation or adaptation of Brossard et al. (IEEE T-IV 2020): an invariant EKF whose
 pseudo-measurement covariances are adapted by a CNN. Reproduce it on KITTI as published, then retrain on RAPTOR
 sessions with ground truth (S7), with the training, validation and test split by session. RAPTOR's speed,
 vibration and turning differ from a car's, so a published network is not used without retraining and
 verification.
+
+Status: `algorithms/ai_imu/` ([README](algorithms/ai_imu/README.md), [report](results/ai_imu/report.md)). The
+unmodified upstream source (`third_party/ai-imu-dr`, MIT, pinned commit) provides the IEKF, the Lie-group helpers,
+the networks and the training loss; RAPTOR adds the S1 front end (calibration, mounting, leveling, timestamps, gaps),
+the MPU6500 noise model as Q / P0, a causal variant of the covariance network (upstream looks 80 ms ahead), model
+bundles with checksums, a numpy-only run time and a bounded pilot training on 40 synthetic trajectories (split by
+whole trajectory; 12 test trajectories never used). Held-out horizontal ATE (20 trajectories, median): S5 learned
+0.63 m, S5 fixed 1.36 m, S3 NHC-only 0.45 m, S3 NHC+ZUPT+ZARU 0.15 m, S1 4.63 m. The learned covariance beats the
+fixed one (12 of 20, geometric mean x0.57; slip, slow motion, constant velocity) but not S3. Without ZUPT S5 drifts
+while stationary (10 min static: 3.1-3.4 km). Not done: KITTI reproduction (upstream pretrained weights unavailable:
+the Dropbox link returns an error page; the KITTI pickle data link still works, 23 MB), retraining on RAPTOR
+sessions with ground truth (S7), Pi measurement.
 
 ## Stage 6. Hybrid physics- and learning-based localization (not started)
 
@@ -268,7 +280,8 @@ profile. Its fusion follows the S6 rule: no naive averaging of correlated estima
 Exists: raw acquisition, integrity checks, static characterization, the calibration module (profiles,
 startup bias, frames, timestamps, noise model, offline replay), the reproducible calibration study and the tests.
 Since 2026-12-13: the S1 strapdown INS (`algorithms/baseline_ins/`) and the S2 ZUPT/ZARU error-state INS
-(`algorithms/zupt_zaru_ins/`), and the S3 NHC-aided INS (`algorithms/nhc_ins/`, offline and simulated only). Not yet: RINS-W, AI-IMU, network or fusion code (`algorithms/rins_w`, `ai_imu`,
-`hybrid` hold only README placeholders). An experimental, opt-in strapdown estimator exists in
+(`algorithms/zupt_zaru_ins/`), and the S3 NHC-aided INS (`algorithms/nhc_ins/`, offline and simulated only). Since
+2026-12-14: the S5 AI-IMU adaptation (`algorithms/ai_imu/`, offline, synthetic training only). Not yet: RINS-W and
+fusion code (`algorithms/rins_w`, `hybrid` hold only README placeholders). An experimental, opt-in strapdown estimator exists in
 `fusion/estimators.py` (LOG maa-2026-12-11-imu-drift-second-pass). It is not validated against ground truth and is
 not reused as a result.

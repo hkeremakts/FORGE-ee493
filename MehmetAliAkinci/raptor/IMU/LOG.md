@@ -3,6 +3,26 @@
 Newest first. Short technical notes for this folder; the authoritative project record (decisions, evidence,
 Git outcome) is `MehmetAliAkinci/LOG.md`, Record ID given per entry.
 
+## 2026-12-14 - AI-IMU dead reckoning (stage S5; done offline)
+
+Main record: `maa-2026-12-14-ai-imu-s5`.
+
+**Built:** `algorithms/ai_imu/` (upstream `third_party/ai-imu-dr` IEKF + networks reused unmodified through
+`upstream.py`; S1 front end; causal covariance network; numpy run time; modes fixed / learned; model bundles with
+SHA-256; CLI; train), `configs/ins/ai_imu.yaml` (candidate), `analysis/ai_imu_evaluation/` (synthetic family split by
+whole trajectory, study, report), `tests/test_ai_imu.py` (22), `scripts/ai_imu.sh`, `models/ai_imu/` (card, checksums;
+weights Git-ignored), `results/ai_imu/`. S1 `navigator.py` gained the `_propagate()` hook (same code and order).
+
+**Verified:** full suite 338 tests OK (4 skipped); numpy run time = torch training filter within 0.66 mm; causal
+network output = upstream output delayed by 8 samples; raw perturbation from sample K changes no earlier output;
+simulated live 1500 outputs (profile A); Pi run-time imports with numpy only.
+
+**Result (simulation, 20 held-out trajectories, horizontal ATE median):** S5 learned 0.63 m, fixed 1.36 m, S3
+NHC-only 0.45 m, S3 NHC+ZUPT+ZARU 0.15 m. Learned beats fixed (12/20, x0.57), not S3. Static 10 min: 3.1-3.4 km.
+
+**Limits:** synthetic training only; upstream KITTI weights unavailable (dead Dropbox link); weights not on the Drive;
+Pi not measured; no moving-robot truth.
+
 ## 2026-12-13 - NHC-aided INS completed (stage S3.2; Stage 3 done offline)
 
 Main record: `maa-2026-12-13-nhc-s3-2-complete` (continues `maa-2026-12-13-nhc-core-s3-1`).

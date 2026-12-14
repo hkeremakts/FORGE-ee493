@@ -1,0 +1,51 @@
+# IMU stage S5: AI-IMU dead reckoning (algorithms/ai_imu/README.md).
+# The upstream invariant EKF (third_party/ai-imu-dr, NUMPYIEKF) behind the S1 front end (calibration, mounting,
+# stationary initialization, timestamp/gap/saturation policy). Lateral and vertical body velocity of the constraint
+# point are pseudo-measurements at EVERY sample (upstream design); their variances are fixed (mode fixed) or come
+# from the causal measurement-covariance network (mode learned).
+format: raptor-imu-ai-imu-config/1
+config_id: ai_imu_stage5
+config_version: 0.1.0
+status: candidate          # synthetic and replay evidence only; NOT validated on a moving robot
+description: >-
+  AI-IMU dead reckoning (Brossard, Barrau, Bonnabel, IEEE T-IV 2020) adapted to the RAPTOR MPU6500: upstream IEKF and
+  Lie-group mathematics unchanged, causal measurement-covariance network, MPU6500 noise model as process noise.
+baseline_config: configs/ins/baseline_ins.yaml   # S1: gravity, initialization, integrity, noise model, bias sigmas
+
+mode: fixed                # fixed | learned
+model: models/ai_imu/aiimu_family_v1_pilot2      # learned mode: model bundle directory (weights not in Git; S5 pilot 2)
+
+# Upstream filter parameters (NUMPYIEKF.Parameters). Variances are per sample in the upstream discretization
+# (G is scaled by dt, so Q enters as dt^2 Q): white noise cov = N^2 * rate, random walk cov = K^2 * rate.
+# "noise_model": derived from the MPU6500 noise model (largest axis; the upstream Q is isotropic per sensor).
+process_noise:
+  gyro: noise_model            # N_g^2 * 100 Hz
+  accel: noise_model           # N_a^2 * 100 Hz
+  gyro_bias: noise_model       # K_g^2 * 100 Hz (K: provisional upper bound)
+  accel_bias: noise_model      # K_a^2 * 100 Hz
+  mounting_rotation: 1.0e-9    # upstream default (rad^2): the residual mounting rotation is nearly constant
+  lever_arm: 1.0e-9            # upstream default (m^2)
+
+initial_covariance:
+  roll_pitch: noise_model      # (accel initial bias sigma / g)^2: tilt left by the leveling (upstream: no yaw error)
+  velocity: noise_model        # S1 initial velocity sigma squared (horizontal; upstream sets no vertical term)
+  gyro_bias: noise_model       # S1 / noise-model initial gyro bias sigma squared (profile status dependent)
+  accel_bias: noise_model      # S1 / noise-model initial accel bias sigma squared
+  mounting_rotation: 3.0e-4    # (1 deg)^2: residual sensor-to-body rotation after configs/mounting (assumed identity)
+  lever_arm: 2.5e-3            # (5 cm)^2 around lever_arm_m
+
+pseudo_measurement:
+  # Variances (m/s)^2 of the lateral / vertical body velocity at 100 Hz. Same information rate as the S3 design
+  # (sigma 0.02 m/s every 0.1 s): 0.02^2 * 10 = 4e-3. Learned mode: base values of the network output
+  # (cov = base * 10^(3 tanh(z))); the bundle records the base values it was trained with.
+  lateral_variance: 4.0e-3
+  vertical_variance: 4.0e-3
+
+# l = constraint point - IMU, body frame (m), as in S3 (nhc.lever_arm_m); upstream t_c_i starts at -l.
+lever_arm_m: [0.0, 0.0, 0.0]
+
+numerics:
+  normalize_rotation_every: 100          # samples (upstream n_normalize_rot)
+  normalize_mounting_every: 1000         # samples (upstream n_normalize_rot_c_i)
+  health_check_every: 100                # samples: symmetry, finiteness and smallest eigenvalue of P
+  max_relative_asymmetry: 1.0e-9

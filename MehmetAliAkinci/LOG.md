@@ -2,6 +2,45 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-14 - AI-IMU dead reckoning (IMU stage S5): upstream integration, pilot training, held-out evaluation
+- **Record ID:** maa-2026-12-14-ai-imu-s5
+- **Source:** Claude Code; work date 2026-12-14; task brief "RAPTOR — Complete S5: AI-IMU Dead-Reckoning" (pasted by the owner). Upstream: https://github.com/mbrossar/ai-imu-dr (MIT, Copyright (c) 2019 Martin Brossard), commit 32967812139af82cf12654c93438bf9065b7a241. Continues the S1-S3 records (maa-2026-12-13-nhc-s3-2-complete).
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:**
+  - Upstream reuse (`raptor/IMU/third_party/ai-imu-dr`, unmodified, Git-ignored; provenance and pinned commit in `algorithms/ai_imu/upstream.py`): `NUMPYIEKF` (IEKF, Lie-group helpers, propagation, update), `TORCHIEKF`, `MesNet`, `InitProcessCovNet`, `precompute_lost`, `mini_batch_step`, `set_optimizer`, criterion and `max_grad_norm`. Import shim with placeholders for absent matplotlib / scipy / termcolor / torch and one compat alias (`torch.gesv` -> `torch.linalg.solve`; removed from torch in 1.2, used by the upstream update).
+  - `algorithms/ai_imu/`: `navigator.py` (S1 front end: calibration profile, mounting, stationary leveling, integer-timestamp dt, gap / duplicate / saturation policy; the S1 `_propagate` step replaced by upstream propagate + update; `IekfCovariance` maps the 21-state right-invariant P to the S1 15-state error with periodic health checks), `model.py` (causal `MesNet` variant with left padding, streaming numpy network, model bundles with SHA-256 checks and compatibility checks), `config.py` + `configs/ins/ai_imu.yaml` (modes `fixed` / `learned`; Q and P0 from the MPU6500 noise model and S1 bias sigmas; lever arm and mounting states), `train.py`, `cli.py` (validate, show-config, model-info, build-dataset, train, replay, benchmark, evaluate, report, live), `scripts/ai_imu.sh`, README, HANDOFF.
+  - S1 hook: `StrapdownNavigator._propagate()` extracted from `process()` (same code and order).
+  - `analysis/ai_imu_evaluation/`: synthetic family (4 templates stop_turn / arcs / slow / cruise with slip, bumps, vibration, lever arm, mounting error, constant velocity, slow motion; built on the S3 `VehicleTrajectory` and the S2 error model with the measured MPU6500 noise), split by whole trajectory before training (40 train / 8 validation / 12 test); study and report comparing S1, S2, S3 (NHC only and NHC+ZUPT+ZARU) and S5 fixed / learned on identical raw streams.
+  - Pilot training (bounded; no hyperparameter search): pilot 1 stopped after epoch 1; pilot 2 trained to early stop. Bundle `raptor/IMU/models/ai_imu/aiimu_family_v1_pilot2` (weights, normalization, card, history, log, SHA256SUMS; weights Git-ignored); reproducible command `python models/ai_imu/run_pilot2.py`.
+  - Tests: `tests/test_ai_imu.py` (22). Corrected one stale S3 assertion in `tests/test_nhc_ins.py` (`status == "experimental"`; the committed S3.2 config is `candidate`; failing before this work).
+  - `.gitignore` (IMU): upstream clone, model weights / checkpoints, synthetic datasets ignored; `results/ai_imu/*.csv` tracked.
+- **Decisions:**
+  - **Decision:** run the upstream IEKF per sample behind the S1 front end instead of reimplementing it. **Alternatives considered:** port the IEKF into the S2 ESKF; call upstream `run()` on whole arrays. **Reason:** the task requires reusing the upstream filter; per-sample calls keep live operation and the shared integrity policy.
+  - **Decision:** causal network (left padding, same weights and shapes). **Alternatives considered:** upstream centred padding. **Reason:** upstream looks 8 samples (80 ms) ahead; a causal output at k equals the upstream output at k - 8 (verified, difference 0).
+  - **Decision:** pilot 2 normalizes the loss per RPE window and keeps only gradient clipping. **Alternatives considered:** upstream absolute `max_loss` = 20 and the 3x gradient-norm skip (pilot 1). **Reason:** pilot 1 accepted 0 of 5 optimizer steps, because the fixed-covariance filter fails exactly on the slip trajectories the network has to learn.
+  - **Decision:** keep S5 a research baseline (default mode `fixed`, `learned` opt-in); do not replace S3; no retraining after the pilot. **Alternatives considered:** more training or search; adding ZUPT / gating to S5. **Reason:** the learned covariance beats fixed but not S3; the task forbids repeated retraining; ZUPT / gating would make S5 a hybrid (S6 scope).
+  - **Decision:** RPE windows 1 / 2 / 4 / 8 m instead of upstream 100-800 m. **Alternatives considered:** upstream lengths. **Reason:** synthetic paths are 2-21 m.
+- **Results / measurements:**
+  - **Observed:** full IMU suite `python -m unittest discover -s tests -t .` 338 tests OK (4 skipped); S5 focused 22 OK; Pi run-time test passes with torch / scipy / matplotlib / termcolor blocked (numpy only). Numpy run-time filter equals the torch training filter within 0.66 mm on a validation trajectory; numpy network equals torch within 4.7e-8 relative. Simulated live (`live --simulate --profile A --duration-s 45`): 1500 outputs at 100 Hz (profile B rejects the uncalibrated simulator, as for S3). Upstream pretrained KITTI weights: the README Dropbox link returns an error HTML page (104 kB), no archive; the KITTI pickle data link still resolves (23 MB, not downloaded).
+  - **Observed (real recordings, offline replay, no motion truth):** IMUSTATICV1 10 min horizontal drift S5 fixed 3058 m, learned 3408 m (S1 2.08e4 m, S2/S3 0.006-0.007 m): no stationary update in AI-IMU. 14 hand-rotation recordings: vertical rotation error median 2.28 / 2.30 deg (S3 2.32 deg); final horizontal median 73 / 49 m (hand motion violates the vehicle constraint). Raw files unchanged (SHA-256).
+  - **Observed (training, pilot 2):** early stop after epoch 9, best epoch 4; validation loss 0.516 vs 4.106 untrained and 4.314 fixed covariance; 2388 s on 8 CPU processes.
+  - **Simulation (20 held-out trajectories, identical raw streams; horizontal ATE median / mean m):** S1 4.63 / 5.60; S2 3.51 / 4.25; S3 NHC only 0.45 / 1.83; S3 NHC+ZUPT+ZARU 0.15 / 0.74; S5 fixed 1.36 / 7.08; S5 learned 0.63 / 2.85. RTE median 120 / 78 / 8.3 / 6.0 / 34.8 / 22.6 %. Learned vs fixed: better on 12 of 20, geometric mean ratio 0.57; slip 5.92 -> 1.36 m, slow motion 6.75 -> 1.01 m, constant velocity 5.09 -> 1.88 m; worse on compliant S3 C3 (0.22 -> 0.53 m). Learned vs S3 NHC only: better on 5 of 20 (x1.87 geometric mean); vs S3 NHC+ZUPT+ZARU: 2 of 20 (x3.26). Position NEES per dof median 0.21 (conservative), 60 % of epochs in the 95 % bound; 0 covariance-health failures. Causality: perturbing the raw stream from sample K leaves all earlier outputs bit-identical.
+  - **Simulation (latency, PC, one thread):** mean per sample S5 fixed 814 us, learned 952 us, S3 626 us; 10 ms budget at 100 Hz.
+  - **Theoretical expectations:** the network sees only the IMU and cannot detect slip without an IMU signature; S5 drifts forward while stationary without ZUPT; synthetic training on the filter's own noise model is optimistic.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:**
+  - Synthetic data only; no moving-robot dataset with ground truth. KITTI reproduction not done (pretrained weights unavailable).
+  - Weights are local only (`raptor/IMU/models/ai_imu/`); not yet uploaded to the team Google Drive.
+  - Pi timing and live hardware runs not measured; mounting and lever arm unmeasured.
+  - Upstream torch code needs the `torch.gesv` alias on torch >= 1.2.
+  - `python tools/worklog_guard.py check` exits 1 only for 4 pre-existing local files over 50 MB (ALLAN raw CSV, J-Link
+    installers); none belongs to this change (S5 weights 53 kB, synthetic dataset Git-ignored).
+- **Next steps:**
+  - Upload the pilot-2 bundle to the team Drive and link it in `raptor/IMU/models/ai_imu/README.md`.
+  - Record robot motion sessions with ground truth; retrain S5 split by session; re-evaluate against S3.
+  - Optional: KITTI reproduction from the still-available pickle data (retraining needed).
+  - With authorization: deploy to the Pi, run `./scripts/ai_imu.sh test`, `benchmark`, `live-sim`.
+
 ### 2026-12-13 - NHC-aided INS completed (IMU stage S3.2; Stage 3 done for the offline scope)
 - **Record ID:** maa-2026-12-13-nhc-s3-2-complete
 - **Source:** Claude Code; work date 2026-12-13; task brief "RAPTOR — S3.2: Complete NHC Stage" (pasted by the owner). Continues maa-2026-12-13-nhc-core-s3-1 and `raptor/IMU/algorithms/nhc_ins/HANDOFF.md`.

@@ -284,7 +284,7 @@ class Configuration(unittest.TestCase):
             cfg = load_config(mode=mode)
             self.assertEqual((cfg.nhc_enabled, cfg.aided.zupt_enabled, cfg.aided.zaru_enabled), (n, z, r), mode)
         self.assertEqual(load_config().mode, "nhc_zupt_zaru")
-        self.assertEqual(load_config().status, "experimental")
+        self.assertEqual(load_config().status, "candidate")      # S3.2 status (configs/ins/nhc_ins.yaml, README)
 
     def test_strict_validation(self):
         import copy

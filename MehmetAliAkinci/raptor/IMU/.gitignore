@@ -22,6 +22,17 @@
 !/results/zupt_zaru_ins/*.csv
 # The NHC (S3) evaluation tables are small summaries (one row per scenario x variant, setting or recording).
 !/results/nhc_ins/*.csv
+# The AI-IMU (S5) evaluation tables are small summaries (one row per trajectory x method or per epoch).
+!/results/ai_imu/*.csv
+# Stage S5 (AI-IMU): the upstream clone keeps its own Git history (provenance: algorithms/ai_imu/upstream.py,
+# pinned commit + MIT license); trained weights, training checkpoints and the generated synthetic training data
+# stay local (model.json cards and SHA-256 checksums are tracked).
+/third_party/ai-imu-dr/
+/models/**/*.npz
+/models/**/*.pt
+/models/**/*.p
+/models/**/*.zip
+/datasets/synthetic/
 # Pi runtime state, virtual environment, deploy stamp
 /run/
 /.venv/
