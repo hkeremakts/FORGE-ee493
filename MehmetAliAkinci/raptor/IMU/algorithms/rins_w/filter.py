@@ -141,8 +141,13 @@ class StreamingIEKF(BaseIEKF):
         return self.ps[1]
 
     def standard_covariance(self):
-        """P in the (attitude, v, p, biases) error of the NON-invariant parametrization, as upstream dump() does."""
+        """P in additive (attitude, v, p, biases) coordinates.
+
+        Exp(dtheta) x = x - [x] dtheta: the upstream dump uses the opposite
+        sign, inconsistent with its own left-multiplicative state_update.
+        This changes reported uncertainty only, never the filter state or P.
+        """
         J = torch.eye(15, dtype=DTYPE)
-        J[3:6, :3] = self.SO3.wedge(self.v)
-        J[6:9, :3] = self.SO3.wedge(self.ps[1])
+        J[3:6, :3] = -self.SO3.wedge(self.v)
+        J[6:9, :3] = -self.SO3.wedge(self.ps[1])
         return J.mm(self.P).mm(J.t())

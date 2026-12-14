@@ -105,10 +105,17 @@ class Dataset(unittest.TestCase):
         folder = self.open_copy("cut_power")
         with mock.patch.object(system_info, "active_recording_dir", return_value=None):
             self.assertEqual(validate_dataset.validate(folder)["status"], "incomplete")
-            os.utime(folder / schema.CSV_NAME)                   # written just now: maybe still recording
-            with self.assertRaises(SystemExit):
-                validate_dataset.recover_interrupted(folder)
-            with mock.patch.object(validate_dataset, "RECOVER_QUIET_S", 0):
+            now = 2_000_000_000.0
+            for name in (schema.CSV_NAME, schema.EVENTS_NAME):
+                os.utime(folder / name, (now, now))
+            # Fixed clock also covers files whose mtime is ahead of the host clock.
+            with mock.patch("time.time", return_value=now - 0.001):
+                with self.assertRaises(SystemExit):
+                    validate_dataset.recover_interrupted(folder)
+            with mock.patch("time.time", return_value=now + validate_dataset.RECOVER_QUIET_S - 1):
+                with self.assertRaises(SystemExit):
+                    validate_dataset.recover_interrupted(folder)
+            with mock.patch("time.time", return_value=now + validate_dataset.RECOVER_QUIET_S + 1):
                 summary = validate_dataset.recover_interrupted(folder)
         self.assertFalse(summary["complete"])
         self.assertTrue(summary["recovered"])

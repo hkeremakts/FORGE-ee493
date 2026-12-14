@@ -50,3 +50,7 @@ upstream classes instead of editing them (`filter.py`, `detector.py`, `navigator
 No weights are committed to this repository. The S4.2 pilot RAPTOR IMUNet (synthetic training only) is stored
 outside Git; its model card, normalisation and SHA-256 sums are in `results/rins_w/`. `detector.KNOWN_UPSTREAM_WEIGHTS` recognises the KAIST file by
 hash and `python -m algorithms.rins_w check-weights FILE` reports it as incompatible (exit 2).
+
+## 2026-12-14 independent covariance correction
+
+`filter.py:StreamingIEKF.standard_covariance` now uses negative skew matrices for velocity and position in the invariant-to-additive Jacobian. The upstream state retraction is left multiplicative: `Exp(dtheta) p = p - [p] dtheta` to first order. Upstream dump's positive signs are inconsistent with that retraction. A finite-difference test of `state_update` with a dense covariance verifies the corrected mapping. Internal P, state propagation and updates are unchanged; historical exported sigmas/NEES require reinterpretation. This is a wrapper correction, not an edit to vendored upstream sources. Record: `maa-2026-12-14-unified-s1-s5-review`.

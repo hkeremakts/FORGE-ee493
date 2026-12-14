@@ -5,7 +5,7 @@ UWB / wheel / visual fusion later. The work follows two published approaches and
 
 - **RINS-W** (M. Brossard, A. Barrau, S. Bonnabel, "RINS-W: Robust Inertial Navigation System on Wheels",
   IROS 2019; code https://github.com/mbrossar/RINS-W): an invariant EKF whose pseudo-measurements (zero
-  velocity, zero lateral/vertical velocity for a wheeled vehicle) are switched on by a recurrent network that
+  velocity, zero lateral/vertical velocity for a wheeled vehicle) are switched on by a causal convolutional network that
   detects the motion profile from IMU data.
 - **AI-IMU dead reckoning** (M. Brossard, A. Barrau, S. Bonnabel, "AI-IMU Dead-Reckoning", IEEE T-IV 2020;
   code https://github.com/mbrossar/ai-imu-dr): an invariant EKF whose pseudo-measurement noise covariances are
@@ -271,7 +271,7 @@ while stationary (10 min static: 3.1-3.4 km). Not done: KITTI reproduction (upst
 the Dropbox link returns an error page; the KITTI pickle data link still works, 23 MB), retraining on RAPTOR
 sessions with ground truth (S7), Pi measurement.
 
-## Stage 6. Hybrid physics- and learning-based localization (not started)
+## Stage 6. Hybrid physics- and learning-based localization (not started; architecture proposed 2026-12-14)
 
 Investigate learned motion-state detection (stationary, straight, turning, slipping) that switches the physically
 justified constraints of S2-S3. Add adaptive measurement covariances for those constraints, in one filter, with
@@ -279,6 +279,25 @@ ablations against S1-S5 on the same data. **Never average two IMU-derived positi
 same IMU errors and are strongly correlated, so averaging does not reduce the error and would understate the
 uncertainty. Combination happens at the measurement or constraint level inside one estimator, or with explicit
 cross-covariance.
+
+### Unified S1-S5 evidence and S6 proposal (2026-12-14; not implemented)
+
+`analysis/comparative_evaluation/` ([report](results/comparative_evaluation/report.md),
+[review](results/comparative_evaluation/review.md)) runs all eight variants on identical raw samples, calibration
+(profile B), mounting, lever arm, nominal initial state and epochs: 12 fresh synthetic seeds (2027011900-2027011911,
+disjoint from all training and tuning seeds), the previously used S3 and S2 development scenarios reported
+separately, and four real recordings (static, one hand rotation per axis; no motion truth). Simulation, fresh median
+horizontal ATE: S1 4.66 m, S2 4.05 m, S3 NHC-only 0.71 m, S3 combined 1.13 m, S4 heuristic 1.55 m, S4 learned
+5.05 m, S5 fixed 1.01 m, S5 learned 0.90 m. Paired against S3 NHC-only: S5 learned wins 3 of 12 (geometric mean
+x1.99), S4 heuristic 4 of 12 (x2.44); S5 learned vs fixed 5 of 12 (x1.07); S3 combined vs NHC-only 6 of 12 (x0.86).
+S4 heuristic produced 12897 false ZUPT updates on the fresh set; PC latency S4 2.9-7.0 ms per sample vs 0.25-0.36 ms
+for S1-S3 and S5. No learned variant is robustly better than S3.
+
+Proposal (from the review): keep the S3 error-state INS and S1 front end as the core; gate NHC, ZUPT and ZARU
+separately; treat learned stationarity and learned NHC variance as advisory opt-in modules with deterministic
+fallback and physical bounds; resolve stop / constant-velocity / slip ambiguity with independent wheel and UWB
+observations at the fusion boundary, not with IMU-only classifiers; predeclare false-ZUPT and consistency acceptance
+limits and test on robot sessions with external truth and on the Pi.
 
 ## Stage 7. Comparative motion experiments with independent ground truth (not started)
 

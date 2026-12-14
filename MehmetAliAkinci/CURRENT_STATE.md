@@ -2,6 +2,12 @@
 
 Updated 2026-12-14. Short pointer file; the record of decisions and evidence is [LOG.md](LOG.md).
 
+## Unified S1-S5 independent review (2026-12-14)
+
+Common-input evaluation: [comparative_evaluation](raptor/IMU/analysis/comparative_evaluation/) ([report](raptor/IMU/results/comparative_evaluation/report.md), [review and S6 proposal](raptor/IMU/results/comparative_evaluation/review.md)); one command `python -m analysis.comparative_evaluation --workers 4` (complete: 12 fresh seeds, 12 development scenarios, 4 real recordings, latency). Simulation, fresh median horizontal ATE: S1 4.658 m, S2 4.050 m, S3 NHC-only 0.705 m, S3 combined 1.132 m, S4 heuristic 1.553 m, S4 learned 5.051 m, S5 fixed 1.009 m, S5 learned 0.903 m. S5 learned beats fixed on only 5/12 paired cases (geometric mean ratio 1.067); a smaller median is not broad superiority. S3 combined beats NHC-only on 6/12 (geometric ratio 0.863), despite its worse median. Paired against S3 NHC-only, S5 learned wins 3/12 (x1.99) and S4 heuristic 4/12 (x2.44). S4 heuristic: 12897 false ZUPT updates on the held-out set. PC latency mean: S1-S3 0.25-0.29 ms, S5 0.32-0.36 ms, S4 2.9 ms (heuristic) and 7.0 ms (learned) per sample. Preferred IMU-only estimator stays S3 (NHC-only or combined, not separable on this evidence); no runtime default changed.
+
+The S4 bundle is verified and installed in ignored `models/rins_w/s42/`. Timestamp recovery regression is deterministic; production integrity guards unchanged. S4 exported covariance signs corrected by finite-difference proof; native state estimates unchanged. The evaluation shares nominal initialization using an S4-only evaluation adapter; native covariance priors remain method-specific. No retraining, Pi or Git access. Full suite after the fixes: 375 tests OK (4 skipped). Continuation: [HANDOFF.md](HANDOFF.md).
+
 ## IMU navigation stages (`raptor/IMU/`, roadmap [RESEARCH.md](raptor/IMU/RESEARCH.md))
 
 | stage | status | entry point |
@@ -13,7 +19,7 @@ Updated 2026-12-14. Short pointer file; the record of decisions and evidence is 
 | S5 AI-IMU dead reckoning | done offline (upstream IEKF reused; causal covariance network trained on synthetic data only; held-out synthetic evaluation, static / hand-rotation replay, simulated live); not validated on a moving robot; Pi not measured; learned beats fixed covariance but not S3 | `algorithms/ai_imu/` ([README](raptor/IMU/algorithms/ai_imu/README.md), [HANDOFF](raptor/IMU/algorithms/ai_imu/HANDOFF.md), [report](raptor/IMU/results/ai_imu/report.md), [model card](raptor/IMU/models/ai_imu/README.md)) |
 | S6 hybrids | not started | - |
 
-Preferred IMU-only estimator: **S3 NHC+ZUPT+ZARU** (`algorithms/nhc_ins/`). S4 and S5 are research baselines, independent
+Historical preferred IMU-only estimator (qualified by the fresh comparison above): **S3 NHC+ZUPT+ZARU** (`algorithms/nhc_ins/`). S4 and S5 are research baselines, independent
 of each other. Synthetic evidence only: S4 (default heuristic detector) has a lower horizontal RMSE than S3 on 5 of 16
 S4.2 scenarios (e.g. 11b vibration 1.54 vs 11.29 m) and a higher one on 11; S4 learned failed its acceptance rule; S5
 learned is worse than S3 on 18 of 20 held-out trajectories (median ATE 0.63 vs 0.15 m).

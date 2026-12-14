@@ -2,6 +2,50 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-14 - Unified S1-S5 evaluation completed (real-data fix, final run, documentation)
+- **Record ID:** maa-2026-12-14-unified-s1-s5-complete
+- **Source:** Claude Code; work date 2026-12-14; owner brief "RAPTOR — Unified S1–S5 Evaluation" (main at 97f4363). Continues maa-2026-12-14-unified-s1-s5-review (Codex run interrupted before the real-data part; its entry is kept unchanged).
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:**
+  - Checked the Codex work in the working tree: S4 bundle in `raptor/IMU/models/rins_w/s42/` (SHA-256 e170233fe146f65f53acbe739450758467f63ebcecb539faeed16a3dd2b51b76 = `SHA256SUMS` = committed `results/rins_w/model_card.json`; Git-ignored); `tests/test_validate.py` fixture fix (`analysis/validate_dataset.py` unchanged); S4 `standard_covariance` sign fix with its finite-difference test.
+  - Found the cause of the interrupted run: `RuntimeError: S1_strapdown: no navigation outputs` on GXVALN90; the shared S1 initializer rejects its startup window (`accel_std_exceeded`, `accel_deviation_exceeded`). Real-recording selection now takes, per axis, the first registered validation rotation whose startup window the S1 initializer accepts, decided before any method runs (GXVALN90 rejected, GXVALP90 used; recorded in `manifest.json`).
+  - Resume fingerprint limited to computation sources (path-normalized; report rendering and entry point excluded); library versions and thread settings now written by code.
+  - Ran the evaluation once from a fresh output; wrote `review.md` verification, `HANDOFF.md`, CURRENT_STATE, README, IMU README and RESEARCH (S6 proposal section).
+- **Decisions:**
+  - **Decision:** select real rotations by startup acceptance, not by error. **Alternatives considered:** skip methods on rejected recordings; force initialization. **Reason:** all methods must share one nominal initialization; forcing it would fabricate a stationary start.
+  - **Decision:** keep S3 as the preferred IMU-only estimator without choosing between NHC-only and combined. **Alternatives considered:** switch to NHC-only (best median) or to a learned variant. **Reason:** combined wins 6 of 12 paired cases (x0.86) despite the worse median; no learned variant wins most paired cases against S3.
+  - **Decision:** S6 proposal = S3 core with separately gated NHC / ZUPT / ZARU, learned modules advisory and opt-in, independent wheel / UWB observations for stop and slip; not implemented. **Alternatives considered:** S4 or S5 as core. **Reason:** evidence below.
+- **Results / measurements:**
+  - **Observed:** `python -m analysis.comparative_evaluation --workers 4` exit 0, 28 cases + benchmark; the 12 held-out results equal the interrupted run's checkpoints. Full suite once after the fixes: 375 tests OK (4 skipped: allantools not installed; 3 POSIX-signal recorder tests). `test_recover_interrupted` 15 of 15 isolated reruns pass.
+  - **Simulation (12 fresh seeds 2027011900-2027011911, horizontal ATE median m):** S1 4.658, S2 4.050, S3 NHC-only 0.705, S3 combined 1.132, S4 heuristic 1.553, S4 learned 5.051, S5 fixed 1.009, S5 learned 0.903. Paired vs S3 NHC-only: S5 learned 3/12 (x1.99), S4 heuristic 4/12 (x2.44); S5 learned vs fixed 5/12 (x1.07); S4 learned vs heuristic 3/12 (x2.01); S3 combined vs NHC-only 6/12 (x0.86). Slip (5 cases): S4 heuristic 0.85, S3 NHC-only 1.06, S5 learned 3.39. Slow motion (3): S3 NHC-only 0.45, S5 learned 0.99. Constant velocity (3): S4 heuristic 0.63, S3 NHC-only 1.06, S5 learned 6.60. False ZUPT updates (fresh): S4 heuristic 12897, S2 1103, S3 combined 564, S4 learned 219. NEES-in-95 % median: S3 NHC-only 0.69, S5 learned 0.65, S4 heuristic 0.10, S2 0.09; no covariance-health failure. Development scenarios (separate; previously used for tuning): S3 combined 0.109 m median ATE.
+  - **Observed (real recordings, no motion truth):** IMUSTATICV1 10 min endpoint: S3 combined 0.0056 m; S5 learned 3408 m; S4 learned 1.25e4 m. Hand rotations (GXVALP90, GYVALN90, GZVALN180): heading endpoints reported per method in the report.
+  - **Observed (PC latency, serial, one thread, mean us per sample):** S1 246, S2 262, S3 NHC-only 288, S3 combined 257, S4 heuristic 2930, S4 learned 7033, S5 fixed 321, S5 learned 365.
+  - **Theoretical expectations:** IMU-only data cannot separate a stop from constant velocity; classifier confidence does not remove that ambiguity.
+  - **Unverified imported claims:** None (the Codex review statements were checked against the final results).
+- **Problems / open questions:**
+  - Synthetic truth only for dynamics; 12 fresh trajectories are a bounded test. No robot sessions, measured mounting / lever arm or Pi latency.
+  - `python tools/worklog_guard.py check` not run (it calls Git; Git operations are not authorized in this task). Historical LOG entries checked directly: unchanged.
+- **Next steps:**
+  - Record robot sessions with external position / heading truth (S7) and re-run this evaluation on them.
+  - Decide S6 scope with the owner; predeclare false-ZUPT and consistency acceptance limits before any tuning.
+
+### 2026-12-14 - Unified S1-S5 independent review and evaluation
+- **Record ID:** maa-2026-12-14-unified-s1-s5-review
+- **Source:** Codex local review; work date 2026-12-14; owner unified S1-S5 evaluation brief, following S4/S5 merge reported at 97f4363 (no Git inspection authorized).
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Verified the downloaded RINS-W_S4.2_model.zip against the existing SHA256SUMS; installed original raptor_imunet_s42.pt and metadata under ignored models/rins_w/s42; loaded the trained detector. Fixed the timestamp test fixture without changing production recovery guards. Corrected the S4 exported covariance Jacobian signs; internal filter P and trajectories are unchanged. Added analysis/comparative_evaluation, shared initialization assertions, independent seeds, checkpointed results, metrics and plots.
+- **Decisions:**
+  - **Decision:** Reuse native S1-S5 estimators and existing generators/metrics, with an evaluation-only S4 adapter for identical nominal initialization. **Alternatives considered:** compare differing startup windows or change runtime defaults. **Reason:** isolates initialization differences without changing baseline navigation behavior; covariance priors remain method-specific.
+  - **Decision:** Use 12 fresh seeds 2027011900-2027011911, plus separate development scenarios and four real regressions. **Alternatives considered:** reuse old held-out headlines as a unified result. **Reason:** old studies differ in datasets/initialization and some seed ranges overlap; real dynamic truth is unavailable.
+  - **Decision:** Correct S4 uncertainty conversion only; use actual wrapped yaw and position NEES in the new evaluation. **Alternatives considered:** preserve the erroneous mapping or rewrite the filter. **Reason:** finite differences of upstream state_update confirm the sign defect; native state baselines must remain unchanged.
+- **Results / measurements:**
+  - **Observed:** Model SHA-256 e170233fe146f65f53acbe739450758467f63ebcecb539faeed16a3dd2b51b76; all three bundle files verified; trained IMUNet loaded (511-sample receptive field). Timestamp regression and three new metric/covariance/seed tests pass.
+  - **Simulation:** Unified evaluation running; completed case checkpoints in results/comparative_evaluation. Final numbers pending.
+  - **Theoretical expectations:** IMU-only cannot observe constant forward velocity or heading without additional information; learned covariance is not an independent motion sensor.
+  - **Unverified imported claims:** Prior study claims are historical until reproduced under stated common conditions. Existing reports preserved.
+- **Problems / open questions:** Full test suite running once; no moving-robot ground truth, measured mounting/lever, or Pi latency. The Git-backed worklog guard is not run because the user forbids all Git operations; history preservation will be checked directly.
+- **Next steps:** Finish artifacts, record full-suite outcome, and recommend S6 without implementation.
+
 ### 2026-12-14 - Merge of IMU stage S4 (RINS-W) into S5 main: conflict resolution and combined verification
 - **Record ID:** maa-2026-12-14-merge-s4-s5
 - **Source:** Claude Code; work date 2026-12-14; owner brief "Resolve the ongoing Git merge between S5 main (dcba7b9) and S4 RINS-W (be70e9a)". Merges maa-2026-12-13-rins-w-s4-1, maa-2026-12-13-rins-w-s4-2 and maa-2026-12-14-ai-imu-s5. Git staging and the merge commit are left to the owner.

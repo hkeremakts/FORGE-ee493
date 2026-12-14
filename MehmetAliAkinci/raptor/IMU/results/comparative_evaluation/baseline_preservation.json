@@ -1,0 +1,6 @@
+{
+  "historical_source": "results/ai_imu/summary.json",
+  "matched_case_methods": 48,
+  "max_ate_absolute_difference_m": 0.0,
+  "note": "Read-only comparison of existing named scenarios; no baseline artifact overwritten."
+}

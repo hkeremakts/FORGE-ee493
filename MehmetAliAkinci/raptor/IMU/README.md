@@ -229,6 +229,19 @@ python -m algorithms.rins_w live --simulate --fast               # simüle canl�
 python -m algorithms.rins_w replay KAYIT --out CIKTI_KLASORU      # ham kayıt üzerinde
 ```
 
+## Ortak S1-S5 karşılaştırması
+
+`analysis/comparative_evaluation/`: sekiz varyant aynı ham girdi, kalibrasyon, başlangıç durumu ve aralıklarla
+karşılaştırılır (12 yeni sentetik tohum, önceki geliştirme senaryoları ayrı, 4 gerçek kayıt). Sonuç ve S6 önerisi:
+[results/comparative_evaluation/report.md](results/comparative_evaluation/report.md),
+[review.md](results/comparative_evaluation/review.md). Yeni tohumlarda medyan yatay ATE: S3 yalnız NHC 0.71 m,
+S5 öğrenilmiş 0.90 m, S3 birleşik 1.13 m, S4 sezgisel 1.55 m; eşli karşılaştırmada hiçbir öğrenilmiş varyant S3'ten
+tutarlı biçimde iyi değil. Yalnız sentetik ve PC kanıtı.
+
+```bash
+python -m analysis.comparative_evaluation --workers 4           # tam karşılaştırma (~15 dk; S4 ağırlıkları models/rins_w/s42 altında gerekir)
+```
+
 ## AI-IMU ölü hesaplama (S5)
 
 `algorithms/ai_imu/`: Brossard vd. (IEEE T-IV 2020) AI-IMU. Değiştirilmemiş upstream kaynak

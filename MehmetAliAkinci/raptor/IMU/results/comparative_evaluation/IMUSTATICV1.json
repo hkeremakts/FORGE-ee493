@@ -1,0 +1,354 @@
+[
+  {
+    "case": "IMUSTATICV1",
+    "method": "S1_strapdown",
+    "partition": "real_regression",
+    "epochs": 57056,
+    "start_ns": 30000000000,
+    "end_ns": 600550000000,
+    "raw_sha256": "527f0c577f21bfb5e0e34be15380c7122ebe66688b36095c958a009501909c1b",
+    "endpoint_horizontal_m": 20785.534984546342,
+    "zupt_updates": 0,
+    "position_truth_available": true,
+    "heading_change_deg": -3.421585907557358,
+    "initial": {
+      "t_ns": 30000000000,
+      "p": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "v": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "q": [
+        0.9972658221765406,
+        0.014436421849595952,
+        0.07246633145129194,
+        -0.0010490227454504081
+      ],
+      "bg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ba": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "ate_horizontal_m": 7465.165046088947,
+    "position_rmse_3d_m": 7465.688694119677
+  },
+  {
+    "case": "IMUSTATICV1",
+    "method": "S2_zupt_zaru",
+    "partition": "real_regression",
+    "epochs": 57056,
+    "start_ns": 30000000000,
+    "end_ns": 600550000000,
+    "raw_sha256": "527f0c577f21bfb5e0e34be15380c7122ebe66688b36095c958a009501909c1b",
+    "endpoint_horizontal_m": 0.007166407365763678,
+    "zupt_updates": 5690,
+    "position_truth_available": true,
+    "heading_change_deg": -0.016430788161795173,
+    "initial": {
+      "t_ns": 30000000000,
+      "p": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "v": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "q": [
+        0.9972658221765406,
+        0.014436421849595952,
+        0.07246633145129194,
+        -0.0010490227454504081
+      ],
+      "bg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ba": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "ate_horizontal_m": 0.0014605226010066764,
+    "position_rmse_3d_m": 0.00839256198459205
+  },
+  {
+    "case": "IMUSTATICV1",
+    "method": "S3_nhc",
+    "partition": "real_regression",
+    "epochs": 57056,
+    "start_ns": 30000000000,
+    "end_ns": 600550000000,
+    "raw_sha256": "527f0c577f21bfb5e0e34be15380c7122ebe66688b36095c958a009501909c1b",
+    "endpoint_horizontal_m": 3977.593230775859,
+    "zupt_updates": 0,
+    "position_truth_available": true,
+    "heading_change_deg": 7.106159613830483,
+    "initial": {
+      "t_ns": 30000000000,
+      "p": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "v": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "q": [
+        0.9972658221765406,
+        0.014436421849595952,
+        0.07246633145129194,
+        -0.0010490227454504081
+      ],
+      "bg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ba": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "ate_horizontal_m": 2002.9958809865739,
+    "position_rmse_3d_m": 2024.7586434734928
+  },
+  {
+    "case": "IMUSTATICV1",
+    "method": "S3_nhc_zupt_zaru",
+    "partition": "real_regression",
+    "epochs": 57056,
+    "start_ns": 30000000000,
+    "end_ns": 600550000000,
+    "raw_sha256": "527f0c577f21bfb5e0e34be15380c7122ebe66688b36095c958a009501909c1b",
+    "endpoint_horizontal_m": 0.005582769509859434,
+    "zupt_updates": 5690,
+    "position_truth_available": true,
+    "heading_change_deg": -0.01675274486476168,
+    "initial": {
+      "t_ns": 30000000000,
+      "p": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "v": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "q": [
+        0.9972658221765406,
+        0.014436421849595952,
+        0.07246633145129194,
+        -0.0010490227454504081
+      ],
+      "bg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ba": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "ate_horizontal_m": 0.0014285546828916266,
+    "position_rmse_3d_m": 0.00851370767666656
+  },
+  {
+    "case": "IMUSTATICV1",
+    "method": "S4_heuristic",
+    "partition": "real_regression",
+    "epochs": 57056,
+    "start_ns": 30000000000,
+    "end_ns": 600550000000,
+    "raw_sha256": "527f0c577f21bfb5e0e34be15380c7122ebe66688b36095c958a009501909c1b",
+    "endpoint_horizontal_m": 0.0042075377550365835,
+    "zupt_updates": 56887,
+    "position_truth_available": true,
+    "heading_change_deg": 0.0035466631935152154,
+    "initial": {
+      "t_ns": 30000000000,
+      "p": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "v": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "q": [
+        0.9972658221765406,
+        0.014436421849595952,
+        0.07246633145129194,
+        -0.0010490227454504081
+      ],
+      "bg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ba": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "ate_horizontal_m": 0.0017544852520357073,
+    "position_rmse_3d_m": 0.002730263725929067
+  },
+  {
+    "case": "IMUSTATICV1",
+    "method": "S4_learned",
+    "partition": "real_regression",
+    "epochs": 57056,
+    "start_ns": 30000000000,
+    "end_ns": 600550000000,
+    "raw_sha256": "527f0c577f21bfb5e0e34be15380c7122ebe66688b36095c958a009501909c1b",
+    "endpoint_horizontal_m": 12500.315312030501,
+    "zupt_updates": 0,
+    "position_truth_available": true,
+    "heading_change_deg": -5.927455456502044,
+    "initial": {
+      "t_ns": 30000000000,
+      "p": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "v": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "q": [
+        0.9972658221765406,
+        0.014436421849595952,
+        0.07246633145129194,
+        -0.0010490227454504081
+      ],
+      "bg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ba": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "ate_horizontal_m": 5825.567043905459,
+    "position_rmse_3d_m": 5894.747801170208
+  },
+  {
+    "case": "IMUSTATICV1",
+    "method": "S5_fixed",
+    "partition": "real_regression",
+    "epochs": 57056,
+    "start_ns": 30000000000,
+    "end_ns": 600550000000,
+    "raw_sha256": "527f0c577f21bfb5e0e34be15380c7122ebe66688b36095c958a009501909c1b",
+    "endpoint_horizontal_m": 3058.4039685390603,
+    "zupt_updates": 0,
+    "position_truth_available": true,
+    "heading_change_deg": -11.255820032595427,
+    "initial": {
+      "t_ns": 30000000000,
+      "p": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "v": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "q": [
+        0.9972658221765406,
+        0.014436421849595952,
+        0.07246633145129194,
+        -0.0010490227454504081
+      ],
+      "bg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ba": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "ate_horizontal_m": 1103.63377225042,
+    "position_rmse_3d_m": 1118.2809949356467
+  },
+  {
+    "case": "IMUSTATICV1",
+    "method": "S5_learned",
+    "partition": "real_regression",
+    "epochs": 57056,
+    "start_ns": 30000000000,
+    "end_ns": 600550000000,
+    "raw_sha256": "527f0c577f21bfb5e0e34be15380c7122ebe66688b36095c958a009501909c1b",
+    "endpoint_horizontal_m": 3408.4551242283524,
+    "zupt_updates": 0,
+    "position_truth_available": true,
+    "heading_change_deg": -2.323177055374643,
+    "initial": {
+      "t_ns": 30000000000,
+      "p": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "v": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "q": [
+        0.9972658221765406,
+        0.014436421849595952,
+        0.07246633145129194,
+        -0.0010490227454504081
+      ],
+      "bg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ba": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "ate_horizontal_m": 2199.3474028763567,
+    "position_rmse_3d_m": 2222.465712900094
+  }
+]

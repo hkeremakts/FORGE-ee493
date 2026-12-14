@@ -1,0 +1,362 @@
+[
+  {
+    "case": "GXVALP90",
+    "method": "S1_strapdown",
+    "partition": "real_regression",
+    "epochs": 9012,
+    "start_ns": 30000000000,
+    "end_ns": 120110000000,
+    "raw_sha256": "41170b9afd477e2b6da7c81ad371b64ca42666095a0490fa2a4161e73fccff8a",
+    "endpoint_horizontal_m": 44.4605321427312,
+    "zupt_updates": 0,
+    "position_truth_available": false,
+    "heading_change_deg": -104.47795913357207,
+    "initial": {
+      "t_ns": 30000000000,
+      "p": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "v": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "q": [
+        0.2559413525895262,
+        0.6706083914006542,
+        -0.24826475460112182,
+        0.6504944435124066
+      ],
+      "bg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ba": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "rotation_deg": 88.33185519942765,
+    "rotation_reference_deg": 90.0,
+    "rotation_error_deg": -1.6681448005723496
+  },
+  {
+    "case": "GXVALP90",
+    "method": "S2_zupt_zaru",
+    "partition": "real_regression",
+    "epochs": 9012,
+    "start_ns": 30000000000,
+    "end_ns": 120110000000,
+    "raw_sha256": "41170b9afd477e2b6da7c81ad371b64ca42666095a0490fa2a4161e73fccff8a",
+    "endpoint_horizontal_m": 0.09689465269164521,
+    "zupt_updates": 827,
+    "position_truth_available": false,
+    "heading_change_deg": -99.4010564306578,
+    "initial": {
+      "t_ns": 30000000000,
+      "p": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "v": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "q": [
+        0.2559413525895262,
+        0.6706083914006542,
+        -0.24826475460112182,
+        0.6504944435124066
+      ],
+      "bg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ba": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "rotation_deg": 88.39782910955856,
+    "rotation_reference_deg": 90.0,
+    "rotation_error_deg": -1.6021708904414425
+  },
+  {
+    "case": "GXVALP90",
+    "method": "S3_nhc",
+    "partition": "real_regression",
+    "epochs": 9012,
+    "start_ns": 30000000000,
+    "end_ns": 120110000000,
+    "raw_sha256": "41170b9afd477e2b6da7c81ad371b64ca42666095a0490fa2a4161e73fccff8a",
+    "endpoint_horizontal_m": 1.2962181084982718,
+    "zupt_updates": 0,
+    "position_truth_available": false,
+    "heading_change_deg": -99.3185798466574,
+    "initial": {
+      "t_ns": 30000000000,
+      "p": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "v": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "q": [
+        0.2559413525895262,
+        0.6706083914006542,
+        -0.24826475460112182,
+        0.6504944435124066
+      ],
+      "bg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ba": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "rotation_deg": 88.3058971509276,
+    "rotation_reference_deg": 90.0,
+    "rotation_error_deg": -1.6941028490723937
+  },
+  {
+    "case": "GXVALP90",
+    "method": "S3_nhc_zupt_zaru",
+    "partition": "real_regression",
+    "epochs": 9012,
+    "start_ns": 30000000000,
+    "end_ns": 120110000000,
+    "raw_sha256": "41170b9afd477e2b6da7c81ad371b64ca42666095a0490fa2a4161e73fccff8a",
+    "endpoint_horizontal_m": 0.08459225443153057,
+    "zupt_updates": 827,
+    "position_truth_available": false,
+    "heading_change_deg": -99.43594194942357,
+    "initial": {
+      "t_ns": 30000000000,
+      "p": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "v": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "q": [
+        0.2559413525895262,
+        0.6706083914006542,
+        -0.24826475460112182,
+        0.6504944435124066
+      ],
+      "bg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ba": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "rotation_deg": 88.39603361037871,
+    "rotation_reference_deg": 90.0,
+    "rotation_error_deg": -1.6039663896212915
+  },
+  {
+    "case": "GXVALP90",
+    "method": "S4_heuristic",
+    "partition": "real_regression",
+    "epochs": 9012,
+    "start_ns": 30000000000,
+    "end_ns": 120110000000,
+    "raw_sha256": "41170b9afd477e2b6da7c81ad371b64ca42666095a0490fa2a4161e73fccff8a",
+    "endpoint_horizontal_m": 0.08572122845292887,
+    "zupt_updates": 8260,
+    "position_truth_available": false,
+    "heading_change_deg": -99.97810035475601,
+    "initial": {
+      "t_ns": 30000000000,
+      "p": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "v": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "q": [
+        0.2559413525895262,
+        0.6706083914006542,
+        -0.24826475460112185,
+        0.6504944435124066
+      ],
+      "bg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ba": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "rotation_deg": 88.40005890613355,
+    "rotation_reference_deg": 90.0,
+    "rotation_error_deg": -1.5999410938664482
+  },
+  {
+    "case": "GXVALP90",
+    "method": "S4_learned",
+    "partition": "real_regression",
+    "epochs": 9012,
+    "start_ns": 30000000000,
+    "end_ns": 120110000000,
+    "raw_sha256": "41170b9afd477e2b6da7c81ad371b64ca42666095a0490fa2a4161e73fccff8a",
+    "endpoint_horizontal_m": 0.6806837354952939,
+    "zupt_updates": 0,
+    "position_truth_available": false,
+    "heading_change_deg": -100.69926563023185,
+    "initial": {
+      "t_ns": 30000000000,
+      "p": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "v": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "q": [
+        0.2559413525895262,
+        0.6706083914006542,
+        -0.24826475460112185,
+        0.6504944435124066
+      ],
+      "bg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ba": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "rotation_deg": 88.28755534701376,
+    "rotation_reference_deg": 90.0,
+    "rotation_error_deg": -1.7124446529862354
+  },
+  {
+    "case": "GXVALP90",
+    "method": "S5_fixed",
+    "partition": "real_regression",
+    "epochs": 9012,
+    "start_ns": 30000000000,
+    "end_ns": 120110000000,
+    "raw_sha256": "41170b9afd477e2b6da7c81ad371b64ca42666095a0490fa2a4161e73fccff8a",
+    "endpoint_horizontal_m": 1.393952180478566,
+    "zupt_updates": 0,
+    "position_truth_available": false,
+    "heading_change_deg": -99.57865467061832,
+    "initial": {
+      "t_ns": 30000000000,
+      "p": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "v": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "q": [
+        0.2559413525895262,
+        0.6706083914006542,
+        -0.24826475460112182,
+        0.6504944435124066
+      ],
+      "bg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ba": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "rotation_deg": 88.2568058079633,
+    "rotation_reference_deg": 90.0,
+    "rotation_error_deg": -1.7431941920366967
+  },
+  {
+    "case": "GXVALP90",
+    "method": "S5_learned",
+    "partition": "real_regression",
+    "epochs": 9012,
+    "start_ns": 30000000000,
+    "end_ns": 120110000000,
+    "raw_sha256": "41170b9afd477e2b6da7c81ad371b64ca42666095a0490fa2a4161e73fccff8a",
+    "endpoint_horizontal_m": 1.385539030221708,
+    "zupt_updates": 0,
+    "position_truth_available": false,
+    "heading_change_deg": -101.1607650578541,
+    "initial": {
+      "t_ns": 30000000000,
+      "p": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "v": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "q": [
+        0.2559413525895262,
+        0.6706083914006542,
+        -0.24826475460112182,
+        0.6504944435124066
+      ],
+      "bg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ba": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "rotation_deg": 88.27473504495944,
+    "rotation_reference_deg": 90.0,
+    "rotation_error_deg": -1.7252649550405579
+  }
+]

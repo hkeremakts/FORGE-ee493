@@ -40,3 +40,7 @@
 __pycache__/
 *.pyc
 *.tmp
+
+# Unified evaluation summaries; downloaded S4 bundle stays entirely local.
+!/results/comparative_evaluation/*.csv
+/models/rins_w/s42/

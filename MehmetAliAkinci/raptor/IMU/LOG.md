@@ -3,6 +3,21 @@
 Newest first. Short technical notes for this folder; the authoritative project record (decisions, evidence,
 Git outcome) is `MehmetAliAkinci/LOG.md`, Record ID given per entry.
 
+## 2026-12-14 - Unified S1-S5 evaluation completed
+
+Main record: `maa-2026-12-14-unified-s1-s5-complete`.
+
+Real-data crash fixed (GXVALN90 startup window rejected by the shared S1 initializer -> GXVALP90, selection recorded
+in the manifest). Final run complete: `python -m analysis.comparative_evaluation --workers 4`. Fresh median horizontal
+ATE: S3 NHC-only 0.71 m, S5 learned 0.90 m, S5 fixed 1.01 m, S3 combined 1.13 m, S4 heuristic 1.55 m. No learned
+variant robustly better than S3. Full suite 375 OK (4 skipped). S6 proposed in `results/comparative_evaluation/review.md`.
+
+## 2026-12-14 - Unified S1-S5 independent review
+
+Main record: `maa-2026-12-14-unified-s1-s5-review`.
+
+Downloaded S4 bundle verified and loaded. Timestamp regression now controls mtime/clock while retaining the 30 s recovery guard. S4 additive covariance mapping corrected by finite-difference evidence (negative skew signs); internal trajectories unchanged. Unified evaluator and independent-seed checkpoints are under `analysis/comparative_evaluation/` and `results/comparative_evaluation/`; full suite and bounded comparison running. No Git, retraining, Pi, or raw-data changes.
+
 ## 2026-12-14 - Merge of S4 (RINS-W) and S5 (AI-IMU)
 
 Main record: `maa-2026-12-14-merge-s4-s5`.
