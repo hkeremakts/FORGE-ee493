@@ -1,0 +1,59 @@
+# Hybrid IMU-only error-state INS (RESEARCH.md stage S6). Read by algorithms.hybrid_ins.config (strict: unknown keys
+# and non-finite values are refused). Core = the S3 configuration (nhc_config), loaded UNCHANGED: S1 propagation,
+# calibration, integrity, initialization, noise model and initial covariance; S2 detector, ZUPT and ZARU; S3 NHC.
+# This file only selects which constraints run and the S6 gating policy. Changing a value changes every S6 result:
+# record the reason in LOG.md and bump config_version.
+format: raptor-imu-hybrid-ins-config/1
+config_id: hybrid_ins_stage6
+config_version: 0.1.0      # first committed S6 configuration
+status: experimental     # S6 policy chosen on synthetic DEVELOPMENT data only; NOT validated on a moving robot
+description: >-
+  S3 NHC/ZUPT/ZARU ESKF with independently gated constraints: ZUPT behind a covariance-aware stop-consistency guard,
+  ZARU behind its own gyro-only stationary detector, NHC deferred only to ACCEPTED ZUPTs. Optional bounded learned
+  NHC covariance (S5) and optional learned stationarity veto (S4), both off by default with deterministic fallbacks.
+nhc_config: configs/ins/nhc_ins.yaml
+
+# Independent switches (any combination; all off = the S1 strapdown with covariance).
+constraints:
+  nhc: true
+  zupt: true
+  zaru: true
+
+# Gating policy (algorithms/hybrid_ins/navigator.py). Chosen once among four predeclared variants on the development
+# partition (fewest false ZUPTs, then geometric-mean ATE vs S3 combined) and frozen before the fresh-seed validation run
+# (LOG maa-2026-12-14-s6-hybrid).
+gating:
+  # defer_to_accepted_zupt: NHC is skipped only while a ZUPT has been ACCEPTED in the current stationary interval
+  # (both would constrain the same lateral / vertical velocity: no double counting). S3 skips NHC whenever the
+  # detector says STATIONARY, so a stop that the ZUPT guard refuses ran with no velocity constraint at all.
+  # defer_to_detector: the S3 behaviour.
+  nhc_schedule: defer_to_accepted_zupt
+  # gyro_quiet: ZARU runs on its own detector (same S2 window and thresholds, the two angular-rate tests only): zero
+  # angular rate does not need zero translation (straight driving). detector: the S2 combined decision (S3 behaviour).
+  zaru_gate: gyro_quiet
+  # ZUPT stop-consistency guard (replaces the S3 speed guard in S6). A due ZUPT is skipped while the filter's own speed
+  # is significant: |v| > min_speed AND |v| > k sigma_v (sigma_v^2 = u^T P_vv u, u = v/|v|), OR |v| > absolute guard.
+  # It never PROVES a stop: an IMU-only constant-velocity cruise is indistinguishable from rest. It only refuses a
+  # ZUPT that contradicts the filter's own velocity knowledge. max_suppression_s releases the guard in one
+  # continuous STATIONARY interval (lock-out protection for an overconfident covariance, as the S3 release).
+  zupt_guard:
+    mode: significance          # significance | s3 (the S3 speed guard and release unchanged) | off
+    min_speed_m_s: 0.03
+    significance_k: 3.0
+    absolute_guard_m_s: 0.2
+    max_suppression_s: 30.0     # 10 s (S3 value) was the alternative; 30 s chosen on development data
+
+# Optional S5 component: the AI-IMU causal covariance network scales the NHC violation covariance.
+# R = R0 * clip(cov_net / cov0, 1, max_scale): never more confident than the deterministic design value, bounded
+# above; non-finite output, a missing or incompatible model, or an invalid sample -> R0 (counted, never silent).
+adaptive_nhc_covariance:
+  enabled: false
+  model_dir: models/ai_imu/aiimu_family_v1_pilot2
+  max_scale: 25.0
+
+# Optional S4 component: the RINS-W IMUNet zero-velocity probability can only VETO a ZUPT (p < min_probability),
+# never create one. Needs torch and the local S4.2 bundle; unavailable -> deterministic behaviour (counted).
+learned_stationarity:
+  enabled: false
+  model_dir: models/rins_w/s42
+  min_probability: 0.5

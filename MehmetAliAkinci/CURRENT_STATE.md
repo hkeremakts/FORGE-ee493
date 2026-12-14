@@ -1,6 +1,10 @@
 # Current state - MehmetAliAkinci (localization, state estimation, sensor fusion)
 
-Updated 2026-12-14. Short pointer file; the record of decisions and evidence is [LOG.md](LOG.md).
+Updated 2026-12-14 (S6). Short pointer file; the record of decisions and evidence is [LOG.md](LOG.md).
+
+## S6 hybrid IMU-only INS (2026-12-14, branch `mehmetali/imu-s6-hybrid`, not merged)
+
+[`algorithms/hybrid_ins/`](raptor/IMU/algorithms/hybrid_ins/README.md) ([report](raptor/IMU/results/hybrid_ins/report.md), [HANDOFF](raptor/IMU/algorithms/hybrid_ins/HANDOFF.md)): S3 core with independently gated ZUPT (stop-consistency guard), ZARU (own gyro gate) and NHC (deferred only to an accepted ZUPT); optional bounded S5 covariance and S4 ZUPT veto (off; not evaluated: weights / torch unavailable here); `FusionState` and `apply_measurement()` for UWB/VIO. S3 gating reproduces S3 bit for bit. Synthetic validation, 24 fresh seeds: median ATE S6 0.255 m, S3 NHC-only 0.501 m, S3 combined 0.682 m; false ZUPT 277 vs 1274; 9 of 10 predeclared criteria pass, **covariance consistency fails** (5 trajectories NEES/dof > 10 vs 0 for S3 NHC-only). Decision: S3 stays recommended; fusion core = S3 NHC-only preset `configs/ins/hybrid_ins_s3_nhc.yaml` behind the S6 interface; S6 deterministic stays opt-in. Next: UWB+IMU fusion.
 
 ## Unified S1-S5 independent review (2026-12-14)
 
@@ -17,7 +21,7 @@ The S4 bundle is verified and installed in ignored `models/rins_w/s42/`. Timesta
 | S3 NHC-aided ESKF | done for the offline scope (synthetic, static and hand-rotation recordings, simulated live); not validated on a moving robot; Pi not measured | `algorithms/nhc_ins/` ([README](raptor/IMU/algorithms/nhc_ins/README.md), [HANDOFF](raptor/IMU/algorithms/nhc_ins/HANDOFF.md), [report](raptor/IMU/results/nhc_ins/report.md)) |
 | S4 RINS-W | partially implemented (S4.1 integration; S4.2 synthetic pilot): upstream IEKF and IMUNet integrated, causal replay and simulated live; pilot IMUNet trained on synthetic data only and **failed** the acceptance rule, so the labelled heuristic fallback stays the default; pseudo std tuned on synthetic validation data; needs torch; Pi not measured | `algorithms/rins_w/` ([README](raptor/IMU/algorithms/rins_w/README.md), [HANDOFF](raptor/IMU/algorithms/rins_w/HANDOFF.md), [PROVENANCE](raptor/IMU/algorithms/rins_w/PROVENANCE.md), [S4.2 report](raptor/IMU/results/rins_w/report.md)) |
 | S5 AI-IMU dead reckoning | done offline (upstream IEKF reused; causal covariance network trained on synthetic data only; held-out synthetic evaluation, static / hand-rotation replay, simulated live); not validated on a moving robot; Pi not measured; learned beats fixed covariance but not S3 | `algorithms/ai_imu/` ([README](raptor/IMU/algorithms/ai_imu/README.md), [HANDOFF](raptor/IMU/algorithms/ai_imu/HANDOFF.md), [report](raptor/IMU/results/ai_imu/report.md), [model card](raptor/IMU/models/ai_imu/README.md)) |
-| S6 hybrids | not started | - |
+| S6 hybrid IMU-only INS | experimental (offline, synthetic): 9/10 acceptance criteria, covariance consistency failed, S3 stays recommended; fusion interface ready; learned ablations not run; Pi not measured | `algorithms/hybrid_ins/` ([README](raptor/IMU/algorithms/hybrid_ins/README.md), [HANDOFF](raptor/IMU/algorithms/hybrid_ins/HANDOFF.md), [report](raptor/IMU/results/hybrid_ins/report.md)) |
 
 Historical preferred IMU-only estimator (qualified by the fresh comparison above): **S3 NHC+ZUPT+ZARU** (`algorithms/nhc_ins/`). S4 and S5 are research baselines, independent
 of each other. Synthetic evidence only: S4 (default heuristic detector) has a lower horizontal RMSE than S3 on 5 of 16
@@ -36,6 +40,7 @@ learned is worse than S3 on 18 of 20 held-out trajectories (median ATE 0.63 vs 0
 
 ## Next actions
 
+0. UWB+IMU fusion on the S6 fusion interface (S3 NHC-only preset as IMU core).
 1. Measure the mounting and the lever arm.
 2. Record and partition the robot motion sessions.
 3. Re-tune the S3 values on robot development data; retrain the S5 network on robot sessions split by session.
@@ -47,6 +52,8 @@ learned is worse than S3 on 18 of 20 held-out trajectories (median ATE 0.63 vs 0
 ```bash
 python -m unittest discover -s tests -t .      # full suite (count and skips: latest LOG entry)
 python -m algorithms.nhc_ins evaluate          # S3 evaluation, about 25 min
+python -m algorithms.hybrid_ins evaluate all --workers 4   # S6 evaluation, about 3 min
+python -m unittest tests.test_hybrid_ins -v    # S6, 12 tests
 python -m unittest tests.test_rins_w tests.test_rins_w_evaluation -v   # S4, 34 tests (need torch)
 python -m analysis.rins_w_evaluation evaluate  # S4.2 synthetic evaluation, about 16 min (needs the pilot weights)
 python -m unittest tests.test_ai_imu -v        # S5, 22 tests (torch tests skip without torch)

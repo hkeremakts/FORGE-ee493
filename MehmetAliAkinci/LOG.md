@@ -2,6 +2,32 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-14 - S6 hybrid IMU-only INS implemented and evaluated
+- **Record ID:** maa-2026-12-14-s6-hybrid
+- **Source:** Claude Code (Duet cloud task); work date 2026-12-14; owner brief "RAPTOR — S6: Hybrid IMU Navigation" (main at 57cb77d); branch `mehmetali/imu-s6-hybrid`, not merged.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:**
+  - Added `raptor/IMU/algorithms/hybrid_ins/` (config, navigator, learned components, fusion interface, CLI) on the unchanged S0-S3 code; configs `configs/ins/hybrid_ins.yaml` 0.1.0 and `configs/ins/hybrid_ins_s3_nhc.yaml`; `algorithms/hybrid/README.md` now points to it.
+  - Wrote the acceptance criteria (`analysis/hybrid_evaluation/acceptance.py`, AC1-AC10) before any S6 run; added `analysis/hybrid_evaluation/` reusing the unified evaluation's raw streams, initialization and metrics; ran development once, froze the configuration, ran 24 fresh validation seeds once, the fault scenarios, PC latency and the previous held-out set for continuity.
+  - Targeted mathematical review of reused components (NHC Jacobian by finite differences, injection composition, global-error covariance reset, information use); 12 unit tests in `tests/test_hybrid_ins.py`; report `results/hybrid_ins/report.md`; updated HANDOFF, CURRENT_STATE, README, IMU README and RESEARCH.
+- **Decisions:**
+  - **Decision:** S6 changes only constraint gating (ZUPT stop-consistency guard, ZARU on a gyro-only detector, NHC deferred only to an accepted ZUPT); all numerics are S3. **Alternatives considered:** new filter or new academic algorithm. **Reason:** brief forbids new algorithms; S3 gating reproduces S3 bit for bit, which preserves the S0-S3 baselines.
+  - **Decision:** guard release 30 s (S3 used 10 s). **Alternatives considered:** release 10 s, ZARU on the combined detector, S3 speed guard. **Reason:** predeclared rule on the development partition (fewest false ZUPTs, then geometric-mean ATE vs S3 combined): 1206 vs 1809 false ZUPT updates, ratio 0.48 vs 0.58. Known cost: S2_06 4.61 m vs 0.32 m (S3 combined).
+  - **Decision:** S3 stays the recommended estimator; UWB fusion core = S3 NHC-only behind the S6 interface. **Alternatives considered:** recommend S6 deterministic (best accuracy) or S3 combined. **Reason:** S6 failed predeclared AC6 (covariance consistency); S3 NHC-only is the only variant with no NEES/dof > 10 trajectory in any partition; no re-tuning after validation.
+  - **Decision:** learned ablations skipped. **Alternatives considered:** install torch, retrain S5. **Reason:** S5 `model.npz` not in the repository and retraining forbidden; torch not installed and not installed without the owner's approval.
+- **Results / measurements:**
+  - **Simulation (validation, 24 fresh seeds 2027031900-2027031923):** median horizontal ATE S6 0.255 m, S3 NHC-only 0.501 m, S3 combined 0.682 m; paired geometric-mean ratio S6/S3 NHC 0.350 (22/24 wins), S6/S3 combined 0.425 (21/24); heading RMSE median 0.011 / 0.117 / 0.037 deg; false ZUPT updates 277 (4 trajectories) vs 1274 (7) for S3 combined; NEES/dof > 10: 5 / 0 / 6; static drift median 3.2 / 20.1 / 2.9 mm/s. AC1-AC5, AC7-AC10 pass; AC6 fails.
+  - **Simulation (development, 31 cases; previous held-out, 12 seeds 2027011900-11, continuity only):** S6 median ATE 0.105 and 0.260 m vs S3 combined 0.413 and 1.132 m. S3 rows reproduce the unified evaluation (48 pairs, max ATE difference 4e-12 m).
+  - **Observed (PC latency, serial, mean / p99 us per sample):** S3 NHC-only 157 / 384, S3 combined 174 / 502, S6 188 / 510. Not a Pi measurement.
+  - **Observed (tests):** full suite once: 387 tests, 95 skipped (no torch / matplotlib here), 1 error in the existing S4 test `test_false_stop_breakdown_counts_conditions` (imports torch without a skip guard; not changed). 12 S6 tests pass. `python tools/worklog_guard.py check`: PASS.
+  - **Theoretical expectations:** IMU-only data cannot separate rest from constant velocity; the guard only refuses ZUPTs that contradict the filter.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:**
+  - Synthetic only; one generator family; no raw recordings in this environment, so no real-recording regression; no Pi timing; learned ablations not run.
+  - ZARU on the gyro gate assumes a rate below the S2 gyro thresholds is zero; a slower steady turn would be read as bias.
+- **Next steps:**
+  - UWB+IMU fusion on `FusionState` / `apply_measurement()` with the S3 NHC-only preset; re-test S6 deterministic with UWB-aided stop evidence and on robot sessions.
+
 ### 2026-12-14 - Unified S1-S5 evaluation completed (real-data fix, final run, documentation)
 - **Record ID:** maa-2026-12-14-unified-s1-s5-complete
 - **Source:** Claude Code; work date 2026-12-14; owner brief "RAPTOR — Unified S1–S5 Evaluation" (main at 97f4363). Continues maa-2026-12-14-unified-s1-s5-review (Codex run interrupted before the real-data part; its entry is kept unchanged).
