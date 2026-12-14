@@ -1,3 +1,11 @@
+# Simple final_fusion checkpoint
+
+Updated 2026-12-14. **Complete offline**, branch `mehmetali/final-fusion` (from main dc63e2f), record `maa-2026-12-14-final-fusion`. Details: [final_fusion/README.md](final_fusion/README.md).
+
+- Code: `final_fusion/` (`imu_estimator.py`, `kf2d.py`, `engine.py`, `app.py`, `offline.py`, `sim.py`, `config.py`, `__main__.py`, `final_fusion.ps1`); tests `final_fusion/tests/` (17 OK).
+- Run: PC `final_fusion\final_fusion.ps1` (Pi `python3 -m final_fusion live`); `replay`, `sim`, `doctor` from `MehmetAliAkinci/`.
+- Next: fill A2-A4 in `arena_live.yaml`, first Pi run (`-Doctor`, then 3 s still, then drive a square), replay the recorded session, check `imu.forward_axis` and `--yaw0`.
+
 # UWB + IMU fusion checkpoint
 
 Updated 2026-12-14. **Complete offline** (not committed; record `maa-2026-12-14-uwb-imu-eskf`). Details: [fusion/uwb_ins/README.md](fusion/uwb_ins/README.md).

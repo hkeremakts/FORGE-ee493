@@ -2,6 +2,27 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-14 - Simple IMU + UWB fusion (final_fusion) written and tested offline
+- **Record ID:** maa-2026-12-14-final-fusion
+- **Source:** Duet cloud task; owner request of 2026-12-14 (simple IMU from scratch, existing UWB position, fusion under `final_fusion`); branch `mehmetali/final-fusion` from main dc63e2f.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:**
+  - Added `final_fusion/`: from-scratch IMU dead reckoning (`imu_estimator.py`: Hampel spike filter, 3 s rest calibration with median bias / gravity and the measured norm g0, median/MAD stillness thresholds, ZUPT, ZARU, gravity tracking, gyro heading about the measured up axis, chip-reset sample rejection), 2-D Kalman filter (`kf2d.py`, Joseph update, chi^2 gate), fusion engine (`engine.py`: IMU control input, gated ZUPT with UWB motion veto, re-initialisation, coasting status, heading correction from the UWB track), live map integration (`app.py`), record / replay / synthetic sensors (`offline.py`, `sim.py`), CLI `python -m final_fusion live|replay|sim|doctor`, PC launcher `final_fusion.ps1`, README, 17 tests.
+  - Reused without change: `raptor/UWB/livemap` (estimator, server, page, arena check), `Imu_locations/imu_driver.py` (MPU6500 set-up, register watchdog, flags) and `Imu_locations/i2c_lock.py`.
+- **Decisions:**
+  - **Decision:** independent package, no S1-S6 or `fusion/uwb_ins` code. **Alternatives considered:** run `fusion/uwb_ins` with S3 NHC-only. **Reason:** owner asked for the simplest IMU written from scratch; the existing stack needs 30 s rest, torch-free bundles and unmeasured lever arms, and has not run on the Pi either.
+  - **Decision:** stillness compares |a| with the norm measured at start, thresholds mean + 4 sigma (MAD) with floors. **Alternatives considered:** fixed g = 9.81 threshold. **Reason:** the 2026-12-14 audit found the board reads about 10.41 m/s^2 at rest, so a fixed-g detector never fires.
+  - **Decision:** position-level 2-D KF with IMU acceleration as control input. **Alternatives considered:** range-level ESKF. **Reason:** simplest working fusion; range-level is already in `fusion/uwb_ins`.
+  - **Decision:** ZUPT as a gated pseudo-measurement with a UWB motion veto. **Alternatives considered:** hard velocity reset. **Reason:** in simulation smooth constant-speed driving looked still and the hard reset fought the UWB (fused 0.23 m vs UWB 0.078 m); with gate and veto 0.023 m.
+  - **Decision:** page colours fixed per source by patching the served page in memory. **Alternatives considered:** editing `livemap/index.html`. **Reason:** the shared page stays unchanged.
+- **Results / measurements:**
+  - **Observed:** real static recordings `Imu_locations/datasets/20261214_*` (600 s, 60 s, 60 s), IMU only: position drift 0.0 m, heading 0.0 deg, g0 10.404-10.412 m/s^2, 1144 spikes replaced in 600 s. `python -m unittest discover -s final_fusion/tests -t .` 17 OK. Pi bundle unpacked in an empty folder runs `sim` and `doctor`. Pi not accessed.
+  - **Simulation:** square path, seeds 1-3, position RMS fused 0.022-0.024 m vs UWB-only 0.078-0.090 m; start heading 30 deg wrong: 0.025 m (correction about -29 deg); UWB dropout 4 s + chip reset: 0.046-0.056 m (max 0.6 m); no vibration while driving: 0.113-0.118 m (worse than UWB).
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** no hardware or moving-robot test; `arena_live.yaml` has only A1 measured; no lever arm or UWB latency model; IMU forward axis and start heading must be set correctly.
+- **Next steps:** fill the anchors, run `final_fusion\final_fusion.ps1 -Doctor`, then a first live run with a recorded session and replay it.
+
 ### 2026-12-14 - Live localization page connected to fusion/uwb_ins (merge of the GUI branch)
 - **Record ID:** maa-2026-12-14-gui-uwb-ins-integration
 - **Source:** Claude Code; owner brief of 2026-12-14 (main edee0ab, merge of `mehmetali/localization-gui-update` d202843 in progress). Builds on maa-2026-12-14-uwb-imu-eskf.

@@ -1,6 +1,10 @@
 # Current state - MehmetAliAkinci (localization, state estimation, sensor fusion)
 
-Updated 2026-12-14 (UWB + IMU fusion; live localization page). Short pointer file; the record of decisions and evidence is [LOG.md](LOG.md).
+Updated 2026-12-14 (simple final_fusion; UWB + IMU fusion; live localization page). Short pointer file; the record of decisions and evidence is [LOG.md](LOG.md).
+
+## Simple IMU + UWB fusion (2026-12-14, `final_fusion/`, branch `mehmetali/final-fusion`, record `maa-2026-12-14-final-fusion`)
+
+[`final_fusion/`](final_fusion/README.md): independent of S1-S6 and `fusion/`; from-scratch IMU dead reckoning (Hampel, rest calibration with measured g0 ~10.41, median/MAD stillness, ZUPT/ZARU, gyro heading, chip-reset handling) on `Imu_locations/imu_driver.py`; UWB from the live-map estimator; 2-D KF x, y, vx, vy with gating, ZUPT gate + UWB veto, coasting (DEGRADED 1 s, NO_FIX 5 s), heading correction from the UWB track; live map page with UWB / IMU / fused; record, replay, SİMÜLE. One command from the PC: `final_fusion\final_fusion.ps1`. Synthetic: fused RMS 0.022-0.024 m vs UWB 0.078-0.090 m; real static recordings: no drift. **Not run on the Pi or a moving robot.** 17 tests OK.
 
 ## UWB + IMU error-state fusion (2026-12-14, `fusion/uwb_ins/`, record `maa-2026-12-14-uwb-imu-eskf`)
 
