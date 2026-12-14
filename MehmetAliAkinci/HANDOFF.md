@@ -1,12 +1,13 @@
-# Unified S1-S5 continuation checkpoint
+# S6 hybrid IMU-only INS checkpoint
 
-Updated 2026-12-14 (Claude Code, continuing the interrupted Codex run). **Complete**; record `maa-2026-12-14-unified-s1-s5-complete` (follows `maa-2026-12-14-unified-s1-s5-review`).
+Updated 2026-12-14. **Complete** on branch `mehmetali/imu-s6-hybrid` (not merged into main); record `maa-2026-12-14-s6-hybrid`.
 
-- S4 bundle: `raptor/IMU/models/rins_w/s42/` (Git-ignored), `raptor_imunet_s42.pt` SHA-256 e170233f... = committed `results/rins_w/model_card.json`; loads.
-- Timestamp race: `tests/test_validate.py` fixture controls file mtimes and `time.time`; `analysis/validate_dataset.py` unchanged (30 s guard kept). 15/15 isolated reruns pass.
-- S4 reported covariance sign: `algorithms/rins_w/filter.py` `standard_covariance` (finite-difference test `tests/test_comparative_evaluation.py`); filter state and P unchanged.
-- Evaluation: `cd raptor/IMU; python -m analysis.comparative_evaluation --workers 4` (about 15 min; `--resume` reuses per-case JSON only if all computation sources, configs and models match). Outputs `results/comparative_evaluation/` (report.md, review.md with the S6 proposal, results.csv/json, summary.json, latency.csv/json, manifest.json, two PNG plots, run.log, full_tests.log).
-- Real-data selection: GXVALN90 rejected by the shared S1 startup check (motion in the startup window; caused the earlier crash) -> GXVALP90.
-- Full suite after the fixes: 375 tests OK (4 skipped: allantools; 3 POSIX-signal tests).
+- Code: `raptor/IMU/algorithms/hybrid_ins/`; configs `configs/ins/hybrid_ins.yaml` (S6 deterministic 0.1.0) and `configs/ins/hybrid_ins_s3_nhc.yaml` (S3 NHC-only behind the fusion interface).
+- Evaluation: `cd raptor/IMU; python -m algorithms.hybrid_ins evaluate all --workers 4` (about 3 min; outputs `results/hybrid_ins/`, never overwritten). Acceptance criteria fixed before any run: `analysis/hybrid_evaluation/acceptance.py`.
+- Replay / live / benchmark: `python -m algorithms.hybrid_ins replay RECORDING`, `python -m algorithms.hybrid_ins live --simulate --duration-s 60`, `python -m algorithms.hybrid_ins benchmark`, `python -m algorithms.hybrid_ins validate`.
+- Outcome: 9/10 criteria pass; AC6 covariance consistency fails. S3 stays recommended; use the S3 NHC-only preset as the IMU core for UWB fusion.
+- Not done: learned ablations (S5 `model.npz` local-only; torch not installed), real-recording regression (raw data local-only), Pi timing.
 
-Open: robot sessions with ground truth; measured mounting / lever arm; Pi latency; S6 not implemented (proposal only).
+Previous checkpoint (unified S1-S5 evaluation, complete): record `maa-2026-12-14-unified-s1-s5-complete`, outputs `raptor/IMU/results/comparative_evaluation/`.
+
+Open: robot sessions with ground truth; measured mounting / lever arm; Pi latency; UWB+IMU fusion (next priority).

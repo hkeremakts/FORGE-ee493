@@ -7,7 +7,7 @@ drift) ve bütün algoritmaların ortak kullanacağı **kalibrasyon modülü** (
 açılışta gyro bias kestirimi, eksen/montaj dönüşümü, zaman damgası denetimi). İlk konumlandırma algoritması
 olarak **klasik strapdown INS (S1, yardımsız)** `algorithms/baseline_ins/` içinde, ikinci aşama olarak
 **ZUPT/ZARU hata-durumlu INS (S2)** `algorithms/zupt_zaru_ins/` içinde var (ikisi de çevrimdışı doğrulandı; canlı
-çalıştırıcı donanımda doğrulanmadı). Üçüncü aşama **NHC (S3) tamam (çevrimdışı)**: `algorithms/nhc_ins/`; sentetik senaryolar, Monte Carlo, statik ve elle döndürme kayıtları ve simüle canlı çalıştırma ile doğrulandı. Hareket eden robotta ve Pi'de **doğrulanmadı**. Dördüncü aşama **RINS-W (S4) kısmen uygulandı**: `algorithms/rins_w/` (upstream kod entegre edildi; S4.2'de yalnız sentetik veriyle eğitilen pilot dedektör kabul ölçütünü **geçemedi**, varsayılan olarak etiketli sezgisel yedek çalışır). Beşinci aşama **AI-IMU (S5) tamam (çevrimdışı)**: `algorithms/ai_imu/`; upstream IEKF yeniden kullanıldı, nedensel kovaryans ağı yalnız sentetik verilerle eğitildi (hareket eden robotta ve Pi'de **doğrulanmadı**). Füzyon (S6) **henüz yok**. Tercih edilen yalnız-IMU kestirici **S3 NHC+ZUPT+ZARU**; S4 ve S5 birbirinden bağımsız araştırma tabanlarıdır.
+çalıştırıcı donanımda doğrulanmadı). Üçüncü aşama **NHC (S3) tamam (çevrimdışı)**: `algorithms/nhc_ins/`; sentetik senaryolar, Monte Carlo, statik ve elle döndürme kayıtları ve simüle canlı çalıştırma ile doğrulandı. Hareket eden robotta ve Pi'de **doğrulanmadı**. Dördüncü aşama **RINS-W (S4) kısmen uygulandı**: `algorithms/rins_w/` (upstream kod entegre edildi; S4.2'de yalnız sentetik veriyle eğitilen pilot dedektör kabul ölçütünü **geçemedi**, varsayılan olarak etiketli sezgisel yedek çalışır). Beşinci aşama **AI-IMU (S5) tamam (çevrimdışı)**: `algorithms/ai_imu/`; upstream IEKF yeniden kullanıldı, nedensel kovaryans ağı yalnız sentetik verilerle eğitildi (hareket eden robotta ve Pi'de **doğrulanmadı**). Altıncı aşama **hibrit yalnız-IMU INS (S6) deneysel**: `algorithms/hybrid_ins/`; S3 çekirdeği üzerinde ZUPT, ZARU ve NHC ayrı kapılarla çalışır, UWB/VIO füzyonu için `FusionState` arayüzü vardır. Sentetik doğrulamada 10 kabul ölçütünden 9'unu geçti, kovaryans tutarlılığını **geçemedi**; bu yüzden önerilen kestirici S3 olarak kaldı. UWB/VIO füzyonu **henüz yok**. Tercih edilen yalnız-IMU kestirici **S3 NHC+ZUPT+ZARU**; S4 ve S5 birbirinden bağımsız araştırma tabanlarıdır.
 
 Kayıt formatı, birimler, eksenler ve zaman damgası sınırları: [datasets/README.md](datasets/README.md).
 Teknik geçmiş: [LOG.md](LOG.md) ve üst klasördeki `MehmetAliAkinci/LOG.md`.
@@ -237,6 +237,23 @@ karşılaştırılır (12 yeni sentetik tohum, önceki geliştirme senaryoları 
 [review.md](results/comparative_evaluation/review.md). Yeni tohumlarda medyan yatay ATE: S3 yalnız NHC 0.71 m,
 S5 öğrenilmiş 0.90 m, S3 birleşik 1.13 m, S4 sezgisel 1.55 m; eşli karşılaştırmada hiçbir öğrenilmiş varyant S3'ten
 tutarlı biçimde iyi değil. Yalnız sentetik ve PC kanıtı.
+
+## S6 hibrit yalnız-IMU INS
+
+`algorithms/hybrid_ins/` ([rapor](results/hybrid_ins/report.md), [README](algorithms/hybrid_ins/README.md)):
+S3 çekirdeği değişmeden kullanılır; ZUPT bir durma tutarlılık korumasının arkasında, ZARU kendi jiroskop
+dedektörüyle, NHC yalnız kabul edilmiş ZUPT'a ertelenerek çalışır. Öğrenilmiş S5 kovaryansı ve S4 durma vetosu
+isteğe bağlıdır ve varsayılan olarak kapalıdır. 24 yeni sentetik tohumda medyan yatay ATE: S6 0.255 m, S3 yalnız NHC
+0.501 m, S3 birleşik 0.682 m; yanlış ZUPT 277'ye karşı 1274. Kovaryans tutarlılığı ölçütü geçilemedi, önerilen
+kestirici S3; UWB füzyonu için çekirdek `configs/ins/hybrid_ins_s3_nhc.yaml` (S6 arayüzü arkasında S3 yalnız NHC).
+
+```bash
+python -m algorithms.hybrid_ins validate
+python -m algorithms.hybrid_ins replay KAYIT
+python -m algorithms.hybrid_ins live --simulate --duration-s 60
+python -m algorithms.hybrid_ins benchmark
+python -m algorithms.hybrid_ins evaluate all --workers 4
+```
 
 ```bash
 python -m analysis.comparative_evaluation --workers 4           # tam karşılaştırma (~15 dk; S4 ağırlıkları models/rins_w/s42 altında gerekir)

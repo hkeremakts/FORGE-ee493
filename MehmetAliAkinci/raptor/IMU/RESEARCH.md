@@ -29,7 +29,7 @@ taken), **not started**.
 | S3 | Non-holonomic constraints (differential drive) | **done** (offline + synthetic; simulated live; not validated on a moving robot; Pi not measured) | `algorithms/nhc_ins/`, `results/nhc_ins/` |
 | S4 | RINS-W implementation or adaptation | partially implemented (S4.1 integrated; S4.2 synthetic pilot detector failed acceptance, heuristic default) | `algorithms/rins_w/` |
 | S5 | AI-IMU dead-reckoning implementation or adaptation | **done offline** (upstream IEKF reused, causal network, synthetic training and held-out evaluation, static / hand-rotation replay, simulated live; not validated on a moving robot; Pi not measured; not reproduced on KITTI) | `algorithms/ai_imu/`, `results/ai_imu/`, `models/ai_imu/` |
-| S6 | Hybrid physics- and learning-based localization | not started | `algorithms/hybrid/` |
+| S6 | Hybrid physics- and learning-based localization | experimental (synthetic; consistency criterion failed, S3 stays recommended) | `algorithms/hybrid_ins/` |
 | S7 | Comparative motion experiments with independent ground truth | not started | dynamic datasets, common evaluation |
 | - | Optional dual IMU | not started | second sensor, redundancy study |
 
@@ -271,7 +271,7 @@ while stationary (10 min static: 3.1-3.4 km). Not done: KITTI reproduction (upst
 the Dropbox link returns an error page; the KITTI pickle data link still works, 23 MB), retraining on RAPTOR
 sessions with ground truth (S7), Pi measurement.
 
-## Stage 6. Hybrid physics- and learning-based localization (not started; architecture proposed 2026-12-14)
+## Stage 6. Hybrid physics- and learning-based localization (implemented 2026-12-14, experimental)
 
 Investigate learned motion-state detection (stationary, straight, turning, slipping) that switches the physically
 justified constraints of S2-S3. Add adaptive measurement covariances for those constraints, in one filter, with
@@ -299,6 +299,23 @@ fallback and physical bounds; resolve stop / constant-velocity / slip ambiguity 
 observations at the fusion boundary, not with IMU-only classifiers; predeclare false-ZUPT and consistency acceptance
 limits and test on robot sessions with external truth and on the Pi.
 
+### S6 implementation and evaluation (2026-12-14; branch `mehmetali/imu-s6-hybrid`)
+
+`algorithms/hybrid_ins/` ([report](results/hybrid_ins/report.md)) implements the proposal as IMU-only gating on the
+unchanged S3 core: ZUPT behind a stop-consistency guard (refuses a ZUPT when the filter's own speed is significant
+against its velocity variance), ZARU on its own gyro-only detector, NHC deferred only to an accepted ZUPT; S5 learned
+NHC covariance as bounded inflation and S4 learned stationarity as a ZUPT veto, both opt-in with deterministic
+fallbacks; a `FusionState` / `apply_measurement()` boundary for UWB and VIO measurements on the same error state. The
+guard uses only the filter's own state, so it does not make stationarity observable. Acceptance criteria were fixed
+before any S6 run; one development pass chose the guard release (30 s) among four predeclared variants; 24 fresh
+seeds (2027031900-2027031923) were run once. Simulation, median horizontal ATE: S6 0.255 m, S3 NHC-only 0.501 m, S3
+combined 0.682 m (paired geometric-mean ratio S6/S3 0.35 and 0.42); heading RMSE 0.011 vs 0.117 / 0.037 deg; false
+ZUPT updates 277 vs 1274 (S3 combined). 9 of 10 criteria pass; covariance consistency fails (5 of 24 trajectories with
+position NEES/dof > 10, S3 NHC-only 0), all from false ZUPTs in slow motion or with mounting error. Decision: S3 stays
+the recommended estimator; the UWB fusion core is S3 NHC-only behind the S6 interface
+(`configs/ins/hybrid_ins_s3_nhc.yaml`); S6 deterministic is the opt-in candidate to re-test with independent UWB
+velocity / stop evidence. Learned ablations were not run (weights / torch unavailable in that environment).
+
 ## Stage 7. Comparative motion experiments with independent ground truth (not started)
 
 Dynamic sessions on RAPTOR (straight lines, turns, stops, varying speed), with the IMU in its final mounting and
@@ -322,7 +339,7 @@ startup bias, frames, timestamps, noise model, offline replay), the reproducible
 Since 2026-12-13: the S1 strapdown INS (`algorithms/baseline_ins/`) and the S2 ZUPT/ZARU error-state INS
 (`algorithms/zupt_zaru_ins/`), and the S3 NHC-aided INS (`algorithms/nhc_ins/`, offline and simulated only). Since S4.1: the RINS-W integration (`algorithms/rins_w/`, upstream filter and detector network, no trained
 RAPTOR detector yet). Since 2026-12-14: the S5 AI-IMU adaptation (`algorithms/ai_imu/`, offline, synthetic training
-only). S4 and S5 are independent of each other; S3 stays the preferred IMU-only estimator. Not yet: hybrid or fusion
-code (`algorithms/hybrid` holds only a README placeholder). An experimental, opt-in strapdown estimator exists in
+only). S4 and S5 are independent of each other; S3 stays the preferred IMU-only estimator. Since 2026-12-14: the S6 hybrid IMU-only INS (`algorithms/hybrid_ins/`, experimental, synthetic evaluation only;
+branch `mehmetali/imu-s6-hybrid`). Not yet: UWB or VIO fusion code. An experimental, opt-in strapdown estimator exists in
 `fusion/estimators.py` (LOG maa-2026-12-11-imu-drift-second-pass). It is not validated against ground truth and is
 not reused as a result.

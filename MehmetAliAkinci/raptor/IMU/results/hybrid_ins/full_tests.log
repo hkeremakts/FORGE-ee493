@@ -1,0 +1,79 @@
+ss..ssssssssssssssssssssssss...................................................................sssssssssssssssssssssssssssssssss.................................................................................ssssss.....................................................2026-12-14 09:17:29,201 INFO experiment TEST_MPU6500_3S_20261214_091729 in /tmp/tmp6voi0zc2/static/TEST_MPU6500_3S_20261214_091729
+2026-12-14 09:17:29,201 INFO sensor MPU6500 (WHO_AM_I 0x70), expected MPU6050; label IMU-A
+2026-12-14 09:17:29,201 WARNING detected model MPU6500 differs from expected_model MPU6050: the detected model's constants are used and recorded
+2026-12-14 09:17:29,201 INFO thermal start: UNKNOWN time between sensor power-on and recording start (not provided).
+2026-12-14 09:17:29,458 INFO registers written and read back: PWR_MGMT_1=0x01, PWR_MGMT_2=0x00, SMPLRT_DIV=0x09, CONFIG=0x03, GYRO_CONFIG=0x00, ACCEL_CONFIG=0x00, ACCEL_CONFIG2=0x03, INT_PIN_CFG=0x00, INT_ENABLE=0x10, USER_CTRL=0x00, FIFO_EN=0x00
+2026-12-14 09:17:29,547 INFO recording started: 3 s, nominal 100.0 Hz; stop with scripts/stop.sh
+2026-12-14 09:17:32,551 INFO finished: clean, duration_reached, 300 samples in 3.0 s, effective nan Hz, missing~0, overflows 0, i2c errors 0
+checksums written: /tmp/tmp6voi0zc2/static/TEST_MPU6500_3S_20261214_091729/checksums.sha256
+.2026-12-14 09:17:32,563 INFO experiment TEST_MPU6050_3S_20261214_091732 in /tmp/tmpdbqyv4dq/static/TEST_MPU6050_3S_20261214_091732
+2026-12-14 09:17:32,563 INFO sensor MPU6050 (WHO_AM_I 0x68), expected MPU6050; label IMU-A
+2026-12-14 09:17:32,563 INFO thermal start: UNKNOWN time between sensor power-on and recording start (not provided).
+2026-12-14 09:17:32,814 INFO registers written and read back: PWR_MGMT_1=0x01, PWR_MGMT_2=0x00, SMPLRT_DIV=0x09, CONFIG=0x03, GYRO_CONFIG=0x00, ACCEL_CONFIG=0x00, INT_PIN_CFG=0x00, INT_ENABLE=0x10, USER_CTRL=0x00, FIFO_EN=0x00
+2026-12-14 09:17:32,835 INFO recording started: 3 s, nominal 100.0 Hz; stop with scripts/stop.sh
+2026-12-14 09:17:35,839 INFO finished: clean, duration_reached, 300 samples in 3.0 s, effective nan Hz, missing~0, overflows 0, i2c errors 0
+checksums written: /tmp/tmpdbqyv4dq/static/TEST_MPU6050_3S_20261214_091732/checksums.sha256
+.2026-12-14 09:17:35,846 INFO experiment TEST_MPU6500_3S_20261214_091735 in /tmp/tmpt57cr3h_/static/TEST_MPU6500_3S_20261214_091735
+2026-12-14 09:17:35,846 INFO sensor MPU6500 (WHO_AM_I 0x70), expected MPU6050; label IMU-A
+2026-12-14 09:17:35,846 WARNING detected model MPU6500 differs from expected_model MPU6050: the detected model's constants are used and recorded
+2026-12-14 09:17:35,846 INFO thermal start: UNKNOWN time between sensor power-on and recording start (not provided).
+2026-12-14 09:17:36,102 INFO registers written and read back: PWR_MGMT_1=0x01, PWR_MGMT_2=0x00, SMPLRT_DIV=0x09, CONFIG=0x03, GYRO_CONFIG=0x00, ACCEL_CONFIG=0x00, ACCEL_CONFIG2=0x03, INT_PIN_CFG=0x00, INT_ENABLE=0x10, USER_CTRL=0x00, FIFO_EN=0x00
+2026-12-14 09:17:36,122 INFO recording started: 3 s, nominal 100.0 Hz; stop with scripts/stop.sh
+2026-12-14 09:17:39,127 INFO finished: clean, duration_reached, 300 samples in 3.0 s, effective nan Hz, missing~0, overflows 0, i2c errors 0
+checksums written: /tmp/tmpt57cr3h_/static/TEST_MPU6500_3S_20261214_091735/checksums.sha256
+2026-12-14 09:17:39,133 INFO experiment TEST_MPU6500_3S_20261214_091739 in /tmp/tmpt57cr3h_/static/TEST_MPU6500_3S_20261214_091739
+2026-12-14 09:17:39,133 INFO sensor MPU6500 (WHO_AM_I 0x70), expected MPU6050; label IMU-A
+2026-12-14 09:17:39,134 WARNING detected model MPU6500 differs from expected_model MPU6050: the detected model's constants are used and recorded
+2026-12-14 09:17:39,134 INFO thermal start: UNKNOWN time between sensor power-on and recording start (not provided).
+2026-12-14 09:17:39,388 INFO registers written and read back: PWR_MGMT_1=0x01, PWR_MGMT_2=0x00, SMPLRT_DIV=0x09, CONFIG=0x03, GYRO_CONFIG=0x00, ACCEL_CONFIG=0x00, ACCEL_CONFIG2=0x03, INT_PIN_CFG=0x00, INT_ENABLE=0x10, USER_CTRL=0x00, FIFO_EN=0x00
+2026-12-14 09:17:39,412 INFO recording started: 3 s, nominal 100.0 Hz; stop with scripts/stop.sh
+2026-12-14 09:17:42,415 INFO finished: clean, duration_reached, 300 samples in 3.0 s, effective nan Hz, missing~0, overflows 0, i2c errors 0
+checksums written: /tmp/tmpt57cr3h_/static/TEST_MPU6500_3S_20261214_091739/checksums.sha256
+.2026-12-14 09:17:42,422 INFO experiment TEST_MPU6500_4S_20261214_091742 in /tmp/tmpyqyqkjs_/static/TEST_MPU6500_4S_20261214_091742
+2026-12-14 09:17:42,422 INFO sensor MPU6500 (WHO_AM_I 0x70), expected MPU6050; label IMU-A
+2026-12-14 09:17:42,422 WARNING detected model MPU6500 differs from expected_model MPU6050: the detected model's constants are used and recorded
+2026-12-14 09:17:42,422 INFO thermal start: UNKNOWN time between sensor power-on and recording start (not provided).
+2026-12-14 09:17:42,678 INFO registers written and read back: PWR_MGMT_1=0x01, PWR_MGMT_2=0x00, SMPLRT_DIV=0x09, CONFIG=0x03, GYRO_CONFIG=0x00, ACCEL_CONFIG=0x00, ACCEL_CONFIG2=0x03, INT_PIN_CFG=0x00, INT_ENABLE=0x10, USER_CTRL=0x00, FIFO_EN=0x00
+2026-12-14 09:17:42,703 INFO recording started: 4 s, nominal 100.0 Hz; stop with scripts/stop.sh
+2026-12-14 09:17:45,703 INFO startup check passed: 300 samples in 3.0 s
+2026-12-14 09:17:46,704 ERROR summary.json was created by another program during the recording: kept unchanged; this recorder writes summary.recorder.json instead. The folder needs manual review.
+2026-12-14 09:17:46,704 ERROR checksums.sha256 was created by another program during the recording: kept unchanged; this recorder writes checksums.recorder.sha256 instead. The folder needs manual review.
+2026-12-14 09:17:46,706 INFO finished: clean, duration_reached, 400 samples in 4.0 s, effective nan Hz, missing~0, overflows 0, i2c errors 0
+checksums written: /tmp/tmpyqyqkjs_/static/TEST_MPU6500_4S_20261214_091742/checksums.recorder.sha256
+....checksums written: /tmp/tmp2f_okr_f/static/TEST_MPU6500_30S_20261214_091756/checksums.sha256
+.2026-12-14 09:17:58,860 ERROR REFUSED: --tag: 1-16 characters A-Z or 0-9
+.2026-12-14 09:17:58,865 INFO experiment TEST_MPU6500_3S_20261214_091758 in /tmp/tmpqlmgvlph/static/TEST_MPU6500_3S_20261214_091758
+2026-12-14 09:17:58,865 INFO sensor MPU6500 (WHO_AM_I 0x70), expected MPU6050; label IMU-A
+2026-12-14 09:17:58,865 WARNING detected model MPU6500 differs from expected_model MPU6050: the detected model's constants are used and recorded
+2026-12-14 09:17:58,865 INFO thermal start: Cold start: sensor registers at power-on values and recording started within 300 s of the stated power-on.
+2026-12-14 09:17:59,120 INFO registers written and read back: PWR_MGMT_1=0x01, PWR_MGMT_2=0x00, SMPLRT_DIV=0x09, CONFIG=0x03, GYRO_CONFIG=0x00, ACCEL_CONFIG=0x00, ACCEL_CONFIG2=0x03, INT_PIN_CFG=0x00, INT_ENABLE=0x10, USER_CTRL=0x00, FIFO_EN=0x00
+2026-12-14 09:17:59,141 INFO recording started: 3 s, nominal 100.0 Hz; stop with scripts/stop.sh
+2026-12-14 09:18:02,146 INFO finished: clean, duration_reached, 300 samples in 3.0 s, effective nan Hz, missing~0, overflows 0, i2c errors 0
+checksums written: /tmp/tmpqlmgvlph/static/TEST_MPU6500_3S_20261214_091758/checksums.sha256
+..2026-12-14 09:18:02,153 ERROR REFUSED: sensor powered 1800 s before the start (> 300 s): it has warmed up; record it as warm or unknown
+.2026-12-14 09:18:02,156 ERROR REFUSED: --start-condition cold needs --sensor-power-on (time or 'boot'); without it the time between power-on and recording start is unknown and the run cannot be called cold
+.2026-12-14 09:18:02,160 ERROR REFUSED: configuration /tmp/tmpd1d_n7gk/bad.yaml: this recorder writes raw data only; set to false: bias_correction
+.2026-12-14 09:18:02,164 ERROR REFUSED: --tag: 1-16 characters A-Z or 0-9
+...sssssssssssssssssssssssss...sE..ss........2026-12-14 09:18:02,195 INFO experiment TEST_MPU6500_3S_20261214_091802 in /tmp/tmpycjew077/static/TEST_MPU6500_3S_20261214_091802
+2026-12-14 09:18:02,195 INFO sensor MPU6500 (WHO_AM_I 0x70), expected MPU6050; label IMU-A
+2026-12-14 09:18:02,195 WARNING detected model MPU6500 differs from expected_model MPU6050: the detected model's constants are used and recorded
+2026-12-14 09:18:02,195 INFO thermal start: UNKNOWN time between sensor power-on and recording start (not provided).
+2026-12-14 09:18:02,452 INFO registers written and read back: PWR_MGMT_1=0x01, PWR_MGMT_2=0x00, SMPLRT_DIV=0x09, CONFIG=0x03, GYRO_CONFIG=0x00, ACCEL_CONFIG=0x00, ACCEL_CONFIG2=0x03, INT_PIN_CFG=0x00, INT_ENABLE=0x10, USER_CTRL=0x00, FIFO_EN=0x00
+2026-12-14 09:18:02,476 INFO recording started: 3 s, nominal 100.0 Hz; stop with scripts/stop.sh
+2026-12-14 09:18:05,480 INFO finished: clean, duration_reached, 300 samples in 3.0 s, effective nan Hz, missing~0, overflows 0, i2c errors 0
+checksums written: /tmp/tmpycjew077/static/TEST_MPU6500_3S_20261214_091802/checksums.sha256
+...........................................s...............s
+======================================================================
+ERROR: test_false_stop_breakdown_counts_conditions (tests.test_rins_w_evaluation.DetectorMetrics.test_false_stop_breakdown_counts_conditions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/forge-ee493/MehmetAliAkinci/raptor/IMU/tests/test_rins_w_evaluation.py", line 101, in test_false_stop_breakdown_counts_conditions
+    from analysis.rins_w_evaluation import detector_eval as DE
+  File "/home/claude/forge-ee493/MehmetAliAkinci/raptor/IMU/analysis/rins_w_evaluation/detector_eval.py", line 8, in <module>
+    import torch
+ModuleNotFoundError: No module named 'torch'
+
+----------------------------------------------------------------------
+Ran 387 tests in 110.195s
+
+FAILED (errors=1, skipped=95)
