@@ -7,7 +7,7 @@ drift) ve bütün algoritmaların ortak kullanacağı **kalibrasyon modülü** (
 açılışta gyro bias kestirimi, eksen/montaj dönüşümü, zaman damgası denetimi). İlk konumlandırma algoritması
 olarak **klasik strapdown INS (S1, yardımsız)** `algorithms/baseline_ins/` içinde, ikinci aşama olarak
 **ZUPT/ZARU hata-durumlu INS (S2)** `algorithms/zupt_zaru_ins/` içinde var (ikisi de çevrimdışı doğrulandı; canlı
-çalıştırıcı donanımda doğrulanmadı). Üçüncü aşama **NHC (S3) tamam (çevrimdışı)**: `algorithms/nhc_ins/`; sentetik senaryolar, Monte Carlo, statik ve elle döndürme kayıtları ve simüle canlı çalıştırma ile doğrulandı. Hareket eden robotta ve Pi'de **doğrulanmadı**. Beşinci aşama **AI-IMU (S5) tamam (çevrimdışı)**: `algorithms/ai_imu/`; upstream IEKF yeniden kullanıldı, nedensel kovaryans ağı yalnız sentetik verilerle eğitildi (hareket eden robotta ve Pi'de **doğrulanmadı**). Füzyon (S6) ve RINS-W (S4) **henüz yok**.
+çalıştırıcı donanımda doğrulanmadı). Üçüncü aşama **NHC (S3) tamam (çevrimdışı)**: `algorithms/nhc_ins/`; sentetik senaryolar, Monte Carlo, statik ve elle döndürme kayıtları ve simüle canlı çalıştırma ile doğrulandı. Hareket eden robotta ve Pi'de **doğrulanmadı**. Dördüncü aşama **RINS-W (S4) kısmen uygulandı**: `algorithms/rins_w/` (upstream kod entegre edildi; S4.2'de yalnız sentetik veriyle eğitilen pilot dedektör kabul ölçütünü **geçemedi**, varsayılan olarak etiketli sezgisel yedek çalışır). Beşinci aşama **AI-IMU (S5) tamam (çevrimdışı)**: `algorithms/ai_imu/`; upstream IEKF yeniden kullanıldı, nedensel kovaryans ağı yalnız sentetik verilerle eğitildi (hareket eden robotta ve Pi'de **doğrulanmadı**). Füzyon (S6) **henüz yok**. Tercih edilen yalnız-IMU kestirici **S3 NHC+ZUPT+ZARU**; S4 ve S5 birbirinden bağımsız araştırma tabanlarıdır.
 
 Kayıt formatı, birimler, eksenler ve zaman damgası sınırları: [datasets/README.md](datasets/README.md).
 Teknik geçmiş: [LOG.md](LOG.md) ve üst klasördeki `MehmetAliAkinci/LOG.md`.
@@ -213,6 +213,20 @@ Sonuçlar (2026-12-13):
 python -m unittest tests.test_nhc_ins tests.test_nhc_s32 -v     # 31 odaklı test (~30 s)
 python -m algorithms.nhc_ins evaluate                           # tam değerlendirme (~35 dk; 5 saatlik kayıt isteğe bağlı: --include-long)
 .\scripts\nhc.ps1 live-sim                                       # simüle sensörle canlı (donanım yok)
+```
+
+## RINS-W (S4, kısmen uygulandı)
+
+`algorithms/rins_w/`: Brossard vd. (IROS 2019) RINS-W'nin **orijinal kodu** (commit 35fa92c, MIT lisansı) `upstream/` altına küçük ve işaretli bir yamayla alındı: invaryant EKF (`iekf.py`) ve sıfır-hız CNN dedektörü (`IMUNet`). RAPTOR kodu bunları sarmalar: örnek örnek nedensel filtre (upstream `forward` ile 1e-12 içinde aynı), isteğe bağlı kol uzunluğu, mevcut kalibrasyon (profil B), montaj, zaman damgaları ve boşluk işleme. Gövde çerçevesi x ileri, y sol, z yukarı (upstream ile aynı). Yapılandırma: `configs/ins/rins_w.yaml` (durum `experimental`).
+
+**Önemli:** RAPTOR için eğitilmiş dedektör ağırlığı **yok**. Upstream KAIST ağırlıkları manyetometre girdisi istediği için MPU6500 ile uyumsuz ve reddedilir. Varsayılan `auto` modu S2 kural tabanlı dedektörü **açıkça etiketli sezgisel yedek** olarak kullanır (`zupt_source=heuristic_fallback`, metadata'da uyarı); bu çıktılar RINS-W sonucu değildir. S4.2'de (yalnız **sentetik**) pilot bir 6 eksenli IMUNet eğitildi; test yörüngelerinde F1 0,13 (sezgisel 0,34) ve 16 adlandırılmış senaryonun 14'ünde hiç ZUPT üretmedi, bu yüzden varsayılan değişmedi. Aynı ham girdilerde medyan yatay RMSE: S1 20,5 m, S2 1,37 m, S3 0,32 m, S4 sezgisel 1,45 m, S4 öğrenilmiş 5,4 m, S4 gerçek duruşlarla 0,23 m. Rapor: [results/rins_w/report.md](results/rins_w/report.md); sonraki adımlar: [HANDOFF.md](algorithms/rins_w/HANDOFF.md). Ağırlıklar Git'te değil (model kartı ve SHA-256 `results/rins_w/` altında). Kaynak ve değişiklikler: [PROVENANCE.md](algorithms/rins_w/PROVENANCE.md). torch gerekir (yalnız PC'de denendi).
+
+```bash
+python -m unittest tests.test_rins_w -v                          # 29 odaklı test (~80 s)
+python -m unittest tests.test_rins_w_evaluation -v               # S4.2 araçları, 5 test
+python -m analysis.rins_w_evaluation evaluate                    # S4.2 sentetik değerlendirme (~16 dk, pilot ağırlık gerekir)
+python -m algorithms.rins_w live --simulate --fast               # simüle canlı (donanım yok)
+python -m algorithms.rins_w replay KAYIT --out CIKTI_KLASORU      # ham kayıt üzerinde
 ```
 
 ## AI-IMU ölü hesaplama (S5)

@@ -1,0 +1,200 @@
+{
+  "format": "raptor-rins-w-model-card/1",
+  "weights_sha256": "e170233fe146f65f53acbe739450758467f63ebcecb539faeed16a3dd2b51b76",
+  "training_status": "trained",
+  "input_channels": [
+    "gyro_x_rad_s",
+    "gyro_y_rad_s",
+    "gyro_z_rad_s",
+    "accel_x_m_s2",
+    "accel_y_m_s2",
+    "accel_z_m_s2"
+  ],
+  "input_frame": "body_flu",
+  "sample_rate_hz": 100.0,
+  "net_params": {
+    "in_dim": 6,
+    "out_dim": 1,
+    "c0": 16,
+    "dropout": 0.1,
+    "ks": [
+      7,
+      7,
+      7,
+      7
+    ],
+    "ds": [
+      4,
+      4,
+      4
+    ],
+    "momentum": 0.1
+  },
+  "receptive_field_samples": 511,
+  "trained_on": "SYNTHETIC ONLY: analysis.rins_w_evaluation.trajectories (VehicleTrajectory missions, measured MPU6500 noise model, calibration profile B); no real robot data",
+  "calibration_profile": "validated_default (profile B)",
+  "training_record_id": "maa-2026-12-13-rins-w-s4-2",
+  "model_status": "pilot_synthetic_not_validated",
+  "warning": "Trained and tested on synthetic data only. Not a physical validation; not the default detector (the labelled heuristic fallback stays the default).",
+  "created_utc": "2026-12-13T21:54:44+00:00",
+  "data": {
+    "train": {
+      "trajectories": 64,
+      "seeds": [
+        2026121700,
+        2026121763
+      ],
+      "samples": 526911,
+      "hours": 1.464,
+      "stationary_fraction": 0.3499,
+      "with_vibration": 19
+    },
+    "val": {
+      "trajectories": 16,
+      "seeds": [
+        2026131700,
+        2026131715
+      ],
+      "samples": 128589,
+      "hours": 0.357,
+      "stationary_fraction": 0.3539,
+      "with_vibration": 7
+    },
+    "test": {
+      "trajectories": 16,
+      "seeds": [
+        2026141700,
+        2026141715
+      ],
+      "samples": 129953,
+      "hours": 0.361,
+      "stationary_fraction": 0.3517,
+      "with_vibration": 3
+    }
+  },
+  "training": {
+    "settings": {
+      "seed": 4932,
+      "lr": 0.003,
+      "weight_decay": 0.01,
+      "loss_w": 100.0,
+      "n0": 448,
+      "crop": 1500,
+      "batch": 16,
+      "steps_per_epoch": 100,
+      "max_epochs": 40,
+      "patience": 6,
+      "min_delta": 0.0001,
+      "aug_noise_scale": 0.5,
+      "aug_bias": [
+        0.0001,
+        0.02
+      ],
+      "threads": 4
+    },
+    "pos_weight": 1.8581,
+    "steps_per_epoch": 100,
+    "epochs_run": 12,
+    "best_epoch": 6,
+    "best_val_loss": 81.76956,
+    "stopped": "early_stopping",
+    "train_time_s": 256.1,
+    "normalisation": {
+      "mean_u": [
+        -1.7596494217286818e-05,
+        -6.590405246242881e-05,
+        0.004808006342500448,
+        0.042757853865623474,
+        0.02918321080505848,
+        9.800750732421875
+      ],
+      "std_u": [
+        0.008623653091490269,
+        0.007927663624286652,
+        0.281361848115921,
+        0.4483480751514435,
+        0.2658372223377228,
+        0.09951397031545639
+      ]
+    },
+    "torch": "2.15.0+cu132",
+    "weights": "raptor_imunet_s42.pt",
+    "weights_sha256": "e170233fe146f65f53acbe739450758467f63ebcecb539faeed16a3dd2b51b76",
+    "parameters": 76785
+  },
+  "metrics": {
+    "val": {
+      "threshold_0.5": {
+        "TP": 10194,
+        "TN": 74760,
+        "FP": 8323,
+        "FN": 35312,
+        "precision": 0.5505211427337041,
+        "recall": 0.2240144156814486,
+        "f1": 0.3184480577292535,
+        "accuracy": 0.6606630427174953,
+        "false_stationary_rate_during_motion": 0.10017693150223271,
+        "false_stationary_duration_s": 83.23,
+        "longest_false_stationary_s": 4.41,
+        "missed_stationary_intervals": 46,
+        "stationary_intervals": 119,
+        "motion_duration_s": 830.8,
+        "stationary_duration_s": 455.1
+      },
+      "threshold_0.98": {
+        "TP": 1984,
+        "TN": 82774,
+        "FP": 309,
+        "FN": 43522,
+        "precision": 0.8652420409943306,
+        "recall": 0.043598646332351776,
+        "f1": 0.08301428900186196,
+        "accuracy": 0.6591388065853222,
+        "false_stationary_rate_during_motion": 0.003719172393871189,
+        "false_stationary_duration_s": 3.09,
+        "longest_false_stationary_s": 1.3,
+        "missed_stationary_intervals": 75,
+        "stationary_intervals": 119,
+        "motion_duration_s": 830.8,
+        "stationary_duration_s": 455.1
+      }
+    },
+    "test": {
+      "threshold_0.5": {
+        "TP": 11961,
+        "TN": 79768,
+        "FP": 4487,
+        "FN": 33737,
+        "precision": 0.7272008754863813,
+        "recall": 0.26174011991772067,
+        "f1": 0.3849322562996814,
+        "accuracy": 0.7058628888905989,
+        "false_stationary_rate_during_motion": 0.0532549997032817,
+        "false_stationary_duration_s": 44.87,
+        "longest_false_stationary_s": 4.58,
+        "missed_stationary_intervals": 61,
+        "stationary_intervals": 155,
+        "motion_duration_s": 842.5,
+        "stationary_duration_s": 457.0
+      },
+      "threshold_0.98": {
+        "TP": 3231,
+        "TN": 84041,
+        "FP": 214,
+        "FN": 42467,
+        "precision": 0.9378809869375907,
+        "recall": 0.07070331305527594,
+        "f1": 0.13149380379708195,
+        "accuracy": 0.671565873815918,
+        "false_stationary_rate_during_motion": 0.00253990861076494,
+        "false_stationary_duration_s": 2.14,
+        "longest_false_stationary_s": 0.36,
+        "missed_stationary_intervals": 88,
+        "stationary_intervals": 155,
+        "motion_duration_s": 842.5,
+        "stationary_duration_s": 457.0
+      }
+    }
+  },
+  "weights_storage": "not in Git; reproducible with python -m analysis.rins_w_evaluation train (same seed; bitwise identity needs the same torch build)"
+}

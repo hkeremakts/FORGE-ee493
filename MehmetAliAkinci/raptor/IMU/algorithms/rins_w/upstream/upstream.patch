@@ -1,0 +1,150 @@
+--- upstream/src/iekf.py
++++ rins_w/upstream/iekf.py
+@@ -1,10 +1,14 @@
+ import torch
+-from src.utils import pdump, pload, bmmt, axat
+-import matplotlib.pyplot as plt
++from .utils import pdump, pload, bmmt, axat
++# [RAPTOR] matplotlib import removed (unused here; not needed on the Pi)
+ import os
+ import numpy as np
+-from termcolor import cprint
+-from src.lie_algebra import SO3
++try:  # [RAPTOR] termcolor optional
++    from termcolor import cprint
++except ImportError:  # pragma: no cover
++    def cprint(text, *args, **kwargs):
++        print(text)
++from .lie_algebra import SO3
+ 
+ 
+ class BaseIEKF:
+@@ -133,7 +137,7 @@
+         R = self.Q[:6, :6]
+         for i in range(N_init):
+             S = axat(H, self.P) + R
+-            Kt, _ = torch.solve(self.P.mm(H.t()).t(), S)
++            Kt = torch.linalg.solve(S, self.P.mm(H.t()).t())  # [RAPTOR] torch.solve removed in torch>=1.13
+             K = Kt.t()
+             I_KH = self.IdP - K.mm(H)
+             self.P = axat(I_KH, self.P.clone()) + axat(K, R)
+@@ -198,7 +202,7 @@
+             self.zupt_omega_cov,
+             self.zupt_acc_cov), 0))
+         S = axat(H, self.P) + R
+-        Kt, _ = torch.solve(self.P.mm(H.t()).t(), S)
++        Kt = torch.linalg.solve(S, self.P.mm(H.t()).t())  # [RAPTOR] torch.solve removed in torch>=1.13
+         K = Kt.t()
+         self.xi = K.mv(self.r)
+         self.state_update(i)
+@@ -291,11 +295,20 @@
+             """ Returns a Rotation matrix between vectors 'v1' and 'v2'    """
+             v1 = v1/v1.norm()
+             v2 = v2/v2.norm()
+-            v = torch.cross(v1, v2)
++            # [RAPTOR] upstream Id + W + (1-cos)/sin^2 W^2 is 0/0 = NaN for parallel vectors and loses all accuracy
++            # near antiparallel. Same rotation (minimal angle), stable form: Id + W + W^2/(1+cos); near antiparallel
++            # (1+cos < 1e-6): a half turn about an axis normal to v1 first, then the stable form for the remainder.
+             cosang = (v1*v2).sum()
+-            sinang = v.norm()
++            if 1 + cosang < 1e-6:
++                e = torch.zeros_like(v1)
++                e[int(torch.argmin(v1.abs()))] = 1.0
++                a = torch.linalg.cross(v1, e)
++                a = a/a.norm()
++                R_half = 2*torch.outer(a, a) - cls.Id
++                return cls.from_2vectors(R_half.mv(v1), v2).mm(R_half)
++            v = torch.linalg.cross(v1, v2)  # [RAPTOR] torch.cross without dim is deprecated
+             W = cls.wedge(v)
+-            Rot = cls.Id + W + (1-cosang)/(sinang**2)*W.mm(W)
++            Rot = cls.Id + W + W.mm(W)/(1 + cosang)
+             return Rot
+ 
+ 
+--- upstream/src/networks.py
++++ rins_w/upstream/networks.py
+@@ -1,7 +1,7 @@
+ import torch
+-import matplotlib.pyplot as plt
++# [RAPTOR] matplotlib import removed (unused here; not needed on the Pi)
+ import numpy as np
+-from src.utils import bmtm, bmtv, bmmt, bbmv
++from .utils import bmtm, bmtv, bmmt, bbmv
+ 
+ 
+ class IMUNet(torch.nn.Module):
+@@ -63,8 +63,9 @@
+         return (us-self.mean_u)/self.std_u
+ 
+     def set_normalized_factors(self, mean_u, std_u):
+-        self.mean_u = torch.nn.Parameter(mean_u.cuda(), requires_grad=False)
+-        self.std_u = torch.nn.Parameter(std_u.cuda(), requires_grad=False)
++        # [RAPTOR] .cuda() -> device of the existing buffer (CPU on the Pi)
++        self.mean_u = torch.nn.Parameter(mean_u.to(self.mean_u.device), requires_grad=False)
++        self.std_u = torch.nn.Parameter(std_u.to(self.std_u.device), requires_grad=False)
+ 
+ 
+ class BBBNet(torch.nn.Module):
+--- upstream/src/lie_algebra.py
++++ rins_w/upstream/lie_algebra.py
+@@ -1,11 +1,11 @@
+-from src.utils import *
++from .utils import *
+ import numpy as np
+ 
+ 
+ class SO3:
+     #  tolerance criterion
+     TOL = 1e-8
+-    Id = torch.eye(3).cuda().float()
++    Id = torch.eye(3).float()  # [RAPTOR] CPU (was .cuda())
+ 
+     @classmethod
+     def exp(cls, phi):
+@@ -181,12 +181,12 @@
+         """Form a rotation matrix from a unit length quaternion.
+         Valid orderings are 'xyzw' and 'wxyz'.
+         """
+-        if ordering is 'xyzw':
++        if ordering == 'xyzw':  # [RAPTOR] was 'is' (identity test on a str literal)
+             qx = quat[:, 0]
+             qy = quat[:, 1]
+             qz = quat[:, 2]
+             qw = quat[:, 3]
+-        elif ordering is 'wxyz':
++        elif ordering == 'wxyz':  # [RAPTOR] was 'is' (identity test on a str literal)
+             qw = quat[:, 0]
+             qx = quat[:, 1]
+             qy = quat[:, 2]
+@@ -278,8 +278,8 @@
+             qz[far_zero_inds] = (R_fz[:, 1, 0] - R_fz[:, 0, 1]) / d
+ 
+         # Check ordering last
+-        if ordering is 'xyzw':
++        if ordering == 'xyzw':  # [RAPTOR] was 'is' (identity test on a str literal)
+             quat = torch.stack([qx, qy, qz, qw], dim=1)
+-        elif ordering is 'wxyz':
++        elif ordering == 'wxyz':  # [RAPTOR] was 'is' (identity test on a str literal)
+             quat = torch.stack([qw, qx, qy, qz], dim=1)
+         return quat
+--- upstream/src/losses.py
++++ rins_w/upstream/losses.py
+@@ -1,7 +1,7 @@
+ import torch
+ import numpy as np
+-from src.utils import bmmt, bmv, bmtv, bbmv, bmtm
+-from src.lie_algebra import SO3
++from .utils import bmmt, bmv, bmtv, bbmv, bmtm
++from .lie_algebra import SO3
+ 
+ 
+ class VLoss(torch.nn.Module):
+@@ -10,7 +10,7 @@
+         super().__init__()
+         # weights on different loss
+         # pos_weight is weight of positive examples
+-        pos_weight = torch.Tensor([pos_weight]).cuda()
++        pos_weight = torch.Tensor([pos_weight])  # [RAPTOR] CPU (was .cuda())
+         self.bce = torch.nn.BCEWithLogitsLoss(pos_weight=pos_weight)
+         # where loss start in a training sequence ?
+         self.n0 = n0

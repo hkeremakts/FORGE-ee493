@@ -3,6 +3,17 @@
 Newest first. Short technical notes for this folder; the authoritative project record (decisions, evidence,
 Git outcome) is `MehmetAliAkinci/LOG.md`, Record ID given per entry.
 
+## 2026-12-14 - Merge of S4 (RINS-W) and S5 (AI-IMU)
+
+Main record: `maa-2026-12-14-merge-s4-s5`.
+
+**Resolved:** LOG (both sides kept), README, RESEARCH, `tests/test_nhc_ins.py` (`status == "candidate"`, as in
+`configs/ins/nhc_ins.yaml`). S3 stays the preferred IMU-only estimator; S4 and S5 are independent research baselines.
+
+**Verified:** combined suite 372 tests: 367 passed, 4 skipped (allantools missing; 3 POSIX-signal tests), 1 error in
+`test_validate.test_recover_interrupted` (pre-existing Windows mtime race, unrelated to the merge). S4 and S5 replay
+independently. S4.2 pilot weights are not on this PC.
+
 ## 2026-12-14 - AI-IMU dead reckoning (stage S5; done offline)
 
 Main record: `maa-2026-12-14-ai-imu-s5`.
@@ -22,6 +33,38 @@ NHC-only 0.45 m, S3 NHC+ZUPT+ZARU 0.15 m. Learned beats fixed (12/20, x0.57), no
 
 **Limits:** synthetic training only; upstream KITTI weights unavailable (dead Dropbox link); weights not on the Drive;
 Pi not measured; no moving-robot truth.
+
+## 2026-12-13 - RINS-W pilot training and synthetic S1-S4 comparison (stage S4.2)
+
+Main record: `maa-2026-12-13-rins-w-s4-2`.
+
+**Built:** `analysis/rins_w_evaluation/` (synthetic labelled trajectories, bounded IMUNet training with upstream
+loss/normalisation/augmentation, detector metrics, development tuning, S1-S4 study, report), `tests/test_rins_w_evaluation.py`,
+`results/rins_w/`; stable `SO3.from_2vectors` (marked patch + tests); `configs/ins/rins_w.yaml` 0.2.0 (pseudo std
+1, 1, 1 m/s from the validation set); two test fixes (S3.2 status assertion; read-only check skipped as root).
+
+**Verified (synthetic, PC):** 29 + 5 focused tests; full suite 350 OK (44 skipped); streaming == batch and causal;
+model card loading; replay metadata. Pilot detector failed the acceptance rule (test F1 0.13 vs heuristic 0.34; no
+ZUPT on 14 of 16 named scenarios); heuristic stays default. Median RMSE: S2 1.37 m, S3 0.32 m, S4 heuristic 1.45 m,
+S4 oracle 0.23 m.
+
+**Not available:** robot data, Pi timing, consistent RINS-W covariance under false ZUPTs.
+
+## 2026-12-13 - RINS-W integration (stage S4.1; S4 partially implemented)
+
+Main record: `maa-2026-12-13-rins-w-s4-1`.
+
+**Built:** `algorithms/rins_w/` (vendored upstream RINS-W 35fa92c with a marked patch; streaming IEKF with optional
+lever arm; streaming IMUNet; model-card loader; labelled heuristic fallback; pipeline; CLI),
+`configs/ins/rins_w.yaml` (experimental), `tests/test_rins_w.py` (27 tests), README / PROVENANCE / HANDOFF.
+
+**Verified:** 27/27 focused tests; streaming == upstream forward (1e-12); lever Jacobian by finite differences;
+IMUNet streaming == batch and causal; oracle-stop synthetic RMSE < 0.1 m. S0-S3 files untouched.
+Full suite 343 tests: same 2 failures and 15 skips as main da69efd in this container (pre-existing S3.2 status
+assertion; root user defeats a read-only check).
+
+**Not available:** trained RAPTOR detector (KAIST weights need a magnetometer, refused); BBBNet not released
+trained; Pi/torch untested; no robot motion data.
 
 ## 2026-12-13 - NHC-aided INS completed (stage S3.2; Stage 3 done offline)
 

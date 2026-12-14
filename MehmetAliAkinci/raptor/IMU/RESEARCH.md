@@ -27,7 +27,7 @@ taken), **not started**.
 | S1 | Quaternion strapdown INS baseline | **done** (offline; live runner implemented, not hardware-validated) | `algorithms/baseline_ins/`, `results/baseline_ins/` |
 | S2 | Stationary detection, ZUPT, ZARU | **done** (offline + synthetic; live runner implemented, not hardware-validated; no moving-robot validation) | `algorithms/zupt_zaru_ins/`, `results/zupt_zaru_ins/` |
 | S3 | Non-holonomic constraints (differential drive) | **done** (offline + synthetic; simulated live; not validated on a moving robot; Pi not measured) | `algorithms/nhc_ins/`, `results/nhc_ins/` |
-| S4 | RINS-W implementation or adaptation | not started | `algorithms/rins_w/` |
+| S4 | RINS-W implementation or adaptation | partially implemented (S4.1 integrated; S4.2 synthetic pilot detector failed acceptance, heuristic default) | `algorithms/rins_w/` |
 | S5 | AI-IMU dead-reckoning implementation or adaptation | **done offline** (upstream IEKF reused, causal network, synthetic training and held-out evaluation, static / hand-rotation replay, simulated live; not validated on a moving robot; Pi not measured; not reproduced on KITTI) | `algorithms/ai_imu/`, `results/ai_imu/`, `models/ai_imu/` |
 | S6 | Hybrid physics- and learning-based localization | not started | `algorithms/hybrid/` |
 | S7 | Comparative motion experiments with independent ground truth | not started | dynamic datasets, common evaluation |
@@ -117,7 +117,7 @@ MPU6500
        +-- classical strapdown INS                                S1 done (offline; live not hardware-validated)
        +-- INS + ZUPT + ZARU                                      S2 done (offline; live not hardware-validated)
        +-- INS + NHC                                              S3
-       +-- RINS-W                                                 S4
+       +-- RINS-W                                                 S4 partial (synthetic pilot; heuristic detector default)
        +-- AI-IMU dead reckoning                                  S5 done (offline + synthetic; not hardware-validated)
        +-- hybrid localization                                    S6
   -> common evaluation infrastructure                             S7
@@ -223,12 +223,33 @@ the robot first (status `measured`/`validated` in `configs/mounting/`). Evaluate
 errors and to slip during turns. Wheel odometry, when available, enters as a separate measurement, not by
 averaging outputs.
 
-## Stage 4. RINS-W (not started)
+## Stage 4. RINS-W (partially implemented)
 
 A faithful implementation or adaptation of Brossard et al. (IROS 2019). First reproduce the published results
 on the authors' data with their code (license and dependency check), and only then adapt: an invariant EKF with
 the wheeled-vehicle pseudo-measurements, switched by a motion-profile detector. The detector must be trained on
 labelled RAPTOR data. No pretrained weights are assumed to transfer. Differences from the paper are documented.
+
+S4.1 (2026-12-13, LOG `maa-2026-12-13-rins-w-s4-1`): the upstream code (commit 35fa92c, MIT) is vendored in
+`algorithms/rins_w/upstream/` with a minimal marked patch, and wrapped for causal per-sample use on the calibrated
+MPU6500 stream, with an optional lever arm (`algorithms/rins_w/README.md`, `PROVENANCE.md`). License and
+dependencies are checked. Findings: the only released weights (KAIST IMUNet) take magnetometer inputs and are
+refused; the released code does not train the covariance network (constant pseudo-measurement std 1, 2, 3 m/s).
+The published KAIST results were NOT reproduced (the KAIST Urban data is not available here). Until a RAPTOR
+detector is trained (S4.2, `algorithms/rins_w/HANDOFF.md`), the pipeline runs with the S2 detector as a labelled
+heuristic fallback, which is not a RINS-W result.
+
+S4.2 (2026-12-13, LOG `maa-2026-12-13-rins-w-s4-2`, SYNTHETIC ONLY, `results/rins_w/report.md`): a pilot IMUNet
+(6 inputs) was trained with the upstream loss and normalisation on 64 synthetic trajectories (existing motion
+generator, measured MPU6500 noise, profile B), split by whole trajectories (64 / 16 / 16), early-stopped, 256 s CPU.
+It did not meet the acceptance rule fixed in advance: held-out F1 0.13 vs 0.34 for the heuristic at the upstream
+threshold 0.98 (precision 0.94, recall 0.07), and RINS-W with it was worse on 8 of 16 named scenarios. The heuristic
+stays the default. On identical raw inputs, median horizontal RMSE over 16 named scenarios: S1 20.5 m, S2 1.37 m,
+S3 0.32 m, S4 heuristic 1.45 m, S4 learned 5.4 m, S4 with truth stops 0.23 m. So in simulation the RINS-W filter
+is as good as S3 only with perfect stops; the detector is the open problem, and constant-velocity motion is
+indistinguishable from rest for any IMU-only detector. Also: numerically safe `SO3.from_2vectors`, `N_init` 200
+confirmed, pseudo std 1, 1, 1 m/s chosen on validation data (marginal). A synthetic pilot is not physical evidence;
+robot data are required before any claim about RINS-W on RAPTOR.
 
 ## Stage 5. AI-IMU dead reckoning (done offline, 2026-12-14)
 
@@ -280,8 +301,9 @@ profile. Its fusion follows the S6 rule: no naive averaging of correlated estima
 Exists: raw acquisition, integrity checks, static characterization, the calibration module (profiles,
 startup bias, frames, timestamps, noise model, offline replay), the reproducible calibration study and the tests.
 Since 2026-12-13: the S1 strapdown INS (`algorithms/baseline_ins/`) and the S2 ZUPT/ZARU error-state INS
-(`algorithms/zupt_zaru_ins/`), and the S3 NHC-aided INS (`algorithms/nhc_ins/`, offline and simulated only). Since
-2026-12-14: the S5 AI-IMU adaptation (`algorithms/ai_imu/`, offline, synthetic training only). Not yet: RINS-W and
-fusion code (`algorithms/rins_w`, `hybrid` hold only README placeholders). An experimental, opt-in strapdown estimator exists in
+(`algorithms/zupt_zaru_ins/`), and the S3 NHC-aided INS (`algorithms/nhc_ins/`, offline and simulated only). Since S4.1: the RINS-W integration (`algorithms/rins_w/`, upstream filter and detector network, no trained
+RAPTOR detector yet). Since 2026-12-14: the S5 AI-IMU adaptation (`algorithms/ai_imu/`, offline, synthetic training
+only). S4 and S5 are independent of each other; S3 stays the preferred IMU-only estimator. Not yet: hybrid or fusion
+code (`algorithms/hybrid` holds only a README placeholder). An experimental, opt-in strapdown estimator exists in
 `fusion/estimators.py` (LOG maa-2026-12-11-imu-drift-second-pass). It is not validated against ground truth and is
 not reused as a result.

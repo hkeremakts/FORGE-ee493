@@ -1,0 +1,2 @@
+# unified-diff context lines of blank source lines are " " by format
+*.patch -whitespace

@@ -1,0 +1,30 @@
+{
+  "format": "raptor-rins-w-normalisation/1",
+  "note": "Copy of the normalisation stored inside the state_dict (IMUNet mean_u/std_u); upstream init_normalize_factors over all TRAINING samples",
+  "channels": [
+    "gyro_x_rad_s",
+    "gyro_y_rad_s",
+    "gyro_z_rad_s",
+    "accel_x_m_s2",
+    "accel_y_m_s2",
+    "accel_z_m_s2"
+  ],
+  "frame": "body_flu",
+  "sample_rate_hz": 100.0,
+  "mean_u": [
+    -1.7596494217286818e-05,
+    -6.590405246242881e-05,
+    0.004808006342500448,
+    0.042757853865623474,
+    0.02918321080505848,
+    9.800750732421875
+  ],
+  "std_u": [
+    0.008623653091490269,
+    0.007927663624286652,
+    0.281361848115921,
+    0.4483480751514435,
+    0.2658372223377228,
+    0.09951397031545639
+  ]
+}
