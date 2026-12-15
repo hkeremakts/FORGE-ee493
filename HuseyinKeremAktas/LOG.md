@@ -2,6 +2,32 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-15 – Test Document v2: round-4 model, RC car test is OD-2, plan = photos taken
+- **What I did:** (with Claude Code) FR4.2. Made `test_document/RAPTOR_Test_Document_Object_Detection_v2.docx/.pdf`
+  (18 pages). Renamed the RC car test OD-8 to OD-2 (photos `data/test_photos/OD-2/od2_NN.jpg`, `labels_od2.csv`,
+  `metrics_od2.csv`). `rc_car_expected.py` now measures the recall-against-size curve for round 4
+  (`rc_car_size_recall.csv`); `eval_rover_photos.py` gives each OD-2 photo the expected recall for its car size, uses the
+  OD-2 photos without a person as the OD-6 robot scene and adds τ = 0.50. `module_test_tables.py` uses round 4.
+- **Decisions:**
+  - **Decision:** round 4 is the model of the test. **Alternatives considered:** keep round 3 (frozen in v1).
+    **Reason:** choice of the folder owner. Expected person values recomputed from the round-4 lower-body test
+    (217 people): 78 / 86 / 90 / 92 % at 1 / 2 / 3 / ≥ 4 m (round 3: 76 / 86 / 89 / 90 %).
+  - **Decision:** no CPU laptop (criterion (e) for the GPU laptop only), no lighting test. **Reason:** choice of the folder owner.
+  - **Decision:** the plan gives the photos that were taken (OD-1 15 marks / 135, OD-5 3 per row, OD-6 28 + 28 rover
+    photos = 56). **Alternatives considered:** keep the plan and list the gaps. **Reason:** choice of the folder owner.
+  - **Decision:** OD-2 photos without a person count as the OD-6 robot scene. **Alternatives considered:** no robot scene.
+    **Reason:** the original plan already said to report them next to row 6.3; the result of (d) is "fail" either way.
+- **Results / measurements:** round 4, τ = 0.25: (a) 27/27, (b) 27/27 and 27/27, (c) 1.01°, (e) 19.3 ms → pass;
+  (d) 8/56 = 0.143 → **fail** (round 3: 7/56). τ = 0.40: 2/56; τ = 0.50: 1/56 with 288/294 persons found (chosen after
+  the test, must be confirmed). OD-2: 2/30 found (expected 96 %), 0 as rover.
+- **Problems / open questions:** device checks V1 a/b, V2, V5, V7 still open.
+- **Update (same day):** the folder owner repeats the RC car test. The 30 photos of 14 Dec moved to
+  `data/test_photos/OD-2/attempt1` (labels/metrics `*_od2_attempt1.csv`, Table OD-2a in `tables.md`); they stay the
+  OD-6 robot scene. Table OD-2 in the document is empty again, with a balanced plan (Table OD-P): 10 photos each at
+  0.6–1, 1–2 and 2–4 m, half front/rear and half side/corner.
+- **Next steps:** take, label and evaluate the new OD-2 photos; new person-free photos (other room) for τ = 0.50;
+  training photos of our rover.
+
 ### 2026-12-15 – Own rover (OD-8 style) and person-free scenes (OD-6): first results
 - **What I did:** (with Claude Code) FR4.2. Took 30 photos of the team's rover at free positions and 30 person-free photos
   with the Pi 3 (`data/test_photos/OD-8`, `OD-6`, with lists). Labelled the rover by eye (whole car with wheels and plates,
