@@ -1,0 +1,9 @@
+file,taken_as,time,camera,content
+od2a2_01.jpg,0001_d1_left_h000.jpg,2026-12-15T12:52:17,OV5647 on Pi 3 (raspivid 640x480; rotated 180),own rover (red pickup; real car)
+od2a2_02.jpg,0002_d1_left_h045.jpg,2026-12-15T13:13:02,OV5647 on Pi 3 (raspivid 640x480; rotated 180),printed dataset picture (test split)
+od2a2_03.jpg,0003_d1_left_h090.jpg,2026-12-15T13:13:18,OV5647 on Pi 3 (raspivid 640x480; rotated 180),printed dataset picture (test split)
+od2a2_04.jpg,0004_d1_left_h135.jpg,2026-12-15T13:13:35,OV5647 on Pi 3 (raspivid 640x480; rotated 180),printed dataset picture (test split)
+od2a2_05.jpg,0005_d1_left_h180.jpg,2026-12-15T13:13:42,OV5647 on Pi 3 (raspivid 640x480; rotated 180),printed dataset picture (test split)
+od2a2_06.jpg,0006_d1_centre_h000.jpg,2026-12-15T13:13:48,OV5647 on Pi 3 (raspivid 640x480; rotated 180),printed dataset picture (test split)
+od2a2_07.jpg,0007_d1_centre_h045.jpg,2026-12-15T13:13:59,OV5647 on Pi 3 (raspivid 640x480; rotated 180),printed dataset picture (test split)
+od2a2_08.jpg,0008_d1_centre_h090.jpg,2026-12-15T13:14:07,OV5647 on Pi 3 (raspivid 640x480; rotated 180),printed dataset picture (test split)
