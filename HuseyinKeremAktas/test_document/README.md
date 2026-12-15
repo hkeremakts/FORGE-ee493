@@ -7,8 +7,9 @@ Detection runs on saved images from the robot camera (allowed for the Module Tes
   [`RAPTOR_Test_Document_Object_Detection_v3.docx`](RAPTOR_Test_Document_Object_Detection_v3.docx) /
   [`.pdf`](RAPTOR_Test_Document_Object_Detection_v3.pdf). As v2, plus: all device checks passed (Table OD-V), new
   Section 11 *Discussion*, result "mostly passed, with a couple of small problems" (criterion (d) and two OD-1 bearing
-  rows). OD-2 now uses **printed pictures of RC cars** (no real RC car available), 30 photos at free positions and
-  distances (Table OD-P); Table OD-2 is empty.
+  rows). OD-2 uses **printed pictures** (no real RC car available): 7 photos at about 1 m (5 RC cars, 2 rovers, from
+  `dataset_samples/`), taken 15 Dec with the Pi 3 by Ömer Furkan Dirier and me. **All 7 found** by round 4 (confidence
+  0.81–0.93), Table OD-2 filled (`scripts/eval_od2_prints.py`). Discussion: improve RC car detection, test a real RC car.
 - v2 (2026-12-15):
   [`RAPTOR_Test_Document_Object_Detection_v2.docx`](RAPTOR_Test_Document_Object_Detection_v2.docx) /
   [`.pdf`](RAPTOR_Test_Document_Object_Detection_v2.pdf). All person tests filled in for the **round-4 model**. The RC car test
@@ -27,7 +28,7 @@ Detection runs on saved images from the robot camera (allowed for the Module Tes
 ## Rebuilding
 `source/` holds the generator. The measured values come from `raptor-detection/results/module_test/tables.md`. In
 `raptor-detection/`, run first: `eval_module_test.py` (person tests), `rc_car_expected.py` (RC car size curve),
-`eval_rover_photos.py` (OD-2, OD-6), then `module_test_tables.py`.
+`eval_od2_prints.py` (OD-2), `eval_rover_photos.py` (OD-6), then `module_test_tables.py`.
 
 1. `python figs.py out` draws the two figures.
 2. `node build.js out` writes the .docx into `out/`. It needs the `docx` npm package.
@@ -35,5 +36,5 @@ Detection runs on saved images from the robot camera (allowed for the Module Tes
 
 ## Still open
 - Criterion (d): confirm a higher person threshold (τ = 0.50) on new person-free photos, or train with photos of this room.
-- OD-2: take the 30 photos of the printed RC car pictures (Table OD-P), label them, evaluate and fill Table OD-2.
+- OD-2 with a real RC car, at 0.6–4 m, when one is available.
 - RC car: train with photos of our own rover (not the OD-2 test photos).

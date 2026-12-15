@@ -111,3 +111,13 @@ On mains power; other programs were not closed. Only 9 pictures exist at 6 m, so
 | (e) Time from saved image to result, GPU laptop | ≤ 500 ms | max 19.3 ms | 20.4 ms | pass |
 
 \* With the deviations above, mainly less light than planned.
+
+## Table OD-2. RC car (printed pictures)
+
+| Row | Condition | N | Recall exp. | Recall actual | Error (pp) | Mean confidence | Wrong class | τ = 0.40: recall | Round3: recall |
+|---|---|---|---|---|---|---|---|---|---|
+| 2.1 | Printed RC car pictures | 5 | 100 | 100 (57–100) | +0 | 0.87 (0.81–0.93) | 0 | 100 | 100 |
+| 2.2 | Printed rover pictures | 2 | 100 | 100 (34–100) | +0 | 0.85 (0.81–0.88) | 0 | 100 | 100 |
+| 2.3 | All printed pictures | 7 | 100 | 100 (65–100) | +0 | 0.87 (0.81–0.93) | 0 | 100 | 100 |
+
+Photos `data/test_photos/OD-2/attempt2/od2a2_02–08.jpg` (15 Dec 2026, Pi 3, about 1 m), each a print of a picture in `dataset_samples/`. Found = a box of the right class at confidence ≥ τ on the vehicle (no hand labels, checked by eye). Expected = result on the same picture in digital form.

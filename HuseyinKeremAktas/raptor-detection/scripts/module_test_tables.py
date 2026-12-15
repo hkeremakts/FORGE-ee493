@@ -128,4 +128,19 @@ L += [f"| (c) Bearing MAE, θ = 0°, d ≥ 2 m (floor mark) | ≤ 2° | {pm(r, '
       f"{f6o['person_boxes']}/{f6o['images']} = {float(f6o['fpi']):.3f} | {'pass' if float(f6['fpi']) <= .05 else 'fail'} |",
       f"| (e) Time from saved image to result, GPU laptop | ≤ 500 ms | max {T[MAIN, '0']['total_max']:.1f} ms | {T[OTHER, '0']['total_max']:.1f} ms | {'pass' if T[MAIN, '0']['total_max'] <= 500 else 'fail'} |", "",
       "\\* With the deviations above, mainly less light than planned."]
+# ---- OD-2 (RC car, printed pictures), from eval_od2_prints.py ----
+from eval_module_test import wilson
+P2 = read(OUT / "od2_prints.csv")
+L += ["", "## Table OD-2. RC car (printed pictures)", "", f"| Row | Condition | N | Recall exp. | Recall actual | Error (pp) | Mean confidence | Wrong class | τ = 0.40: recall | {OTHER.capitalize()}: recall |", "|" + "---|" * 10]
+for n, (name, sel) in enumerate((("Printed RC car pictures", ("rc_car",)), ("Printed rover pictures", ("rover",)), ("All printed pictures", ("rc_car", "rover"))), 1):
+    r = [x for x in P2 if x["model"] == MAIN and x["cls"] in sel]
+    q = [x for x in P2 if x["model"] == OTHER and x["cls"] in sel]
+    k, N = sum(int(x["found_025"]) for x in r), len(r)
+    e = round(100 * sum(int(x["found_digital"]) for x in r) / N)
+    lo, hi = wilson(k, N)
+    conf = [float(x["best_conf"]) for x in r if x["found_025"] == "1"]
+    L.append(f"| 2.{n} | {name} | {N} | {e} | {100 * k / N:.0f} ({lo:.0f}–{hi:.0f}) | {sg(100 * k / N - e)} | {st.mean(conf):.2f} ({min(conf):.2f}–{max(conf):.2f}) | "
+             f"{sum(int(x['wrong_class_025']) for x in r)} | {100 * sum(int(x['found_040']) for x in r) / N:.0f} | {100 * sum(int(x['found_025']) for x in q) / len(q):.0f} |")
+L += ["", "Photos `data/test_photos/OD-2/attempt2/od2a2_02–08.jpg` (15 Dec 2026, Pi 3, about 1 m), each a print of a picture in `dataset_samples/`. "
+      "Found = a box of the right class at confidence ≥ τ on the vehicle (no hand labels, checked by eye). Expected = result on the same picture in digital form."]
 (OUT / "tables.md").write_text("\n".join(L) + "\n", encoding="utf-8")

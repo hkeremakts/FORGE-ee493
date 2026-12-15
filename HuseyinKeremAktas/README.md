@@ -55,7 +55,7 @@ in the camera image, and tracks the target across frames so the robot can follow
   Lighting test OD-2 removed for now, RC car test OD-8 added (90 photos, not recorded yet). Not in the team document yet.
 - **Our document v3 (2026-12-15), current:**
   [test_document/RAPTOR_Test_Document_Object_Detection_v3.pdf](test_document/RAPTOR_Test_Document_Object_Detection_v3.pdf).
-  Device checks done, discussion added, "mostly passed"; OD-2 with printed RC car pictures, table still empty.
+  Device checks done, discussion added, "mostly passed"; OD-2 done with 7 printed pictures (all found, 15 Dec).
 - **Our document v2 (2026-12-15):**
   [test_document/RAPTOR_Test_Document_Object_Detection_v2.pdf](test_document/RAPTOR_Test_Document_Object_Detection_v2.pdf).
   All person tests for the round-4 model; RC car test is now OD-2 and is being repeated (empty table, plan: 30 photos at

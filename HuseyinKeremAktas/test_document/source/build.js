@@ -1,6 +1,6 @@
 // Test Document – critical subsystem: object detection with the camera (human and RC car).
 // Text: team version (documents/RAPTOR_Subsystem_Test_Documents.pdf) + RC car test + results. v2: round-4 model, OD-8 is now OD-2,
-// no CPU laptop, the plan matches the photos that were taken. v3: device checks done, OD-2 with printed RC car pictures (empty), discussion. Usage: see ../README.md
+// no CPU laptop, the plan matches the photos that were taken. v3: device checks done, OD-2 with 7 printed pictures (results of 15 Dec), discussion. Usage: see ../README.md
 const fs = require("fs");
 const path = require("path");
 const {
@@ -146,7 +146,7 @@ const add = (...x) => portrait.push(...x);
 
 add(new Paragraph({ children: [new TextRun({ text: "FORGE – RAPTOR · Test Document", font: FONT, size: 20, color: "555555" })], spacing: { after: 60 } }));
 add(new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun({ text: "Critical Subsystem: Object Detection with the Camera (Human and RC Car)", font: FONT })] }));
-add(P("**Related requirements:** FR4.2 (detect the target ≤ 2 s); supports FR4.3 and FR4.4  ·  **Status (v3):** all person tests and all device checks are done, for the round-4 model. The test is mostly passed, with a couple of small problems: criteria (a), (b), (c) and (e) are met, criterion (d) (false persons) is not (Section 11). The RC car test (OD-2) uses printed pictures of RC cars and is still to be filled in. A lighting test is not part of this version.", { align: AlignmentType.LEFT, after: 200 }));
+add(P("**Related requirements:** FR4.2 (detect the target ≤ 2 s); supports FR4.3 and FR4.4  ·  **Status (v3):** all person tests and all device checks are done, for the round-4 model. The test is mostly passed, with a couple of small problems: criteria (a), (b), (c) and (e) are met, criterion (d) (false persons) is not (Section 11). The RC car test (OD-2) was done with 7 printed pictures; all were found. A lighting test is not part of this version.", { align: AlignmentType.LEFT, after: 200 }));
 
 // 1 Aim
 add(H1("1. Aim of the Test"));
@@ -177,7 +177,7 @@ add(P("The expected values are computed for the planned camera (Camera V2, h_cam
 add(P("The camera used in the test sees less of the body: 35 % at 1 m, 56 % at 2 m, 78 % at 3 m and 99 % at 4 m (Figure OD-2). With the same method the expected recall would be 72, 84, 88 and 92 % instead of 78, 86, 90 and 92 %. We keep the stricter planned values in the tables."));
 add(P("**Expected recall.** For the lower-body test we ran the round-4 model on 217 people from the round-3 validation split. These images were not used for training (τ = 0.25, IoU ≥ 0.5). Each image was cut at a fixed fraction of the person's height so that only the lower part of the body was left, the way a low camera sees it. The model found 92.2 % of the whole persons, 85.7 % when 60 % of the height was visible, 78.3 % at 40 % visible and 59.4 % at 25 % visible. Eq. 1 gives the visible share at each test distance, and we read the expected recall from these four points by linear interpolation, rounded down: d = 1 m → ≥ 78 %, d = 2 m → ≥ 86 %, d = 3 m → ≥ 90 % and d ≥ 4 m → ≥ 92 %. With 217 people the values are uncertain by about ±4 to ±7 percentage points (95 % Wilson interval). They also come from public images and not from our camera."));
 add(P("**Minimum recall from FR4.2.** The follower needs a detection within 2 s. The live pipeline runs at about 20–30 frames per second, so 2 s contain at least 40 frames. Even at the lowest frame rate of our live camera test on 3 December (8.9 frames per second), 2 s hold about 18 frames. Consecutive frames look almost the same, so to be on the safe side we count only 4 independent chances in 2 s. All 4 are missed with probability (1 − R)⁴, and keeping this below 1 % needs R ≥ 68 %, which we round to 70 %. We use this minimum as the expected value wherever there is no direct measurement (fast walking, an overlapped person), and as the pass limit at both ends of the following range (d = 1 m and 2 m)."));
-add(P("**RC car.** No real RC car was available, so OD-2 uses printed pictures of RC cars from the public test split, which the model was never trained on. The camera sees the whole print, so what changes with distance and angle is the size of the car in the image. We therefore measured the recall of the round-4 model against the size of the car on the public test split (443 images, 556 RC cars): 82.5 % below 20 px, 89.7 % at 20–30 px, 86.5 % at 30–40 px and 93–100 % above 40 px. Size means the square root of the box area. Each OD-2 photo gets the recall for the size of its labelled car, and the expected value of a table row is the mean over its photos, rounded down (`rc_car_expected.py`). These values are entered together with the results. The print is a photo of a photo, and the public images show other cars and cameras, so our own recall can be lower."));
+add(P("**RC car.** No real RC car was available, so OD-2 uses colour prints of pictures from the public test split, which the model was never trained on: 5 RC cars and 2 rovers of `dataset_samples/`. The expected result for each print is the result of the same model on the same picture in digital form. In digital form all 7 are found (and all 13 RC cars and 5 rovers of the 15 sample pictures), so the expected recall is 100 %. The print is a photo of a photo, so our recall can be lower."));
 add(caption("**Table OD-B.** Performance metrics and expected values."));
 add(table(["Metric", "Condition", "Expected", "Basis"], [
   ["Recall, person (found, IoU ≥ 0.5)", "d ≥ 4 m / 3 m / 2 m / 1 m (100 / 92 / 66 / 40 % of the height visible)", "≥ 92 / 90 / 86 / 78 %", "Lower-body test, round-4 model, 217 people (100 / 60 / 40 / 25 % visible: 92.2 / 85.7 / 78.3 / 59.4 %), interpolated, rounded down"],
@@ -188,8 +188,8 @@ add(table(["Metric", "Condition", "Expected", "Basis"], [
   ["Occlusion by a board", "25 / 50 / 75 % of width hidden", "Recall ≥ 88 / 82 / 59 %; IoU ≥ 0.70 / 0.65 / 0.55", "Visible width share (75 / 50 / 25 %) read off the lower-body curve as if it were a visible height share; approximate"],
   ["Several persons", "Separated / overlapping", "Count accuracy ≈ product of the recalls of the persons in view (0.92ᵏ when separated)", "Each person found independently; a hidden rear person is expected at the 70 % minimum"],
   ["False positives", "Person-free images", "≤ 0.05 per image (τ = 0.25)", "Design target; one false box every 20 images"],
-  ["Recall, RC car (printed pictures)", "d = 0.6–1 / 1–2 / 2–4 m, free angles", "Recall for the size of the car in each photo", "Recall against size on the public test split (556 RC cars, round-4 model)"],
-  ["Mean IoU, RC car", "All rows", "≥ 0.75", "Design target. Mean IoU on the public test split 0.80–0.94, lowest for small cars"],
+  ["Recall, RC car (printed pictures)", "All prints, d ≈ 1 m, free angles", "100 %", "Round-4 model on the same 7 pictures in digital form (all found)"],
+  ["Confidence, RC car", "All rows", "–", "Reported only. The prints are not hand-labelled, so there is no IoU"],
   ["Processing time per image", "GPU laptop", "mean ≤ 20 ms, p95 ≤ 30 ms (t_inf)", "Measured ≈ 14 ms"],
   ["Time from saved image to result (t_total)", "GPU laptop, every image", "max ≤ 500 ms", "Share of the FR4.2 budget (2 s) given to processing; ≥ 1.5 s remain for capture and Wi-Fi transfer"],
 ], [2000, 2250, 2300, PW - 6550]));
@@ -199,7 +199,7 @@ add(H1("4. Parameters the Subsystem Is Sensitive To"));
 add(P("The person tests vary one parameter at a time around the nominal condition (d = 4 m, θ = 0°, E = 300–600 lux, person standing, no occlusion, one person). Person orientation (front, side, back) and the test persons are varied inside every test, so their effect can be analysed across all images. In the RC car test (OD-2) the printed RC car pictures are placed freely, at free distances and angles, and the distance of each photo is recorded."));
 add(caption("**Table OD-C.** Varied parameters, their range and step, and how they are set and measured."));
 add(table(["Parameter", "Symbol (unit)", "Range", "Step", "How it is set", "How it is measured", "Test"], [
-  ["Distance camera–target", "d (m)", "1 – 6; RC car 0.6 – 4", "1; RC car free", "Floor marks; RC car print placed freely", "Tape measure (V2); RC car: tape measure or print width (Section 9.4)", ["OD-1", "OD-2"]],
+  ["Distance camera–target", "d (m)", "1 – 6; RC car ≈ 1", "1; RC car ≈ 1", "Floor marks; RC car print placed freely", "Tape measure (V2); RC car: estimated", ["OD-1", "OD-2"]],
   ["Bearing in the image", "θ (°)", "−25 – +25", "25", "Floor marks at (d·sinθ, d·cosθ)", "Tape measure, geometry", "OD-1"],
   ["Angle of the RC car print", "–", "Free", "–", "Print turned freely", "–", "OD-2"],
   ["Hidden width of the person", "o (%)", "0 – 75", "25", "Person moved behind a board edge", "Computed from labels", "OD-3"],
@@ -242,7 +242,7 @@ add(H2("7.1 Preparation (once)"));
 add(...steps([
   "Mark the camera point O and the θ = 0° axis on the floor. Mark the 15 OD-1 positions at x = d·sinθ, y = d·cosθ with tape and label each mark (for example `d3 +25`): θ = −25°, 0° and +25° at d = 1–4 m, θ = −25° and 0° at 5 m, and θ = 0° at 6 m.",
   "Mount the camera at h_cam and measure the height of the lens centre with V2. Level pitch and roll with V3.",
-  "Record in the log: model file and SHA-256, software versions, laptop model, h_cam, room, light level, date, time, the persons' heights and clothing, and the size of the RC car prints.",
+  "Record in the log: model file and SHA-256, software versions, laptop model, h_cam, room, light level, date, time, the persons' heights and clothing.",
   "Create the log sheet with the columns: file, test, d, θ, view, o, v, k, person, orientation, exposure time, gain, notes.",
 ]));
 add(H2("7.2 Verification of the measurement devices"));
@@ -257,22 +257,22 @@ add(P("**OD-3 Occlusion.** The board stands perpendicular to the axis at 3.5 m w
 add(P("**OD-4 Walking speed.** The person walks across the axis at 4 m, from x = −1.5 m to +1.5 m. The time between the timing marks at x = ±1.0 m should be 4.0 s for 0.5 m/s and 2.0 s for 1.0 m/s, and a pass is repeated if it is more than 10 % off. We record video with the live-stream settings (`rpicam-vid`, 640 × 480, 30 fps, H.264, 3 Mbit/s) and take 5 evenly spaced frames between the marks. For 0 m/s the person stands side-on at x = 0 for 5 s, once facing each walking direction. That gives 3 persons × 2 directions × 5 frames = 30 frames per speed, 90 frames in total. The exposure time is read from the video metadata and used in Eq. 9."));
 add(P("**OD-5 Several persons.** Everyone stands at 4 m unless stated otherwise. The configurations are: one person (reference), two persons 0.5 m apart, two persons overlapping (the second one 1 m behind and 30–50 % hidden), three persons at x = −0.8, 0 and +0.8 m, and three persons staggered and overlapping. 3 images per configuration (one set of positions × front, side, back), 15 images."));
 add(P("**OD-6 Person-free scenes.** Photos of the lab with no person in it: the empty room (3 images), the room with obstacles such as chairs (12) and clutter such as coats on chairs and bags (13). The robot is turned between images so the views are different. For the robot scene, 28 photos of our rover from 14 December without a person in them are used. 56 images in total, and no person may be visible anywhere, not even on posters or screens. Photos in which part of a person can be seen are left out."));
-add(P("**OD-2 RC car (printed pictures).** No real RC car was available, so we use colour prints of RC car pictures from the public test split, which the model was never trained on. A print stands upright on the floor at a free position, distance and angle, and no person may be in the picture, not even feet. We take **30 photos**: 10 at about 0.6–1 m, 10 at 1–2 m and 10 at 2–4 m, spread over the left, centre and right of the picture.", { keepNext: true }));
+add(P("**OD-2 RC car (printed pictures).** No real RC car was available, so we use colour prints of pictures from the public test split, which the model was never trained on. Each print is held or placed at about 1 m from the camera, at a free position and angle. We take **7 photos**, one of each print.", { keepNext: true }));
 add(caption("**Table OD-P.** Photo plan for OD-2 (number of photos).", 120));
-add(table(["Distance", "Photos"], [["0.6 – 1 m", "10"], ["1 – 2 m", "10"], ["2 – 4 m", "10"], ["All", "30"]], [3000, 2000], { center: [1] }));
+add(table(["Print", "Photos"], [["RC car pictures, about 1 m", "5"], ["Rover pictures, about 1 m", "2"], ["All", "7"]], [3000, 2000], { center: [1] }));
 add(...steps([
-  "Print the RC car pictures in colour and measure the width of each print with V2.",
+  "Print the pictures in colour.",
   "Start `quick_photos.py --rotate --pi pi3` (without `--pi pi3` when the camera is on the Raspberry Pi 4). Place the print, step out of the picture and press the space bar. Wrong photo: the `u` key deletes it and goes back.",
-  "Follow Table OD-P. Change the print, its position and its angle between photos, and write down the distance of each photo (tape measure). Do not move the camera or change the light until all photos are done.",
+  "Follow Table OD-P. Change the print, its position and its angle between photos. Do not move the camera or change the light until all photos are done.",
 ]));
 add(H2("7.4 Labelling"));
 add(...steps([
-  "Label all images except OD-2 and OD-6 with the class *person*, and the OD-2 images with the class *rc_car*, following the ground-truth rule in Section 5.",
+  "Label all images except OD-2 and OD-6 with the class *person*, following the ground-truth rule in Section 5. The OD-2 prints are not labelled: a print counts as found when a box of the right class (*rc_car* or *rover*) at confidence ≥ τ lies on the vehicle, checked by eye.",
   "A second annotator re-labels a random 10 % (check V5). Disagreements are discussed and corrected before the evaluation.",
 ]));
 add(H2("7.5 Detection and filling in the tables"));
 add(...steps([
-  "On the GPU laptop, run `eval_module_test.py` (OD-2 and OD-6: `eval_rover_photos.py`) with the round-4 model at τ = 0.25 and τ = 0.40. They write the metrics for every table row.",
+  "On the GPU laptop, run `eval_module_test.py` (OD-2: `eval_od2_prints.py`; OD-6: `eval_rover_photos.py`) with the round-4 model at τ = 0.25 and τ = 0.40. They write the metrics for every table row.",
   "Enter the actual values in the tables and compute Error = Actual − Expected (Eq. 7).",
 ]));
 add(H2("7.6 Processing time (OD-7)"));
@@ -296,7 +296,7 @@ L(...[
   "**OD-3:** less of the person was hidden than planned, and the distance was about 4.6 m instead of 4 m.",
   "**OD-4:** no timing marks are visible, so the speed and the frames were taken from the video between x = −0.8 and +0.8 m. Only 5 of the 12 walks were within ±10 % of the target speed.",
   "**OD-5:** a fourth person took the place of person 3. In rows 5.3 and 5.5 the rear persons were hidden by about 20–40 % and 0–20 %, less than the planned 30–50 %.",
-  "**OD-2:** no real RC car was available, so printed pictures of RC cars were used, placed freely and not on floor marks. Their bearing is not scored.",
+  "**OD-2:** no real RC car was available, so 7 printed pictures (5 RC cars, 2 rovers) were used instead of 30 photos at 0.6–4 m. All were taken at about 1 m; the distance was not measured. Some prints were held by hand, and two also show a printed person. The prints are not hand-labelled, so IoU and bearing are not scored.",
   "**OD-6:** there are no photos of other robots (TurtleBot, another RC car); photos of our rover from 14 December are used for the robot scene.",
   "**Bystanders:** in 36 photos a part of another person is visible at the left edge (x < 60 px). This strip is ignored: 5 detections in it are not counted.",
 ].map(bullet));
@@ -357,10 +357,11 @@ L(testTable([C("Row", 620), C("Platform", 2000), C("Trials N", 950)], [C("t_inf 
 note("On mains power, but other programs were not closed.");
 
 L(H2("8.5 RC car test"));
-L(caption("**Table OD-2.** RC car (printed pictures): distance. Parameter: distance group (0.6–1, 1–2, 2–4 m); free position and angle. Fixed: normal room light, print standing still, no person in view. Trials: 30 photos (Table OD-P). Expected recall: recall of the model on public RC cars of the same size in the picture (Section 3), computed from the labelled photos and entered with the results. **Not recorded yet.**"));
-L(testTable([C("Row", 700), C("Condition", 3400), C("Trials N", 800)], [C("Recall (%)"), C("Mean IoU (–)"), { h: "Wrong class (rover box)", single: 1100 }, { h: "Recall at τ = 0.40 (%)", single: 1100 }],
-  [["2.1", "0.6 ≤ d < 1 m", 10], ["2.2", "1 m ≤ d < 2 m", 10], ["2.3", "2 m ≤ d ≤ 4 m", 10], ["2.4", "All photos", 30]]
-    .map(([n, c, N]) => [[n, c, N], [["", "", ""], ["≥ 0.75", "", ""], "", ""]]), LW));
+L(caption("**Table OD-2.** RC car (printed pictures). Parameter: kind of vehicle in the print. Fixed: d ≈ 1 m, room light, free position and angle. Trials: 7 photos of 7 prints (Table OD-P), 15 Dec 2026, Raspberry Pi 3. Expected: result of the same model on the same pictures in digital form (Section 3). Found = a box of the right class at τ = 0.25 on the vehicle, checked by eye."));
+const t2 = md("OD-2");
+L(testTable([C("Row", 700), C("Condition", 3400), C("Trials N", 800)], [C("Recall (%)"), { h: "Confidence, mean (range)", single: 1700 }, { h: "Wrong class", single: 900 }, { h: "Recall at τ = 0.40 (%)", single: 1100 }, { h: "Round 3: recall (%)", single: 1100 }],
+  t2.map((x) => [[x[0], x[1], x[2]], [[x[3], x[4], x[5].replace(/^[+−]?0$/, "0"), /^−/.test(x[5])], x[6], x[7], x[8], x[9]]]), LW));
+note("Photos `od2a2_02–08.jpg` (`data/test_photos/OD-2/attempt2/`), taken by Ömer Furkan Dirier and Hüseyin Kerem Aktaş. The brackets after the recall give the 95 % interval.");
 
 L(H2("8.6 Summary", { newPage: true }));
 const s = md("OD-S"), val = (i) => s[i][2].replace(" = ", " found = ");
@@ -416,14 +417,13 @@ A(bullet("**All parameters together.** A logistic regression on every labelled p
 A(eq([r("logit P(detected)="), sub("β", "0"), r("+"), sub("β", "1"), r("d+"), sub("β", "2"), r("∣θ∣+"), sub("β", "3"), r("o+"), sub("β", "4"), r("v+"), sub("β", "5"), sub("x", "side"), r("+"), sub("β", "6"), sub("x", "back"), r("+"), sub("β", "7"), sub("x", "p2"), r("+"), sub("β", "8"), sub("x", "p3")]));
 A(P("x_side, x_back, x_p2 and x_p3 are 0/1 indicators for the orientation and the test person, with front-facing and person 1 as the reference. Each coefficient gives the change in the odds of detection per unit of its parameter (or compared to the reference category), with a 95 % confidence interval. If the interval of a coefficient does not include zero, the subsystem is sensitive to that parameter. **Limit:** only 3 of the 261 persons were missed, all of them person 1 behind the board. That is too few for a reliable fit, so the regression only makes sense with more difficult images."));
 A(bullet("**Error decomposition for the bearing.** We split the total bearing error into a detector part (box centre against label centre) and a camera part (label centre against the floor mark)."));
-A(P("For the RC car we compare the recall against distance, and against the size of the car in the image, with the curve measured on the public test split (Section 3). The distance d of a print is measured with the tape measure, or computed from the width w of the print in pixels and its measured width W:"));
-A(eq([r("d="), frac([sub("f", "x"), r("·W")], [r("w")])]));
+A(P("For the RC car we compare the result on each print with the result on the same picture in digital form (Section 3)."));
 A(P("We study the confidence threshold offline. τ is swept from 0.05 to 0.95 in steps of 0.05, and at each step we compute recall (OD-1 to OD-5) and FPI (OD-6). Processing times are summarised by their mean, standard deviation, 95th percentile and maximum. No image may take longer than the 500 ms limit of criterion (e)."));
 A(H1("10. Presentation of the Results"));
 A(bullet("The completed tables of Section 8 and the summary Table OD-S."));
 A(bullet("Recall against distance with one line per bearing, Wilson intervals as error bars, and the expected values as a dashed line."));
 A(bullet("Recall against hidden width and walking speed (one plot each, with intervals)."));
-A(bullet("RC car: recall against distance."));
+A(bullet("RC car: the 7 photos with the detected boxes."));
 A(bullet("Bearing: a scatter plot of θ_det against θ_ref with the line θ_det = θ_ref, and box plots of e_θ for each distance."));
 A(bullet("A histogram of the IoU of all true positives, a precision–recall curve, and a plot of recall and FPI against τ, with τ = 0.25 and 0.40 marked."));
 A(bullet("Box plots and histograms of t_inf and t_total on the GPU laptop, with the 500 ms limit shown."));
@@ -436,6 +436,7 @@ A(P("**Bearing.** The detector itself places the box very accurately: the error 
 A(P("**Occlusion, walking and several persons.** The model is robust to occlusion up to about half of the width: all persons are found at the 25 % and 50 % levels. At the 75 % level, which was 34–66 % hidden in reality, 6 of 9 are found; the three misses are the same person in all three orientations. Walking speed has no effect: all frames are found at 0.5 and 1.0 m/s, although the motion blur at 1.0 m/s is about 5 px. With several persons, every person is found and counted correctly, also when they overlap. With only 3 images per row, the OD-5 result is a first indication and not a precise rate."));
 A(P("**False persons (criterion d).** This is the main open problem. At τ = 0.25 the model reports 8 false persons in 56 person-free images (0.143 per image, limit 0.05). Most of them are the same white plastic bag next to a box on a desk at the back of the room, and once a coat on a chair; these are objects with a size and outline close to a distant person. The confidence of these boxes is low: at τ = 0.40, the threshold of the live tracker, 2 remain, and at τ = 0.50 only 1 (0.018 per image), while 288 of 294 persons are still found. A person threshold of 0.50 would therefore meet criterion (d) at almost no cost in recall. Because it was chosen after the results were seen, it must be confirmed on new person-free photos, ideally in another room. Adding person-free photos of the lab to the training data is the second way to remove these errors."));
 A(P("**Speed.** The processing time of 13.7 ms on average and 19.3 ms at most is far below the 500 ms limit. This leaves almost the whole 2 s budget of FR4.2 for capturing the image and sending it over Wi-Fi, so the detector is not what limits the detection time."));
+A(P("**RC car (OD-2).** We could not find a real RC car for the test, so we tried printed pictures of RC cars and rovers instead. All 7 prints were found by the round-4 model with a confidence of 0.81–0.93, and none was given the wrong class. A print is easier than a real car, however: it is a flat, clear picture from the same public datasets the training images come from (but not one of them). A photo of our own rover taken in the same session was not detected, which shows that cars unlike the training data are still a problem. In the future we will improve the RC car detection, for example with training photos of real small cars in our rooms, and find a real RC car to repeat OD-2 with photos at 0.6–4 m."));
 A(P("**Limits of the test.** The light was 120–195 lux, darker than the planned 300–600 lux, so the results were obtained under harder conditions than planned. The person labels were drafted by a larger standard model and checked by eye and by a second annotator (V5); IoU and the detector part of the bearing error may still be slightly too good. The test used three or four persons and one room, and some rows have only 9 images, so a recall of 100 % has a 95 % lower bound of 70 %. The end-to-end detection time of FR4.2, including capture and transfer, is checked when the subsystems are integrated."));
 
 // ======================================================================

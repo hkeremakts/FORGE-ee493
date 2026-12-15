@@ -2,6 +2,20 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-15 – OD-2 results (printed pictures) in Test Document v3
+- **What I did:** (with Claude Code) FR4.2. Filled Table OD-2 from the photos Ömer Furkan Dirier took with me on 15 Dec
+  (`data/test_photos/OD-2/attempt2/`, his results in `OmerFurkanDirier/test_results/2026-12-15/`). New script
+  `scripts/eval_od2_prints.py` re-runs both models on the 7 prints and on the same pictures in digital form
+  (`results/module_test/od2_prints.csv`). Added the RC car paragraph to the discussion.
+- **Decisions:**
+  - **Decision:** OD-2 = 7 printed pictures (5 RC cars, 2 rovers) at about 1 m, not 30 at 0.6–4 m; found = box of the
+    right class on the vehicle, checked by eye (no hand labels, so no IoU). Expected = result on the digital picture.
+    **Reason:** these are the photos that were taken; no real RC car available.
+- **Results / measurements:** round 4 at τ = 0.25: 5/5 RC car prints, 2/2 rover prints (confidence 0.81–0.93), 0 wrong
+  class; same at τ = 0.40 and with round 3. od2a2_01 (our real rover) not found, not part of Table OD-2.
+- **Problems / open questions:** real RC cars unlike the training data (our rover) are still missed.
+- **Next steps:** improve RC car detection (training photos of real small cars in our rooms); repeat OD-2 with a real RC car.
+
 ### 2026-12-15 – Test Document v3: device checks, discussion, OD-2 with printed RC car pictures
 - **What I did:** (with Claude Code) FR4.2. Made `test_document/RAPTOR_Test_Document_Object_Detection_v3.docx/.pdf`
   (18 pages): Table OD-V filled in, new Section 11 *Discussion*, summary "mostly passed, with a couple of small
