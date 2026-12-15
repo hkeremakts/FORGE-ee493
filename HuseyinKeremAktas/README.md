@@ -53,7 +53,10 @@ in the camera image, and tracks the target across frames so the robot can follow
 - **Our document v1 (2026-12-13), with results:**
   [test_document/RAPTOR_Test_Document_Object_Detection_v1.docx](test_document/RAPTOR_Test_Document_Object_Detection_v1.docx).
   Lighting test OD-2 removed for now, RC car test OD-8 added (90 photos, not recorded yet). Not in the team document yet.
-- **Our document v2 (2026-12-15), current:**
+- **Our document v3 (2026-12-15), current:**
+  [test_document/RAPTOR_Test_Document_Object_Detection_v3.pdf](test_document/RAPTOR_Test_Document_Object_Detection_v3.pdf).
+  Device checks done, discussion added, "mostly passed"; OD-2 with printed RC car pictures, table still empty.
+- **Our document v2 (2026-12-15):**
   [test_document/RAPTOR_Test_Document_Object_Detection_v2.pdf](test_document/RAPTOR_Test_Document_Object_Detection_v2.pdf).
   All person tests for the round-4 model; RC car test is now OD-2 and is being repeated (empty table, plan: 30 photos at
   free positions); no CPU laptop; plan = photos taken. Criterion (d) fails (8 false persons in 56 person-free images).
@@ -70,7 +73,6 @@ in the camera image, and tracks the target across frames so the robot can follow
   - Photos: `python scripts/quick_photos.py --rotate`. Walking clips: `python scripts/od4_video.py --rotate`.
   - The `.h264` clips are stored upside down, rotate them by 180° when reading.
 - **Next:**
-  - second annotator for 10 % of the labels; device checks V1, V2, V5;
   - criterion (d): new person-free photos to check τ = 0.50 for persons; train with photos of our rover;
   - give the new Test Document version to the team;
   - live detection + tracking demo (step 10) with the round-4 model;

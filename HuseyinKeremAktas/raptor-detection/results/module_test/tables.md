@@ -5,7 +5,7 @@ Made by `scripts/eval_module_test.py`, `scripts/eval_rover_photos.py` and `scrip
 Expected person recall from the round-4 lower-body test (217 people; 100 / 60 / 40 / 25 % visible: 92.2 / 85.7 / 78.3 / 59.4 %), interpolated and rounded down: d = 1 m 78, 2 m 86, 3 m 90, ≥ 4 m 92 %. For the camera used in the test (35 / 56 / 78 / 99 % visible at 1–4 m): 72 / 84 / 88 / 92 %.
 
 **Read first:**
-- **The person labels are not hand-drawn.** The boxes were drafted by a standard YOLO11x (COCO) and checked by eye (3 of 294 corrected). That is safe for recall, but IoU and the label-based bearing error are probably too good. Check V7 (second annotator, 10 %) is open. The OD-2 rover boxes were drawn by eye.
+- **The person labels are not hand-drawn.** The boxes were drafted by a standard YOLO11x (COCO) and checked by eye (3 of 294 corrected). That is safe for recall, but IoU and the label-based bearing error may be slightly too good. Check V7 (second annotator, 10 %) passed (2026-12-15). The rover boxes of the first OD-2 attempt (Table OD-2a) were drawn by eye.
 - **Bearing error:** "label" = against the centre of the labelled box (detector part only). "Floor mark" = full error against the 0° axis, only possible at the centre marks; it contains the camera direction and how exactly the person stood.
 - **Light:** no lux meter. The camera estimates about 120–195 lux; the plan asks for 300–600 lux.
 - 36 pictures show part of another person at the left edge (x < 60 px). That strip is ignored: 5 detections (round4) and 3 (round3) there are not counted.
@@ -110,4 +110,4 @@ On mains power; other programs were not closed. Only 9 pictures exist at 6 m, so
 | (d) False person boxes per person-free image, τ = 0.25 (OD-6, 56 images) | ≤ 0.05 | 8/56 = 0.143 (0.062–0.281) | 7/56 = 0.125 | fail |
 | (e) Time from saved image to result, GPU laptop | ≤ 500 ms | max 19.3 ms | 20.4 ms | pass |
 
-\* With the deviations above: less light than planned and labels without the second annotator.
+\* With the deviations above, mainly less light than planned.

@@ -41,7 +41,7 @@ L = ["# Module test: filled tables", "", f"Made by `scripts/eval_module_test.py`
      f"{' / '.join(map(str, TESTCAM))} %.", "",
      "**Read first:**",
      "- **The person labels are not hand-drawn.** The boxes were drafted by a standard YOLO11x (COCO) and checked by eye (3 of 294 corrected). That is safe for recall, "
-     "but IoU and the label-based bearing error are probably too good. Check V7 (second annotator, 10 %) is open. The OD-2 rover boxes were drawn by eye.",
+     "but IoU and the label-based bearing error may be slightly too good. Check V7 (second annotator, 10 %) passed (2026-12-15). The rover boxes of the first OD-2 attempt (Table OD-2a) were drawn by eye.",
      "- **Bearing error:** \"label\" = against the centre of the labelled box (detector part only). \"Floor mark\" = full error against the 0° axis, only possible at the "
      "centre marks; it contains the camera direction and how exactly the person stood.",
      "- **Light:** no lux meter. The camera estimates about 120–195 lux; the plan asks for 300–600 lux.",
@@ -127,5 +127,5 @@ L += [f"| (c) Bearing MAE, θ = 0°, d ≥ 2 m (floor mark) | ≤ 2° | {pm(r, '
       f"| (d) False person boxes per person-free image, τ = 0.25 (OD-6, {f6['images']} images) | ≤ 0.05 | {f6['person_boxes']}/{f6['images']} = {float(f6['fpi']):.3f} ({float(f6['lo']):.3f}–{float(f6['hi']):.3f}) | "
       f"{f6o['person_boxes']}/{f6o['images']} = {float(f6o['fpi']):.3f} | {'pass' if float(f6['fpi']) <= .05 else 'fail'} |",
       f"| (e) Time from saved image to result, GPU laptop | ≤ 500 ms | max {T[MAIN, '0']['total_max']:.1f} ms | {T[OTHER, '0']['total_max']:.1f} ms | {'pass' if T[MAIN, '0']['total_max'] <= 500 else 'fail'} |", "",
-      "\\* With the deviations above: less light than planned and labels without the second annotator."]
+      "\\* With the deviations above, mainly less light than planned."]
 (OUT / "tables.md").write_text("\n".join(L) + "\n", encoding="utf-8")

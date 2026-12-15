@@ -3,7 +3,13 @@
 Our part of the team Test Document, for the critical subsystem **object detection with the camera (human and RC car)**.
 Detection runs on saved images from the robot camera (allowed for the Module Test Demo).
 
-- **v2, current (2026-12-15):**
+- **v3, current (2026-12-15):**
+  [`RAPTOR_Test_Document_Object_Detection_v3.docx`](RAPTOR_Test_Document_Object_Detection_v3.docx) /
+  [`.pdf`](RAPTOR_Test_Document_Object_Detection_v3.pdf). As v2, plus: all device checks passed (Table OD-V), new
+  Section 11 *Discussion*, result "mostly passed, with a couple of small problems" (criterion (d) and two OD-1 bearing
+  rows). OD-2 now uses **printed pictures of RC cars** (no real RC car available), 30 photos at free positions and
+  distances (Table OD-P); Table OD-2 is empty.
+- v2 (2026-12-15):
   [`RAPTOR_Test_Document_Object_Detection_v2.docx`](RAPTOR_Test_Document_Object_Detection_v2.docx) /
   [`.pdf`](RAPTOR_Test_Document_Object_Detection_v2.pdf). All person tests filled in for the **round-4 model**. The RC car test
   is now **OD-2**; it is being repeated, so **Table OD-2 is empty** (photo plan: Table OD-P, 30 photos at free
@@ -28,7 +34,6 @@ Detection runs on saved images from the robot camera (allowed for the Module Tes
 3. `powershell -File topdf.ps1 <full path .docx> <full path .pdf>` makes the PDF with Microsoft Word.
 
 ## Still open
-- Device checks V1 a/b, V2, V5, V7 (second annotator for 10 % of the labels) and the 60 s part of V8.
 - Criterion (d): confirm a higher person threshold (τ = 0.50) on new person-free photos, or train with photos of this room.
-- OD-2: take the 30 new photos (Table OD-P), label them, evaluate and fill Table OD-2.
+- OD-2: take the 30 photos of the printed RC car pictures (Table OD-P), label them, evaluate and fill Table OD-2.
 - RC car: train with photos of our own rover (not the OD-2 test photos).

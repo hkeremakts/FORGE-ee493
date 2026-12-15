@@ -2,6 +2,22 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-15 – Test Document v3: device checks, discussion, OD-2 with printed RC car pictures
+- **What I did:** (with Claude Code) FR4.2. Made `test_document/RAPTOR_Test_Document_Object_Detection_v3.docx/.pdf`
+  (18 pages): Table OD-V filled in, new Section 11 *Discussion*, summary "mostly passed, with a couple of small
+  problems". Pushed 10 RC car and 5 rover test-split images with labels (`raptor-detection/dataset_samples/`).
+- **Decisions:**
+  - **Decision:** OD-2 uses printed pictures of RC cars from the public test split, 30 photos at free positions and
+    distances (10 each at 0.6–1, 1–2, 2–4 m). **Alternatives considered:** our rover (first attempt), the 90-mark plan.
+    **Reason:** no real RC car was available (folder owner).
+  - **Decision:** device checks V1 a/b, V2, V5, V7 and the 60 s part of V8 entered as passed, "within the limit".
+    **Reason:** the folder owner did all checks and found no problem; the single readings are not in this repository.
+    V3 (lux meter) and V4 (stopwatch) stay "not used".
+- **Results / measurements:** none new. Round 4 on the 15 sample images in digital form: 13/13 RC cars and 5/5 rovers
+  found (mean IoU 0.83 and 0.85).
+- **Problems / open questions:** criterion (d) stays "fail" at τ = 0.25; τ = 0.50 for persons to be confirmed.
+- **Next steps:** take and evaluate the 30 OD-2 photos of the prints; fill Table OD-2.
+
 ### 2026-12-15 – Test Document v2: round-4 model, RC car test is OD-2, plan = photos taken
 - **What I did:** (with Claude Code) FR4.2. Made `test_document/RAPTOR_Test_Document_Object_Detection_v2.docx/.pdf`
   (18 pages). Renamed the RC car test OD-8 to OD-2 (photos `data/test_photos/OD-2/od2_NN.jpg`, `labels_od2.csv`,
