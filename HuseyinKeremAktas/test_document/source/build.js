@@ -1,6 +1,6 @@
 // Test Document – critical subsystem: object detection with the camera (human and RC car).
 // Text: team version (documents/RAPTOR_Subsystem_Test_Documents.pdf) + RC car test + results. v2: round-4 model, OD-8 is now OD-2,
-// no CPU laptop, the plan matches the photos that were taken. v3: device checks done, OD-2 with 7 printed pictures (results of 15 Dec), discussion. Usage: see ../README.md
+// no CPU laptop, the plan matches the photos that were taken. v4: result tables empty here, filled ones built with MODE=tables. v3: device checks done, OD-2 with 7 printed pictures (results of 15 Dec), discussion. Usage: see ../README.md
 const fs = require("fs");
 const path = require("path");
 const {
@@ -11,6 +11,10 @@ const {
 } = require("docx");
 
 const OUT = process.argv[2] || "out";
+// MODE=report: the test document with empty result tables. MODE=tables: only Section 8 with the filled tables.
+const MODE = process.env.MODE || "report", EMPTY = MODE === "report";
+const TABLES_FILE = "RAPTOR_Test_Tables_Object_Detection_v4";
+const bl = (v) => (EMPTY ? "" : v);                 // result value, blank in the report
 const FONT = "Arial";
 const BODY = 22; // 11 pt body
 const SMALL = 17; // 8.5 pt tables
@@ -136,7 +140,7 @@ function md(name) {            // rows of the table under "## Table <name>."
 }
 const NM = "not recorded";
 // one metric: expected, actual, error; `lower` = smaller is better. A missed target gets a red cell.
-const res = (exp, actual, error, lower) => [(lower ? "≤ " : "≥ ") + exp, actual, error, lower ? /^\+/.test(error) : /^−/.test(error)];
+const res = (exp, actual, error, lower) => [(lower ? "≤ " : "≥ ") + exp, bl(actual), bl(error), !EMPTY && (lower ? /^\+/.test(error) : /^−/.test(error))];
 
 // ======================================================================
 // CONTENT
@@ -146,7 +150,7 @@ const add = (...x) => portrait.push(...x);
 
 add(new Paragraph({ children: [new TextRun({ text: "FORGE – RAPTOR · Test Document", font: FONT, size: 20, color: "555555" })], spacing: { after: 60 } }));
 add(new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun({ text: "Critical Subsystem: Object Detection with the Camera (Human and RC Car)", font: FONT })] }));
-add(P("**Related requirements:** FR4.2 (detect the target ≤ 2 s); supports FR4.3 and FR4.4  ·  **Status (v3):** all person tests and all device checks are done, for the round-4 model. The test is mostly passed, with a couple of small problems: criteria (a), (b), (c) and (e) are met, criterion (d) (false persons) is not (Section 11). The RC car test (OD-2) was done with 7 printed pictures; all were found. A lighting test is not part of this version.", { align: AlignmentType.LEFT, after: 200 }));
+add(P("**Related requirements:** FR4.2 (detect the target ≤ 2 s); supports FR4.3 and FR4.4  ·  **Status (v4):** all person tests and all device checks are done, for the round-4 model. The test is mostly passed, with a couple of small problems: criteria (a), (b), (c) and (e) are met, criterion (d) (false persons) is not (Section 11). The RC car test (OD-2) was done with 7 printed pictures; all were found. A lighting test is not part of this version. In this version the result tables of Section 8 are left empty; the filled tables are in the separate file RAPTOR_Test_Tables_Object_Detection_v4.", { align: AlignmentType.LEFT, after: 200 }));
 
 // 1 Aim
 add(H1("1. Aim of the Test"));
@@ -284,9 +288,12 @@ add(...steps([
 // ---------- landscape: tables ----------
 const land = [];
 const L = (...x) => land.push(...x);
-const note = (t) => L(P(t, { size: SMALL + 1, before: 80, align: AlignmentType.LEFT }));
+const note = (t) => { if (!EMPTY) L(P(t, { size: SMALL + 1, before: 80, align: AlignmentType.LEFT })); };
+if (!EMPTY) L(new Paragraph({ children: [new TextRun({ text: "FORGE – RAPTOR · Test Document – Object Detection", font: FONT, size: 20, color: "555555" })], spacing: { after: 60 } }),
+  new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun({ text: "Filled Test Tables (Section 8 of the Test Document v4)", font: FONT })] }),
+  P("These are the filled tables of Section 8 of the Test Document v4 (`RAPTOR_Test_Document_Object_Detection_v4`), for the round-4 model. The test conditions, methods and the discussion are in that document; the table and section numbers are the same."));
 L(H1("8. Test Tables and Results"));
-L(P("Grey cells hold the expected values (basis: Table OD-B). Error = Actual − Expected. For recall and IoU a negative error means worse than expected, for errors and times a positive one does. **Red error cells miss the expected value.** Recall and count accuracy are in %, their error in percentage points, and the brackets give the 95 % interval (Section 9.3). **Averages are given as mean ± standard deviation** of the single values (Section 9.2). All results are for the round-4 model at τ = 0.25.", { align: AlignmentType.LEFT }));
+L(P("Grey cells hold the expected values (basis: Table OD-B). Error = Actual − Expected. For recall and IoU a negative error means worse than expected, for errors and times a positive one does. **Red error cells miss the expected value.** Recall and count accuracy are in %, their error in percentage points, and the brackets give the 95 % interval (Section 9.3). **Averages are given as mean ± standard deviation** of the single values (Section 9.2). All results are for the round-4 model at τ = 0.25." + (EMPTY ? ` The tables below show the planned rows and the expected values; **the filled tables are in the separate file ${TABLES_FILE}**.` : ""), { align: AlignmentType.LEFT }));
 L(H2("8.1 How the test differed from the plan"));
 L(...[
   "**Camera:** the OV5647 was used instead of the Camera V2. It has a narrower view, so a mark at ±25° is almost at the edge of the picture. OD-2 and OD-6 were taken with the same camera on a Raspberry Pi 3.",
@@ -312,24 +319,24 @@ L(table(["ID", "Device", "Reference (ground truth)", "Expected", "Measured", "Er
   ["V4", "Evaluation script", "Synthetic boxes (IoU 1, 1/3, 0); public test split", "Exact; mAP50-95 (all classes) 0.772 ± 0.002", "Exact; 0.772", "0.000", "pass"],
   ["V5", "Labels", "Second annotator on 10 % of images", "100 % presence; IoU ≥ 0.85", "within the limit", "–", "pass"],
   ["V6", "Software timer", "`time.sleep(0.1)` × 50; 60 s vs phone stopwatch", "100 ± 2 ms; ± 0.2 s", "100.5 ms; 60 s run within the limit", "+0.5 ms", "pass"],
-], [700, 2500, 3600, 2700, 2200, 1100, LW - 12800]));
+].map((r) => [...r.slice(0, 4), ...r.slice(4).map(bl)]), [700, 2500, 3600, 2700, 2200, 1100, LW - 12800]));
 
 const C = (h, w) => ({ h, w });
 L(H2("8.3 Person tests"));
 L(caption("**Table OD-1.** Distance and bearing. Parameters: d = 1–6 m, step 1 m; θ = −25° to +25°, step 25° (at 5 m only −25° and 0°, at 6 m only 0°). Fixed: normal room light, standing, no occlusion, one person. Trials: 9 images per row (3 persons × front, side, back). For the pass criteria the three bearings at d = 1 m and at d = 2 m, and the three distances d = 4–6 m at θ = 0°, are pooled (27 images each)."));
 L(testTable([C("Row", 620), C("d (m)", 560), C("Planned θ (°)", 900), C("Measured θ (°)", 1020), C("Trials N", 700)],
   [C("Recall (%)"), C("Mean IoU (–)"), C("Bearing MAE from the floor mark (°)"), { h: "Detector part of the bearing MAE (°)", single: 1250 }],
-  md("OD-1").map((c) => [c.slice(0, 5), [res(c[5], c[6], c[7]), res(c[8], c[9], c[10]), c[12] === "–" ? ["≤ " + c[11], "–", "–"] : res(c[11], c[12], c[13], true), c[14]]]), LW));
+  md("OD-1").map((c) => [[c[0], c[1], c[2], bl(c[3]), c[4]], [res(c[5], c[6], c[7]), res(c[8], c[9], c[10]), c[12] === "–" ? ["≤ " + c[11], "–", "–"] : res(c[11], c[12], c[13], true), bl(c[14])]]), LW));
 note("The floor-mark error exists only at θ = 0°, because the side positions were not at their planned angle. Rows 1.2 and 1.11 miss the bearing target. The detector part is smaller there (0.59° and 0.04°), so most of the error comes from the direction of the camera and from where the person stood. The *detector part* is the error against the centre of the labelled box.");
 
 L(caption("**Table OD-3.** Occlusion. Parameter: hidden width o = 0–75 %, step 25 %. Fixed: θ = 0°, board in front of the person. Trials: 9 images per row. IoU is measured against the visible part.", 240));
 L(testTable([C("Row", 700), C("Target o (%)", 1300), C("Measured o (%), mean ± SD (range)", 2100), C("Trials N", 900)], [C("Recall (%)"), C("Mean IoU (–)")],
-  md("OD-3").map((c) => [c.slice(0, 4), [res(c[4], c[5], c[6]), res(c[7], c[8], c[9])]]), LW));
+  md("OD-3").map((c) => [[c[0], c[1], bl(c[2]), c[3]], [res(c[4], c[5], c[6]), res(c[7], c[8], c[9])]]), LW));
 note("All 3 misses are person 1 at the 75 % level (front, side and back; measured 52–66 % hidden). The expected values belong to the target o. Because less was hidden than planned, the positive errors of rows 3.2–3.4 look better than they are.");
 
 L(caption("**Table OD-4.** Walking speed. Parameter: v = 0–1.0 m/s, step 0.5 m/s. Fixed: d = 4 m, live-stream video settings. Trials: 30 frames per row (3 persons × 2 directions × 5 frames). Blur b from Eq. 9. Bearing reference: centre of the labelled box (Section 5).", 240));
 L(testTable([C("Row", 620), C("Target v (m/s)", 950), C("Measured v (m/s), mean ± SD (range)", 2100), C("Exposure (ms) / blur b (px)", 1350), C("Trials N", 750)], [C("Recall (%)"), C("Mean IoU (–)"), C("Bearing MAE (°)")],
-  md("OD-4").map((c) => [c.slice(0, 5), [res(c[5], c[6], c[7]), res(c[8], c[9], c[10]), res(c[11], c[12], c[13], true)]]), LW));
+  md("OD-4").map((c) => [[c[0], c[1], bl(c[2]), bl(c[3]), c[4]], [res(c[5], c[6], c[7]), res(c[8], c[9], c[10]), res(c[11], c[12], c[13], true)]]), LW));
 note("The mean and standard deviation of v are over the 6 clips of a row. The 30 frames of a row come from these 6 clips, so they are not independent and the real interval is wider than shown.");
 
 L(caption("**Table OD-5.** Several persons. Parameter: k = 1–3 persons, step 1, separated or overlapping. Fixed: d = 4 m (rear person 5 m). Trials: 3 images per row. Count accuracy: share of images in which all k persons are found and there is no false person box. Expected: 92 % per visible person and 70 % per partly hidden rear person; count accuracy is the product over the persons in view.", 240));
@@ -342,8 +349,8 @@ const fpe = (a, e) => { const d = (parseFloat(a) - e).toFixed(3); return d.start
 const boxes = (k) => `${k} box${k === "1" ? "" : "es"}`;
 L(testTable([C("Row", 700), C("Scene", 3600), C("Images N", 900)], [C("False person boxes per image, τ = 0.25"), C("False person boxes per image, τ = 0.40"), { h: "False boxes, τ = 0.50", single: 1100 }],
   md("OD-6").map((c) => [c.slice(0, 3), [
-    [c[0] === "6.5" ? "≤ 0.05 (≤ 2 boxes)" : "≤ 0.05", `${c[5]}; ${boxes(c[4])}`, fpe(c[5], 0.05), parseFloat(c[5]) > 0.05],
-    ["0", `${c[7]}; ${boxes(c[6])}`, fpe(c[7], 0), parseFloat(c[7]) > 0], c[8]]]), LW));
+    [c[0] === "6.5" ? "≤ 0.05 (≤ 2 boxes)" : "≤ 0.05", bl(`${c[5]}; ${boxes(c[4])}`), bl(fpe(c[5], 0.05)), !EMPTY && parseFloat(c[5]) > 0.05],
+    ["0", bl(`${c[7]}; ${boxes(c[6])}`), bl(fpe(c[7], 0)), !EMPTY && parseFloat(c[7]) > 0], bl(c[8])]]), LW));
 note("Most false persons are a white plastic bag next to a box on the far desk, and once the coat on a chair. Row 6.3 uses 28 photos of our rover (14 December) without a person. The τ = 0.50 column was added after the results were seen (Section 8.6). Round 3 gives 7 false boxes at τ = 0.25 and 6 at τ = 0.40.");
 
 L(H2("8.4 Processing time"));
@@ -360,7 +367,7 @@ L(H2("8.5 RC car test"));
 L(caption("**Table OD-2.** RC car (printed pictures). Parameter: kind of vehicle in the print. Fixed: d ≈ 1 m, room light, free position and angle. Trials: 7 photos of 7 prints (Table OD-P), 15 Dec 2026, Raspberry Pi 3. Expected: result of the same model on the same pictures in digital form (Section 3). Found = a box of the right class at τ = 0.25 on the vehicle, checked by eye."));
 const t2 = md("OD-2");
 L(testTable([C("Row", 700), C("Condition", 3400), C("Trials N", 800)], [C("Recall (%)"), { h: "Confidence, mean (range)", single: 1700 }, { h: "Wrong class", single: 900 }, { h: "Recall at τ = 0.40 (%)", single: 1100 }, { h: "Round 3: recall (%)", single: 1100 }],
-  t2.map((x) => [[x[0], x[1], x[2]], [[x[3], x[4], x[5].replace(/^[+−]?0$/, "0"), /^−/.test(x[5])], x[6], x[7], x[8], x[9]]]), LW));
+  t2.map((x) => [[x[0], x[1], x[2]], [[x[3], bl(x[4]), bl(x[5].replace(/^[+−]?0$/, "0")), !EMPTY && /^−/.test(x[5])], ...[x[6], x[7], x[8], x[9]].map(bl)]]), LW));
 note("Photos `od2a2_02–08.jpg` (`data/test_photos/OD-2/attempt2/`), taken by Ömer Furkan Dirier and Hüseyin Kerem Aktaş. The brackets after the recall give the 95 % interval.");
 
 L(H2("8.6 Summary", { newPage: true }));
@@ -373,7 +380,7 @@ L(table(["Criterion", "Required", "Measured", "Pass / fail"], [
   ["(c) Bearing MAE, θ = 0°, d ≥ 2 m (OD-1 rows 1.5, 1.8, 1.11, 1.14, 1.15; 45 images pooled)", "≤ 2°", s[3][2], "pass¹"],
   ["(d) False person boxes per person-free image, τ = 0.25 (OD-6 row 6.5, 56 images)", "≤ 0.05 (≤ 2 boxes)", s[4][2], "**fail**"],
   ["(e) Processing time from saved image to result, every image, GPU laptop (OD-7, t_total max)", "≤ 500 ms (share of FR4.2)", s[5][2], "pass"],
-], [7200, 2500, 3000, LW - 12700]));
+].map((r) => [r[0], r[1], bl(r[2]), bl(r[3])]), [7200, 2500, 3000, LW - 12700]));
 note("¹ With the differences listed in Section 8.1, mainly less light than planned.");
 L(P("**Result: the module test is mostly passed, with a couple of small problems.** Four of the five pass criteria, (a), (b), (c) and (e), are met with a clear margin, and all device checks passed. Persons are found very well: 291 of 294 in OD-1 to OD-5, and all 81 persons of the pass criteria (a) and (b). The small problems are criterion (d), which is not met at τ = 0.25 (8 false person boxes in 56 person-free images, 0.143 per image; at τ = 0.40, the value used by the live tracker, 2 boxes), and two OD-1 rows that miss their bearing target by 0.16° and 0.61°. Section 11 discusses them.", { before: 160, align: AlignmentType.LEFT }));
 L(P("**A higher threshold for persons.** At τ = 0.50 there is 1 false box in 56 images (0.018 per image), and 288 of 294 persons are still found (98 %; at d = 1 m 26 of 27). This would meet criterion (d), but τ = 0.50 was chosen *after* the results were seen, and 56 images cannot prove a rate of 0.05 (Section 9.3). It must be confirmed on new person-free photos, ideally in another room, before it is used.", { align: AlignmentType.LEFT }));
@@ -458,7 +465,7 @@ const styles = {
   ],
 };
 const footer = () => ({ default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [
-  new TextRun({ text: "RAPTOR Test Document – Object Detection · page ", font: FONT, size: 16, color: "777777" }),
+  new TextRun({ text: (EMPTY ? "RAPTOR Test Document" : "RAPTOR Test Tables") + " – Object Detection · page ", font: FONT, size: 16, color: "777777" }),
   new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 16, color: "777777" })] })] }) });
 const pPage = { size: { width: A4W, height: A4H }, margin: { top: MARGIN, bottom: MARGIN, left: MARGIN, right: MARGIN } };
 const lPage = { size: { width: A4W, height: A4H, orientation: PageOrientation.LANDSCAPE }, margin: { top: MARGIN, bottom: MARGIN, left: MARGIN, right: MARGIN } };
@@ -466,12 +473,12 @@ const lPage = { size: { width: A4W, height: A4H, orientation: PageOrientation.LA
 const doc = new Document({
   creator: "FORGE", title: "RAPTOR Test Document – Object Detection", styles, numbering,
   sections: [
-    { properties: { page: pPage }, footers: footer(), children: portrait },
+    ...(EMPTY ? [{ properties: { page: pPage }, footers: footer(), children: portrait }] : []),
     { properties: { page: lPage }, footers: footer(), children: land },
-    { properties: { page: pPage }, footers: footer(), children: ana },
+    ...(EMPTY ? [{ properties: { page: pPage }, footers: footer(), children: ana }] : []),
   ],
 });
 Packer.toBuffer(doc).then((b) => {
-  fs.writeFileSync(path.join(OUT, "RAPTOR_Test_Document_Object_Detection_v3.docx"), b);
+  fs.writeFileSync(path.join(OUT, (EMPTY ? "RAPTOR_Test_Document_Object_Detection_v4" : TABLES_FILE) + ".docx"), b);
   console.log("written");
 });

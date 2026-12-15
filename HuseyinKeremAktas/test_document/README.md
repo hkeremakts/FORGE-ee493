@@ -3,7 +3,13 @@
 Our part of the team Test Document, for the critical subsystem **object detection with the camera (human and RC car)**.
 Detection runs on saved images from the robot camera (allowed for the Module Test Demo).
 
-- **v3, current (2026-12-15):**
+- **v4, current (2026-12-15):** two files.
+  - Report: [`RAPTOR_Test_Document_Object_Detection_v4.docx`](RAPTOR_Test_Document_Object_Detection_v4.docx) /
+    [`.pdf`](RAPTOR_Test_Document_Object_Detection_v4.pdf), 18 pages. Same text, expected values and discussion as v3,
+    but the **result tables of Section 8 are empty** (planned rows and expected values only).
+  - Filled tables: [`RAPTOR_Test_Tables_Object_Detection_v4.docx`](RAPTOR_Test_Tables_Object_Detection_v4.docx) /
+    [`.pdf`](RAPTOR_Test_Tables_Object_Detection_v4.pdf), 7 pages: Section 8 with all results.
+- v3 (2026-12-15):
   [`RAPTOR_Test_Document_Object_Detection_v3.docx`](RAPTOR_Test_Document_Object_Detection_v3.docx) /
   [`.pdf`](RAPTOR_Test_Document_Object_Detection_v3.pdf). As v2, plus: all device checks passed (Table OD-V), new
   Section 11 *Discussion*, result "mostly passed, with a couple of small problems" (criterion (d) and two OD-1 bearing
@@ -31,7 +37,8 @@ Detection runs on saved images from the robot camera (allowed for the Module Tes
 `eval_od2_prints.py` (OD-2), `eval_rover_photos.py` (OD-6), then `module_test_tables.py`.
 
 1. `python figs.py out` draws the two figures.
-2. `node build.js out` writes the .docx into `out/`. It needs the `docx` npm package.
+2. `node build.js out` writes the report (empty result tables) into `out/`; `MODE=tables node build.js out` writes the
+   file with the filled tables. It needs the `docx` npm package.
 3. `powershell -File topdf.ps1 <full path .docx> <full path .pdf>` makes the PDF with Microsoft Word.
 
 ## Still open

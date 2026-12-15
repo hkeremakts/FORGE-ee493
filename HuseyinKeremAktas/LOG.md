@@ -2,6 +2,16 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-15 – Test Document v4: filled tables in a separate file
+- **What I did:** (with Claude Code) FR4.2. Split v3 into two files: the report
+  `RAPTOR_Test_Document_Object_Detection_v4` (Section 8 tables empty: planned rows and expected values only) and
+  `RAPTOR_Test_Tables_Object_Detection_v4` (Section 8 with all results). One source, `build.js`, with `MODE=tables`.
+- **Decisions:**
+  - **Decision:** the report does not show the filled tables for now. **Reason:** folder owner's request.
+    The text outside the tables (8.1 deviations, summary paragraphs, discussion) is kept in the report.
+- **Results / measurements:** none new.
+- **Next steps:** none for the document; open points as in `test_document/README.md`.
+
 ### 2026-12-15 – OD-2 results (printed pictures) in Test Document v3
 - **What I did:** (with Claude Code) FR4.2. Filled Table OD-2 from the photos Ömer Furkan Dirier took with me on 15 Dec
   (`data/test_photos/OD-2/attempt2/`, his results in `OmerFurkanDirier/test_results/2026-12-15/`). New script

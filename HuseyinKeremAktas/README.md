@@ -53,7 +53,10 @@ in the camera image, and tracks the target across frames so the robot can follow
 - **Our document v1 (2026-12-13), with results:**
   [test_document/RAPTOR_Test_Document_Object_Detection_v1.docx](test_document/RAPTOR_Test_Document_Object_Detection_v1.docx).
   Lighting test OD-2 removed for now, RC car test OD-8 added (90 photos, not recorded yet). Not in the team document yet.
-- **Our document v3 (2026-12-15), current:**
+- **Our document v4 (2026-12-15), current:**
+  [report with empty result tables](test_document/RAPTOR_Test_Document_Object_Detection_v4.pdf) and, separately,
+  [the filled tables](test_document/RAPTOR_Test_Tables_Object_Detection_v4.pdf).
+- **Our document v3 (2026-12-15):**
   [test_document/RAPTOR_Test_Document_Object_Detection_v3.pdf](test_document/RAPTOR_Test_Document_Object_Detection_v3.pdf).
   Device checks done, discussion added, "mostly passed"; OD-2 done with 7 printed pictures (all found, 15 Dec).
 - **Our document v2 (2026-12-15):**
