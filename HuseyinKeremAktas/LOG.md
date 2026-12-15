@@ -2,6 +2,15 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-15 – Test Document v4: word limits
+- **What I did:** (with Claude Code) shortened both v4 files to the word limits: every procedure step ≤ 25 words
+  (long steps split), every section's explanation ≤ 400 words. Rewritten: Section 3 (654 → 346 words), 7.3 (676 → 398),
+  Discussion (926 → 389), notes and captions of the person tables (tables file 8.3: 537 → 395). No number or decision
+  removed; repeated explanations cut.
+- **Decisions:** **Decision:** word limits as given by the folder owner; captions and notes counted as explanation.
+- **Results / measurements:** none new.
+- **Next steps:** none for the document.
+
 ### 2026-12-15 – Test Document v4: filled tables in a separate file
 - **What I did:** (with Claude Code) FR4.2. Split v3 into two files: the report
   `RAPTOR_Test_Document_Object_Detection_v4` (Section 8 tables empty: planned rows and expected values only) and

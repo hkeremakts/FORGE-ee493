@@ -5,8 +5,9 @@ Detection runs on saved images from the robot camera (allowed for the Module Tes
 
 - **v4, current (2026-12-15):** two files.
   - Report: [`RAPTOR_Test_Document_Object_Detection_v4.docx`](RAPTOR_Test_Document_Object_Detection_v4.docx) /
-    [`.pdf`](RAPTOR_Test_Document_Object_Detection_v4.pdf), 18 pages. Same text, expected values and discussion as v3,
-    but the **result tables of Section 8 are empty** (planned rows and expected values only).
+    [`.pdf`](RAPTOR_Test_Document_Object_Detection_v4.pdf), 16 pages. Same content as v3, but the **result tables of
+    Section 8 are empty** (planned rows and expected values only). Word limits: every procedure step ≤ 25 words,
+    every section's explanation ≤ 400 words (also in the tables file).
   - Filled tables: [`RAPTOR_Test_Tables_Object_Detection_v4.docx`](RAPTOR_Test_Tables_Object_Detection_v4.docx) /
     [`.pdf`](RAPTOR_Test_Tables_Object_Detection_v4.pdf), 7 pages: Section 8 with all results.
 - v3 (2026-12-15):
