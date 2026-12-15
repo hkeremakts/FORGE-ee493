@@ -1,0 +1,9 @@
+file,taken_as,content,round3_tau025,round4_tau025
+od2a2_01.jpg,0001_d1_left_h000.jpg,"own rover (red pickup, real)",none,none
+od2a2_02.jpg,0002_d1_left_h045.jpg,printed dataset picture (test split),"person 0.90 [326,5,449,231]; rc_car 0.88 [108,156,260,290]","rc_car 0.89 [106,157,260,291]; person 0.83 [314,7,473,233]"
+od2a2_03.jpg,0003_d1_left_h090.jpg,printed dataset picture (test split),"rc_car 0.91 [313,181,488,338]","rc_car 0.90 [313,180,488,341]"
+od2a2_04.jpg,0004_d1_left_h135.jpg,printed dataset picture (test split),"person 0.66 [1,0,90,252]; rc_car 0.37 [294,106,638,400]","rc_car 0.83 [295,77,637,415]"
+od2a2_05.jpg,0005_d1_left_h180.jpg,printed dataset picture (test split),"rc_car 0.92 [169,116,395,351]; person 0.50 [564,0,640,473]","rc_car 0.93 [170,116,395,341]; person 0.28 [564,0,640,230]"
+od2a2_06.jpg,0006_d1_centre_h000.jpg,printed dataset picture (test split),"rover 0.78 [276,116,356,233]; person 0.27 [513,39,569,209]","rover 0.81 [280,113,353,231]; person 0.51 [515,38,569,184]"
+od2a2_07.jpg,0007_d1_centre_h045.jpg,printed dataset picture (test split),"rover 0.89 [169,136,228,215]","rover 0.88 [167,136,228,216]; person 0.79 [347,106,370,151]"
+od2a2_08.jpg,0008_d1_centre_h090.jpg,printed dataset picture (test split),"rc_car 0.85 [199,213,363,460]","rc_car 0.81 [187,194,375,451]"

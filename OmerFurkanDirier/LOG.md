@@ -2,6 +2,20 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-15 – Pi 3 camera over Ethernet for Kerem's RC car test (OD-2, second attempt)
+- **What I did:** Connected my laptop to the Pi 3 (`navio`) by Ethernet (USB adapter, 192.168.50.1 ↔ 192.168.50.2), set up key login,
+  ran Kerem's `quick_photos.py --car --pi pi3` and both detection models on the first 8 photos
+  ([results](test_results/2026-12-15/RESULTS.md)). Photos committed to his folder (`OD-2/attempt2/`) with his permission.
+- **Decisions:**
+  - **Decision:** Put the photos in a new `OD-2/attempt2/` with a photo list, copies of the originals. **Alternatives considered:** keep the
+    tool's 90-mark names in `OD-8/`. **Reason:** Kerem renamed the test to OD-2 the same day; the tool's names were not the real positions.
+  - **Decision:** Results file in my folder, not his. **Alternatives considered:** write into his `results/module_test/`. **Reason:** RULEBOOK
+    rule 1; his permission was for the photos, and he was editing his folder at the same time.
+- **Results / measurements:** printed test-split pictures: 5/5 RC cars, 2/2 rovers found (both models, τ = 0.25). Our rover: 0/1 (nothing).
+- **Problems / open questions:** Key login failed at first: the key appended from Windows PowerShell started with a UTF-8 BOM, which
+  sshd cannot read (fixed by stripping it on the Pi 3). On this PC `cmd` in PowerShell runs MSYS2's `cmd` script; use `cmd.exe`.
+- **Next steps:** Kerem: label and evaluate the full OD-2 set; decide on training with photos of our rover.
+
 ### 2026-12-14 – Test C without motors, Test 9 on the robot, ground station v0.4.0 (odometry panel, start ramp)
 - **What I did:**
   - Test C1–C2 on the real Pi and ESP32 (motors not connected), laptop on meturoam ([results](test_results/2026-12-14/RESULTS.md)). The ESP32 did not answer as expected: it ran a newer rpm-control program, and after a Pi reboot its CP2102 USB chip ran at a wrong speed (garbage, no line ends).
