@@ -12,7 +12,8 @@ Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
     **Reason:** no real RC car was available (folder owner).
   - **Decision:** device checks V1 a/b, V2, V5, V7 and the 60 s part of V8 entered as passed, "within the limit".
     **Reason:** the folder owner did all checks and found no problem; the single readings are not in this repository.
-    V3 (lux meter) and V4 (stopwatch) stay "not used".
+    The lux meter and stopwatch checks (old V3, V4) were removed, because those devices were not used; the other
+    checks are renumbered: V1 camera, V2 tape measure, V3 level, V4 evaluation script, V5 labels, V6 timer.
 - **Results / measurements:** none new. Round 4 on the 15 sample images in digital form: 13/13 RC cars and 5/5 rovers
   found (mean IoU 0.83 and 0.85).
 - **Problems / open questions:** criterion (d) stays "fail" at τ = 0.25; τ = 0.50 for persons to be confirmed.

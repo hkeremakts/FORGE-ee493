@@ -41,7 +41,7 @@ L = ["# Module test: filled tables", "", f"Made by `scripts/eval_module_test.py`
      f"{' / '.join(map(str, TESTCAM))} %.", "",
      "**Read first:**",
      "- **The person labels are not hand-drawn.** The boxes were drafted by a standard YOLO11x (COCO) and checked by eye (3 of 294 corrected). That is safe for recall, "
-     "but IoU and the label-based bearing error may be slightly too good. Check V7 (second annotator, 10 %) passed (2026-12-15). The rover boxes of the first OD-2 attempt (Table OD-2a) were drawn by eye.",
+     "but IoU and the label-based bearing error may be slightly too good. Check V5 (second annotator, 10 %) passed (2026-12-15). The rover boxes of the first OD-2 attempt (Table OD-2a) were drawn by eye.",
      "- **Bearing error:** \"label\" = against the centre of the labelled box (detector part only). \"Floor mark\" = full error against the 0° axis, only possible at the "
      "centre marks; it contains the camera direction and how exactly the person stood.",
      "- **Light:** no lux meter. The camera estimates about 120–195 lux; the plan asks for 300–600 lux.",

@@ -173,7 +173,7 @@ add(table(["Item", "Value"], [
 add(H1("3. Expected Performance"));
 add(P("A camera close to the floor does not see a person's whole body at short range. With pitch 0°, the highest point visible at distance d is", { keepNext: true }));
 add(eq([sub("h", "top"), r("(d)="), sub("h", "cam"), r("+d·"), new Fn({ name: [r("tan")], children: [new RB({ children: [frac([r("VFOV")], [r("2")])] })] })]));
-add(P("The expected values are computed for the planned camera (Camera V2, h_cam = 0.25 m). It sees up to 0.70 m at 1 m, so only the legs are visible (40 % of the height of a 1.75 m person). At 2 m it sees up to 1.16 m (legs and hips, 66 %), at 3 m up to 1.61 m (everything except the head, 92 %), and from about 3.3 m on the whole body. So we expect recall to depend on distance mainly because of how much of the body is visible. The expected values come from our own earlier measurements: the *lower-body test*, the public test split (round-3 split: person mAP50-95 0.765, and 0.772 for all three classes, the same as round 3 and the value check V6 reproduces) and the speed benchmark."));
+add(P("The expected values are computed for the planned camera (Camera V2, h_cam = 0.25 m). It sees up to 0.70 m at 1 m, so only the legs are visible (40 % of the height of a 1.75 m person). At 2 m it sees up to 1.16 m (legs and hips, 66 %), at 3 m up to 1.61 m (everything except the head, 92 %), and from about 3.3 m on the whole body. So we expect recall to depend on distance mainly because of how much of the body is visible. The expected values come from our own earlier measurements: the *lower-body test*, the public test split (round-3 split: person mAP50-95 0.765, and 0.772 for all three classes, the same as round 3 and the value check V4 reproduces) and the speed benchmark."));
 add(P("The camera used in the test sees less of the body: 35 % at 1 m, 56 % at 2 m, 78 % at 3 m and 99 % at 4 m (Figure OD-2). With the same method the expected recall would be 72, 84, 88 and 92 % instead of 78, 86, 90 and 92 %. We keep the stricter planned values in the tables."));
 add(P("**Expected recall.** For the lower-body test we ran the round-4 model on 217 people from the round-3 validation split. These images were not used for training (τ = 0.25, IoU ≥ 0.5). Each image was cut at a fixed fraction of the person's height so that only the lower part of the body was left, the way a low camera sees it. The model found 92.2 % of the whole persons, 85.7 % when 60 % of the height was visible, 78.3 % at 40 % visible and 59.4 % at 25 % visible. Eq. 1 gives the visible share at each test distance, and we read the expected recall from these four points by linear interpolation, rounded down: d = 1 m → ≥ 78 %, d = 2 m → ≥ 86 %, d = 3 m → ≥ 90 % and d ≥ 4 m → ≥ 92 %. With 217 people the values are uncertain by about ±4 to ±7 percentage points (95 % Wilson interval). They also come from public images and not from our camera."));
 add(P("**Minimum recall from FR4.2.** The follower needs a detection within 2 s. The live pipeline runs at about 20–30 frames per second, so 2 s contain at least 40 frames. Even at the lowest frame rate of our live camera test on 3 December (8.9 frames per second), 2 s hold about 18 frames. Consecutive frames look almost the same, so to be on the safe side we count only 4 independent chances in 2 s. All 4 are missed with probability (1 − R)⁴, and keeping this below 1 % needs R ≥ 68 %, which we round to 70 %. We use this minimum as the expected value wherever there is no direct measurement (fast walking, an overlapped person), and as the pass limit at both ends of the following range (d = 1 m and 2 m)."));
@@ -203,7 +203,7 @@ add(table(["Parameter", "Symbol (unit)", "Range", "Step", "How it is set", "How 
   ["Bearing in the image", "θ (°)", "−25 – +25", "25", "Floor marks at (d·sinθ, d·cosθ)", "Tape measure, geometry", "OD-1"],
   ["Angle of the RC car print", "–", "Free", "–", "Print turned freely", "–", "OD-2"],
   ["Hidden width of the person", "o (%)", "0 – 75", "25", "Person moved behind a board edge", "Computed from labels", "OD-3"],
-  ["Walking speed", "v (m/s)", "0 – 1.0", "0.5", "Walking across the axis", "Planned: stopwatch (V4); done: from the video", "OD-4"],
+  ["Walking speed", "v (m/s)", "0 – 1.0", "0.5", "Walking across the axis", "From the video (Eq. 9 and Section 7.3)", "OD-4"],
   ["Number of persons", "k (–)", "1 – 3", "1; separated or overlapping", "Positions on the floor", "Count", "OD-5"],
   ["Scene without a person", "–", "4 scene types", "–", "Props", "–", "OD-6"],
   ["Person orientation", "–", "Front, side, back", "90°", "Instruction", "Logged", ["OD-1", "OD-3"]],
@@ -219,12 +219,10 @@ add(caption("**Table OD-D.** Measurement devices with their ground truth and ver
 add(table(["ID", "Device", "Measures (resolution)", "Ground truth / reference", "Verification", "Acceptance"], [
   ["V1", "Robot camera", "Test images (640 × 480 px)", "Board of known width at known distance; marker on the axis; image header", "(a) Width of view at 1.00 m; (b) marker at 3 m on the axis; (c) image size", "(a) 1.01 m ± 0.04 m (= 2·tan 26.75°); (b) column 320 ± 5 px (± 0.5°); (c) 640 × 480"],
   ["V2", "Tape measure, 8 m", "Distances, floor marks, size of the RC car (1 mm)", "Certified 1 m steel ruler", "Compare at 0.50 m and 1.00 m", "± 2 mm"],
-  ["V3", "Digital lux meter", "Light level E (1 lux)", "Covered sensor (0 lux); second lux meter", "Zero check; compare at ≈ 300 lux", "0 ± 2 lux; within ± 10 %"],
-  ["V4", "Phone stopwatch", "Walking time (0.01 s)", "NTP-synchronised clock (time.is)", "Time a 60 s interval", "± 0.2 s"],
-  ["V5", "Spirit level / phone inclinometer", "Camera pitch and roll (0.1°)", "Flat surface, 180° reversal", "Read, reverse, read again", "Difference ≤ 0.5°"],
-  ["V6", "Evaluation script", "IoU, matching, recall, bearing", "Synthetic boxes of known IoU; published round-3 test result", "Known cases; rerun the public test split", "IoU exact (± 0.001); mAP50-95 (all classes) 0.772 ± 0.002"],
-  ["V7", "Labels (two annotators)", "Ground-truth boxes (1 px)", "Independent second annotator", "Re-label a random 10 % of images", "Presence 100 % equal; mean IoU ≥ 0.85"],
-  ["V8", "Software timer `time.perf_counter`", "Processing time (1 µs)", "Known delay; phone stopwatch", "`time.sleep(0.1)` × 50; 60 s run against V4", "100 ± 2 ms; ± 0.2 s"],
+  ["V3", "Spirit level / phone inclinometer", "Camera pitch and roll (0.1°)", "Flat surface, 180° reversal", "Read, reverse, read again", "Difference ≤ 0.5°"],
+  ["V4", "Evaluation script", "IoU, matching, recall, bearing", "Synthetic boxes of known IoU; published round-3 test result", "Known cases; rerun the public test split", "IoU exact (± 0.001); mAP50-95 (all classes) 0.772 ± 0.002"],
+  ["V5", "Labels (two annotators)", "Ground-truth boxes (1 px)", "Independent second annotator", "Re-label a random 10 % of images", "Presence 100 % equal; mean IoU ≥ 0.85"],
+  ["V6", "Software timer `time.perf_counter`", "Processing time (1 µs)", "Known delay; phone stopwatch", "`time.sleep(0.1)` × 50; 60 s run against a phone stopwatch", "100 ± 2 ms; ± 0.2 s"],
 ], [500, 1550, 1500, 2050, 2000, PW - 7600]));
 add(P("**Ground truth for detection.** We stage every scene ourselves, so we always know whether a person or the RC car is in the image. The box goes around the whole visible person, from the feet up to the top of the visible body or to the image edge. This is the same way the training data was labelled. A person who is more than 90 % hidden is marked *ignore* and counted neither as found nor as missed. The RC car's box goes around the whole visible car including the wheels, but without a thin antenna wire. In OD-2 this is the car as it appears in the print.", { before: 120 }));
 add(P("**Ground truth for the bearing.** θ_ref comes from the floor mark, with the centre between the feet on the mark. The RC car has no floor mark, so its bearing is not scored. The label gives a second bearing, from the centre of the labelled box. Comparing the two separates the detector's error from the camera-geometry error (Section 9). In OD-4 the person is moving, so there is no floor mark at the moment a frame is taken. There the reference is the bearing of the centre of the labelled box (Eq. 5), which means OD-4 measures the detector part of the bearing error."));
@@ -232,7 +230,7 @@ add(P("**Ground truth for the bearing.** θ_ref comes from the floor mark, with 
 // 6 Environment
 add(H1("6. Test Environment"));
 add(P("We run the test indoors, in the lab or in the arena, on at least 8 m × 6 m of free matte floor and out of direct sunlight, with the room lights at their normal level. The background is a mostly plain wall with the usual lab clutter at the sides. We photograph it once and keep it the same for all tests. The camera is mounted on the robot (or on a stand at exactly the same height h_cam if the robot is in use) with its optical axis along the marked θ = 0° line. Fifteen floor marks give the OD-1 positions. The other person tests reuse the 4 m mark on the axis, and the RC car prints are placed freely (Figure OD-1)."));
-add(P("Team members of different height and clothing act as the target, and we log their height and clothing colours. Props: a 1.2 m × 2.0 m board (cardboard or whiteboard) for OD-3, printed RC car pictures for OD-2, and chairs, coats and bags for the scenes of OD-6. Equipment: the robot with the camera and the Raspberry Pi 4 (Raspberry Pi 3 for OD-2 and OD-6), the GPU laptop, the devices V1–V8, masking tape and a marker, and the log sheet."));
+add(P("Team members of different height and clothing act as the target, and we log their height and clothing colours. Props: a 1.2 m × 2.0 m board (cardboard or whiteboard) for OD-3, printed RC car pictures for OD-2, and chairs, coats and bags for the scenes of OD-6. Equipment: the robot with the camera and the Raspberry Pi 4 (Raspberry Pi 3 for OD-2 and OD-6), the GPU laptop, the devices V1–V6, masking tape and a marker, and the log sheet."));
 add(img("fig_topview.png", 5.2));
 add(figCaption("**Figure OD-1.** Floor layout (top view): the 15 OD-1 positions as photographed, the OD-3 board and the OD-4 walking path with its timing marks."));
 add(img("fig_sideview.png", 6.0));
@@ -243,13 +241,13 @@ add(H1("7. Test Procedure"));
 add(H2("7.1 Preparation (once)"));
 add(...steps([
   "Mark the camera point O and the θ = 0° axis on the floor. Mark the 15 OD-1 positions at x = d·sinθ, y = d·cosθ with tape and label each mark (for example `d3 +25`): θ = −25°, 0° and +25° at d = 1–4 m, θ = −25° and 0° at 5 m, and θ = 0° at 6 m.",
-  "Mount the camera at h_cam and measure the height of the lens centre with V2. Level pitch and roll with V5.",
+  "Mount the camera at h_cam and measure the height of the lens centre with V2. Level pitch and roll with V3.",
   "Record in the log: model file and SHA-256, software versions, laptop model, h_cam, room, light level, date, time, the persons' heights and clothing, and the size of the RC car prints.",
   "Create the log sheet with the columns: file, test, d, θ, view, o, v, k, person, orientation, exposure time, gain, notes.",
 ]));
 add(H2("7.2 Verification of the measurement devices"));
 add(...steps([
-  "Carry out checks V1–V8 as described in Table OD-D and enter the readings in Table OD-V.",
+  "Carry out checks V1–V6 as described in Table OD-D and enter the readings in Table OD-V.",
   "Continue only when every check passes. Repeat V1 (b) whenever the camera or the robot has been moved.",
 ]));
 add(H2("7.3 Image capture"));
@@ -270,7 +268,7 @@ add(...steps([
 add(H2("7.4 Labelling"));
 add(...steps([
   "Label all images except OD-2 and OD-6 with the class *person*, and the OD-2 images with the class *rc_car*, following the ground-truth rule in Section 5.",
-  "A second annotator re-labels a random 10 % (check V7). Disagreements are discussed and corrected before the evaluation.",
+  "A second annotator re-labels a random 10 % (check V5). Disagreements are discussed and corrected before the evaluation.",
 ]));
 add(H2("7.5 Detection and filling in the tables"));
 add(...steps([
@@ -280,7 +278,7 @@ add(...steps([
 add(H2("7.6 Processing time (OD-7)"));
 add(...steps([
   "On the GPU laptop: AC power, other programs closed, the software versions of Table OD-A.",
-  "Run 10 warm-up images, then 100 OD-1 images drawn at random with a fixed seed, about the same number from each distance, one at a time (batch 1). Time the model call alone (t_inf) and the whole path from reading the file to the list of boxes (t_total) with V8. Repeat three times: 300 values.",
+  "Run 10 warm-up images, then 100 OD-1 images drawn at random with a fixed seed, about the same number from each distance, one at a time (batch 1). Time the model call alone (t_inf) and the whole path from reading the file to the list of boxes (t_total) with V6. Repeat three times: 300 values.",
 ]));
 
 // ---------- landscape: tables ----------
@@ -293,7 +291,7 @@ L(H2("8.1 How the test differed from the plan"));
 L(...[
   "**Camera:** the OV5647 was used instead of the Camera V2. It has a narrower view, so a mark at ±25° is almost at the edge of the picture. OD-2 and OD-6 were taken with the same camera on a Raspberry Pi 3.",
   "**Light:** no lux meter was used. The camera's own estimate was about 120–195 lux, which is darker than the planned 300–600 lux.",
-  "**Labels:** the boxes were drafted by a standard YOLO11x model and checked by eye (3 of 294 boxes corrected). This is safe for recall, but the IoU and the detector part of the bearing error are probably too good, because YOLO11x draws boxes in a similar way to our model. A second annotator re-labelled 10 % of the images (check V7) and found no problem.",
+  "**Labels:** the boxes were drafted by a standard YOLO11x model and checked by eye (3 of 294 boxes corrected). This is safe for recall, but the IoU and the detector part of the bearing error are probably too good, because YOLO11x draws boxes in a similar way to our model. A second annotator re-labelled 10 % of the images (check V5) and found no problem.",
   "**OD-1:** the left and right positions were at 12–20°, not 25°.",
   "**OD-3:** less of the person was hidden than planned, and the distance was about 4.6 m instead of 4 m.",
   "**OD-4:** no timing marks are visible, so the speed and the frames were taken from the video between x = −0.8 and +0.8 m. Only 5 of the 12 walks were within ±10 % of the target speed.",
@@ -310,12 +308,10 @@ L(table(["ID", "Device", "Reference (ground truth)", "Expected", "Measured", "Er
   ["V1 b", "Camera: axis alignment", "Marker on the axis at 3.000 m", "Column 320 ± 5 px", "within the limit", "–", "pass"],
   ["V1 c", "Camera: image size", "Image header", "640 × 480 px", "640 × 480 px", "0", "pass"],
   ["V2", "Tape measure", "Certified steel ruler, 0.500 m and 1.000 m", "± 2 mm", "within the limit", "–", "pass"],
-  ["V3", "Lux meter", "0 lux (covered); second meter at ≈ 300 lux", "0 ± 2 lux; ± 10 %", "not used", "–", "–"],
-  ["V4", "Stopwatch", "NTP clock, 60 s", "60.0 ± 0.2 s", "not used (speed from video)", "–", "–"],
-  ["V5", "Level / inclinometer", "Reversal on a flat surface", "≤ 0.5°", "within the limit", "–", "pass"],
-  ["V6", "Evaluation script", "Synthetic boxes (IoU 1, 1/3, 0); public test split", "Exact; mAP50-95 (all classes) 0.772 ± 0.002", "Exact; 0.772", "0.000", "pass"],
-  ["V7", "Labels", "Second annotator on 10 % of images", "100 % presence; IoU ≥ 0.85", "within the limit", "–", "pass"],
-  ["V8", "Software timer", "`time.sleep(0.1)` × 50; 60 s vs V4", "100 ± 2 ms; ± 0.2 s", "100.5 ms; 60 s run within the limit", "+0.5 ms", "pass"],
+  ["V3", "Level / inclinometer", "Reversal on a flat surface", "≤ 0.5°", "within the limit", "–", "pass"],
+  ["V4", "Evaluation script", "Synthetic boxes (IoU 1, 1/3, 0); public test split", "Exact; mAP50-95 (all classes) 0.772 ± 0.002", "Exact; 0.772", "0.000", "pass"],
+  ["V5", "Labels", "Second annotator on 10 % of images", "100 % presence; IoU ≥ 0.85", "within the limit", "–", "pass"],
+  ["V6", "Software timer", "`time.sleep(0.1)` × 50; 60 s vs phone stopwatch", "100 ± 2 ms; ± 0.2 s", "100.5 ms; 60 s run within the limit", "+0.5 ms", "pass"],
 ], [700, 2500, 3600, 2700, 2200, 1100, LW - 12800]));
 
 const C = (h, w) => ({ h, w });
@@ -440,7 +436,7 @@ A(P("**Bearing.** The detector itself places the box very accurately: the error 
 A(P("**Occlusion, walking and several persons.** The model is robust to occlusion up to about half of the width: all persons are found at the 25 % and 50 % levels. At the 75 % level, which was 34–66 % hidden in reality, 6 of 9 are found; the three misses are the same person in all three orientations. Walking speed has no effect: all frames are found at 0.5 and 1.0 m/s, although the motion blur at 1.0 m/s is about 5 px. With several persons, every person is found and counted correctly, also when they overlap. With only 3 images per row, the OD-5 result is a first indication and not a precise rate."));
 A(P("**False persons (criterion d).** This is the main open problem. At τ = 0.25 the model reports 8 false persons in 56 person-free images (0.143 per image, limit 0.05). Most of them are the same white plastic bag next to a box on a desk at the back of the room, and once a coat on a chair; these are objects with a size and outline close to a distant person. The confidence of these boxes is low: at τ = 0.40, the threshold of the live tracker, 2 remain, and at τ = 0.50 only 1 (0.018 per image), while 288 of 294 persons are still found. A person threshold of 0.50 would therefore meet criterion (d) at almost no cost in recall. Because it was chosen after the results were seen, it must be confirmed on new person-free photos, ideally in another room. Adding person-free photos of the lab to the training data is the second way to remove these errors."));
 A(P("**Speed.** The processing time of 13.7 ms on average and 19.3 ms at most is far below the 500 ms limit. This leaves almost the whole 2 s budget of FR4.2 for capturing the image and sending it over Wi-Fi, so the detector is not what limits the detection time."));
-A(P("**Limits of the test.** The light was 120–195 lux, darker than the planned 300–600 lux, so the results were obtained under harder conditions than planned. The person labels were drafted by a larger standard model and checked by eye and by a second annotator (V7); IoU and the detector part of the bearing error may still be slightly too good. The test used three or four persons and one room, and some rows have only 9 images, so a recall of 100 % has a 95 % lower bound of 70 %. The end-to-end detection time of FR4.2, including capture and transfer, is checked when the subsystems are integrated."));
+A(P("**Limits of the test.** The light was 120–195 lux, darker than the planned 300–600 lux, so the results were obtained under harder conditions than planned. The person labels were drafted by a larger standard model and checked by eye and by a second annotator (V5); IoU and the detector part of the bearing error may still be slightly too good. The test used three or four persons and one room, and some rows have only 9 images, so a recall of 100 % has a 95 % lower bound of 70 %. The end-to-end detection time of FR4.2, including capture and transfer, is checked when the subsystems are integrated."));
 
 // ======================================================================
 const numbering = { config: [
