@@ -60,6 +60,7 @@ in the camera image, and tracks the target across frames so the robot can follow
   about half hidden: 67 %; labels still need the second annotator).
   - Evaluate again: `python scripts/eval_module_test.py`, then `python scripts/module_test_tables.py`.
   - RC car (OD-8): `python scripts/quick_photos.py --rotate --car`, later `python scripts/eval_module_test.py --car`.
+    With the camera on the Pi 3 (Ethernet cable): add `--pi pi3`.
   - Photos: `python scripts/quick_photos.py --rotate`. Walking clips: `python scripts/od4_video.py --rotate`.
   - The `.h264` clips are stored upside down, rotate them by 180° when reading.
 - **Next:**

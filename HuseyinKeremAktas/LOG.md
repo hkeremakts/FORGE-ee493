@@ -2,6 +2,40 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-15 – Own rover (OD-8 style) and person-free scenes (OD-6): first results
+- **What I did:** (with Claude Code) FR4.2. Took 30 photos of the team's rover at free positions and 30 person-free photos
+  with the Pi 3 (`data/test_photos/OD-8`, `OD-6`, with lists). Labelled the rover by eye (whole car with wheels and plates,
+  without the loose cables): `results/module_test/labels_od8_rover.csv`. New `scripts/eval_rover_photos.py`; results in
+  `results/module_test/metrics_od8_rover.csv`, `metrics_od6.csv`, `detections_od8_rover.csv`.
+- **Decisions:**
+  - **Decision:** group the rover photos by distance (< 1, 1-2, >= 2 m) and view instead of the 90 marks of Table OD-8.
+    **Alternatives considered:** take the 90 planned photos. **Reason:** choice of the folder owner, no more photos.
+  - **Decision:** distance from the bottom edge of the box on the flat floor. **Alternatives considered:** tape measure.
+    **Reason:** no floor marks were used. Fitted on the 12 photos with the wheel end to the camera (wheel width 0.22 m):
+    camera height 0.22 m (mounted at about 0.23 m), 4 px error. Distances 0.6-3.7 m.
+- **Results / measurements:** rover found as rc_car (tau = 0.25): round 3 1 of 30, round 4 2 of 30; as rover: 0. In 26-28
+  photos no box touches the car. OD-6 (28 usable photos, 3 with a person at the edge left out): false person boxes per
+  image at tau = 0.25: round 3 0.25 (7 boxes), round 4 0.18 (5); at 0.40: 0.21 and 0.07. Criterion (d) (<= 0.05) fails.
+  Most false persons are a plastic bag and a box on the far desk, once the coat on a chair.
+- **Problems / open questions:**
+  - Only 28 instead of 40 OD-6 photos; no "robots" scene, only 3 "empty".
+  - The rover photos are free positions, so they do not fill Table OD-8 as planned.
+- **Next steps:** decide whether to train with photos of our own rover and of this room.
+
+### 2026-12-14 – Photo tools also work with the Pi 3
+- **What I did:** (with Claude Code) FR4.2. Connected the OV5647 to the second Raspberry Pi (Pi 3 Model B, `navio`, Raspbian
+  10) by Ethernet. `quick_photos.py` and `od_capture.py` have a new option `--pi pi3` (SSH name in `~/.ssh/config`).
+- **Decisions:**
+  - **Decision:** use the camera programs that are already on the Pi 3 (`raspivid`, `raspistill`). **Alternatives
+    considered:** install a new system. **Reason:** the card holds IMU data, and nothing has to be installed.
+- **Results / measurements:** tested with the real camera: 640 x 480 px, about 4.4 pictures per second, photo, undo and jump
+  work. The commands sent to the Pi 4 did not change. The old camera cable was the reason why no camera was found.
+- **Problems / open questions:**
+  - The old program gives no exposure, gain and lux value, so these columns stay empty in `photos.csv`.
+  - The Pi 3 processes the picture with other software than the Pi 4 (colours can differ). The Test Document names the Pi 4:
+    if the RC car photos are taken with the Pi 3, write this in Section 8.1. `od4_video.py` still needs the Pi 4.
+- **Next steps:** check V1 with the Pi 3, then the 90 RC car photos.
+
 ### 2026-12-13 – Test Document: RC car test added, lighting test removed, results filled in
 - **What I did:** (with Claude Code) FR4.2. New version of our part of the Test Document, based on the team version:
   [test_document/RAPTOR_Test_Document_Object_Detection_v1.docx](test_document/RAPTOR_Test_Document_Object_Detection_v1.docx)
