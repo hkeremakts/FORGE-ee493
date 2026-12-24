@@ -2,6 +2,20 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-24 - Rubric review of the Conceptual Design Report localization section
+- **Record ID:** maa-2026-12-24-cdr-localization-review
+- **Source:** Claude; work date 2026-12-24; owner-attached RAPTOR_Localization_v2.docx and conceptual design evaluation rubric (2023 v1).
+- **Requirements:** FR1.1, FR1.2, FR2.2 as recorded in maa-2026-12-05-approved-aim-requirements (proposal of 30 October 2026).
+- **What I did:** Reviewed the section against the rubric, the recorded proposal targets and stored results. The reviewed document was not edited.
+- **Decisions:** No engineering decision made.
+- **Results / measurements:**
+  - **Observed:** Table L1 omits FR2.2. Table L2 values match fusion/uwb_ins/results/table.md; that file also holds heading and anchor-fault results that the section does not report. The section omits the T2-A1 range bias and calibration results. Equation rendering was not checked (the local renderer showed them blank).
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Reviewer estimate: subsystem criterion about 7/10, test-results criterion about 6/10. Not an official grade.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** The section has no explicit subsystem-to-system requirement mapping, interface description or computer/camera identification.
+- **Next steps:** Owner to decide which review points to apply.
+
 ### 2026-12-14 - Live localization page connected to fusion/uwb_ins (merge of the GUI branch)
 - **Record ID:** maa-2026-12-14-gui-uwb-ins-integration
 - **Source:** Claude Code; owner brief of 2026-12-14 (main edee0ab, merge of `mehmetali/localization-gui-update` d202843 in progress). Builds on maa-2026-12-14-uwb-imu-eskf.
