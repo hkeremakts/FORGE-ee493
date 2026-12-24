@@ -2,6 +2,21 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-24 - Revise the CDR localization section (v3)
+- **Record ID:** maa-2026-12-24-cdr-localization-v3
+- **Source:** Claude; work date 2026-12-24; owner request. Follows maa-2026-12-24-cdr-localization-text.
+- **Requirements:** FR1.1, FR1.2; anchor-fault text (FR2.2) left to the owner.
+- **What I did:** Produced RAPTOR_Localization_v3.docx (delivered in chat, not committed): subsystem requirement table, results and range-variability text, vehicle odometry evidence, main-design statement, Plan B trigger, reference [2] and internal stage names.
+- **Decisions:**
+  - **Decision:** Plan B is also evaluated if full VIO misses the position or heading target. **Alternatives considered:** latency and update-rate trigger only. **Reason:** review point, included in the revision requested by the owner.
+- **Results / measurements:**
+  - **Observed:** LibreOffice render reviewed, 8 pages; equations render blank there and were not checked.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** Owner states the 2D localization test sheet values are measured and that the sheet's "planning values" notes were left in by mistake. No raw logs for these runs were checked.
+- **Problems / open questions:** The submitted test sheet still calls these values planning values.
+- **Next steps:** Owner to correct the test sheet, supply raw logs for checking and add the anchor-fault text.
+
 ### 2026-12-24 - Draft requirement table and result wording for the CDR localization section
 - **Record ID:** maa-2026-12-24-cdr-localization-text
 - **Source:** Claude; work date 2026-12-24; owner follow-up with FORGE_RAPTOR_Test_Sheets_final.pdf. Follows maa-2026-12-24-cdr-localization-review.
