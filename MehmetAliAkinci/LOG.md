@@ -2,6 +2,20 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-24 - Draft requirement table and result wording for the CDR localization section
+- **Record ID:** maa-2026-12-24-cdr-localization-text
+- **Source:** Claude; work date 2026-12-24; owner follow-up with FORGE_RAPTOR_Test_Sheets_final.pdf. Follows maa-2026-12-24-cdr-localization-review.
+- **Requirements:** FR1.1, FR1.2 (proposal of 30 October 2026); anchor-fault text (FR2.2) left to the owner.
+- **What I did:** Drafted, in chat, a subsystem requirement table (LOC-1 to LOC-5), a results paragraph and a range-variability paragraph. The report file was not edited.
+- **Decisions:** No engineering decision made.
+- **Results / measurements:**
+  - **Observed:** Test sheet pages 14 and 17 state that the 2D localization numbers are planning values or prior observations, except as noted (two A1 spread values and output rates carried over), not formal validation. They were not used as measured position or heading results.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** Vehicle motion values (15 December 2026) as reported in the team test sheet; not re-checked.
+- **Problems / open questions:** No measured 2D position or heading accuracy is recorded in the reviewed sources. The cause of the session-to-session range bias is not identified.
+- **Next steps:** Owner to place the text in the report.
+
 ### 2026-12-24 - Rubric review of the Conceptual Design Report localization section
 - **Record ID:** maa-2026-12-24-cdr-localization-review
 - **Source:** Claude; work date 2026-12-24; owner-attached RAPTOR_Localization_v2.docx and conceptual design evaluation rubric (2023 v1).
