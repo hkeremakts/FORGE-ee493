@@ -2,6 +2,20 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-25 - Insert the localization section into the team Overleaf report
+- **Record ID:** maa-2026-12-25-cdr-localization-overleaf
+- **Source:** Claude; work dates 2026-12-24 to 2026-12-25; owner request with the team Overleaf project link. Follows maa-2026-12-24-cdr-localization-v3.
+- **Requirements:** FR1.1, FR1.2; anchor-fault text (FR2.2) left to the owner.
+- **What I did:** Added the v3 localization text to the report's main.tex as Sub-system-1, with its tables, TikZ redraws of the three figures, Appendix L and five new references at the end of the list. Teammates' text and notes were not edited.
+- **Decisions:** No engineering decision made.
+- **Results / measurements:**
+  - **Observed:** Overleaf compile reported 0 errors and 0 warnings after the insertion; 26 pages. Inserted pages were checked visually; one overlapping label in the Appendix L figure was shortened and the report recompiled.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** Measured status of the 2D localization values, as recorded in maa-2026-12-24-cdr-localization-v3.
+- **Problems / open questions:** Teammate notes addressed to the owner (state of real tests; angle sign convention) are still unanswered in the report.
+- **Next steps:** Owner to review the section, answer the two notes and add the anchor-fault text.
+
 ### 2026-12-24 - Revise the CDR localization section (v3)
 - **Record ID:** maa-2026-12-24-cdr-localization-v3
 - **Source:** Claude; work date 2026-12-24; owner request. Follows maa-2026-12-24-cdr-localization-text.
