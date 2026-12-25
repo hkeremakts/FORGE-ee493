@@ -2,6 +2,20 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-25 - Close the test sheet wording item
+- **Record ID:** maa-2026-12-25-testsheet-wording-closed
+- **Source:** Claude; work date 2026-12-25; owner statement. Follows maa-2026-12-25-cdr-full-draft-review.
+- **Requirements:** FR1.1, FR1.2.
+- **What I did:** Recorded the owner's statement on the "planned values" wording in the 2D localization test sheet.
+- **Decisions:** No engineering decision made.
+- **Results / measurements:**
+  - **Observed:** Not performed.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** Owner states the values are measured, not planned, and that the instructor has been told.
+- **Problems / open questions:** None for this item; closed by the owner.
+- **Next steps:** Do not raise this item again.
+
 ### 2026-12-25 - Rubric review of localization, extra features, risk and test plan parts of the full CDR draft
 - **Record ID:** maa-2026-12-25-cdr-full-draft-review
 - **Source:** Claude; work date 2026-12-25; owner-attached full report draft (52 PDF pages), rubric (2023 v1), proposal report v1.1 and final test sheets. Follows maa-2026-12-24-cdr-localization-review.
