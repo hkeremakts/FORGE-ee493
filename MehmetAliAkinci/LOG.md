@@ -2,6 +2,20 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-25 - Rubric review of localization, extra features, risk and test plan parts of the full CDR draft
+- **Record ID:** maa-2026-12-25-cdr-full-draft-review
+- **Source:** Claude; work date 2026-12-25; owner-attached full report draft (52 PDF pages), rubric (2023 v1), proposal report v1.1 and final test sheets. Follows maa-2026-12-24-cdr-localization-review.
+- **Requirements:** FR1.1, FR1.2, FR2.1, FR2.2 (proposal of 30 October 2026).
+- **What I did:** Reviewed PDF pages 10-14, 27-28, 34 and 47-52 against the rubric, the proposal, the test sheets and fusion/uwb_ins. The report and test sheets were not edited.
+- **Decisions:** No engineering decision made.
+- **Results / measurements:**
+  - **Observed:** Report Table 5 values match fusion/uwb_ins/results/table.md. The same table holds simulated anchor-relocation and NLOS fault-window results that the report does not use. Code excludes an anchor after 5 consecutive rejections (fusion/uwb_ins/config.py); report L.4 proposes 3 of 4. Proposal names re-identification and trajectory prediction as the planned extras; the report lists four other extras.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Reviewer estimates out of 10, not an official grade: subsystem 8, extra features 5, test results 7, risk 7, test plans 7, Appendix L 8, M 6, N 8.
+  - **Unverified imported claims:** Owner states the 2D localization tests were performed and that the "planned values" wording in the test sheet is wrong. No raw logs for these runs were checked.
+- **Problems / open questions:** Test sheet still calls the values planning values and has no localization test date. Report page 4 still holds the note asking for the state of the real tests.
+- **Next steps:** Owner to apply the review points and correct the test sheet.
+
 ### 2026-12-25 - Insert the localization section into the team Overleaf report
 - **Record ID:** maa-2026-12-25-cdr-localization-overleaf
 - **Source:** Claude; work dates 2026-12-24 to 2026-12-25; owner request with the team Overleaf project link. Follows maa-2026-12-24-cdr-localization-v3.
