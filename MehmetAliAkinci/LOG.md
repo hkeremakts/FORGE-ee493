@@ -2,6 +2,20 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-25 - Correction to the revised CDR review entry
+- **Record ID:** maa-2026-12-25-cdr-second-draft-review-correction
+- **Source:** Claude; work date 2026-12-25; corrects maa-2026-12-25-cdr-second-draft-review.
+- **Requirements:** FR2.5.
+- **What I did:** Corrected the record of one edit. Commit 0f8d6f5 changed the earlier entry in place and was pushed although the worklog guard reported the change.
+- **Decisions:** Keep the history as pushed and record the edit here; no force push.
+- **Results / measurements:**
+  - **Observed:** Original wording: "the target tracking fallback stops the robot after 2 s while the new autonomous return rule returns it to the safe zone". Current wording: "the target tracking Plan B keeps driving with the Pi detector after laptop loss while the new autonomous return rule suspends the mission after 2 s". The current wording describes the report more accurately.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** None.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** The guard failed on the run before commit 0f8d6f5.
+- **Next steps:** Add corrections as new entries only.
+
 ### 2026-12-25 - Rubric re-review of the revised CDR draft
 - **Record ID:** maa-2026-12-25-cdr-second-draft-review
 - **Source:** Claude; work date 2026-12-25; owner-attached revised report draft (65 PDF pages). Follows maa-2026-12-25-cdr-full-draft-review.
