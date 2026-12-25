@@ -2,6 +2,20 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-25 - Rubric re-review of the revised CDR draft
+- **Record ID:** maa-2026-12-25-cdr-second-draft-review
+- **Source:** Claude; work date 2026-12-25; owner-attached revised report draft (65 PDF pages). Follows maa-2026-12-25-cdr-full-draft-review.
+- **Requirements:** FR1.1, FR1.2, FR2.1, FR2.2, FR2.5.
+- **What I did:** Re-checked the localization, extra features, test results, risk, test plan and Appendix L-N parts. The report was not edited.
+- **Decisions:** No engineering decision made.
+- **Results / measurements:**
+  - **Observed:** Most earlier review points are addressed. Still open: notes addressed to the owner on PDF pages 6, 10, 35 and 59; the target tracking fallback stops the robot after 2 s while the new autonomous return rule returns it to the safe zone; the Table M1 caption can read as if the proposal set the thresholds.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Reviewer estimates out of 10, not an official grade: subsystem 9, extra features 8, test results 8, risk 9, test plans 8, Appendix L 9, M 8, N 9.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** See observed.
+- **Next steps:** Owner to close the remaining points.
+
 ### 2026-12-25 - Close the test sheet wording item
 - **Record ID:** maa-2026-12-25-testsheet-wording-closed
 - **Source:** Claude; work date 2026-12-25; owner statement. Follows maa-2026-12-25-cdr-full-draft-review.
