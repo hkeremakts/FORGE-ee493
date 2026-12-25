@@ -9,7 +9,7 @@ Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 - **What I did:** Re-checked the localization, extra features, test results, risk, test plan and Appendix L-N parts. The report was not edited.
 - **Decisions:** No engineering decision made.
 - **Results / measurements:**
-  - **Observed:** Most earlier review points are addressed. Still open: notes addressed to the owner on PDF pages 6, 10, 35 and 59; the target tracking fallback stops the robot after 2 s while the new autonomous return rule returns it to the safe zone; the Table M1 caption can read as if the proposal set the thresholds.
+  - **Observed:** Most earlier review points are addressed. Still open: notes addressed to the owner on PDF pages 6, 10, 35 and 59; the target tracking Plan B keeps driving with the Pi detector after laptop loss while the new autonomous return rule suspends the mission after 2 s; the Table M1 caption can read as if the proposal set the thresholds.
   - **Simulation:** Not performed.
   - **Theoretical expectations:** Reviewer estimates out of 10, not an official grade: subsystem 9, extra features 8, test results 8, risk 9, test plans 8, Appendix L 9, M 8, N 9.
   - **Unverified imported claims:** None.
