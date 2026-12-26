@@ -95,7 +95,10 @@ def zaru_measurement(w_mean_cal, bg_ins, R):
 class ErrorStateUpdater:
     """Applies measurements to a covariance object with attribute P (15 x 15). Holds no navigation state."""
 
-    def __init__(self, covariance, estimate_mask=None, psd_tolerance=1e-9):
+    def __init__(self, covariance, estimate_mask=None, psd_tolerance=1e-9, *, limit_stop_xy=False,
+                 limit_accel_bias=False):
+        self.limit_accel_bias = limit_accel_bias
+        self.limit_stop_xy = limit_stop_xy
         self.cov = covariance
         mask = np.ones(N_STATES, dtype=bool) if estimate_mask is None else np.asarray(estimate_mask, dtype=bool)
         if mask.shape != (N_STATES,):
@@ -104,6 +107,7 @@ class ErrorStateUpdater:
         self.psd_tolerance = psd_tolerance
         self.I = np.eye(N_STATES)
         self.stats = {}
+        self._yaw_run = (None, 0, 0)
         self.min_eig_relative = math.inf
         self.max_asymmetry = 0.0
 
@@ -113,8 +117,22 @@ class ErrorStateUpdater:
                                             "nis_accepted_sum": 0.0, "max_nis": 0.0, "dim": None,
                                             "max_consecutive_rejections": 0, "_run": 0})
 
-    def update(self, meas, t_ns=None, gate=None):
-        """Returns (UpdateResult, dx or None). P is changed only when accepted."""
+    def update(self, meas, t_ns=None, gate=None, *, tilt_only=False, nhc_xy_limit_m=None,
+               protect_nhc_tilt=False, nhc_yaw_limit_rad=None):
+        """Returns (UpdateResult, dx or None). P is changed only when accepted.
+
+        tilt_only treats the global vertical rotation error as a Schmidt
+        consider state for this measurement. Roll/pitch corrections can still
+        change Euler yaw slightly on a tilted platform.
+        """
+        if nhc_xy_limit_m is not None and (meas.name != "nhc" or not math.isfinite(nhc_xy_limit_m)
+                                          or nhc_xy_limit_m <= 0):
+            raise ValueError("A positive finite XY limit is supported only for NHC")
+        if protect_nhc_tilt and meas.name != "nhc":
+            raise ValueError("Tilt protection is specific to NHC")
+        if nhc_yaw_limit_rad is not None and (meas.name != "nhc" or not math.isfinite(nhc_yaw_limit_rad)
+                                              or nhc_yaw_limit_rad <= 0):
+            raise ValueError("Yaw limit requires NHC and a positive finite angle in radians")
         st = self._stat(meas.name)
         st["attempted"] += 1
         st["dim"] = meas.z.size
@@ -142,6 +160,49 @@ class ErrorStateUpdater:
             return self._reject(st, meas, t_ns, "gate", r, S_diag, nis, counted=True)
         K = np.linalg.solve(S, PHt.T).T
         K[~self.mask, :] = 0.0
+        if protect_nhc_tilt:
+            # Keep navigation-frame tilt as consider states during NHC only.
+            K[TH_.start:TH_.start + 2, :] = 0.0
+        if tilt_only:
+            # Use the same gain for the injected correction and Joseph covariance.
+            K[TH_.start + 2, :] = 0.0
+        if meas.name == 'nhc' and nhc_yaw_limit_rad is None:
+            self._yaw_run = (None, 0, 0)
+        if nhc_yaw_limit_rad is not None and t_ns is not None:
+            yaw_gain = K[TH_.start + 2, :]
+            angle = float(yaw_gain @ r)
+            # Preserve isolated corrections. Only sustained, same-direction
+            # innovations under weak yaw observability activate the limit.
+            last, direction, since = self._yaw_run
+            sign = 1 if angle > 0 else -1
+            if abs(angle) <= nhc_yaw_limit_rad:
+                self._yaw_run = (None, 0, 0)
+            elif last is None or not 0 < t_ns - last <= 200_000_000 or direction != sign:
+                self._yaw_run = (t_ns, sign, t_ns)
+            else:
+                self._yaw_run = (t_ns, sign, since)
+            if self._yaw_run[0] is not None and t_ns - self._yaw_run[2] >= 300_000_000:
+                yaw_gain *= nhc_yaw_limit_rad / abs(angle)
+                st["yaw_limited"] = st.get("yaw_limited", 0) + 1
+        limit = nhc_xy_limit_m
+        if self.limit_stop_xy and tilt_only and meas.name in ("stop_gravity", "zupt"):
+            # Per observation. Both observations can occur at the same time.
+            limit = 0.30
+        if limit is not None:
+            # Scale the entire update together. Use the same gain in Joseph's
+            # formula below. With a residual-dependent gain this P is approximate.
+            distance = np.linalg.norm(K[:2] @ r)
+            if distance > limit:
+                K *= limit / distance
+                st["xy_limited"] = st.get("xy_limited", 0) + 1
+        # Bound the 3-D body-frame bias increment per internal observation,
+        # preserving its direction and using the same gain in the Joseph update.
+        bias_limited = False
+        if self.limit_accel_bias and meas.name in ("nhc", "zupt", "zaru", "stop_gravity"):
+            step = np.linalg.norm(K[BA_] @ r)
+            if step > 0.01:  # experimental m/s^2 per update
+                K[BA_] *= 0.01 / step
+                bias_limited = True
         dx = K @ r
         IKH = self.I - K @ H
         Pn = IKH @ P @ IKH.T + K @ R @ K.T
@@ -151,6 +212,8 @@ class ErrorStateUpdater:
             return self._reject(st, meas, t_ns, "numerical: non-finite update", r, S_diag, nis)
         self.max_asymmetry = max(self.max_asymmetry, asym)
         self.cov.P = Pn
+        if bias_limited:
+            st["bias_limited"] = st.get("bias_limited", 0) + 1
         st["accepted"] += 1
         st["nis_accepted_sum"] += nis
         st["_run"] = 0

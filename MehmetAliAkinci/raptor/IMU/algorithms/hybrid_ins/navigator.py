@@ -23,10 +23,12 @@ import math
 import numpy as np
 
 from algorithms.baseline_ins.state import INTEGRATED_STEPS, Step
+from algorithms.baseline_ins.covariance import skew
+from algorithms.baseline_ins.quaternion import to_matrix
 from algorithms.nhc_ins.config import NhcInsConfig
 from algorithms.nhc_ins.navigator import NHC_COLUMNS_DOC, NHC_HEADER, NhcNavigationPipeline, NhcNavigator, NhcNavOutput
 from algorithms.zupt_zaru_ins.detector import StationaryDetector
-from algorithms.zupt_zaru_ins.eskf import UpdateResult
+from algorithms.zupt_zaru_ins.eskf import Measurement, UpdateResult
 from algorithms.zupt_zaru_ins.navigator import AidedNavigator
 
 from algorithms.hybrid_ins.config import HybridInsConfig, load_config
@@ -63,6 +65,191 @@ HYBRID_COLUMNS_DOC = dict(NHC_COLUMNS_DOC, **{
     "learned_p_zero_velocity": "S4 IMUNet zero-velocity probability of this sample (advisory veto only)"})
 
 
+class TurnStop:
+    """One early guard release after a turn from rest and growing speed at apparent rest.
+
+    A quiet constant-speed cruise alone is ambiguous. Require signed gyro rotation
+    and horizontal speed growth during the first continuous quiet second.
+    """
+    MIN_TURN = math.radians(45)
+    TURN_RATE = math.radians(5)
+    MAX_LEG_NS = 12_000_000_000
+    FRESH_NS = 4_000_000_000
+    QUIET_NS = 1_000_000_000
+    MIN_GROWTH = .02  # m/s
+
+    def __init__(self):
+        self.reset()
+
+    def reset(self):
+        self.rest = self.previous = self.turn = self.quiet = None
+        self.angle = self.initial_speed = 0.
+        self.active = False
+
+    def update(self, now, rate, stationary, settled, speed, gap):
+        if gap or (self.previous is not None and now <= self.previous):
+            self.reset()
+            return
+        if settled:
+            self.reset()
+            self.rest = self.previous = now
+            return
+        if self.rest is None:
+            return
+        dt = (now - self.previous) * 1e-9
+        self.previous = now
+        if not stationary:
+            if self.quiet is not None or now - self.rest > self.MAX_LEG_NS:
+                self.reset()
+                return
+            self.angle += rate * dt
+            if abs(rate) >= self.TURN_RATE:
+                self.turn = now
+            return
+        if self.quiet is None:
+            if (self.turn is None or now - self.turn > self.FRESH_NS
+                    or abs(self.angle) < self.MIN_TURN or now - self.rest > self.MAX_LEG_NS):
+                self.reset()
+                return
+            self.quiet, self.initial_speed = now, speed
+        if not self.active and now - self.quiet >= self.QUIET_NS:
+            if speed - self.initial_speed >= self.MIN_GROWTH:
+                self.active = True  # allow normal innovation-gate retries until movement resumes
+            else:
+                self.reset()
+
+
+class BrakeStop:
+    """Detect reverse drift after braking, not merely a quiet cruise.
+
+    A sustained opposite velocity after a substantial peak, rejected ZUPT
+    and growing speed at detector rest are required together. A real smooth
+    reversal can still be ambiguous without an external speed measurement.
+    """
+    def __init__(self):
+        self.reset()
+
+    def reset(self):
+        self.peak = self.quiet = None
+        self.active = False
+
+    def update(self, now, velocity, stationary, settled, rejected, gap):
+        if settled or gap > 1:
+            self.reset()
+            return
+        if gap:
+            # One missed sample restarts the entire quiet window. Keep
+            # the time-bounded braking history, never an active release.
+            self.quiet = None
+            self.active = False
+            return
+        vx, vy = velocity[:2]
+        speed = math.hypot(vx, vy)
+        if not stationary:
+            self.quiet = None
+            self.active = False
+            if self.peak is not None and now - self.peak[0] > 6_000_000_000:
+                self.peak = None
+            if speed >= .25 and (self.peak is None or speed > self.peak[3]):
+                self.peak = now, vx, vy, speed, rejected
+            return
+        if self.active or self.peak is None:
+            return
+        when, px, py, maximum, previous_rejections = self.peak
+        if self.quiet is None:
+            if not (0 < now - when <= 6_000_000_000 and .1 <= speed < maximum
+                    and px*vx + py*vy < -.9*maximum*speed):
+                self.reset()
+                return
+            self.quiet = now, speed
+        if now - self.quiet[0] >= 1_000_000_000:
+            if rejected > previous_rejections and speed - self.quiet[1] >= .02:
+                self.active = True
+            else:
+                self.reset()
+
+
+class StopRecovery:
+    """Experimental S3 release after a disturbed move on a level floor.
+
+    Require two large force deviations close together, a fresh uninterrupted
+    detector stop and a kinematic inconsistency. A smooth cruise or one bad
+    sample alone must not shorten the normal guard. This is a heuristic:
+    a rough ride followed by smooth travel can still look like a stop.
+    """
+    FORCE_DELTA_M_S2 = 1.0
+    PAIR_NS = 100_000_000
+    RECENT_NS = 3_000_000_000
+    QUIET_S = 0.30
+    RESIDUAL_M_S2 = 0.03
+    VERTICAL_M_S = 0.10
+
+    def __init__(self):
+        self.reset()
+
+    def reset(self):
+        self.last_peak_ns = self.disturbed_ns = None
+        self._clear_stop()
+
+    def _clear_stop(self):
+        self.active = False
+        self.ax = self.ay = 0.0
+        self.n = 0
+
+    def update(self, sample, det, a_nav, g_ref, vz):
+        now = sample.t_sensor_ns
+        if sample.quality.missing_before:
+            self.reset()
+            return
+        if not det.stationary:
+            if self.n:  # a new motion interval must earn its own evidence
+                self.reset()
+            if abs(math.hypot(*sample.accel_m_s2) - g_ref) >= self.FORCE_DELTA_M_S2:
+                if self.last_peak_ns is not None and 0 < now - self.last_peak_ns <= self.PAIR_NS:
+                    self.disturbed_ns = now
+                self.last_peak_ns = now
+            return
+        # Consume the event once. Latch through normal innovation rejections
+        # so the existing covariance recovery can finish without a hard reset.
+        if self.active or self.disturbed_ns is None:
+            return
+        if now - self.disturbed_ns > self.RECENT_NS:
+            self.disturbed_ns = None
+            return
+        self.ax += a_nav[0]
+        self.ay += a_nav[1]
+        self.n += 1
+        if det.stationary_duration_s >= self.QUIET_S and (
+                math.hypot(self.ax, self.ay) >= self.RESIDUAL_M_S2 * self.n or abs(vz) > self.VERTICAL_M_S):
+            self.active = True
+            self.disturbed_ns = self.last_peak_ns = None
+
+
+def stop_gravity_model(state, mean_force, duration):
+    """Horizontal force at rest and extra uncertainty accumulated since the last stop.
+
+    An experimental linear ramp of tilt error over T gives velocity error
+    a_end*T/2 and position error a_end*T**2/6. An independent velocity error
+    ramp gives position error dv_end*T/2. Columns are one-sigma disturbances,
+    not measured sensor noise. The added covariance is PSD by construction.
+    """
+    C = np.asarray(to_matrix(state.q))
+    force = C @ (np.asarray(mean_force) - state.ba_ins)
+    H = np.zeros((2, 15))
+    H[:, 6:9] = -skew(force)[:2]
+    H[:, 12:15] = -C[:2]
+    meas = Measurement("stop_gravity", np.zeros(2), force[:2], H, np.eye(2) * .02**2)
+    B = np.zeros((15, 5))
+    tilt_sigma = math.radians(1.0)
+    B[6:8, :2] = np.eye(2) * tilt_sigma
+    B[3:5, :2] = H[:, 6:8] * tilt_sigma * duration / 2
+    B[:2, :2] = B[3:5, :2] * duration / 3
+    B[3:5, 2:4] = np.eye(2)  # 1 m/s horizontal, 0.3 m/s vertical
+    B[:2, 2:4] = B[3:5, 2:4] * duration / 2
+    B[5, 4] = .3
+    return meas, B @ B.T
+
+
 class HybridNavigator(NhcNavigator):
     output_type = HybridNavOutput
 
@@ -78,7 +265,7 @@ class HybridNavigator(NhcNavigator):
         elif learned_veto is not None and not isinstance(learned_veto, LearnedStationarityVeto):
             learned_veto = LearnedStationarityVeto(hybrid.learned_stationarity, detector=learned_veto)
         self.veto = learned_veto
-        s3_guard = hybrid.guard.mode == "s3"
+        s3_guard = hybrid.guard.mode in ("s3", "s3_recovery")
         self._last_scale = None
         super().__init__(config, calibrator, covariance_factory, aided=core.aided, nhc=core.nhc,
                          nhc_enabled=core.nhc_enabled, detector=detector, noise_model=noise_model,
@@ -93,6 +280,16 @@ class HybridNavigator(NhcNavigator):
     def _reset_segment(self):
         super()._reset_segment()
         h = self.hybrid
+        self.stop_recovery = StopRecovery() if h.guard.mode == "s3_recovery" and h.zupt and h.nhc else None
+        self.turn_stop = TurnStop() if self.stop_recovery is not None else None
+        # Large velocity/bias innovations at rest can rotate the heading via
+        # cross-covariance. Limit only stationary updates in this opt-in mode.
+        self.stationary_tilt_only = self.stop_recovery is not None
+        self._last_rest_ns = None
+        if self.stop_recovery is not None:
+            self.brake_stop = BrakeStop()
+            self.aid_counts.update(stop_gravity_accepted=0, stop_gravity_rejected=0, turn_stop_released=0,
+                                   brake_released=0)
         self.gyro_detector = None
         if h.zaru and h.zaru_gate == "gyro_quiet":
             from dataclasses import replace
@@ -112,10 +309,50 @@ class HybridNavigator(NhcNavigator):
 
     # --- aiding -----------------------------------------------------------------------------------------------------
 
+    def _stop_gravity(self, sample, det, *, braking=False):
+        """One causal update on entry to recovery, before the scheduled ZUPT."""
+        now = sample.t_sensor_ns
+        was_active = self.stop_recovery.active
+        self.stop_recovery.update(sample, det, self._a_prev, self.detector.g_ref, self.state.v[2])
+        settled = det.stationary and det.stationary_duration_s > .5 and math.hypot(*self.state.v) < .04
+        if braking and not self.stop_recovery.active:
+            self.stop_recovery.active = True
+            self.aid_counts["brake_released"] += 1
+        self.turn_stop.update(now, sample.gyro_rad_s[2] - self.state.bg_ins[2], det.stationary,
+                              settled, math.hypot(*self.state.v[:2]), sample.quality.missing_before)
+        if settled:
+            self._last_rest_ns = now
+        if was_active or not self.stop_recovery.active or self._last_rest_ns is None:
+            return False
+        duration = min(10., (now - self._last_rest_ns) * 1e-9)
+        if duration <= 0 or not self.detector.buf:
+            return False
+        mean = np.asarray(self.detector.sf) / len(self.detector.buf)
+        meas, extra = stop_gravity_model(self.state, mean, duration)
+        prior = self.covariance.P
+        self.covariance.P = prior + extra
+        result, dx = self.updater.update(meas, now, 13.82, tilt_only=True)
+        if dx is None:
+            self.covariance.P = prior
+            self.aid_counts["stop_gravity_rejected"] += 1
+            return False
+        self.aid_counts["stop_gravity_accepted"] += 1
+        self._inject(dx)
+        return True
+
     def _aid(self, sample):
         """Independent gates: ZUPT on the combined detector (+ guard), ZARU on its own gate, NHC on its schedule."""
         det = self.detector.update(sample)
         self._det = det
+        injected = False
+        if self.stop_recovery is not None:
+            speed = math.hypot(*self.state.v)
+            settled = det.stationary and det.stationary_duration_s > .5 and speed < .04
+            self.brake_stop.update(sample.t_sensor_ns, self.state.v, det.stationary, settled,
+                                   self.aid_counts["zupt_rejected"], sample.quality.missing_before)
+            braking = (self.brake_stop.active and self.zupt_speed_guard is not None
+                       and speed > self.zupt_speed_guard)
+            injected = self._stop_gravity(sample, det, braking=braking)
         gdet = self.gyro_detector.update(sample) if self.gyro_detector is not None else det
         self._gdet = gdet
         if self.learned_cov is not None:
@@ -124,7 +361,6 @@ class HybridNavigator(NhcNavigator):
             self.veto.step(sample)
         a = self.aided
         t_ns = sample.t_sensor_ns
-        injected = False
         if det.stationary:
             if a.zupt_enabled:
                 self._zupt_count += 1
@@ -187,7 +423,16 @@ class HybridNavigator(NhcNavigator):
     def _zupt(self, t_ns):
         if self.veto is not None and self.veto.vetoes():
             return self._skip_zupt(t_ns, "learned_veto", "zupt_learned_veto")
-        if self.hybrid.guard.mode == "significance":
+        if (self.stop_recovery is not None and (self.stop_recovery.active or self.turn_stop.active)
+                and self.zupt_speed_guard is not None and math.hypot(*self.state.v) > self.zupt_speed_guard):
+            if not self._released_interval:
+                if self.turn_stop.active and not self.stop_recovery.active:
+                    self.aid_counts["turn_stop_released"] += 1
+                self._released_interval = True
+                self.aid_counts["zupt_guard_released"] += 1
+            self._guard = "released"
+            injected = AidedNavigator._zupt(self, t_ns)
+        elif self.hybrid.guard.mode == "significance":
             reason = self._guard_reason()
             if reason is not None:
                 return self._skip_zupt(t_ns, reason, "zupt_guard_speed" if reason == "speed_guard"
@@ -235,6 +480,10 @@ class HybridNavigator(NhcNavigator):
             raise RuntimeError("navigation has not started")
         res, dx = self.updater.update(meas, getattr(self, "_last_t_ns", None), gate)
         if dx is not None:
+            # An externally corrected segment no longer follows the free drift model.
+            self._last_rest_ns = None
+            if self.turn_stop is not None:
+                self.turn_stop.reset()
             self._inject(dx)
             self._after_external()
         return res
@@ -263,6 +512,9 @@ class HybridNavigator(NhcNavigator):
             if self.veto is not None:
                 self.veto.step(sample)
         elif step not in INTEGRATED_STEPS:
+            if self.stop_recovery is not None:
+                self.stop_recovery.reset()
+                self.brake_stop.reset()
             if gd is not None:
                 self._gdet = gd.invalidate(sample.t_sensor_ns, step)
             if self.learned_cov is not None:

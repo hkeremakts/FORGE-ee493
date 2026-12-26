@@ -91,6 +91,33 @@ class JacobianTests(unittest.TestCase):
 
 @needs_numpy
 class UpdateTests(unittest.TestCase):
+    def test_tilt_only_uses_constrained_joseph_gain_for_one_update(self):
+        from algorithms.zupt_zaru_ins.eskf import ErrorStateUpdater, zaru_measurement, zupt_measurement
+        for meas in (zupt_measurement((.5, -.2, .1), np.eye(3) * .001),
+                     zaru_measurement((.002, -.001, .003), (0, 0, 0), np.eye(3) * 1e-6)):
+            with self.subTest(measurement=meas.name):
+                P = random_P(19)
+                cov = Cov(P.copy())
+                up = ErrorStateUpdater(cov)
+                normal, full = ErrorStateUpdater(Cov(P.copy())).update(meas)
+                result, dx = up.update(meas, tilt_only=True)
+                self.assertTrue(result.accepted)
+                self.assertEqual(normal.nis, result.nis)
+                self.assertNotEqual(full[8], 0.0)
+                self.assertEqual(dx[8], 0.0)
+                self.assertGreater(np.linalg.norm(dx[6:8]), 0.0)
+                np.testing.assert_allclose(np.delete(dx, 8), np.delete(full, 8))
+                H, R = meas.H, meas.R
+                K = P @ H.T @ np.linalg.inv(H @ P @ H.T + R)
+                K[8] = 0
+                A = np.eye(15) - K @ H
+                np.testing.assert_allclose(cov.P, A @ P @ A.T + K @ R @ K.T, atol=1e-14)
+                self.assertEqual(cov.P[8, 8], P[8, 8])
+                self.assertTrue(up.check_psd())
+                # A later unrestricted measurement on this updater must still correct yaw.
+                _, later = up.update(meas)
+                self.assertNotEqual(later[8], 0.0)
+
     def test_joseph_equals_standard_form_for_the_optimal_gain(self):
         from algorithms.zupt_zaru_ins.eskf import ErrorStateUpdater, zupt_measurement
         P = random_P(1)

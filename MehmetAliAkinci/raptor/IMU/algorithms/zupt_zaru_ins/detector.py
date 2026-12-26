@@ -135,6 +135,7 @@ class StationaryDetector:
         self.f_ref = None
         self.f_ref_entry = None
         self.last_output = None
+        self.rest_start_ns = None
 
     def _clear(self):
         self.buf = deque()
@@ -195,10 +196,21 @@ class StationaryDetector:
 
     # --- processing -----------------------------------------------------------------------------------------------
 
+    @property
+    def rest_duration_s(self):
+        """Seconds since the current rest began, 0 without one. Like stationary_duration_s, except that a timestamp-gap
+        reset followed by a window refill and re-entry with no failed motion test does not end the rest (one missed
+        sample at 100 Hz otherwise restarts the count). Does not change the classification."""
+        out = self.last_output
+        if self.rest_start_ns is None or out is None:
+            return 0.0
+        return (out.t_ns - self.rest_start_ns) / 1e9
+
     def invalidate(self, t_ns, reason):
         """An unusable sample (saturated, non-finite, bad timestamp, gap too large): the window is cleared."""
         self.counts["samples"] += 1
         self.counts["invalid_resets"] += 1
+        self.rest_start_ns = None
         self._clear()
         transition = self._go_moving(t_ns, reason, f"invalid_sample:{reason}")
         out = DetectorOutput(t_ns, MOVING, transition, math.nan, None, 0, f"invalid_sample:{reason}",
@@ -308,6 +320,11 @@ class StationaryDetector:
         if stationary:
             self.counts["stationary_samples"] += 1
         dur = (t_ns - self.t_entry_ns) / 1e9 if stationary else 0.0
+        if stationary:
+            if self.rest_start_ns is None:
+                self.rest_start_ns = self.t_entry_ns
+        elif reason not in ("", "window_filling", "min_duration"):
+            self.rest_start_ns = None                 # a motion test failed: the rest has ended
         out = DetectorOutput(t_ns, self.state, transition, score, stats, n, reason, flags, dur,
                              self.candidate * self.period_ns / 1e9)
         self.last_output = out

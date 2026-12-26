@@ -16,7 +16,7 @@ DEFAULT_CONFIG = IMU_ROOT / "configs" / "ins" / "hybrid_ins.yaml"
 CONFIG_FORMAT = "raptor-imu-hybrid-ins-config/1"
 NHC_SCHEDULES = ("defer_to_accepted_zupt", "defer_to_detector")
 ZARU_GATES = ("gyro_quiet", "detector")
-GUARD_MODES = ("significance", "s3", "off")
+GUARD_MODES = ("significance", "s3", "s3_recovery", "off")
 
 
 def s3_mode(nhc, zupt, zaru):

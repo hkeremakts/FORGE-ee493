@@ -91,6 +91,9 @@ def _add(a, b):
 
 class AidedNavigator(StrapdownNavigator):
     output_type = AidedNavOutput
+    stationary_tilt_only = False
+    limit_stop_xy = False
+    limit_accel_bias = False
 
     def __init__(self, config, calibrator, covariance_factory=None, *, aided: AidedConfig, detector=None,
                  noise_model=None, update_sink=None):
@@ -140,7 +143,8 @@ class AidedNavigator(StrapdownNavigator):
                 mask[9:12] = False
             if self.aided.accel_bias == "consider":
                 mask[12:15] = False
-            self.updater = ErrorStateUpdater(self.covariance, mask)
+            self.updater = ErrorStateUpdater(self.covariance, mask, limit_stop_xy=self.limit_stop_xy,
+                                             limit_accel_bias=self.limit_accel_bias)
         init = self.initializer.result
         if (self.aided.detector.norm_reference == "startup" and init is not None and init.succeeded
                 and hasattr(self.detector, "set_norm_reference")):
@@ -201,7 +205,7 @@ class AidedNavigator(StrapdownNavigator):
             self._record(res, "zupt")
             return True
         meas = zupt_measurement(self.state.v, np.eye(3) * var)
-        res, dx = self.updater.update(meas, t_ns, z.gate_chi2)
+        res, dx = self.updater.update(meas, t_ns, z.gate_chi2, tilt_only=self.stationary_tilt_only)
         if res.reason == "gate":
             self._zupt_gated_run += 1
             if self._zupt_recover_n is not None and self._zupt_gated_run >= self._zupt_recover_n:
@@ -211,7 +215,7 @@ class AidedNavigator(StrapdownNavigator):
                 self.updater.inflate_velocity(res.residual)
                 self.aid_counts["zupt_recoveries"] += 1
                 self._zupt_gated_run = 0
-                res, dx = self.updater.update(meas, t_ns, z.gate_chi2)
+                res, dx = self.updater.update(meas, t_ns, z.gate_chi2, tilt_only=self.stationary_tilt_only)
                 res.reason = "recovered" if res.accepted else res.reason
         else:
             self._zupt_gated_run = 0
@@ -232,7 +236,7 @@ class AidedNavigator(StrapdownNavigator):
         T = n * self.period_ns / 1e9
         R = self.covariance.Sg / T + np.eye(3) * self.aided.zaru.sigma_floor_rad_s ** 2
         meas = zaru_measurement(mean, self.state.bg_ins, R)
-        res, dx = self.updater.update(meas, t_ns, self.aided.zaru.gate_chi2)
+        res, dx = self.updater.update(meas, t_ns, self.aided.zaru.gate_chi2, tilt_only=self.stationary_tilt_only)
         self._record(res, "zaru")
         if dx is None:
             return False
@@ -292,6 +296,7 @@ class AidedNavigator(StrapdownNavigator):
             "aided_navigator_version": AIDED_VERSION,
             "algorithm": "ZUPT/ZARU error-state INS (RESEARCH.md stage S2) on the S1 strapdown propagation",
             "aiding": {"mode": a.mode, "zupt": a.zupt_enabled, "zaru": a.zaru_enabled,
+                         "stationary_tilt_only": self.stationary_tilt_only,
                        "zupt_method": a.zupt.method if a.zupt_enabled else None,
                        "zupt_every_samples": self._zupt_every, "zupt_interval_s": self._zupt_interval_s,
                        "zupt_R_inflation": a.zupt.inflation(self._zupt_interval_s),

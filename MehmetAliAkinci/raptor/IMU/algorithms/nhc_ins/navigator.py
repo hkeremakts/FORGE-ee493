@@ -127,6 +127,9 @@ class NhcNavigator(AidedNavigator):
         self.zupt_speed_guard = zupt_speed_guard_m_s if nhc_enabled else None
         self.zupt_speed_guard_max_s = zupt_speed_guard_max_s
         self.nhc_enabled = bool(nhc_enabled)
+        self.nhc_xy_limit_m = None
+        self.protect_nhc_tilt = False
+        self.limit_slow_nhc_yaw = False
         if nhc_covariance is None:
             nhc_covariance = InnovationAdaptiveCovariance(nhc) if nhc.adaptive else constant_covariance
         self.nhc_covariance = nhc_covariance
@@ -170,9 +173,13 @@ class NhcNavigator(AidedNavigator):
         without the bound the velocity error grew to 19 m/s at rest)."""
         g = self.zupt_speed_guard
         gmax = self.zupt_speed_guard_max_s
-        if g is not None and gmax is not None and self._det is not None and \
-                (self._det.stationary_duration_s or 0.0) >= gmax:
+        rest_s = getattr(getattr(self, "detector", None), "rest_duration_s", None) if self._det is not None else None
+        if rest_s is None and self._det is not None:
+            rest_s = self._det.stationary_duration_s or 0.0
+        if g is not None and gmax is not None and self._det is not None and rest_s >= gmax:
             g = None                                     # long stop: the guard releases (no lock-out)
+            # rest_duration_s: a timestamp-gap reset does not restart the stop (live Pi: one missed sample every few
+            # seconds kept the stop below gmax, so a velocity error above the guard was never corrected)
         if g is not None:
             v = self.state.v
             speed = math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2])
@@ -234,7 +241,15 @@ class NhcNavigator(AidedNavigator):
         gyro_cov = self.covariance.Sg / (self.period_ns / 1e9) if self._lever_active else None
         R_c = self.nhc_covariance(self.nhc, self._nhc_interval_s, v_c, w, f)
         meas, _ = nhc_measurement(s.v, C, w, self._lever, axes, R_c, gyro_cov)
-        res, dx = self.updater.update(meas, t_ns, self.nhc.gate(len(axes)))
+        options = {} if self.nhc_xy_limit_m is None else {"nhc_xy_limit_m": self.nhc_xy_limit_m}
+        if self.protect_nhc_tilt:
+            options["protect_nhc_tilt"] = True
+        # At low speed the lateral velocity Jacobian provides little heading
+        # information. Limit only the indirect correction, never the gyro.
+        if (self.limit_slow_nhc_yaw and math.hypot(*v_c[:2]) < .15
+                and abs(w[2]) < math.radians(10)):
+            options["nhc_yaw_limit_rad"] = math.radians(.5) * self._nhc_interval_s
+        res, dx = self.updater.update(meas, t_ns, self.nhc.gate(len(axes)), **options)
         if hasattr(self.nhc_covariance, "observe"):
             self.nhc_covariance.observe(res, meas.R)
         self._record(res, "nhc")
