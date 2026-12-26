@@ -2,6 +2,21 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-26 - CDR: IMU wording, consistency fixes, sequential appendices and cover
+- **Record ID:** maa-20261226-cdr-consistency-appendix-cover
+- **Source:** Claude, owner request, 2026-12-26. Team web LaTeX editor, project ConceptualDesignReport. Cover information from FORGE Weekly Progress Report 12 supplied by the owner.
+- **Requirements:** FR1.1, FR2.3, FR2.5 (report wording only; no threshold changed).
+- **What I did:** Stated that the module tests used an MPU6500 and the final robot will use a BMI270, with calibration, heading and drift tests to be repeated. Changed the Table 6 battery voltage to 10.8 V nominal. Marked VM-R1 as partly met and limited VM-R4 to the tested speed without the Pi. Made Plan B, Figure 2 and Table 4 agree: the Pi detector takes over at 0.5 s without laptop results, the robot slows down after 5 s and returns after 10 s. Fixed the broken table reference in Table 4. Renamed the system concepts from C1-C3 to SC1-SC3 to avoid the clash with constraint IDs. Removed the empty "Test-1" appendix, relabelled the appendices A to K with their cross-references and added A-numbering for Appendix A tables. Filled team name, project title and member names on the cover.
+- **Decisions:**
+  - **Decision:** Slow-down time of 5 s without laptop results. **Alternatives considered:** Keep the older 0.5 s wording. **Reason:** The owner set 5 s slow-down and 10 s return earlier on 2026-12-26.
+- **Results / measurements:**
+  - **Observed:** The report builds, 69 pages (70 before). The table of contents lists Appendices A to K. The build log shows only "already defined" warnings, which were present before. Selected pages were checked visually, not the whole document.
+  - **Simulation:** None.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** BMI270 is the owner's stated choice; no BMI270 test has been run.
+- **Problems / open questions:** The logo file must be uploaded to the editor as logo.png. Publication date, version and project start and end dates are still placeholders. Teammate notes marked for confirmation remain in the report. Normal speed up to 5 s without laptop results needs a system test.
+- **Next steps:** Upload logo.png, fill the dates, and shorten the main part.
+
 ### 2026-12-26 - Import earlier RAPTOR Webots baseline into Simulation/
 - **Record ID:** maa-20261226-webots-baseline-import
 - **Source:** Claude Code, owner request, 2026-12-26. Source project `~/RAPTOR` (local git commit e3b3c16 plus working tree) on the owner's Ubuntu PC.
