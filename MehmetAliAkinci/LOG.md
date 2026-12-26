@@ -2,6 +2,20 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-26 - Test dates and link-loss wording in the shared CDR
+- **Record ID:** maa-2026-12-26-cdr-t8-dates-link-loss-edits
+- **Source:** Claude; work date 2026-12-26; owner request in chat. Shared LaTeX project ConceptualDesignReport, main.tex.
+- **Requirements:** FR2.3, FR2.5.
+- **What I did:** Edited the shared report in the web editor. Moved the T8 test dates from 15-26 March and 5-16 April to 15-21 and 22-28 March. Added the 5 s slowdown to the link-loss risk row, the autonomous return paragraph and Table N1. Changed the manual stop criterion in Table N1 from 0.5 s to 1.0 s.
+- **Decisions:** Owner: the dates were estimates and may follow the common plan; autonomous link loss slows at 5 s and returns at 10 s. Manual driving keeps the existing stop behaviour; the 5 s and 10 s values were not applied to it (reviewer choice, awaiting owner confirmation).
+- **Results / measurements:**
+  - **Observed:** The 10 s limit was already present in the report before these edits. The built PDF opens with 71 pages.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** None.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** The 5 s slowdown is not implemented or tested. The requirements table was not given the 5 s step.
+- **Next steps:** Owner to confirm the manual driving behaviour and inform the team.
+
 ### 2026-12-25 - Correction to the revised CDR review entry
 - **Record ID:** maa-2026-12-25-cdr-second-draft-review-correction
 - **Source:** Claude; work date 2026-12-25; corrects maa-2026-12-25-cdr-second-draft-review.
