@@ -3,9 +3,13 @@
 Hardware side only: register set-up with read-back, the 14-byte data read, and Sampler, the fixed-rate polling
 loop with a register watchdog and I2C error recovery. Standard library + python3-smbus; nothing is estimated here.
 
-Register values (part A specification): PWR_MGMT_1 0x01 (wake, gyro PLL clock), SMPLRT_DIV 0x09, CONFIG
-DLPF_CFG (default 4), GYRO_CONFIG 0x00 (+-250 deg/s, FCHOICE_B 00), ACCEL_CONFIG 0x00 (+-2 g), ACCEL_CONFIG2
-A_DLPF_CFG (default 4, ACCEL_FCHOICE_B 0).
+Register values (part A specification): PWR_MGMT_1 0x01 (wake, gyro PLL clock), SMPLRT_DIV (default 0x09),
+CONFIG DLPF_CFG (default 4), GYRO_CONFIG 0x00 (+-250 deg/s, FCHOICE_B 00), ACCEL_CONFIG 0x00 (+-2 g),
+ACCEL_CONFIG2 A_DLPF_CFG (default 4, ACCEL_FCHOICE_B 0).
+
+SMPLRT_DIV 9 gives a 100 Hz sensor output, the same as the 100 Hz polling: the two clocks beat and about 0.06 % of
+the reads return the previous sample again (measured, part A, 2026-12-14). SMPLRT_DIV 4 (200 Hz output) is the
+option against that; the default stays 9 until the owner approves a change.
 
 Sources and their status:
 - Register addresses, ACCEL_CONFIG2 bit layout and the accelerometer DLPF table: as documented in
@@ -52,13 +56,20 @@ class SensorError(Exception):
     """Wrong sensor, or a register that does not keep the written value."""
 
 
-def register_plan(gyro_dlpf=4, accel_dlpf=4):
+def register_plan(gyro_dlpf=4, accel_dlpf=4, smplrt_div=9):
     """((register, value), ...) in write order. PWR_MGMT_1 first: the sensor must be awake for the rest."""
-    for name, value in (("gyro_dlpf", gyro_dlpf), ("accel_dlpf", accel_dlpf)):
-        if value not in range(8):
-            raise ValueError(f"{name} must be 0-7, got {value!r}")
-    return ((PWR_MGMT_1, 0x01), (SMPLRT_DIV, 0x09), (CONFIG, gyro_dlpf), (GYRO_CONFIG, 0x00),
+    for name, value, allowed in (("gyro_dlpf", gyro_dlpf, range(8)), ("accel_dlpf", accel_dlpf, range(8)),
+                                 ("smplrt_div", smplrt_div, range(256))):
+        if value not in allowed:
+            raise ValueError(f"{name} must be {allowed.start}-{allowed.stop - 1}, got {value!r}")
+    return ((PWR_MGMT_1, 0x01), (SMPLRT_DIV, smplrt_div), (CONFIG, gyro_dlpf), (GYRO_CONFIG, 0x00),
             (ACCEL_CONFIG, 0x00), (ACCEL_CONFIG2, accel_dlpf))
+
+
+def gyro_output_rate_hz(gyro_dlpf, smplrt_div):
+    """Expected gyro data rate from the register-map rule (see the module docstring); not measured."""
+    internal = GYRO_DLPF[gyro_dlpf][2]
+    return internal / (1 + smplrt_div) if 0 < gyro_dlpf < 7 else internal
 
 
 def hex_registers(values):

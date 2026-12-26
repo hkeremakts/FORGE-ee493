@@ -1,0 +1,54 @@
+# Imu_locations heading module configuration (part B). Read by config.py (a strict YAML subset: nested
+# "key: value", comments, numbers, true/false, strings). Every key is required; unknown keys are rejected.
+# Units: deg, deg/s, g, s unless the name says otherwise. Evidence for the values: part A static recordings of
+# 2026-12-14 (datasets/20261214_191649_static_10min, _192712_dlpf0, _192812_dlpf4), see LOG.md
+# imuloc-2026-12-14-part-a-analysis. The absolute limits in "start" hold for DLPF 4 only.
+
+imu:
+  rate_hz: 100.0          # host polling rate. Measured 100.0 Hz, 0 gaps, CPU 1.4 % of one core (part A).
+  gyro_dlpf: 4            # CONFIG DLPF_CFG: gyro 20 Hz bandwidth, 9.9 ms delay (datasheet table).
+                          # DLPF 0 measured 3.7-3.8x the gyro noise std of DLPF 4.
+  accel_dlpf: 4           # ACCEL_CONFIG2 A_DLPF_CFG: accel 20 Hz bandwidth (datasheet table).
+  smplrt_div: 9           # sensor output 1 kHz / (1 + 9) = 100 Hz. Its beat with the 100 Hz polling repeats a
+                          # sample every ~9.5 s (0.058 % of reads, part A). Option: 4 (200 Hz output, no repeats
+                          # expected; not yet measured). The default changes only after owner approval.
+
+start:                    # static start window: gyro bias, gravity direction and stationarity statistics
+  duration_s: 20.0        # length of the static window; rejected windows are retried with the next 20 s
+  max_window_omega_dps: 0.15     # reject if any 0.5 s window mean |w - bias| exceeds this.
+                                 # Static DLPF 4: mean 0.064, max over 10 min 0.083, max of 60 s run 0.098.
+  max_window_acc_var_g2: 1.0e-5  # reject if any 0.5 s window variance of |a| exceeds this.
+                                 # Static DLPF 4: mean 1.5e-6, max 4.3e-6 g^2.
+  max_bias_dps: 5.0       # reject if |bias| (vector norm) exceeds this. Measured |bias| 1.28 deg/s.
+                          # 5 deg/s: MPU-6500 initial zero-rate tolerance as recalled, not re-checked.
+  min_acc_norm_g: 0.9     # reject if the mean |a| is outside [min, max]. Measured 1.061 g (uncalibrated
+  max_acc_norm_g: 1.2     # accelerometer); only the direction of the mean is used.
+  min_sample_fraction: 0.95      # reject if fewer usable (non-reinit) samples than this x duration x rate
+
+stationarity:
+  window_s: 0.5           # window length
+  k: 5.0                  # threshold = start-window mean + k x start-window std, per metric.
+                          # 10 min static: k=5 -> 0.52 % of windows above either threshold, k=3 -> 5.2 %;
+                          # 0 false motion declarations for both. A pure yaw rotation >= 0.10 deg/s is above
+                          # the k=5 threshold in 100 % of windows, 0.06 deg/s in 38 %, 0.04 deg/s in 3 %.
+  motion_windows: 3       # this many consecutive windows above a threshold declare motion
+  still_windows: 5        # this many consecutive quiet windows declare stationarity
+
+zaru:                     # zero angular rate update of the gyro bias while stationary
+  after_still_s: 2.0      # quiet time required before the bias is updated
+  alpha: 0.02             # per quiet window: bias += alpha x (window mean w - bias); time constant
+                          # window_s / alpha = 25 s, inside the Allan minimum region (16-51 s, part A).
+
+heading:
+  q_deg2_per_s: 0.03      # sigma^2 grows by q x dt while the heading integrates. From the measured bias drift:
+                          # (0.009 deg/s)^2 x 300 s ~= 0.025 -> 1-sigma 3 deg after 300 s of motion. Provisional.
+  skip_q_deg2_per_s: 25.0 # sigma^2 growth per second of time not integrated (reinit samples, gaps > max_dt_s).
+                          # Engineering guess (5 deg per skipped second), not measured.
+  max_dt_s: 0.05          # a time step longer than this is integrated only up to max_dt_s
+  max_valid_sigma_deg: 15.0      # valid = False above this 1-sigma
+
+output:
+  print_hz: 5.0           # terminal summary rate of live_heading.py
+  udp_enabled: false      # local UDP/JSON stream of every estimate (off by default)
+  udp_host: 127.0.0.1
+  udp_port: 50580
