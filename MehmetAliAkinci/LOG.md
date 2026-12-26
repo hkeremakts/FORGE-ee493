@@ -2,6 +2,24 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-26 - CDR layout: smaller appendix figures and fewer page-end gaps
+
+- **Record ID:** maa-20261226-cdr-appendix-figure-layout
+- **Source:** User request in chat (26.12): remaining gaps at page ends, shrink figures if needed. Shared web LaTeX editor, main.tex.
+- **Requirements:** Layout only; report text unchanged.
+- **What I did:** In main.tex: scaled appendix images and TikZ pictures; reduced five Appendix I/J flowchart widths to 0.74 linewidth; replaced two forced \\newpage commands with \\par; let the Appendix A tree figure and the anchor-fault flowchart float; split the two Webots images into separate minipages; in the Conclusion added a zero paragraph skip and one extra line of page height so the last word no longer spills onto its own page. Rebuilt the PDF.
+- **Decisions:**
+  - **Decision:** Fix the gaps with layout commands, not by moving or cutting text.
+  - **Alternatives considered:** Moving source blocks; shrinking all figures further.
+  - **Reason:** The user asked to keep content unchanged and figures readable.
+- **Results / measurements:**
+  - **Observed:** PDF went from 46 to 43 pages (teammates were editing the same project during this work). Checked page thumbnails of the changed appendix pages and the Conclusion page.
+  - **Simulation:** None.
+  - **Theoretical expectations:** None.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Small gaps remain where a large table or image cannot be split. Later edits by teammates can move page breaks again.
+- **Next steps:** Check the page breaks once more after the final content freeze.
+
 ### 2026-12-26 - Appendix layout: page breaks between appendices removed
 
 - **Record ID:** maa-20261226-cdr-appendix-spacing
