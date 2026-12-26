@@ -1,0 +1,30 @@
+# RAPTOR robot and simulation constants. SI units. Robot frame: floor below the axle midpoint, x forward, y left, z up.
+# status values: model = supplied RAPTOR_Webots.zip; datasheet; decision = owner decision; assumption = not measured.
+basic_time_step_ms: 5
+geometry:
+  wheel_radius_m: 0.0325        # model (65 mm wheel)
+  track_width_m: 0.184          # model
+  caster_radius_m: 0.00635      # model (Pololu 1/2 inch ball)
+  encoder_counts_per_rev: 825   # model, noted there as measured
+mounts:                         # the PROTO places the visible part and the sensing point from these same values
+  imu: [-0.0615, 0.0, 0.082]    # model; final place not decided
+  tag: [0.0, 0.0, 0.270]        # model; antenna phase centre assumed at the board centre
+  camera: [0.022, 0.0, 0.250]   # height: decision (exactly 0.250 m above the floor, checked in world frame when settled)
+camera:
+  model: Raspberry Pi Camera Module V2 (Sony IMX219)
+  width: 640
+  height: 480
+  fps: 30                       # the frame period is rounded to a multiple of basic_time_step_ms
+  pitch_deg: 0.0                # positive looks down
+  hfov_deg: 62.2                # datasheet, full sensor width (640x480 scaled from the 1640x1232 binned full-FOV mode)
+physics:                        # assumptions unless noted; change here, then run scripts/build_worlds.py
+  body_mass_kg: 1.15            # model estimate (about 1.24 kg with wheels)
+  wheel_friction: 1.0           # assumption, rubber on epoxy floor
+  caster_friction: 0.02         # assumption, stands in for ball rolling
+  motor_max_torque_nm: 0.30     # model (3.1 kg cm stall)
+  motor_max_speed_rad_s: 47.1   # model (450 rpm)
+drive:
+  max_linear_m_s: 0.60          # assumption, below the 1.53 m/s wheel limit
+  max_angular_rad_s: 2.0        # assumption
+  linear_accel_m_s2: 0.8        # assumption, command ramp
+  angular_accel_rad_s2: 6.0     # assumption, command ramp

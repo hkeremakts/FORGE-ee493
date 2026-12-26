@@ -32,7 +32,12 @@ for row in r:
 rmse=(sum(x*x for x in errors)/len(errors))**0.5
 assert 0.015<rmse<0.025
 b=summary('repeat'); er=load('repeat','evaluation.jsonl')
-assert [x['uwb'] for x in r]==[x['uwb'] for x in load('repeat','raptor.jsonl')]
+# Same packets, times and anchors; ranges within the 1e-6 m used for positions below (Windows physics repeats to about 1e-8 m).
+def packets(rows): return [(u['stamp'],u['received_stamp'],[m['anchor_id'] for m in u['ranges']]) for x in rows for u in x['uwb']]
+def ranges(rows): return [m['range_m'] for x in rows for u in x['uwb'] for m in u['ranges']]
+rr=load('repeat','raptor.jsonl')
+assert packets(r)==packets(rr)
+assert all(abs(x-y)<1e-6 for x,y in zip(ranges(r),ranges(rr)))
 assert len(e)==len(er)
 max_delta=max(math.dist(x['robot_position'],y['robot_position']) for x,y in zip(e,er))
 assert max_delta<1e-6

@@ -1,0 +1,36 @@
+# Sensor models. Every value has a source; "assumption" means it was not measured by us.
+defaults:
+  imu: {hardware: MPU6500, profile: realistic, rate_hz: 100, noise_scale: 1.0}
+  uwb: {profile: realistic, rate_hz: 10, sigma_m: 0.03, latency_s: 0.015}
+  encoder: {profile: realistic, rate_hz: 50}
+  camera: {rate_hz: 30, enabled: true}
+imu_hardware:
+  MPU6500:
+    label: MPU6500 IMU-A (ölçülmüş)
+    status: measured          # raptor/IMU/configs/noise/mpu6500_noise_model.yaml, 5 h Allan recording, N two-sided
+    accel_noise: [1.1383e-3, 1.1151e-3, 1.8620e-3]      # m/s^2/sqrt(Hz)
+    gyro_noise: [1.0805e-4, 9.0105e-5, 1.0512e-4]       # rad/s/sqrt(Hz)
+    accel_walk: [8.6678e-5, 7.4748e-5, 8.3110e-5]       # m/s^2/sqrt(s): 99 % UPPER BOUND, not identified
+    gyro_walk: [5.4655e-6, 2.7051e-6, 2.2007e-6]        # rad/s/sqrt(s): 99 % UPPER BOUND, not identified
+    accel_bias: [0.416504, 0.080752, 0.277667]          # m/s^2, calibration profile B (six positions)
+    accel_scale: [1.00174802, 1.00182631, 1.02279698]   # profile B; raw = scale * true + bias
+    accel_calibration_error: [0.0, 0.0, 0.0]            # m/s^2 left after profile B; assumption
+    gyro_bias_dps: [0.60, -0.35, 0.25]                  # assumption (turn-on bias, estimated at start-up)
+    accel_range_g: 2
+    gyro_range_dps: 250
+  BMI270:
+    label: BMI270 (planlanan, ölçülmemiş)
+    status: datasheet         # Bosch BMI270 data sheet typical densities; our unit has NOT been characterised
+    accel_noise: [1.1095e-3, 1.1095e-3, 1.1095e-3]      # 160 ug/sqrt(Hz) one-sided / sqrt(2)
+    gyro_noise: [8.639e-5, 8.639e-5, 8.639e-5]          # 0.007 dps/sqrt(Hz) one-sided / sqrt(2)
+    accel_walk: [8.0e-5, 8.0e-5, 8.0e-5]                # assumption
+    gyro_walk: [3.0e-6, 3.0e-6, 3.0e-6]                 # assumption
+    accel_bias: [0.12, -0.09, 0.15]                     # assumption, inside the +-20 mg typical zero-g offset
+    accel_scale: [1.0, 1.0, 1.0]                        # assumption
+    accel_calibration_error: [0.0, 0.0, 0.0]            # assumption: calibrated like IMU-A
+    gyro_bias_dps: [0.20, -0.15, 0.10]                  # assumption, inside the +-0.5 dps typical offset
+    accel_range_g: 2          # the fusion input path decodes +-2 g and +-250 dps
+    gyro_range_dps: 250
+notes:
+  uwb_sigma: assumption 0.03 m (as fusion/synthetic.py). The T2-A1 static raw RMSE is 0.059 m and includes bias.
+  uwb_latency: assumption. The receive time stamps the packet, as on the Pi.

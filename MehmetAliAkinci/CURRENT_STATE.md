@@ -1,6 +1,6 @@
 # Current state - MehmetAliAkinci (localization, state estimation, sensor fusion)
 
-2026-12-26: Simulation/ now holds the earlier RAPTOR Webots baseline (4 anchors, moving target, odometry controller, UWB range model). Behaviour unchanged and regression PASS on Linux. Windows untested. See Simulation/README.md.
+2026-12-26: Simulation/ is a working Webots platform (current robot model, real estimators through an adapter, faults, replay, Turkish page). All its tests PASS on Windows; Linux untested. The earlier baseline is in Simulation/baseline/. Open: anchor survey, IMU position, mass and friction, camera calibration. One fusion test fails on this computer because of an old local recording. See Simulation/README.md and maa-20261226-webots-platform.
 
 2026-12-17: Stationary WGM tag display added to uwb_ins. Offline checks only. Live Pi validation pending.
 

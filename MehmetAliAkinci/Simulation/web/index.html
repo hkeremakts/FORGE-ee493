@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAPTOR Simülasyon</title>
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#17212b;--mute:#5d6b79;--line:#d7dde3;--accent:#1f5fa8;--ok:#1f7a43;--warn:#a65f00;--bad:#b3261e;
+--truth:#1b1f24;--uwb:#d9822b;--imu:#8a56c2;--fused:#1f77b4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 18px;background:#17212b;color:#fff}
+header h1{font-size:17px;margin:0;font-weight:600}header .sim{background:#a65f00;border-radius:4px;padding:2px 8px;font-size:12px;font-weight:600}
+header .clock{font-variant-numeric:tabular-nums;font-size:16px}header .grow{flex:1}
+nav{display:flex;flex-wrap:wrap;gap:2px;background:#fff;border-bottom:1px solid var(--line);padding:0 12px}
+nav button{border:0;background:none;padding:11px 14px;border-bottom:3px solid transparent;border-radius:0;color:var(--mute)}
+nav button[aria-selected=true]{color:var(--accent);border-color:var(--accent);font-weight:600}
+main{padding:14px 18px;max-width:1900px;margin:auto}section[role=tabpanel]{display:grid;gap:14px;grid-template-columns:repeat(12,1fr)}section[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}.card h2{font-size:14px;margin:0 0 10px}
+.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+@media(max-width:1100px){.card{grid-column:span 12}}
+button,input,select{font:inherit}button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px 12px;cursor:pointer;color:var(--ink)}
+button:hover{border-color:var(--accent)}button.primary{background:var(--accent);border-color:var(--accent);color:#fff}button.danger{background:var(--bad);border-color:var(--bad);color:#fff;font-weight:600}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=number],select{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff;max-width:100%}input[type=number]{width:92px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:500;font-size:12px}.wrap{overflow-x:auto}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:6px 0}.mute{color:var(--mute);font-size:13px}
+.pill{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;border:1px solid currentColor}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+canvas{width:100%;display:block;border-radius:6px;background:#fafbfc}img.cam{width:100%;border-radius:6px;background:#17212b;aspect-ratio:4/3;display:block}
+.pad{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center}.pad button{height:54px;font-size:18px;touch-action:none;user-select:none}
+#toast{position:fixed;right:18px;bottom:18px;max-width:460px;background:#17212b;color:#fff;border-radius:8px;padding:11px 16px;opacity:0;transition:opacity .2s;pointer-events:none}#toast.show{opacity:1}#toast.err{background:var(--bad)}
+.log{max-height:330px;overflow:auto;font:12px/1.6 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}label{cursor:pointer}
+</style></head><body>
+<header><h1>RAPTOR</h1><span class="sim">SİMÜLASYON</span><span class="clock" id="clock">–</span><span id="phase"></span><span class="grow"></span>
+<button id="b-start" class="primary">Başlat</button><button id="b-stop">Durdur</button><button id="b-pause">Duraklat</button><button id="b-reset">Reset</button><button id="b-estop" class="danger">ACİL DURDURMA</button></header>
+<nav role="tablist" id="tabs"></nav>
+<main>
+<section role="tabpanel" id="p0">
+ <div class="card s7"><h2>Konum haritası</h2><canvas id="map" height="560"></canvas><div class="row" id="legend"></div></div>
+ <div class="card s5"><h2>Canlı kamera</h2><img class="cam" id="cam0" alt="Robot kamerasının canlı görüntüsü"></div>
+ <div class="card s7"><h2>Kestirimler (etiket anteni noktası)</h2><div class="wrap"><table id="poses"></table></div></div>
+ <div class="card s5"><h2>Sensör durumu</h2><div class="wrap"><table id="links"></table></div></div>
+</section>
+<section role="tabpanel" id="p1" hidden>
+ <div class="card s4"><h2>Elle sürüş (W A S D / yön tuşları)</h2><div class="pad"><i></i><button data-d="1,0" aria-label="İleri">W</button><i></i><button data-d="0,1" aria-label="Sola dön">A</button><button data-d="0,0" aria-label="Dur">■</button><button data-d="0,-1" aria-label="Sağa dön">D</button><i></i><button data-d="-1,0" aria-label="Geri">S</button><i></i></div>
+  <div class="row"><label>Hız <input type="range" id="v" min="0.05" max="0.6" step="0.05" value="0.25"> <b id="vt"></b></label></div><div class="row"><label>Dönüş <input type="range" id="w" min="0.1" max="2" step="0.1" value="0.6"> <b id="wt"></b></label></div><p class="mute" id="drv"></p></div>
+ <div class="card s4"><h2>Otomatik waypoint takibi</h2><div class="row"><label>Sürüşün konum kaynağı <select id="wsrc"><option value="encoder">Encoder odometrisi</option><option value="fused">Füzyon kestirimi</option><option value="truth">Ground truth (kontrol test modu)</option></select></label></div>
+  <div class="row"><button class="primary" id="b-way">Rotayı başlat</button><button id="b-halt">Hareketi durdur</button></div><p class="mute">Ground truth modu yalnız sürücüyü test eder. Kestiricilere hiçbir modda ground truth verilmez.</p></div>
+ <div class="card s4"><h2>Hazır senaryolar</h2><div class="row"><select id="scn"></select><button class="primary" id="b-scn">Çalıştır</button></div><p class="mute">Her senaryo robotu başlangıca alır, 30 s kalibrasyon yapar ve kaydeder. Numaralar simülasyona özeldir; resmi test numarası değildir.</p>
+  <div class="row"><label>Rastgele tohum <input type="number" id="seed" step="1"></label><button id="b-seed">Uygula</button></div><div class="row"><label><input type="checkbox" id="fast"> Hızlı simülasyon</label><label><input type="checkbox" id="target"> Kırmızı hedef hareketli</label></div></div>
+</section>
+<section role="tabpanel" id="p2" hidden>
+ <div class="card s8"><h2>Anchorlar</h2><div class="wrap"><table id="anch"></table></div><div class="row"><button id="b-areset">Anchorları sıfırla</button></div>
+  <p class="mute"><b>Yalnız fiziksel:</b> anchor taşınır, algoritma eski koordinatı kullanır. <b>Taşı ve senkronla:</b> algoritmanın koordinatı da güncellenir.</p></div>
+ <div class="card s4"><h2>Son UWB paketi</h2><div class="wrap"><table id="ranges"></table></div></div>
+ <div class="card s4"><h2>UWB ayarları</h2><div id="set-uwb"></div></div>
+ <div class="card s8"><h2>Sahne gösterimleri</h2><div class="row" id="ovl"></div><div class="row"><label><input type="checkbox" id="pres"> <b>Presentation Mode</b> (tüm yardımcı çizgiler kapalı)</label></div><div class="row" id="photos"></div><p class="mute">Bu gösterimler robot kamerasının görüntüsüne girmez.</p></div>
+</section>
+<section role="tabpanel" id="p3" hidden>
+ <div class="card s6"><h2>IMU ayarları</h2><div id="set-imu"></div><p class="mute" id="hwnote"></p></div>
+ <div class="card s6"><h2>Son örnek</h2><div class="wrap"><table id="imu"></table></div></div>
+</section>
+<section role="tabpanel" id="p4" hidden>
+ <div class="card s5"><h2>Algoritma seçimi</h2><div id="algo"></div><div class="row"><button class="primary" id="b-restart">Uygula ve yeniden başlat</button></div><p class="mute" id="algonote"></p></div>
+ <div class="card s7"><h2>Düzeltmelerin durumu</h2><div class="wrap"><table id="diag"></table></div><p class="mute">Sayaçlar filtrelerin kendi sayaçlarıdır. Durağanlık yalnız IMU verisinden bulunur.</p><div id="diag2" class="mute"></div></div>
+ <div class="card s12"><h2>Mevcut olmayan özellikler</h2><div id="na" class="mute"></div></div>
+</section>
+<section role="tabpanel" id="p5" hidden>
+ <div class="card s7"><h2>Canlı görüntü</h2><img class="cam" id="cam1" alt="Robot kamerasının canlı görüntüsü"></div>
+ <div class="card s5"><h2>Kamera</h2><div class="row"><button class="primary" id="b-snap">Görüntü kaydet (PNG)</button><label><input type="checkbox" id="reccam"> Oturumda kareleri kaydet</label></div><div id="set-camera"></div><div class="log" id="caminfo"></div></div>
+</section>
+<section role="tabpanel" id="p6" hidden>
+ <div class="card s4"><h2>Hata ekle</h2><div class="row"><label>Tür <select id="f-type"></select></label></div><div class="row"><label>Hedef <select id="f-target"></select></label><label>Büyüklük <input type="number" step="any" id="f-mag"></label><span id="f-unit"></span></div>
+  <div class="row"><label>Zaman referansı <select id="f-ref"><option value="now">Şimdi</option><option value="sim">Oturum başı (kalibrasyondan önce mevcut)</option><option value="calibration">Kalibrasyon bitişi</option></select></label></div>
+  <div class="row"><label>Başlangıç (s) <input type="number" id="f-start" value="0" min="0" step="any"></label><label>Süre (s) <input type="number" id="f-dur" min="0" step="any" placeholder="süresiz"></label></div>
+  <div class="row"><button class="primary" id="b-fadd">Hata ekle</button><button class="danger" id="b-fclear">Reset Faults</button></div></div>
+ <div class="card s8"><h2>Hatalar</h2><div class="wrap"><table id="flt"></table></div></div>
+ <div class="card s6"><h2>Gerçek ve bozulmuş ölçüm</h2><div class="wrap"><table id="cmp"></table></div></div>
+ <div class="card s6"><h2>Olaylar</h2><div class="log" id="log"></div></div>
+</section>
+<section role="tabpanel" id="p7" hidden>
+ <div class="card s12"><h2>Tüm deney</h2><div class="wrap"><table id="met"></table></div><p class="mute" id="met2"></p></div>
+ <div class="card s12"><h2>Son 5 saniye</h2><div class="wrap"><table id="win"></table></div></div>
+ <div class="card s12"><h2>Kayıt</h2><p id="rec"></p><p class="mute">Kayıtlar Simulation/logs/sessions altında tutulur. Yeniden oynatma: <code>python scripts/replay.py logs/sessions/&lt;klasör&gt; --set zupt=false</code></p><div class="wrap"><table id="last"></table></div></div>
+</section></main><div id="toast" role="status"></div>
+<script>
+'use strict';
+const $=i=>document.getElementById(i),SRC={truth:'Ground truth',uwb:'UWB',imu:'IMU',fused:'Füzyon'},css=n=>getComputedStyle(document.documentElement).getPropertyValue('--'+n);
+let S=null,ST=null,shown={truth:1,uwb:1,imu:1,fused:1},tab=0,busy=false;
+const n=(x,d=3)=>x==null||!isFinite(x)?'–':Number(x).toFixed(d);
+function toast(t,err){const e=$('toast');e.textContent=t;e.className='show'+(err?' err':'');clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',4200)}
+async function cmd(cmd,args={},quiet){try{const r=await fetch('/cmd',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cmd,...args})}),j=await r.json();if(!j.ok)toast(j.error||'komut başarısız',true);else if(!quiet&&j.text)toast(j.text);return j}catch(e){if(!quiet)toast('Simülatöre ulaşılamıyor',true);return{ok:false}}}
+function table(id,head,rows){const t=$(id);t.replaceChildren();const add=(cells,tag)=>{const r=t.insertRow();for(const c of cells){const d=document.createElement(tag);if(c instanceof Node)d.append(c);else if(c&&c.text!=null){d.textContent=c.text;d.className=c.cls||''}else d.textContent=c??'–';r.append(d)}};add(head,'th');rows.forEach(r=>add(r,'td'))}
+function key(c,t){const s=document.createElement('span'),d=document.createElement('i');d.className='dot';d.style.background=css(c);s.append(d,t);return s}
+function btn(t,f,c){const b=document.createElement('button');b.textContent=t;b.onclick=f;if(c)b.className=c;return b}
+function check(label,get,set){const l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.onchange=()=>set(i.checked);i.sync=()=>{if(document.activeElement!==i)i.checked=!!get()};syncs.push(i);l.append(i,' '+label);return l}
+const syncs=[];
+['Ana Ekran','Robot Kontrolü','UWB ve Anchorlar','IMU','Füzyon ve Algoritmalar','Kamera','Hata Enjeksiyonu','Performans ve Kayıt'].forEach((t,i)=>{const b=btn(t,()=>show(i));b.setAttribute('role','tab');$('tabs').append(b)});
+function show(i){tab=i;[...$('tabs').children].forEach((b,k)=>{b.setAttribute('aria-selected',k===i);$('p'+k).hidden=k!==i});history.replaceState(0,'','#'+i);if(ST)render()}
+// drive
+let held={},last='0,0';const KEYS={w:[1,0],arrowup:[1,0],s:[-1,0],arrowdown:[-1,0],a:[0,1],arrowleft:[0,1],d:[0,-1],arrowright:[0,-1]};
+function sendDrive(){const v=Object.values(held).reduce((p,q)=>[p[0]+q[0],p[1]+q[1]],[0,0]).map(x=>Math.sign(x)),k=v.join();if(k==='0,0'&&last==='0,0')return;last=k;cmd('drive',{v:v[0]*$('v').value,w:v[1]*$('w').value},true).then(j=>{if(!j.ok){held={};last='0,0'}})}
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(/INPUT|SELECT/.test(e.target.tagName)&&e.target.type!=='checkbox'&&e.target.type!=='range')return;if(KEYS[k]&&!e.ctrlKey){e.preventDefault();if(!held[k]){held[k]=KEYS[k];sendDrive()}}if(k===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();cmd('estop',{on:true})}});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(held[k]){delete held[k];sendDrive()}});addEventListener('blur',()=>{held={};sendDrive()});setInterval(()=>{if(Object.keys(held).length)sendDrive()},200);
+document.querySelectorAll('[data-d]').forEach(b=>{const d=b.dataset.d.split(',').map(Number);b.onpointerdown=()=>{if(b.dataset.d==='0,0')return cmd('halt');held.pad=d;sendDrive()};b.onpointerup=b.onpointerleave=()=>{if(held.pad){delete held.pad;sendDrive()}}});
+$('v').oninput=$('w').oninput=()=>{$('vt').textContent=n($('v').value,2)+' m/s';$('wt').textContent=n($('w').value,1)+' rad/s'};$('v').oninput();
+// settings forms
+function form(id,name,fields){const box=$(id),inputs={};for(const [k,label,opt] of fields){const r=document.createElement('div');r.className='row';const l=document.createElement('label');let i;if(opt){i=document.createElement('select');for(const o of opt)i.append(new Option(o[1],o[0]))}else{i=document.createElement('input');i.type='number';i.step='any'}l.append(label+' ',i);r.append(l);box.append(r);inputs[k]=i;i.value=ST.sensors[name][k]}
+ box.append(btn('Kaydet',()=>{const v={};for(const k in inputs)v[k]=inputs[k].type==='number'?+inputs[k].value:inputs[k].value;cmd('sensors',{[name]:v})},'primary'));return inputs}
+const PROF=[['ideal','İdeal'],['realistic','Gerçekçi'],['custom','Özel']];
+const ALG=[['nhc','NHC (yanal/dikey hız kısıtı)'],['zupt','ZUPT (sıfır hız güncellemesi)'],['zaru','ZARU (sıfır açısal hız)'],['accel_correction','İvmeölçer bias/ölçek düzeltmesi'],['gyro_correction','Başlangıç jiroskop bias düzeltmesi'],['use_uwb','UWB füzyona girsin'],['nis_gate','Menzil başına NIS kapısı (3σ); ortak χ² / w-test hep açık'],['uwb_median','UWB medyan (spike) filtresi'],['uwb_robust','UWB robust çözücü (outlier)']];
+const NAMES={'S1:baseline':'S1 Ham INS (raw integration)','S2:zupt':'S2 ZUPT','S2:zaru':'S2 ZARU','S2:zupt_zaru':'S2 ZUPT+ZARU','S4:heuristic':'S4 RINS-W (sezgisel)','S4:learned':'S4 RINS-W (öğrenilmiş, araştırma)','S6:deterministic':'S6 HybridNavigationPipeline (deneysel)'};
+let pick;
+function build(){for(const k in SRC){const c=check('',()=>shown[k],v=>shown[k]=v);c.append(key(k,SRC[k]));$('legend').append(c)}
+ for(const s of S.scenarios)$('scn').append(new Option(s.id+' – '+s.title,s.id));
+ for(const o of S.overlays)$('ovl').append(check({grid:'0,5 m grid',axes:'Koordinat eksenleri',ranges:'UWB çizgileri',sensors:'Sensör eksenleri ve FOV',labels:'Anchor isimleri',waypoints:'Waypointler'}[o],()=>ST.show.includes(o),v=>cmd('overlay',{name:o,on:v})));
+ for(const [v,t] of [['arena_overview','Arena'],['arena_top','Üstten'],['front','Robot önden'],['perspective','Robot perspektif']])$('photos').append(btn('Fotoğraf: '+t,()=>cmd('photo',{view:v})));
+ form('set-uwb','uwb',[['profile','Profil',PROF],['rate_hz','Frekans (Hz)'],['sigma_m','Gürültü σ (m)'],['latency_s','Gecikme (s)']]);
+ form('set-imu','imu',[['hardware','Donanım',Object.entries(S.imu_hardware).map(([k,v])=>[k,v.label])],['profile','Profil',PROF],['noise_scale','Gürültü çarpanı (özel profil)']]);form('set-camera','camera',[['rate_hz','FPS']]);
+ $('hwnote').textContent='IMU 100 Hz sabittir: mevcut kestirim hattı bu frekansta doğrulandı. BMI270 değerleri veri sayfası/varsayımdır, ölçülmedi.';
+ const r=document.createElement('div');r.className='row';pick=document.createElement('select');pick.append(new Option('Bağımsız anahtarlar (S3 çekirdeği)','switches'));for(const e of S.estimators)pick.append(new Option(NAMES[e]||e.replace(':',' – '),e));pick.append(new Option('Eski planar EKF + imu_odometry','planar'));pick.onchange=()=>cmd('algorithm',{estimator:pick.value});const l=document.createElement('label');l.append('Kestirici ',pick);r.append(l);$('algo').append(r);
+ for(const [k,t] of ALG){const d=document.createElement('div');d.className='row';d.append(check(t,()=>ST.algorithm[k],v=>cmd('algorithm',{[k]:v})));$('algo').append(d)}
+ const d=document.createElement('div');d.className='row';d.append(check('UWB konum güncellemesi (kapalı: menzil güncellemesi)',()=>ST.algorithm.uwb_update==='position',v=>cmd('algorithm',{uwb_update:v?'position':'range'})));$('algo').append(d);
+ for(const x of S.not_available){const p=document.createElement('div');p.textContent=x.label+': '+x.why;$('na').append(p)}
+ S.fault_catalog.forEach((f,i)=>$('f-type').append(new Option({uwb:'UWB',imu:'IMU',encoder:'Encoder',camera:'Kamera'}[f.sensor]+' – '+f.label,i)));$('f-type').onchange=()=>{const f=S.fault_catalog[$('f-type').value];$('f-target').replaceChildren(...f.targets.map(t=>new Option({all:'tümü',left:'sol',right:'sağ'}[t]||(f.sensor==='uwb'?'A'+t:t.toUpperCase()),t)));$('f-mag').value=f.default;$('f-unit').textContent=f.unit};$('f-type').onchange();
+ const c=S.camera;$('caminfo').textContent=c.model+'\n'+c.status+'\nK = '+c.K.map(r=>r.map(v=>v.toFixed(2)).join('  ')).join(' | ')+'\nHFOV '+n(c.hfov_deg,1)+'°, VFOV '+n(c.vfov_deg,1)+'°\n'+c.frames+'\nT_robot_camera:\n'+c.T_robot_camera.map(r=>r.map(v=>v.toFixed(4)).join('  ')).join('\n')+'\nT_imu_camera:\n'+c.T_imu_camera.map(r=>r.map(v=>v.toFixed(4)).join('  ')).join('\n');
+ $('seed').value=ST.seed;anchors()}
+const ainp={};
+function anchors(){const rows=[];for(const k in ST.anchors){const a=ST.anchors[k],i=a.physical.map(v=>{const e=document.createElement('input');e.type='number';e.step='0.05';e.value=n(v,2);return e});ainp[k]=i;const mv=s=>cmd('anchor_move',{id:+k,x:+i[0].value,y:+i[1].value,z:+i[2].value,sync:s}),b=document.createElement('span');b.className='row';b.append(btn('Yalnız fiziksel',()=>mv(false)),btn('Taşı ve senkronla',()=>mv(true)));const bel=document.createElement('span');bel.id='bel'+k;rows.push(['A'+k,...i,bel,check('',()=>ST.anchors[k].enabled,v=>cmd('anchor_enable',{id:+k,enabled:v})),b])}table('anch',['','X (m)','Y (m)','Z (m)','Algoritmadaki konum','Aktif','Taşı'],rows)}
+// buttons
+$('b-start').onclick=$('b-restart').onclick=()=>cmd('start');$('b-stop').onclick=()=>cmd('stop');$('b-reset').onclick=()=>cmd('reset');$('b-pause').onclick=()=>cmd('pause',{on:!ST.paused});$('b-estop').onclick=()=>cmd('estop',{on:!ST.drive.estop});
+$('b-way').onclick=()=>cmd('waypoints',{source:$('wsrc').value,speed:+$('v').value});$('b-halt').onclick=()=>cmd('halt');$('b-scn').onclick=()=>cmd('scenario',{id:$('scn').value});$('b-seed').onclick=()=>cmd('seed',{value:+$('seed').value});$('fast').onchange=e=>cmd('speed',{fast:e.target.checked});
+$('target').onchange=e=>cmd('target',{on:e.target.checked});$('pres').onchange=e=>cmd('presentation',{on:e.target.checked});$('reccam').onchange=e=>cmd('record_camera',{on:e.target.checked});$('b-snap').onclick=()=>cmd('snapshot');$('b-fclear').onclick=()=>cmd('faults_clear');
+$('b-areset').onclick=async()=>{await cmd('anchors_reset');setTimeout(()=>{for(const k in ainp)ainp[k].forEach((e,i)=>e.value=n(ST.anchors[k].physical[i],2))},400)};
+$('b-fadd').onclick=()=>{const f=S.fault_catalog[$('f-type').value],now=$('f-ref').value==='now',s=+$('f-start').value+(now?ST.t:0),d=$('f-dur').value;cmd('fault_add',{sensor:f.sensor,type:f.type,target:$('f-target').value,magnitude:+$('f-mag').value,start_s:s,end_s:d?s+ +d:null,ref:now?'sim':$('f-ref').value})};
+function drawMap(){const c=$('map'),r=devicePixelRatio||1,W=c.clientWidth,H=560;if(c.width!==W*r){c.width=W*r;c.height=H*r;c.style.height=H+'px'}const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,H);const R=S.arena.room,s=Math.min(W/(R.x[1]-R.x[0]),H/(R.y[1]-R.y[0]))*.96,X=x=>W/2+(x-(R.x[0]+R.x[1])/2)*s,Y=y=>H/2-(y-(R.y[0]+R.y[1])/2)*s;
+ g.lineWidth=1;g.font='12px Segoe UI';for(let x=Math.ceil(R.x[0]*2)/2;x<=R.x[1];x+=.5){g.strokeStyle=x%1?'#eef1f4':'#dde3e8';g.beginPath();g.moveTo(X(x),Y(R.y[0]));g.lineTo(X(x),Y(R.y[1]));g.stroke()}for(let y=Math.ceil(R.y[0]*2)/2;y<=R.y[1];y+=.5){g.strokeStyle=y%1?'#eef1f4':'#dde3e8';g.beginPath();g.moveTo(X(R.x[0]),Y(y));g.lineTo(X(R.x[1]),Y(y));g.stroke()}
+ g.strokeStyle='#5d6b79';g.strokeRect(X(R.x[0]),Y(R.y[1]),(R.x[1]-R.x[0])*s,(R.y[1]-R.y[0])*s);g.fillStyle='#c9d0d7';for(const o of S.arena.obstacles){g.save();g.translate(X(o.at[0]),Y(o.at[1]));g.rotate(-o.yaw*Math.PI/180);if(o.type==='drum'){g.beginPath();g.arc(0,0,o.size[0]/2*s,0,7);g.fill()}else g.fillRect(-o.size[0]/2*s,-o.size[1]/2*s,o.size[0]*s,o.size[1]*s);g.restore()}
+ const z=S.arena.safe_zone;g.strokeStyle='#1f7a43';g.lineWidth=2;g.strokeRect(X(z[0]-z[2]/2),Y(z[1]+z[2]/2),z[2]*s,z[2]*s);S.arena.waypoints.forEach((p,i)=>{g.strokeStyle='#1f5fa8';g.beginPath();g.arc(X(p[0]),Y(p[1]),9,0,7);g.stroke();g.fillStyle='#1f5fa8';g.textAlign='center';g.fillText(i+1,X(p[0]),Y(p[1])+4)});
+ for(const k in ST.anchors){const a=ST.anchors[k],p=a.physical,b=a.believed;g.fillStyle=a.enabled?'#17212b':'#b3261e';g.fillRect(X(p[0])-6,Y(p[1])-6,12,12);g.textAlign='center';g.fillText('A'+k,X(p[0]),Y(p[1])-11);if(Math.hypot(p[0]-b[0],p[1]-b[1])>.01){g.strokeStyle='#b3261e';g.lineWidth=1.5;g.strokeRect(X(b[0])-6,Y(b[1])-6,12,12);g.setLineDash([4,4]);g.beginPath();g.moveTo(X(p[0]),Y(p[1]));g.lineTo(X(b[0]),Y(b[1]));g.stroke();g.setLineDash([])}}
+ g.save();g.beginPath();g.rect(0,0,W,H);g.clip();for(const k of ['uwb','truth','imu','fused']){if(!shown[k])continue;const q=ST.trail[k];if(!q.length)continue;g.strokeStyle=g.fillStyle=css(k);if(k==='uwb'){g.globalAlpha=.45;for(const p of q)g.fillRect(X(p[1])-1.5,Y(p[2])-1.5,3,3);g.globalAlpha=1}else{g.lineWidth=k==='truth'?4:2;g.beginPath();q.forEach((p,i)=>i?g.lineTo(X(p[1]),Y(p[2])):g.moveTo(X(p[1]),Y(p[2])));g.stroke()}}g.restore();
+ const arrow=(x,y,h,col,L)=>{if(x==null||h==null)return;g.save();g.translate(X(x),Y(y));g.rotate(-h*Math.PI/180);g.fillStyle=col;g.beginPath();g.moveTo(L,0);g.lineTo(-L*.7,L*.6);g.lineTo(-L*.35,0);g.lineTo(-L*.7,-L*.6);g.fill();g.restore()};if(shown.truth&&ST.truth)arrow(ST.truth.x,ST.truth.y,ST.truth.yaw,css('truth'),15);const f=ST.poses.fused;if(shown.fused&&f)arrow(f.x,f.y,f.heading,css('fused'),10);const i=ST.poses.imu;if(shown.imu&&i)arrow(i.x,i.y,i.heading,css('imu'),8)}
+const pill=(t,c)=>{const s=document.createElement('span');s.className='pill '+c;s.textContent=t;return s};
+function metrics(id,m){if(!m)return table(id,['Henüz sonuç yok'],[]);table(id,['Kaynak','RMSE (m)','RMSE X','RMSE Y','MAE','Std','Bias X','Bias Y','Maks.','Heading MAE (°)','Durağan sürüklenme (m)','Hz','Kullanılabilirlik'],Object.entries(m.sources).map(([k,v])=>{const e=v.numeric||{};return[key(k,SRC[k]),n(e.rmse_m),n(e.rmse_x_m),n(e.rmse_y_m),n(e.mae_m),n(e.std_m),n(e.bias_x_m),n(e.bias_y_m),n(e.max_m),n(e.heading_mae_deg,2),n(v.stationary_drift_m),n(v.update_hz,1),n(v.availability*100,1)+' %']}))}
+function render(){const s=ST;$('clock').textContent=n(s.t,1)+' s';const P={idle:['Hazır','ok'],waiting:['Bekliyor','warn'],calibrating:['Kalibrasyon – sabit tutun','warn'],running:['Çalışıyor','ok'],failed:['Hata','bad']}[s.phase]||[s.phase,'warn'];$('phase').textContent=(s.scenario?s.scenario+' · ':'')+P[0]+(s.phase==='failed'?': '+s.phase_text:'');$('b-estop').textContent=s.drive.estop?'ACİL DURDURMAYI KALDIR':'ACİL DURDURMA';$('b-pause').textContent=s.paused?'Devam et':'Duraklat';
+ syncs.forEach(i=>i.sync());for(const [i,v] of [['target',s.target],['pres',s.presentation],['reccam',s.record_camera]])if(document.activeElement!==$(i))$(i).checked=v;
+ if(tab===0){drawMap();const t=s.truth||{},rows=[[key('truth','Ground truth'),n(t.x),n(t.y),n(t.yaw,1),n(t.speed,2),'','referans']];for(const k of ['uwb','imu','fused']){const p=s.poses[k];const e=p&&p.x!=null&&t.x!=null?Math.hypot(p.x-t.x,p.y-t.y):null;rows.push([key(k,SRC[k]),n(p&&p.x),n(p&&p.y),n(p&&p.heading,1),n(k==='uwb'?null:s.diagnostics&&s.diagnostics[k]&&s.diagnostics[k].speed_mps,2),n(e),p?pill(p.status,p.status==='FIX'?'ok':p.status==='DEGRADED'?'warn':'bad'):'kapalı'])}table('poses',['Kaynak','X (m)','Y (m)','Heading (°)','Hız (m/s)','Anlık hata (m)','Durum'],rows);
+  table('links',['Sensör','Durum','Ölçülen frekans','Kayıp'],[['imu','IMU '+s.sensors.imu.hardware],['uwb','UWB T2'],['encoder','Encoderlar'],['camera','Kamera']].map(([k,l])=>[l,pill(s.link[k]?'Veri var':'Veri yok',s.link[k]?'ok':'bad'),n(s.rates[k],1)+' Hz',s.lost[k]||0]))}
+ if(tab===1)$('drv').textContent='Mod: '+({idle:'boşta',manual:'elle',program:'senaryo',waypoints:'waypoint '+(s.drive.waypoint+1)}[s.drive.mode])+' · komut '+n(s.drive.v,2)+' m/s, '+n(s.drive.w,2)+' rad/s'+(s.drive.estop?' · ACİL DURDURMA ETKİN':'');
+ const u=s.last.uwb,im=s.last.imu,en=s.last.encoder;
+ if(tab===2){for(const k in s.anchors){const b=s.anchors[k].believed;$('bel'+k).textContent=b.map(v=>n(v,2)).join(', ')}if(u)table('ranges',['','Gerçek (m)','Ölçülen (m)','Fark (m)'],[1,2,3,4].map(k=>{const d=u.delivered&&u.delivered[k];return['A'+k,n(u.truth[k]),n(d),d==null?'–':n(d-u.truth[k])]}))}
+ if(tab===3&&im)table('imu',['Kanal','Gerçek','Donanım modeli','İletilen'],['acc_m_s2','gyro_dps'].flatMap(c=>[0,1,2].map(i=>[(c==='acc_m_s2'?'İvme ':'Jiroskop ')+'XYZ'[i]+(c==='acc_m_s2'?' (m/s²)':' (°/s)'),n(im.truth[c][i],4),n(im.healthy[c][i],4),n(im.delivered&&im.delivered[c][i],4)])));
+ if(tab===4){if(document.activeElement!==pick)pick.value=s.algorithm.estimator;const a=s.active_algorithm,ch=a&&Object.keys(s.algorithm).filter(k=>s.algorithm[k]!==a[k]);$('algonote').textContent=!a?'Kestirici çalışmıyor; ayarlar başlatınca uygulanır.':ch.length?'Uygulanmayı bekleyen: '+ch.join(', ')+'. Filtre sıfırlanacak ve kalibrasyon tekrarlanacak.':'Gösterilen ayarlar çalışıyor. NHC/ZUPT/ZARU anahtarları yalnız "Bağımsız anahtarlar" ve planar seçiminde geçerlidir. S4 ve S5 yalnız IMU yolunda çalışır; füzyon bu seçimlerde S3 NHC filtresini kullanır.';
+  const rows=[],yes=v=>pill(v?'Açık':'Kapalı',v?'ok':'warn');for(const e of ['imu','fused']){const b=s.diagnostics&&s.diagnostics[e];if(!b)continue;for(const k of ['zupt','zaru','nhc','uwb'])if(b[k])rows.push([SRC[e]+' – '+({uwb:'UWB güncellemesi (paket / kabul / kapıda ret)'}[k]||k.toUpperCase()),yes(b[k].enabled),b[k].triggered,b[k].accepted,b[k].rejected,b[k].reason||(b[k].excluded?b[k].excluded+' menzil dışlandı':'')])}table('diag',['Düzeltme','Enabled','Triggered','Accepted','Rejected','Not'],rows);
+  const f=s.diagnostics&&s.diagnostics.fused;$('diag2').textContent=f&&f.algorithm?'Çalışan: '+f.algorithm+' · durağan: '+(f.stationary?'evet':'hayır')+' · yerçekimi telafisi '+s.diagnostics.gravity_compensation+(f.reasons&&f.reasons.length?' · '+f.reasons.join('; '):''):''}
+ if(tab===6){table('flt',['#','Hata','Hedef','Büyüklük','Pencere (s)','Durum',''],s.faults.map(f=>[f.id,f.sensor+' – '+f.label,f.target,f.magnitude+' '+f.unit,(f.ref==='calibration'?'kal.+':'')+n(f.start_s,1)+' … '+(f.end_s==null?'∞':n(f.end_s,1)),pill(f.active?'Aktif':f.enabled?'Bekliyor/bitti':'Kapalı',f.active?'bad':'ok'),btn(f.enabled?'Kapat':'Aç',()=>cmd('fault_toggle',{id:f.id,enabled:!f.enabled}))]));
+  const rows=[];if(u)for(const k of [1,2,3,4])rows.push(['UWB A'+k+' (m)',n(u.truth[k]),n(u.healthy[k]),n(u.delivered&&u.delivered[k])]);if(im)for(const [c,t] of [['acc_m_s2','İvme'],['gyro_dps','Jiroskop']])for(const i of [0,1,2])rows.push([t+' '+'XYZ'[i],n(im.truth[c][i]),n(im.healthy[c][i]),n(im.delivered&&im.delivered[c][i])]);if(en)for(const k of ['left','right'])rows.push(['Encoder '+(k==='left'?'sol':'sağ')+' (rad)',n(en.truth[k]),n(en.healthy[k]),n(en.delivered[k])]);table('cmp',['Kanal','Gerçek','Hatasız sensör','İletilen'],rows);$('log').textContent=s.log.slice().reverse().map(e=>n(e.t_s,2)+' s  '+JSON.stringify(Object.fromEntries(Object.entries(e).filter(([k])=>k!=='t_s')))).join('\n')}
+ if(tab===7){metrics('met',s.metrics);metrics('win',s.window);const m=s.metrics;$('met2').textContent=m?'UWB menzil RMSE (konum RMSE değildir): '+n(m.uwb_range&&m.uwb_range.rmse_m)+' m · ortalama UWB gecikmesi '+n(m.uwb_latency_s*1000,0)+' ms. Tablo, kestiricinin geçersiz işaretlediği konumları da içerir; kullanılabilirlik yalnız geçerlileri sayar.':'';$('rec').textContent=s.recording?'Kaydediliyor: '+s.recording:'Kayıt yok. '+(s.message||'');const l=s.last_result,rows=[];if(l){const add=(t,o)=>{for(const k in o)rows.push([t,SRC[k],n(o[k]&&o[k].rmse_m),n(o[k]&&o[k].max_m),n(o[k]&&o[k].heading_mae_deg,2)])};add(l.folder,Object.fromEntries(Object.entries(l.metrics.sources).map(([k,v])=>[k,v.numeric])));for(const v in l.comparison||{})add(v,l.comparison[v])}table('last',[s.comparing?'Son oturum (karşılaştırma hesaplanıyor…)':'Son oturum','Kaynak','RMSE (m)','Maks. (m)','Heading MAE (°)'],rows)}}
+async function loop(){if(!busy){busy=true;try{ST=await(await fetch('/state')).json();if(ST.t!=null){if(!S){S=await(await fetch('/static')).json();build();show(+location.hash.slice(1)||0)}render()}}catch(e){$('phase').textContent='Bağlantı yok: '+e.message}busy=false}setTimeout(loop,150)}
+let camUrl;async function cam(){let wait=200;if(ST&&(tab===0||tab===5))try{const r=await fetch('/camera.jpg');if(r.ok){const u=URL.createObjectURL(await r.blob());$('cam0').src=$('cam1').src=u;if(camUrl)URL.revokeObjectURL(camUrl);camUrl=u;wait=70}}catch(e){wait=500}setTimeout(cam,wait)}
+loop();cam();
+</script></body></html>

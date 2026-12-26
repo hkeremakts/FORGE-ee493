@@ -1,0 +1,106 @@
+{
+ "session": "20261226_150646_T09",
+ "scenario": "T09",
+ "seed": 42,
+ "sources": {
+  "uwb": {
+   "valid": {
+    "n": 348,
+    "rmse_m": 0.03866,
+    "rmse_x_m": 0.01686,
+    "rmse_y_m": 0.03479,
+    "mae_m": 0.03349,
+    "std_m": 0.01931,
+    "max_m": 0.1062,
+    "bias_x_m": 0.0006,
+    "bias_y_m": -0.0004,
+    "final_m": 0.03646,
+    "heading_mae_deg": null,
+    "heading_max_deg": null
+   },
+   "numeric": {
+    "n": 348,
+    "rmse_m": 0.03866,
+    "rmse_x_m": 0.01686,
+    "rmse_y_m": 0.03479,
+    "mae_m": 0.03349,
+    "std_m": 0.01931,
+    "max_m": 0.1062,
+    "bias_x_m": 0.0006,
+    "bias_y_m": -0.0004,
+    "final_m": 0.03646,
+    "heading_mae_deg": null,
+    "heading_max_deg": null
+   },
+   "update_hz": 9.96,
+   "availability": 0.996,
+   "stationary_drift_m": 0.08606
+  },
+  "imu": {
+   "valid": {
+    "n": 695,
+    "rmse_m": 0.0378,
+    "rmse_x_m": 0.02963,
+    "rmse_y_m": 0.02347,
+    "mae_m": 0.03225,
+    "std_m": 0.01972,
+    "max_m": 0.0917,
+    "bias_x_m": 0.02348,
+    "bias_y_m": -0.01527,
+    "final_m": 0.06066,
+    "heading_mae_deg": 0.05107,
+    "heading_max_deg": 0.25023
+   },
+   "numeric": {
+    "n": 695,
+    "rmse_m": 0.0378,
+    "rmse_x_m": 0.02963,
+    "rmse_y_m": 0.02347,
+    "mae_m": 0.03225,
+    "std_m": 0.01972,
+    "max_m": 0.0917,
+    "bias_x_m": 0.02348,
+    "bias_y_m": -0.01527,
+    "final_m": 0.06066,
+    "heading_mae_deg": 0.05107,
+    "heading_max_deg": 0.25023
+   },
+   "update_hz": 19.89,
+   "availability": 0.9946,
+   "stationary_drift_m": 0.06542
+  },
+  "fused": {
+   "valid": {
+    "n": 695,
+    "rmse_m": 0.01399,
+    "rmse_x_m": 0.00948,
+    "rmse_y_m": 0.01029,
+    "mae_m": 0.01247,
+    "std_m": 0.00634,
+    "max_m": 0.03644,
+    "bias_x_m": 0.00056,
+    "bias_y_m": -0.00095,
+    "final_m": 0.00329,
+    "heading_mae_deg": 0.19784,
+    "heading_max_deg": 0.974
+   },
+   "numeric": {
+    "n": 695,
+    "rmse_m": 0.01399,
+    "rmse_x_m": 0.00948,
+    "rmse_y_m": 0.01029,
+    "mae_m": 0.01247,
+    "std_m": 0.00634,
+    "max_m": 0.03644,
+    "bias_x_m": 0.00056,
+    "bias_y_m": -0.00095,
+    "final_m": 0.00329,
+    "heading_mae_deg": 0.19784,
+    "heading_max_deg": 0.974
+   },
+   "update_hz": 19.89,
+   "availability": 0.9946,
+   "stationary_drift_m": 0.02906
+  }
+ }
+}

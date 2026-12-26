@@ -1,0 +1,17 @@
+# Repeatable views for the photo rig (2560 x 1440). eye/aim in m; frame 'robot' follows the robot pose, 'world' does not.
+# show: analysis graphics visible in that picture. fov in rad (horizontal).
+real_test:
+  arena_overview: {eye: [-4.6, -9.6, 7.0], aim: [0.0, -0.1, 0.1], fov: 0.86, show: [labels]}
+  arena_top:      {eye: [0.0, -0.001, 13.5], aim: [0.0, 0.0, 0.0], fov: 0.84, show: [labels, waypoints, grid, axes]}
+  anchor_layout:  {eye: [-6.2, -9.0, 6.0], aim: [-0.1, 0.0, 0.3], fov: 0.88, show: [labels, axes]}
+  ranging:        {eye: [-6.8, -6.6, 4.4], aim: [-0.5, 0.0, 0.3], fov: 0.95, show: [labels, ranges]}
+mission_10x10:
+  arena_overview: {eye: [-7.6, -11.4, 9.2], aim: [0.0, -0.4, 0.0], fov: 0.84, show: [labels, waypoints]}
+  arena_top:      {eye: [0.0, -0.001, 19.5], aim: [0.0, 0.0, 0.0], fov: 1.05, show: [labels, waypoints, grid, axes]}
+  anchor_layout:  {eye: [-8.6, -9.4, 6.2], aim: [0.0, 0.0, 0.3], fov: 0.86, show: [labels, axes]}
+  ranging:        {eye: [-7.6, -7.4, 4.0], aim: [-0.6, -0.6, 0.35], fov: 0.95, show: [labels, ranges]}
+robot:
+  front:       {frame: robot, eye: [0.80, 0.0, 0.20], aim: [-0.02, 0.0, 0.135], fov: 0.76, show: []}
+  perspective: {frame: robot, eye: [0.56, -0.50, 0.40], aim: [-0.05, 0.0, 0.115], fov: 0.76, show: []}
+  sensors:     {frame: robot, eye: [0.30, -0.66, 0.36], aim: [-0.04, 0.0, 0.145], fov: 0.76, show: []}
+  rear:        {frame: robot, eye: [-0.70, 0.50, 0.42], aim: [-0.06, 0.0, 0.115], fov: 0.76, show: []}

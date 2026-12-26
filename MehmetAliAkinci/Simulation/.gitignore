@@ -1,5 +1,9 @@
 # Webots run output, per-user GUI layout and Python caches stay local.
-/logs/
+logs/
 *.wbproj
 __pycache__/
 *.py[cod]
+# extracted copy of the supplied zip, raw captures and snapshots
+/assets/raptor/extracted/
+/outputs/raw/
+/outputs/snapshots/

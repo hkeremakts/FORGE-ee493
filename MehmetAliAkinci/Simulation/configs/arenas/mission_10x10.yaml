@@ -1,0 +1,20 @@
+# 10 x 10 m demonstration arena. Anchors, waypoints and obstacles from assets/raptor/RAPTOR_Webots.zip.
+name: mission_10x10
+title: RAPTOR 10 x 10 m mission arena
+status: design
+room: {x: [-5.6, 5.6], y: [-5.6, 5.6], wall_height: 2.6}
+localization: {origin: [-5.0, -5.0], width: 10.0, height: 10.0}
+anchors:
+  1: [-4.7, -4.7, 0.90]
+  2: [4.7, -4.7, 0.90]
+  3: [4.7, 4.7, 0.90]
+  4: [-4.7, 4.7, 0.90]
+start: [-3.5, -3.0, 0.0]
+safe_zone: [-3.5, -3.0, 1.4]
+waypoints: [[-2.0, -3.0], [2.5, -3.0], [3.0, 1.5], [0.0, 3.0], [-3.0, 1.0]]
+obstacles:
+  - {type: carton, at: [0.0, -0.5], yaw: 15, size: [0.8, 0.6, 0.5]}
+  - {type: drum, at: [-1.2, 1.3], yaw: 0, size: [0.5, 0.5, 0.6]}
+  - {type: carton, at: [1.8, -0.8], yaw: -20, size: [0.5, 0.5, 0.5]}
+  - {type: barrier, at: [-3.6, 2.9], yaw: 30, size: [1.2, 0.12, 0.6]}
+target: {path: [[1.0, -1.8], [3.9, -1.8], [3.9, 0.4]], speed: 0.4}

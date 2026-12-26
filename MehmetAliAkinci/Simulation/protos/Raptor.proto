@@ -1,0 +1,204 @@
+#VRML_SIM R2025a utf8
+# license: Apache License 2.0
+# RAPTOR robot, layout A. Geometry source: assets/raptor/RAPTOR_Webots.zip (protos/Raptor.proto), kept.
+# Changed for Simulation/: Raspberry Pi Camera Module V2 (IMX219) with the optical centre on the Camera node, a visible
+# IMU board at the gyro/accelerometer point, no InertialUnit (perfect attitude must not exist as a sensor), friction and
+# mount values as fields (configs/robot.yaml). Hand-maintained: no script overwrites this file.
+# Frame: origin on the floor below the axle midpoint, x forward, y left, z up. SI units.
+PROTO Raptor [
+  field SFVec3f    translation     0 0 0
+  field SFRotation rotation        0 0 1 0
+  field SFString   name            "RAPTOR"
+  field SFString   controller      "raptor_node"
+  field MFString   controllerArgs  []
+  field SFBool     supervisor      TRUE    # only used to read ground truth and anchor positions
+  field SFFloat    bodyMass        1.15    # kg; with both wheels the robot weighs about 1.24 kg (estimate)
+  field SFFloat    motorMaxSpeed   47.1    # rad/s at the wheel = 450 rpm, the firmware limit
+  field SFVec3f    cameraPosition  0.022 0 0.250   # optical centre, robot frame
+  field SFRotation cameraRotation  0 1 0 0 # pitch: positive angle about +y looks down
+  field SFFloat    cameraFov       1.0856  # rad horizontal, IMX219 full sensor width: 62.2 deg (data sheet, not a calibration)
+  field SFInt32    cameraWidth     640
+  field SFInt32    cameraHeight    480
+  field SFVec3f    imuPosition     -0.0615 0 0.082
+  field SFFloat    motorMaxTorque  0.30    # N m (stall torque 3.1 kg cm, JGB37-520)
+]
+{
+  Robot {
+    translation IS translation
+    rotation IS rotation
+    name IS name
+    controller IS controller
+    controllerArgs IS controllerArgs
+    supervisor IS supervisor
+    children [
+      # ---------------- chassis ----------------
+      DEF BOTTOM_PLATE Pose {
+        translation -0.0615 0 0.0175
+        children [
+          Shape {
+            appearance DEF PETG PBRAppearance { baseColor 0.12 0.12 0.13 roughness 0.7 metalness 0 }
+            geometry DEF PLATE Box { size 0.210 0.136 0.005 }
+          }
+        ]
+      }
+      # the upper plate is mounted upside down, so its top is flat
+      DEF TOP_PLATE Pose {
+        translation -0.0615 0 0.0775
+        children [ Shape { appearance USE PETG geometry USE PLATE } ]
+      }
+      DEF PILLARS Group {
+        children [
+          Pose { translation  0.0385  0.0525 0.0475 children [ DEF PILLAR Shape { appearance DEF BRASS PBRAppearance { baseColor 0.8 0.65 0.3 roughness 0.4 metalness 1 } geometry Cylinder { height 0.055 radius 0.0035 } } ] }
+          Pose { translation  0.0390  0      0.0475 children [ USE PILLAR ] }
+          Pose { translation  0.0385 -0.0535 0.0475 children [ USE PILLAR ] }
+          Pose { translation -0.1615  0.0525 0.0475 children [ USE PILLAR ] }
+          Pose { translation -0.1615 -0.0535 0.0475 children [ USE PILLAR ] }
+        ]
+      }
+      # motors (JGB37-520) on the axle; the gearbox centre is 7 mm above the shaft
+      DEF MOTORS Group {
+        children [
+          Pose {
+            translation 0 0.0393 0.0395
+            rotation 1 0 0 1.5708
+            children [ DEF MOTOR Shape { appearance PBRAppearance { baseColor 0.75 0.75 0.78 roughness 0.3 metalness 1 } geometry Cylinder { height 0.0575 radius 0.0185 } } ]
+          }
+          Pose { translation 0 -0.0393 0.0395 rotation 1 0 0 1.5708 children [ USE MOTOR ] }
+          Pose { translation 0  0.0655 0.042 children [ DEF BRACKET Shape { appearance USE PETG geometry Box { size 0.064 0.005 0.043 } } ] }
+          Pose { translation 0 -0.0655 0.042 children [ USE BRACKET ] }
+        ]
+      }
+      # lower deck: two BTS7960 drivers behind the motors, 3S battery at the rear, ESP32 on its edge beside the battery
+      Pose { translation -0.0685  0.032 0.0415 children [ DEF DRIVER Shape { appearance PBRAppearance { baseColor 0.75 0.1 0.1 roughness 0.6 metalness 0 } geometry Box { size 0.050 0.050 0.043 } } ] }
+      Pose { translation -0.0685 -0.032 0.0415 children [ USE DRIVER ] }
+      Pose {
+        translation -0.1265 0 0.0305
+        children [ Shape { appearance PBRAppearance { baseColor 0.1 0.3 0.7 roughness 0.6 metalness 0 } geometry Box { size 0.060 0.077 0.021 } } ]
+      }
+      Pose {
+        translation -0.127 -0.051 0.034
+        children [ Shape { appearance PBRAppearance { baseColor 0.05 0.05 0.05 roughness 0.6 metalness 0 } geometry Box { size 0.055 0.012 0.028 } } ]
+      }
+      # upper deck: Raspberry Pi at the rear, XL4015 buck converter in the middle
+      Pose {
+        translation -0.1265 0 0.090
+        children [ Shape { appearance PBRAppearance { baseColor 0.1 0.45 0.2 roughness 0.6 metalness 0 } geometry Box { size 0.056 0.085 0.018 } } ]
+      }
+      Pose {
+        translation -0.0165 0.0145 0.088
+        children [ Shape { appearance PBRAppearance { baseColor 0.17 0.31 0.62 roughness 0.6 metalness 0 } geometry Box { size 0.026 0.051 0.014 } } ]
+      }
+      Pose { translation -0.1465 -0.030 0.1035 children [ DEF PI_PORT Shape { appearance DEF STEEL PBRAppearance { baseColor 0.75 0.76 0.78 roughness 0.3 metalness 1 } geometry Box { size 0.016 0.015 0.013 } } ] }
+      Pose { translation -0.1465 -0.010 0.1035 children [ USE PI_PORT ] }
+      Pose { translation -0.1445  0.022 0.1035 children [ Shape { appearance USE STEEL geometry Box { size 0.020 0.016 0.013 } } ] }
+      Pose { translation -0.1165 0.004 0.1000 children [ Shape { appearance USE STEEL geometry Box { size 0.014 0.014 0.002 } } ] }
+      # camera mast at the front, above the axle (front socket of layout A)
+      DEF MAST Pose {
+        translation 0 0 0.173
+        children [ Shape { appearance USE PETG geometry Box { size 0.020 0.020 0.184 } } ]
+      }
+      # UWB tag platform on top of the mast
+      Pose { translation 0 0 0.2665 children [ Shape { appearance USE PETG geometry Box { size 0.050 0.034 0.003 } } ] }
+      DEF UWB_TAG Pose {
+        translation 0 0 0.270
+        children [ Shape { appearance PBRAppearance { baseColor 0.95 0.55 0.1 roughness 0.5 metalness 0 } geometry Box { size 0.046 0.026 0.004 } } ]
+      }
+      # rear ball caster (Pololu #953, 1/2 inch ball) with its holder
+      Pose { translation -0.1495 0 0.00635 children [ DEF BALL Shape { appearance PBRAppearance { baseColor 0.85 0.85 0.85 roughness 0.1 metalness 1 } geometry Sphere { radius 0.00635 subdivision 2 } } ] }
+      Pose { translation -0.1495 0 0.0130 children [ Shape { appearance PBRAppearance { baseColor 0.2 0.2 0.2 roughness 0.6 metalness 0 } geometry Box { size 0.016 0.020 0.004 } } ] }
+
+      # ---------------- sensors ----------------
+      # Raspberry Pi Camera Module V2 (IMX219, 25 x 24 mm board). Everything stays behind the optical centre.
+      Camera {
+        translation IS cameraPosition
+        rotation IS cameraRotation
+        name "camera"
+        fieldOfView IS cameraFov
+        width IS cameraWidth
+        height IS cameraHeight
+        near 0.01
+        far 60
+        antiAliasing TRUE
+        children [
+          Pose { translation -0.0095 0 0 children [ Shape { appearance USE PETG geometry Box { size 0.003 0.034 0.036 } } ] }
+          Pose { translation -0.0075 0 0.0015 children [ Shape { appearance PBRAppearance { baseColor 0.03 0.32 0.13 roughness 0.5 metalness 0 } geometry Box { size 0.0012 0.025 0.024 } } ] }
+          Pose { translation -0.0050 0 0 children [ Shape { appearance DEF LENS_BLACK PBRAppearance { baseColor 0.02 0.02 0.02 roughness 0.35 metalness 0 } geometry Box { size 0.0040 0.0085 0.0085 } } ] }
+          Pose { translation -0.0022 0 0 rotation 0 1 0 1.5708 children [ Shape { appearance USE LENS_BLACK geometry Cylinder { height 0.0020 radius 0.0036 } } ] }
+          Pose { translation -0.0011 0 0 rotation 0 1 0 1.5708 children [ Shape { appearance PBRAppearance { baseColor 0.05 0.08 0.2 roughness 0.05 metalness 0.6 } geometry Cylinder { height 0.0006 radius 0.0018 } } ] }
+        ]
+      }
+      # IMU on the upper plate, at the plate centre (final place not decided). The sensing point is the chip.
+      Pose {
+        translation IS imuPosition
+        children [
+          Pose { translation 0 0 -0.0012 children [ Shape { appearance PBRAppearance { baseColor 0.28 0.10 0.45 roughness 0.5 metalness 0 } geometry Box { size 0.021 0.016 0.0016 } } ] }
+          Shape { appearance USE LENS_BLACK geometry Box { size 0.004 0.004 0.0010 } }
+          Pose { translation -0.0085 0 0.0005 children [ Shape { appearance USE BRASS geometry Box { size 0.0025 0.0150 0.0018 } } ] }
+        ]
+      }
+      Gyro { translation IS imuPosition name "gyro" }
+      Accelerometer { translation IS imuPosition name "accelerometer" }
+
+      # ---------------- wheels ----------------
+      HingeJoint {
+        jointParameters HingeJointParameters { axis 0 1 0 anchor 0 0.092 0.0325 }
+        device [
+          RotationalMotor { name "left wheel motor" maxVelocity IS motorMaxSpeed maxTorque IS motorMaxTorque }
+          PositionSensor { name "left wheel sensor" resolution 0.007616 }   # 825 counts per wheel revolution (measured)
+        ]
+        endPoint DEF LEFT_WHEEL Solid {
+          translation 0 0.092 0.0325
+          rotation 1 0 0 1.5708
+          children [ DEF WHEEL_SHAPE Group {
+            children [
+              Shape { appearance DEF RUBBER PBRAppearance { baseColor 0.05 0.05 0.05 roughness 0.9 metalness 0 } geometry Cylinder { height 0.027 radius 0.0325 } }
+              Shape { appearance PBRAppearance { baseColor 0.9 0.75 0.1 roughness 0.5 metalness 0 } geometry Cylinder { height 0.0275 radius 0.022 } }
+              Shape { appearance PBRAppearance { baseColor 0.15 0.15 0.15 roughness 0.6 metalness 0 } geometry Cylinder { height 0.0282 radius 0.015 } }
+              Shape { appearance USE STEEL geometry Cylinder { height 0.0300 radius 0.003 } }
+              Shape { appearance DEF HUB PBRAppearance { baseColor 0.9 0.75 0.1 roughness 0.5 metalness 0 } geometry Box { size 0.036 0.005 0.0286 } }
+              Shape { appearance USE HUB geometry Box { size 0.005 0.036 0.0286 } }
+            ]
+          } ]
+          name "left wheel"
+          contactMaterial "wheel"
+          # Tyre crown: the narrow ring carries the load, so the contact stays at the wheel centre plane (track 184 mm).
+          # A plain 27 mm cylinder makes contact at its outer edge and turns as if the track were 211 mm.
+          boundingObject DEF WHEEL_BO Group {
+            children [
+              Cylinder { height 0.0005 radius 0.0325 subdivision 64 }
+              Cylinder { height 0.027 radius 0.0320 subdivision 64 }
+            ]
+          }
+          physics DEF WHEEL_PHYSICS Physics { density -1 mass 0.045 }
+        }
+      }
+      HingeJoint {
+        jointParameters HingeJointParameters { axis 0 1 0 anchor 0 -0.092 0.0325 }
+        device [
+          RotationalMotor { name "right wheel motor" maxVelocity IS motorMaxSpeed maxTorque IS motorMaxTorque }
+          PositionSensor { name "right wheel sensor" resolution 0.007616 }
+        ]
+        endPoint DEF RIGHT_WHEEL Solid {
+          translation 0 -0.092 0.0325
+          rotation 1 0 0 1.5708
+          children [ USE WHEEL_SHAPE ]
+          name "right wheel"
+          contactMaterial "wheel"
+          boundingObject USE WHEEL_BO
+          physics USE WHEEL_PHYSICS
+        }
+      }
+    ]
+    contactMaterial "caster"
+    boundingObject Group {
+      children [
+        Pose { translation -0.0615 0 0.0175 children [ Box { size 0.210 0.136 0.005 } ] }
+        Pose { translation -0.0615 0 0.0775 children [ Box { size 0.210 0.136 0.005 } ] }
+        Pose { translation 0 0 0.173 children [ Box { size 0.020 0.020 0.184 } ] }
+        Pose { translation -0.1495 0 0.00635 children [ Sphere { radius 0.00635 } ] }
+      ]
+    }
+    # centre of mass from the part masses: 53 mm behind the axle, 49 mm above the floor
+    physics Physics { density -1 mass IS bodyMass centerOfMass [ -0.053 0 0.049 ] }
+  }
+}

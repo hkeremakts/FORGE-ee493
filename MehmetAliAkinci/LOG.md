@@ -2,6 +2,24 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-26 - Webots simulation platform with the current robot and the real estimators
+- **Record ID:** maa-20261226-webots-platform
+- **Source:** Claude Code, owner request, 2026-12-26. Implements Simulation/WEBOTS_TASK.md; follows maa-20261226-webots-baseline-import.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Built Simulation/ around the supplied RAPTOR model: two arenas, IMU/UWB/encoder/camera synthesis, fault injection, adapter to the existing fusion, IMU and UWB code, Turkish control page, recording, replay, 21 scenarios, tests and report pictures. Moved the earlier simulation to Simulation/baseline/.
+- **Decisions:**
+  - **Decision:** Reuse the live core (UwbInsCore) through a subclass in Simulation/. **Alternatives considered:** Separate simulation filters; editing fusion/. **Reason:** The simulation must test the code of the robot without changing it.
+  - **Decision:** Provisional isosceles trapezoid for the test area. **Alternatives considered:** Coordinates of arena_live.yaml. **Reason:** That file has A2-A3 3.68 m and z 1.10 m, against the reported 3.86 m and 0.90 m. Four sides do not fix the shape.
+  - **Decision:** Narrow the wheel contact to the wheel centre plane. **Alternatives considered:** Plain 27 mm cylinder. **Reason:** The cylinder turned 78.4 degrees for a 90 degree command; now 89.75.
+  - **Decision:** Compare baseline repeat ranges within 1e-6 m. **Alternatives considered:** Exact equality. **Reason:** The original code failed exact equality in 5 of 6 Windows runs, with differences of about 1e-8 m.
+- **Results / measurements:**
+  - **Observed (hardware):** None.
+  - **Simulation:** Webots R2025a, Windows 11: platform 28, Webots 14 and baseline tests PASS. Camera centre 0.24999 m above the floor. T09, seed 42, position RMSE: UWB 0.039 m, IMU 0.038 m, fused 0.014 m. T15 (anchor moved physically only): fused error up to 0.64 m. T16 (gyro bias after calibration): fused heading MAE 10.9 degrees, not detected.
+  - **Existing suites:** raptor/IMU 388 OK (4 skipped), raptor/UWB 124 OK (6 skipped), fusion 219 of 220. RecordedSessionTest fails on the oldest local recording (11 dropped samples, 0 expected); fusion/ was not changed.
+  - **Unverified imported claims:** Mass, friction, IMU position and BMI270 values are assumptions or data-sheet values.
+- **Problems / open questions:** Linux not tested. UWB noise has no multipath and the IMU no vibration, so results are optimistic. S4/S5 work only as IMU-only; fusion then uses S3 NHC. No estimator uses the encoders.
+- **Next steps:** Survey the anchors, measure mass and IMU position, calibrate the camera, compare a recorded hardware run with the simulation.
+
 ### 2026-12-26 - Import earlier RAPTOR Webots baseline into Simulation/
 - **Record ID:** maa-20261226-webots-baseline-import
 - **Source:** Claude Code, owner request, 2026-12-26. Source project `~/RAPTOR` (local git commit e3b3c16 plus working tree) on the owner's Ubuntu PC.
