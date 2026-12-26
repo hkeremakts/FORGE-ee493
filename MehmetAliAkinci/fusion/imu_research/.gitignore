@@ -1,0 +1,3 @@
+__pycache__/
+# raw per-run synthetic benchmark rows (MB-size, regenerable: python -m fusion.imu_research benchmark)
+results/*_synthetic.json
