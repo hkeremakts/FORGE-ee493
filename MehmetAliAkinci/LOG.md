@@ -2,6 +2,24 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-26 - Full rubric review of the current Conceptual Design Report (no report changes)
+
+- **Record ID:** maa-20261226-cdr-full-rubric-review
+- **Source:** User request; Conceptual Design Evaluation Rubric 2023 v1; current PDF of the shared LaTeX project (52 pages).
+- **Requirements:** Conceptual design report rubric.
+- **What I did:** Read the 52 PDF pages against the rubric and checked the end of main.tex to explain the empty Appendix M. The report was not edited.
+- **Decisions:**
+  - **Decision:** Report findings only.
+  - **Alternatives considered:** Fixing the findings directly in the shared editor.
+  - **Reason:** The user asked for a check, and teammates were editing the report.
+- **Results / measurements:**
+  - **Observed:** Placeholders and red team notes remain; Appendix M has a heading only; Conclusion text overlaps the footer on page 22; wrong cross-references (Appendix K for unit prices, Appendix E for Table D4, Appendix L5 for Webots); report organization missing from the Introduction; test results not evaluated against standards; cost list incomplete; alternative concept has no cost or timeline risk.
+  - **Simulation:** None.
+  - **Theoretical expectations:** None.
+  - **Unverified imported claims:** External reference contents were not checked.
+- **Problems / open questions:** Figures and requirement values may change while teammates edit.
+- **Next steps:** User decides which findings to fix.
+
 ### 2026-12-26 - Webots simulation platform with the current robot and the real estimators
 - **Record ID:** maa-20261226-webots-platform
 - **Source:** Claude Code, owner request, 2026-12-26. Implements Simulation/WEBOTS_TASK.md; follows maa-20261226-webots-baseline-import.
