@@ -2,6 +2,21 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-26 - CDR: review of repeated content in the main part
+- **Record ID:** maa-20261226-cdr-repetition-review
+- **Source:** Claude, owner request, 2026-12-26. Built PDF of the team's ConceptualDesignReport. Follows maa-20261226-cdr-gui-shortening-layout.
+- **Requirements:** None (report wording review only).
+- **What I did:** Read printed pages 4-39 and listed repeated content: link-loss behaviour, module test results, robot and power descriptions, detector settings, standards and planning tables. No report text was changed.
+- **Decisions:**
+  - **Decision:** List the cuts before editing. **Alternatives considered:** Delete the repeats directly. **Reason:** Several repeats are in teammates' sections of a shared document.
+- **Results / measurements:**
+  - **Observed:** Link-loss timing (0.5 s, 5 s, 10 s) is explained in several places. The mechanical and power descriptions are each given twice.
+  - **Simulation:** None.
+  - **Theoretical expectations:** A saving of about 2 to 3 pages; a rough estimate, not tested.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** The owner has not yet chosen which cuts to apply.
+- **Next steps:** Apply the chosen cuts, build and check the page count.
+
 ### 2026-12-26 - CDR: shorter GUI section and tighter page layout
 - **Record ID:** maa-20261226-cdr-gui-shortening-layout
 - **Source:** Claude, owner request, 2026-12-26. Team web LaTeX editor, project ConceptualDesignReport, main.tex. Follows maa-20261226-cdr-consistency-appendix-cover.
