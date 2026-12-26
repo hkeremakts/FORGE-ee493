@@ -1,0 +1,76 @@
+{
+  "seed": 42,
+  "timestep_ms": 32,
+  "duration_s": 90,
+  "wheel_radius": 0.08,
+  "track_width": 0.36,
+  "anchors": {
+    "A1": [
+      -4.7,
+      -4.7,
+      2.0
+    ],
+    "A2": [
+      4.7,
+      -4.7,
+      2.0
+    ],
+    "A3": [
+      4.7,
+      4.7,
+      2.0
+    ],
+    "A4": [
+      -4.7,
+      4.7,
+      2.0
+    ]
+  },
+  "waypoints": [
+    [
+      -2,
+      -3
+    ],
+    [
+      -2,
+      -1
+    ],
+    [
+      -3,
+      -1
+    ],
+    [
+      -3,
+      -2
+    ],
+    [
+      -3,
+      -3
+    ]
+  ],
+  "uwb": {
+    "rate_hz": 10,
+    "sigma": 0.02,
+    "bias": {},
+    "failed": [],
+    "dropout": 0.0,
+    "packet_loss": 0.0,
+    "latency": 0.064,
+    "faults": []
+  },
+  "motion": {
+    "max_linear_speed": 0.28,
+    "max_angular_speed": 0.8,
+    "heading_gain": 2,
+    "distance_gain": 0.8,
+    "heading_gate": 0.35,
+    "waypoint_tolerance": 0.12,
+    "startup_delay": 1.0
+  },
+  "chassis_mass_kg": 3,
+  "camera": {
+    "width": 320,
+    "height": 240,
+    "field_of_view": 1.2
+  }
+}

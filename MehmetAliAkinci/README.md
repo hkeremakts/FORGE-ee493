@@ -4,7 +4,7 @@ Repository update (2026-12-26, maa-20261226-repo-update). Published in this upda
 - [fusion/](fusion/README.md): live page, diagnostics, accelerometer range option, experimental S3 and adaptive profiles, and the [IMU-only research benchmark](fusion/imu_research/OVERNIGHT_IMU_RESEARCH.md).
 - [Imu_locations/](Imu_locations/README.md): stand-alone IMU heading estimator with replay, live and acceptance tools. Its README still describes the state before the heading part was written. Replay plots exist for three stationary recordings. Heading accuracy in motion is not validated on hardware.
 - [T2-A1 range error figures](raptor/UWB/results/figures/range_T2_A1/README.md): one tag-anchor pair, static, one room.
-- [Simulation/](Simulation/WEBOTS_TASK.md): Webots brief only. No world or controller exists yet.
+- [Simulation/](Simulation/README.md): earlier RAPTOR Webots baseline imported 2026-12-26 (4 anchors, moving target, differential robot, UWB range model). Behaviour unchanged and validated on Linux; Windows untested. The [WEBOTS_TASK.md](Simulation/WEBOTS_TASK.md) brief is not implemented yet.
 
 Clean-clone check on Windows: imu_odometry, Imu_locations, raptor/UWB, raptor/IMU and tools tests pass. In fusion, 8 of 220 tests error, all in fusion/tests/test_imu_research.py, because they need the local session cp_r1_20261215_031033. That module passes on the PC that has the recordings.
 

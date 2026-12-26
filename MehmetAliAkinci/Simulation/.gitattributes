@@ -1,0 +1,4 @@
+# Keep Webots and source files LF on every OS so worlds stay byte-identical.
+* text=auto eol=lf
+*.jpg binary
+*.png binary

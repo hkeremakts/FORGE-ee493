@@ -1,5 +1,7 @@
 # Current state - MehmetAliAkinci (localization, state estimation, sensor fusion)
 
+2026-12-26: Simulation/ now holds the earlier RAPTOR Webots baseline (4 anchors, moving target, odometry controller, UWB range model). Behaviour unchanged and regression PASS on Linux. Windows untested. See Simulation/README.md.
+
 2026-12-17: Stationary WGM tag display added to uwb_ins. Offline checks only. Live Pi validation pending.
 
 2026-12-15: Fusion browser has independent RMSE and sample SD tables under İstatistikler. Refresh to load. No changes to the estimator or recording format.

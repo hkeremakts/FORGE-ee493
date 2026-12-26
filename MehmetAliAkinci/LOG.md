@@ -2,6 +2,23 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-26 - Import earlier RAPTOR Webots baseline into Simulation/
+- **Record ID:** maa-20261226-webots-baseline-import
+- **Source:** Claude Code, owner request, 2026-12-26. Source project `~/RAPTOR` (local git commit e3b3c16 plus working tree) on the owner's Ubuntu PC.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Located the earlier world named in maa-20261226-webots-brief. Copied the baseline into `Simulation/`: world, RaptorRobot PROTO, raptor_controller and evaluator controllers, `uwb.py`, `configs/simulation.json`, the optional ROS bridge, validation, monitor and generator scripts, the UWB unit tests and the original validation result. Replaced `run_sim.sh` and `test_all.sh` with cross-platform Python ports. Added `.gitignore` and `.gitattributes` and wrote `Simulation/README.md`. The source project was not modified.
+- **Decisions:**
+  - **Decision:** Import only the baseline `raptor_arena` world. **Alternatives considered:** Also import the later modular platform (skid, Ackermann and differential worlds, platform supervisor, ROS 2 workspace, GUI). **Reason:** The owner chose the baseline. It contains the four anchors and the moving target and runs on its own.
+  - **Decision:** Make `Simulation/` the Webots project root and change only the controllers' root lookup (`parents[3]` to `parents[2]`) and import paths. **Alternatives considered:** Mirror the source nesting (`simulation/` plus `configs/`) with no code edits. **Reason:** Gives the standard Webots layout. Telemetry stayed byte-identical.
+  - **Decision:** Replace the shell launchers with Python scripts and drop the controller symlinks. **Alternatives considered:** Keep the `.sh` files and add `.ps1` copies. **Reason:** One implementation works on Windows and Linux. Symlinks are unreliable on Windows.
+- **Results / measurements:**
+  - **Observed:** Ubuntu 24.04, Webots R2025a, Python 3.12.3, Xvfb, `--no-rendering`. In a scratch copy, the source baseline validated PASS and matched its stored validation.json exactly. In the imported copy, `python3 scripts/test_all.py --no-rendering` gave PASS: 10/10 unit tests, 5/5 waypoints, arrival errors 0.118-0.121 m, UWB RMSE 0.01975 m over 3600 ranges, repeat delta 0.0 m, obstacle and wall collisions detected. The nominal and repeat raptor.jsonl, evaluation.jsonl and collision summaries are byte-identical to the source run. The generator reproduces the committed world and PROTO byte-for-byte. A rendered 5 s run exported arena.jpg with no controller errors.
+  - **Simulation:** As above. This is the baseline odometry controller. UWB ranges are logged but not fused, so no localization accuracy is claimed.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Not run on Windows. The ROS 2 bridge was not run. The baseline anchor layout (9.4 x 9.4 m) differs from the surveyed room geometry.
+- **Next steps:** Run `python scripts\test_all.py` on the Windows PC. Then continue with WEBOTS_TASK.md: CAD vehicle, surveyed anchors and the fusion simulation adapter.
+
 ### 2026-12-26 - Repository update: source, results and ignore rules
 - **Record ID:** maa-20261226-repo-update
 - **Source:** Claude Code, owner request, 2026-12-26.

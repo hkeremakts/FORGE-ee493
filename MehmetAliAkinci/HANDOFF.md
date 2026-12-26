@@ -1,5 +1,7 @@
 # UWB + IMU fusion checkpoint
 
+2026-12-26: Run `python scripts\test_all.py` in Simulation/ on Windows (Webots R2025a) and record the result. The WEBOTS_TASK.md items are still open.
+
 2026-12-17: Redeploy fusion and reload the page. Compare filter and screen statistics with a surveyed tag reference. Check slow starts, turns, anchor blockage and recovery. Disable Duruşta sabitle (WGM) for the original display.
 
 2026-12-15: Verify İstatistikler with a stationary reference and note the values before reload. Use the coordinate of the reported point and a fixed heading. Measurements continue with the side panel closed.

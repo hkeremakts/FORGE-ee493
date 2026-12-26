@@ -1,0 +1,5 @@
+# Webots run output, per-user GUI layout and Python caches stay local.
+/logs/
+*.wbproj
+__pycache__/
+*.py[cod]

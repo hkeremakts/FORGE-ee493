@@ -1,0 +1,18 @@
+{
+  "waypoint_arrival_errors_m": [
+    0.12082727319535712,
+    0.11752814417153722,
+    0.11840687380161587,
+    0.12030878922991797,
+    0.11985786439729103
+  ],
+  "boundary_collision_confirmed": true,
+  "status": "PASS",
+  "waypoints_completed": 5,
+  "uwb_delivered_range_count": 3600,
+  "uwb_rmse_m": 0.019751688419126553,
+  "repeat_max_position_delta_m": 0.0,
+  "nominal_collision": false,
+  "obstacle_collision_confirmed": true,
+  "final_odometry_error_m": 0.0014959314443320243
+}
