@@ -2,6 +2,931 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-26 - Repository update: source, results and ignore rules
+- **Record ID:** maa-20261226-repo-update
+- **Source:** Claude Code, owner request, 2026-12-26.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Reclassified all staged, modified and untracked files. Committed the fusion, raptor/IMU, imu_odometry and Imu_locations source and tests, the IMU research results, the T2-A1 range figures and the documentation. Extended `.gitignore`. Corrected the outdated "Not committed" note in README.
+- **Decisions:**
+  - **Decision:** Publish the T2-A1 figures and summary tables, not the raw captures. **Alternatives considered:** Commit the staged JSON and serial logs. **Reason:** Raw recordings belong on the team Drive.
+  - **Decision:** Keep the course DWM3001CDK kit, device access guide and Word report drafts local. **Alternatives considered:** Publish them. **Reason:** The repository is public. The kit holds vendor firmware and flash backups, the guide holds network details, and the drafts exist in several versions.
+  - **Decision:** Include Imu_locations. **Alternatives considered:** Keep it isolated until hardware tests, as decided on 2026-12-14. **Reason:** The owner asked for it explicitly. Module details stay in `Imu_locations/LOG.md`.
+- **Results / measurements:**
+  - **Observed:** Unit tests in a clean clone on Windows, Python 3.11.4: imu_odometry 122 passed, Imu_locations 50 passed, raptor/UWB 124 run with 10 skipped, raptor/IMU 388 run with 38 skipped, tools 7 passed. fusion 220 run with 8 errors and 1 skipped. All 8 errors are in `fusion/tests/test_imu_research.py`. The 13 tests of that module pass in the working folder that has the recordings. No hardware test.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** `arena_path()` in `fusion/imu_research/synthetic.py` falls back to an arena file without `coordinate_system.units` when the local session is missing (7 errors). One test reads that session directly (1 error). The status table in `Imu_locations/README.md` predates the heading code.
+- **Next steps:** Fix the fallback arena, skip the session test when recordings are absent, update the Imu_locations status, and upload raw data to the team Drive.
+
+### 2026-12-26 - Clarify localization evidence and T13 in LTX
+- **Record ID:** maa-20261226-ltx-test2-t13
+- **Source:** Codex, user confirmation and live LTX report, 2026-12-26.
+- **Requirements:** FR1.1, FR1.2 and T13.
+- **What I did:** Replaced two pending notes and linked the test plan to the eight integration stages.
+- **Decisions:** **Decision:** Cite Test Sheet 2 as experimental per user confirmation and keep statistics specific to T2-A1. **Alternatives considered:** Repeat the integration plan. **Reason:** Maintain one set of acceptance criteria.
+- **Results / measurements:**
+  - **Observed:** Verified printed pages 7, 34 and 43, reference [14] and Table 24 in the compiled PDF.
+- **Problems / open questions:** A2-A4 calibration reported by user, not independently verified. Original sheet and raw recordings unchanged. Git pull denied, unrelated changes staged.
+- **Next steps:** Reconcile the source sheet wording and archive supporting logs.
+
+### 2026-12-26 - Webots vehicle and sensor integration brief
+- **Record ID:** maa-20261226-webots-brief
+- **Source:** Codex, user request, 2026-12-26.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Prepared Simulation/WEBOTS_TASK.md and an assets/raptor input directory for the upcoming CAD import.
+- **Decisions:** **Decision:** Reuse live estimator code through a simulation adapter. **Alternatives considered:** Separate simulation filters. **Reason:** Compare correction settings on identical streams without introducing a second implementation.
+- **Results / measurements:**
+  - **Observed:** No .wbt found in the current checkout. Inspected fusion module names.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** Prior world location and final sensor mounts remain unknown.
+- **Problems / open questions:** Git pull denied on FETCH_HEAD. Unrelated changes already staged. CAD pending.
+- **Next steps:** Locate the earlier world, inspect CAD and verify sensor placement before final captures.
+
+### 2026-12-26 - Compact conceptual design report sections
+- **Record ID:** maa-20261226-ltx-compact
+- **Source:** Codex, shared LTX project and conceptual design rubric, 2026-12-26.
+- **Requirements:** FR1.1, FR1.2, FR2.1, FR2.2 and FR2.5 as mapped in the report.
+- **What I did:** Consolidated repeated localization evidence, shortened feature and test descriptions, moved the current estimator diagram and recovery table to L.2 and L.3, and split the risk table with repeated headers.
+- **Decisions:** **Decision:** Retain requirements, design comparisons, results and risks in the body. **Alternatives considered:** Move whole sections. **Reason:** Preserve rubric evidence and readability.
+- **Results / measurements:**
+  - **Observed:** Live PDF went from 71 to 70 pages. References moved from PDF page 49 to 46 and appendices from 51 to 48 during concurrent edits. Verified the build and section boundaries.
+- **Problems / open questions:** Existing duplicate PDF destinations remain. Git pull denied and unrelated changes staged.
+- **Next steps:** Coordinate further reductions across the team to meet the page budget.
+
+### 2026-12-26 - Compare UWB linear initialization and Newton refinement
+- **Record ID:** maa-20261226-uwb-lls
+- **Source:** Codex, 2026-12-26, UWB lesson continuation.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Ran linear_least_squares.solve and nonlinear_least_squares.solve with iteration limits 1 to 3 on Demo1 001718 packet 1826 and the recorded geometry.
+- **Decisions:** **Decision:** Compare residuals on the same packet. **Alternatives considered:** Synthetic inputs. **Reason:** Isolate the solver step.
+- **Results / measurements:**
+  - **Observed:** Offline LLS (-5.8395, -3.9920) cm to NLS (-5.8329, -4.2227) cm. Range residual RMS fell from 0.70969 to 0.70444 cm.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Aggregate fit can improve while individual residuals grow.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** No position truth inferred. Pull denied at FETCH_HEAD.
+- **Next steps:** Practice predicting the effect of a small coordinate change.
+
+### 2026-12-26 - Trace a UWB serial packet through standalone localization
+- **Record ID:** maa-20261226-uwb-lesson
+- **Source:** Codex, 2026-12-26, UWB-only lesson request.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Reviewed the serial reader, JSON parser and NLS solver. Replayed Demo1_r1_20261215_001718 packet 1826 with Python using communication.protocol.parse and LocalizationEngine.process_packet.
+- **Decisions:** **Decision:** Use the recorded arena. **Alternatives considered:** Current live settings. **Reason:** The stored tag height is 0 cm versus 12 cm now.
+- **Results / measurements:**
+  - **Observed:** Recorded inputs 4607, 4765, 4972, 4819 mm yielded FIX at (-5.8329, -4.2227) cm in three iterations with 0.7044 cm range residual RMS. No new hardware test.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Known heights leave two unknown horizontal coordinates.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Residual RMS does not establish position accuracy. Firmware timing protocol unconfirmed. Git pull denied access to FETCH_HEAD.
+- **Next steps:** Practice predicting a range from candidate coordinates.
+
+### 2026-12-25 - Lesson 1 on IMU and UWB measurements
+- **Record ID:** maa-20261225-lesson1
+- **Source:** Codex, user scope clarification, 2026-12-25.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Reviewed the T2-A1 raw range summary and fusion/uwb_ins/filter.py for a lesson on measurements, pose and tag offset.
+- **Decisions:** **Decision:** Restrict the course to existing personal IMU and UWB work. **Alternatives considered:** Broader course. **Reason:** User scope.
+- **Results / measurements:**
+  - **Observed:** A/raw/200 cm lists 1798 valid readings and -123.9 mm bias. No new hardware test.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** One ideal horizontal range generally constrains a circle.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Git metadata is read-only. Pull failed at FETCH_HEAD.
+- **Next steps:** Check understanding of range, position and heading before IMU propagation.
+
+### 2026-12-25 - Prepare an IMU and UWB oral presentation course
+- **Record ID:** maa-20261225-study
+- **Source:** Codex, 2026-12-25, user request for presentation preparation.
+- **Requirements:** Unverified - Proposal Report mapping pending for independent review. Existing project notes associate localization with FR1.1 and FR1.2.
+- **What I did:** Added a private ten-lesson study guide with worked examples, code references and oral rehearsal.
+- **Decisions:** **Decision:** Supplement the existing long curriculum locally. **Alternatives considered:** Replace the general course. **Reason:** Preserve the long-term plan and separate configured defaults from proposed extensions.
+- **Results / measurements:**
+  - **Observed:** Reviewed local fusion settings and the existing T2-A1 stage A raw 2 m row (124.8 mm range RMSE). No new hardware measurements.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** An uncorrected constant acceleration error of 0.02 m/s² produces 1 m position error in 10 s from zero initial error.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Git pull denied write access to FETCH_HEAD. Existing unrelated changes include staged data and work log edits.
+- **Next steps:** Rehearse the three estimator paths and distinguish ranging evidence from trajectory validation.
+
+### 2026-12-25 - Specify autonomous return after communication loss
+- **Record ID:** maa-20261225-return-wifi
+- **Source:** User decision, T08 Table 2 and joint LTX main.tex.
+- **Requirements:** FR2.3 through FR2.5, VM-R4 and VM-R10.
+- **What I did:** Updated localization, risk analysis, integration and Appendix N.
+- **Decisions:** **Decision:** Return after more than 2 s without valid laptop packets when pose, perception and route permit. **Alternatives considered:** Always stop. **Reason:** Preserve autonomous recovery while retaining stop on unsafe conditions.
+- **Results / measurements:** Verified four source edits and 65-page build, checked PDF pages 42, 43 and 65. No robot tests.
+- **Problems / open questions:** Existing warnings, pull denied and unrelated staged changes.
+- **Next steps:** Verify the independent link timer and both recovery paths on hardware.
+
+### 2026-12-25 - Confirm final BMI270 and review Wi-Fi fallback
+- **Record ID:** maa-20261225-bmi-final
+- **Source:** User clarification and shared LTX report, 2026-12-25.
+- **Requirements:** FR1.1, FR2.3 to FR2.5.
+- **What I did:** Updated the prototype description and hybrid diagram. Reviewed link-loss timing.
+- **Decisions:** **Decision:** Use BMI270 on the final robot. **Alternatives considered:** Keep prototype MPU6500. **Reason:** User confirmed final selection and reported high prototype gyro bias.
+- **Results / measurements:** Verified two edits and rebuilt the 65-page PDF. No hardware validation performed.
+- **Problems / open questions:** Distinguish total link loss from absent detector output. Pull denied and unrelated changes staged.
+- **Next steps:** Calibrate BMI270, repeat heading trials and verify autonomous timeout.
+
+### 2026-12-25 - Reconcile CDR localization evidence, risks and verification
+- **Record ID:** maa-20261225-ltx-evidence-review
+- **Source:** ChatGPT, shared LTX main.tex, Proposal T08, final test sheets, rubric, Git 705669b6.
+- **Requirements:** FR1.1-1.2, FR2.1-2.5, C1, C6.
+- **What I did:** Added source links, route, heading and return data, estimator rationale, remaining test dates, risks, L.4 configuration, M thresholds and N test methods. Kept concurrent team cost and ethics files.
+- **Decisions:** **Decision:** Separate proposed thresholds and simulation evidence from validation. **Alternatives considered:** Treat median peaks as compliance. **Reason:** No detection delay proof. Hardware substitution rationale is a practical inference.
+- **Results / measurements:** Median window maxima from 12 fused_range trajectories per scenario were 0.07995 m for anchor_relocation and 0.0846 m for nlos. Verified 5/10 configuration and held-out bias. Compiled 65 pages, checked results, risks and appendices. No new physical tests.
+- **Problems / open questions:** Confirm IMU choice, reference precision, dates, budget and test-sheet status. Existing warnings persist. Pull denied, unrelated staged changes.
+- **Next steps:** Run matched camera trials and measure time to alarm with real links.
+
+### 2026-12-25 - Align optional extensions with the proposal
+- **Record ID:** maa-20261225-extra-proposal-scope
+- **Source:** ChatGPT, shared main.tex and Proposal T08 PDF page 7, 2026-12-25.
+- **Requirements:** Proposal scope, related to FR4.3 and FR4.4.
+- **What I did:** Restored target re-identification and predictive trajectory estimation in Extra Features and Appendix M.
+- **Decisions:** **Decision:** Retain four later ideas as optional candidates. **Alternatives considered:** Remove them. **Reason:** Preserve the original scope and explain subsequent design work.
+- **Results / measurements:** Verified two source edits saved. No experiments.
+- **Problems / open questions:** Pre-existing missing gunes_ayar.tex at line 73 prevented PDF verification. Pull denied and unrelated changes staged.
+- **Next steps:** Rebuild once the missing team input is restored.
+
+### 2026-12-25 - Link system verification to risks and proposal requirements
+- **Record ID:** maa-20261225-ltx-system-test-plan
+- **Source:** ChatGPT, 2026-12-25, LTX main.tex and T08 Proposal Tables 2-3 pp. 6-7.
+- **Requirements:** FR1.1-1.2, FR2.1-2.5, FR3.1-3.3, FR4.1-4.4, FR5.1-5.2 and C10.
+- **What I did:** Added T13/T14 Test Plans and Appendix N with eleven procedures and acceptance criteria.
+- **Decisions:** **Decision:** Link risk responses to controlled trials. **Alternatives considered:** One mission demonstration. **Reason:** Isolate faults and preserve comparable event timing.
+- **Results / measurements:** Verified two insertions, compiled 52 pages and checked PDF pages 34 and 52. No trials performed.
+- **Problems / open questions:** Prior build warnings remain. Pull denied and unrelated changes staged.
+- **Next steps:** Capture synchronized logs and score each requirement during T14.
+
+### 2026-12-25 - Add system risk analysis to shared report
+- **Record ID:** maa-20261225-ltx-risk-analysis
+- **Source:** ChatGPT, LTX main.tex, 2026-12-25.
+- **Requirements:** FR2.1, FR2.2, FR2.4, FR2.5, FR5.2 and T13/T14.
+- **What I did:** Added nine risks with preliminary probability, impact, mitigation and fallback actions.
+- **Decisions:** **Decision:** Use qualitative ratings and distinguish manual and autonomous link loss. **Alternatives considered:** Numeric estimates. **Reason:** Failure frequencies are not established.
+- **Results / measurements:** Verified only Risk Analysis changed. Built 51 pages and checked Table 22 on PDF page 34. No experiments performed.
+- **Problems / open questions:** Existing build warnings remain. Pull denied and unrelated changes staged.
+- **Next steps:** Link system test cases to the contingency actions.
+
+### 2026-12-25 - Add localization test results in LTX
+- **Record ID:** maa-20261225-ltx-loc-results
+- **Source:** ChatGPT, shared main.tex, team clarification and final test sheets pp. 14-17.
+- **Requirements:** FR1.1 and FR1.2.
+- **What I did:** Added localization results before vehicle motion tests, including error comparisons and a rate chart.
+- **Decisions:** **Decision:** Use team-confirmed results and distinguish simulations. **Alternatives considered:** Report prior observations only. **Reason:** User clarified the planning designation. The submitted PDF still differs.
+- **Results / measurements:** Verified scoped insertion, 50-page build and PDF pages 27-28. No new experiments.
+- **Problems / open questions:** Heading exceeds target. Git pull denied and unrelated changes staged.
+- **Next steps:** Reconcile test sheet wording and verify latency and heading with all sensors.
+
+### 2026-12-25 - Document four optional extensions in LTX
+- **Record ID:** maa-20261225-ltx-extra-m
+- **Source:** ChatGPT, shared ConceptualDesignReport main.tex, 2026-12-25.
+- **Requirements:** Optional extensions beyond baseline navigation and FR2.1/FR2.2.
+- **What I did:** Added four short feature descriptions and Appendix M with two diagrams and one evaluation table.
+- **Decisions:** **Decision:** Keep operator approval for fitted anchor positions and a deterministic fault monitor. **Alternatives considered:** Direct updates. **Reason:** Bias can resemble displacement.
+- **Results / measurements:** Checked two scoped insertions and compiled PDF pages 27 and 49. No features implemented or hardware tests run.
+- **Problems / open questions:** Existing warnings remain. Git pull denied and unrelated changes staged.
+- **Next steps:** Evaluate optional methods against baseline logs and matched routes.
+
+### 2026-12-25 - Standardize localization diagrams in monochrome
+- **Record ID:** maa-20261225-ltx-mono
+- **Source:** ChatGPT, shared LTX main.tex, 2026-12-25.
+- **Requirements:** FR1.1, FR1.2, FR2.1 and FR2.2 documentation.
+- **What I did:** Applied solid black strokes and white fills to five figures, shortened captions, tightened spacing and kept L.2 with its table.
+- **Decisions:** **Decision:** Use one style. **Alternatives considered:** Colour by status. **Reason:** The text explains design maturity.
+- **Results / measurements:** Confirmed scoped source diff and 48-page PDF. No test values changed or new tests performed.
+- **Problems / open questions:** Existing warnings, Git pull denied and unrelated staged changes.
+- **Next steps:** Recheck pagination after team edits.
+
+### 2026-12-25 - Redraw localization diagrams and add ambiguous fault fallback
+- **Record ID:** maa-20261225-ltx-loc-five-diagrams
+- **Source:** ChatGPT, 2026-12-25, shared LTX ConceptualDesignReport main.tex.
+- **Requirements:** FR2.1 and FR2.2.
+- **What I did:** Redrew four TikZ figures and added Figure 5 for per-link decisions. Kept L.3 together.
+- **Decisions:** **Decision:** Compare four leave-one-out solutions with short-term odometry. **Alternatives considered:** Exclude the largest residual. **Reason:** Multiple conflicting links may not identify a unique fault.
+- **Results / measurements:** Verified scoped edits, compiled 48 pages, inspected five figures and rechecked L.3 and Figure 5 after layout edits. Prior warnings remain. No hardware or simulation tests.
+- **Problems / open questions:** Git pull denied and unrelated staged files present. Ambiguity thresholds remain unvalidated.
+- **Next steps:** Evaluate subset ambiguity on held-out logs with poor geometry and wheel slip.
+
+### 2026-12-25 - Integrate anchor fault design into shared LTX report
+- **Record ID:** maa-20261225-ltx-anchor-integration
+- **Source:** ChatGPT, 2026-12-25, joint ConceptualDesignReport main.tex and rendered PDF.
+- **Requirements:** FR2.1, FR2.2.
+- **What I did:** Added LOC-6/7, common fault management and Appendix L.4 with a diagram and verification protocol.
+- **Decisions:** **Decision:** Evaluate three rejections in four readings, an age timeout and gradual recovery. **Alternatives considered:** Immediate exclusion. **Reason:** Separate isolated outliers from persistent faults and missing packets.
+- **Results / measurements:** Saved in LTX. Source comparison confirmed only three insertions. Compiled 48 PDF pages and checked pages 13 and 48. No hardware tests.
+- **Problems / open questions:** Existing build warnings remain. Git pull denied and unrelated changes staged.
+- **Next steps:** Validate per-link timing, false alarms and degraded position error on held-out routes.
+
+### 2026-12-25 - Draft single-anchor fault handling for the conceptual design
+- **Record ID:** maa-20261225-cdr-anchor-fault
+- **Source:** ChatGPT, 2026-12-25, document.pdf printed pp. 9-12 and T08 Proposal Table 2.
+- **Requirements:** FR2.1, FR2.2.
+- **What I did:** Drafted inline LaTeX for shared anchor monitoring, recovery, and proposed verification.
+- **Decisions:** **Decision:** Isolate a persistently inconsistent range when the other links agree. **Alternatives considered:** Suspend all UWB corrections. **Reason:** Three well-placed anchors can still constrain planar position.
+- **Results / measurements:** Verified requirement targets against the proposal. No hardware tests, simulation or compilation performed.
+- **Problems / open questions:** Thresholds require calibration. Git pull denied, unrelated staged changes present.
+- **Next steps:** Compare injected range offsets and unsynchronized anchor moves against fault-free trials.
+
+### 2026-12-24 - Align localization citations with submitted reports
+- **Record ID:** maa-20261224-loc-ref-official
+- **Source:** ChatGPT, 2026-12-24, FORGE Proposal Report T08 v1.1 and FORGE_RAPTOR_Test_Sheets_final.pdf pp. 10-18.
+- **Requirements:** FR1.1 and FR1.2 per T08 Table 2.
+- **What I did:** Revised project citations in RAPTOR_Localization_v2.docx and aligned L4 with the prior observations in the official test sheet.
+- **Decisions:** **Decision:** Keep IMU trials and simulation results explicitly internal. **Alternatives considered:** Cite repository files. **Reason:** These trials were not submitted.
+- **Results / measurements:** Checked six rendered pages, references and four reported values. No new tests or simulations.
+- **Problems / open questions:** Pull denied and unrelated changes staged. Camera and latency validation pending.
+- **Next steps:** Keep internal benchmarks separate when integrating sections.
+
+### 2026-12-24 - Refine localization Plan B
+- **Record ID:** maa-20261224-planb-flow
+- **Source:** ChatGPT, 2026-12-24, RAPTOR_Localization_v2.docx and Lucas and Kanade (IJCAI 1981).
+- **Requirements:** FR1.1 and FR1.2 per Proposal Report Table 2.
+- **What I did:** Wrote a two-frame floor-based optical flow alternative, its rejection conditions and selection test.
+- **Decisions:** **Decision:** Retain camera input. **Alternatives considered:** Camera-free fallback. **Reason:** FR1.1 requires camera input. Camera loss remains a degraded mode.
+- **Results / measurements:** Reviewed six rendered pages and checked all four tables and three figures. No hardware tests or simulations.
+- **Problems / open questions:** Floor visibility, calibration and timing unverified. Pull denied and unrelated changes staged.
+- **Next steps:** Validate both options on identical routes with target tracking active.
+
+### 2026-12-24 - Document S6 hybrid IMU constraint logic
+- **Record ID:** maa-20261224-hybrid-appendix
+- **Source:** ChatGPT, 2026-12-24, RINS-W, AI-IMU Dead-Reckoning, hybrid_ins.yaml, learned.py and S6 report.
+- **Requirements:** FR1.1 and FR1.2 per T08 Table 2.
+- **What I did:** Added the hybrid overview and Figure L3 to RAPTOR_Localization_v2.docx and corrected bias order in L1.
+- **Decisions:** **Decision:** Distinguish deterministic gates from optional learned advice. **Alternatives considered:** Combined performance claim. **Reason:** Learned aids were disabled for the S6 validation.
+- **Results / measurements:** Checked six pages and retained Table L2 units. Existing synthetic results: false ZUPTs 1274 to 277, five consistency violations. No new trials.
+- **Problems / open questions:** Git pull denied and unrelated changes staged. Learned gains unverified.
+- **Next steps:** Compare four model combinations against independent motion truth.
+
+### 2026-12-24 - Clarify localization table units
+- **Record ID:** maa-20261224-l2-units
+- **Source:** ChatGPT, 2026-12-24, RAPTOR_Localization_v2.docx Table L2.
+- **Requirements:** FR1.1 and FR1.2 per proposal Table 2.
+- **What I did:** Added RMSE (cm) to all three method headers and explained the camera-free fallback in chat.
+- **Decisions:** No engineering decision made.
+- **Results / measurements:** Verified unchanged numeric data and inspected five pages. No new tests or simulations.
+- **Problems / open questions:** Camera-free fallback cannot fully satisfy FR1.1. Pull denied and unrelated changes staged.
+- **Next steps:** Validate onboard performance and camera integration.
+
+### 2026-12-24 - Write complete localization example and technical appendices
+- **Record ID:** maa-20261224-localization-doc-v2
+- **Source:** ChatGPT, 2026-12-24, localization v1, fusion/uwb_ins/results/runs.csv, range_error_table.csv and static characterization records.
+- **Requirements:** FR1.1 and FR1.2 from T08 Table 2 as documented in v1.
+- **What I did:** Prepared CDR24/RAPTOR_Localization_v2.docx with two data-flow diagrams, four tables and two technical appendices.
+- **Decisions:** **Decision:** Show direct range updates and NLS separately. **Alternatives considered:** Fuse the NLS fix. **Reason:** Existing benchmark supports range updates under NLOS despite slightly higher dynamic and dropout errors.
+- **Results / measurements:** **Observed:** Recomputed medians from saved results and inspected five artifact-tool pages. **Simulation:** Existing S3_nhc NLOS medians 3.87 cm vs 15.50 cm across 12 trajectories. No new experiments. **Theoretical expectations:** Visual and wheel updates remain proposed. **Unverified imported claims:** None.
+- **Problems / open questions:** No complete hardware validation. Pull denied and unrelated changes staged.
+- **Next steps:** Review Plan B and camera mounting before LaTeX transfer.
+
+### 2026-12-24 - Review localization scope and monocular terminology
+- **Record ID:** maa-20261224-loc-scope
+- **Source:** ChatGPT, 2026-12-24, v2023.1 rubric, 2024 template, RAPTOR_Localization_v1 and VINS-Mono.
+- **Requirements:** FR1.1 and FR1.2 from the localization draft.
+- **What I did:** Compared the draft with the rubric and proposed a two-page allocation.
+- **Decisions:** **Decision:** Describe monocular VIO conditional on using one camera stream. **Alternatives considered:** Stereo. **Reason:** Camera geometry determines the term.
+- **Results / measurements:** Document review only. No simulation or hardware tests.
+- **Problems / open questions:** Confirm camera mounting and initial yaw. Pull denied and unrelated changes staged.
+- **Next steps:** Detail UWB positioning and separate results from design.
+
+### 2026-12-24 - Plan visual-inertial and wheel integration
+- **Record ID:** maa-20261224-loc-viwo-design
+- **Source:** ChatGPT, 2026-12-24, user-confirmed sensor scope, fusion/uwb_ins, arXiv:1708.03852 and 2509.21563.
+- **Requirements:** FR1.1 and FR1.2 from prior proposal review.
+- **What I did:** Updated the localization Word draft with the current range-based estimator and proposed visual, encoder and UWB updates.
+- **Decisions:** **Decision:** Propagate once using time-stamped IMU samples. **Alternatives considered:** Independently fuse IMU heading and VIO from the same IMU. **Reason:** Avoid counting correlated evidence twice.
+- **Results / measurements:** Inspected two pages. No new sensor tests, simulation or timing validation.
+- **Problems / open questions:** Initial heading, synchronization, calibration and onboard compute remain to verify. Pull denied, unrelated staged changes.
+- **Next steps:** Benchmark encoder updates before introducing visual tracks.
+
+### 2026-12-24 - Create localization Word draft
+- **Record ID:** maa-20261224-localization-word-v1
+- **Source:** ChatGPT, 2026-12-24. 2024 template, maa-20261224-localization-intro, maa-2026-12-20-loc-verdict-proposal.
+- **Requirements:** FR1.1 and FR1.2 targets from prior T08 Table 2 verification.
+- **What I did:** Wrote CDR24/RAPTOR_Localization_v1.docx covering range fusion, heading and verification methods.
+- **Decisions:** **Decision:** List camera and wheel odometry as candidates. **Alternatives considered:** Assume integrated operation. **Reason:** Integration performance remains unverified.
+- **Results / measurements:** One page reviewed with artifact-tool. No hardware tests or simulations.
+- **Problems / open questions:** Pull denied. Unrelated staged files. Confirm final sensor scope.
+- **Next steps:** Expand UWB and inertial methods before converting to LaTeX.
+
+### 2026-12-24 - Draft the localization subsystem introduction
+- **Record ID:** maa-20261224-localization-intro
+- **Source:** ChatGPT, 2026-12-24, CDR24 assignment guide and fusion/uwb_ins config.py and engine.py.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Drafted the English subsystem opening in chat.
+- **Decisions:** **Decision:** Describe range updates as the default. **Alternatives considered:** UWB position updates. **Reason:** The configuration defaults to per-anchor ranging and supports both paths.
+- **Results / measurements:** Inspected configuration and update dispatch. No hardware or simulation tests.
+- **Problems / open questions:** Pull denied and unrelated changes staged. Actual run overrides not checked.
+- **Next steps:** Map requirements to verification metrics and draft the range measurement model.
+
+### 2026-12-24 - Convert blank 2024 template to standalone LaTeX
+- **Record ID:** maa-20261224-empty-tex
+- **Source:** ChatGPT, 2026-12-24, ConceptualDesignReportTemplate2024(1).docx.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Converted the template to a standalone .tex with instructions in comments.
+- **Decisions:** **Decision:** Avoid fontspec. **Alternatives considered:** XeLaTeX only. **Reason:** Support pdfLaTeX.
+- **Results / measurements:** Verified 10 main and 9 subordinate headings. No pdfLaTeX executable available. No simulation or hardware tests.
+- **Problems / open questions:** Pull denied. Unrelated staged changes.
+- **Next steps:** Fill in report content.
+
+### 2026-12-24 - Adapt team writing assignments to the 2024 template
+- **Record ID:** maa-20261224-cdr24-2024-template
+- **Source:** ChatGPT, 2026-12-24, ConceptualDesignReportTemplate2024.docx and updated RAPTOR assignments.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Created CDR24/RAPTOR_CDR.docx, RAPTOR_CDR.tex and RAPTOR_Overleaf.zip.
+- **Decisions:** **Decision:** Use official report order and separate LaTeX inputs. **Alternatives considered:** Earlier numbering and one shared file. **Reason:** Support concurrent editing within course structure.
+- **Results / measurements:**
+  - **Observed:** Rendered Word with artifact-tool. Tectonic compiled both variants to 12 pages with identical text. Verified guide-off mode and 17-file ZIP integrity.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Logo and dates pending. Git pull denied access to FETCH_HEAD. Unrelated changes staged and four existing files exceed size limit.
+- **Next steps:** Confirm cover metadata and add English report content.
+
+### 2026-12-23 - Review sensor substitution and adaptation for localization
+- **Record ID:** maa-20261223-sensor-literature
+- **Source:** Codex, 2026-12-23. Murphy and Hershberger (1999), PMID 11702559, ImageBind (2023), PMLR 270 skand25a, Wu et al. (TMLR 2026, tc7RFcx4hT).
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Reviewed nine concepts spanning virtual sensing, fault diagnosis, estimation, multimodal learning and metamodal organization.
+- **Decisions:**
+  - **Decision:** Recommend comparing direct yaw-rate estimation against missing encoder reconstruction and a kinematic baseline. **Alternatives considered:** Evaluate reconstructed signals alone. **Reason:** Signal similarity does not establish task recovery.
+- **Results / measurements:**
+  - **Observed:** Literature review only. Wu et al. examined 315 papers across domains. No robot tests.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Repeated fault trials could distinguish retained adaptation from fixed failover.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Novelty and hardware performance remain open. Git pull could not write FETCH_HEAD. Unrelated changes were already staged.
+- **Next steps:** Use independent heading references and compare first and repeated outages with a memory reset control.
+
+### 2026-12-23 - Prepare the conceptual report writing guide
+- **Record ID:** maa-20261223-word-guide
+- **Source:** ChatGPT, 2026-12-23, EE493-494 assessment guidelines v.2023.1 and maa-20261223-report-allocation.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Created RAPTOR_Conceptual_Design_Yazim_Rehberi.docx with team assignments, rubric notes, supporting exhibits and a submission checklist.
+- **Decisions:**
+  - **Decision:** Consolidate power under 4.4.1 and renumber the localization fallback 4.1.5. **Alternatives considered:** Repeat power in localization. **Reason:** Keep system-wide power estimates consistent.
+- **Results / measurements:**
+  - **Observed:** Reviewed all 13 pages rendered with artifact-tool and checked owner labels and six assignment rows.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Git metadata access denied for pull. Unrelated changes staged.
+- **Next steps:** Team to review proposed allocation and supply test citations.
+
+### 2026-12-23 - Propose a six-person conceptual report allocation
+- **Record ID:** maa-20261223-report-allocation
+- **Source:** ChatGPT, 2026-12-23, team assignments and page budget supplied by the user, following maa-20261223-concept-outline.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Proposed chapter ownership, joint reviews and a page budget for three subsystem pairs.
+- **Decisions:**
+  - **Decision:** Reserve two pages per subsystem and keep key diagrams, test comparisons and Gantt chart in the main report. **Alternatives considered:** Separate full chapters for supporting functions. **Reason:** Fit the 15-20 page limit while preserving evidence for design choices.
+- **Results / measurements:**
+  - **Observed:** Planned 18 pages plus up to two front matter pages, excluding appendices.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Proposed assignments await team review. Git pull blocked by FETCH_HEAD permissions and unrelated changes are already staged.
+- **Next steps:** Confirm owners and identify exact test report table references.
+
+### 2026-12-23 - Review conceptual design report structure
+- **Record ID:** maa-20261223-concept-outline
+- **Source:** ChatGPT, 2026-12-23, Conceptual Design Report Assessment Guidelines v.2023.1, pp. 1-4.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Mapped rubric criteria to a suggested RAPTOR report outline in chat.
+- **Decisions:**
+  - **Decision:** Separate existing test evidence from planned integration tests. **Alternatives considered:** A combined test chapter. **Reason:** The rubric evaluates these separately.
+- **Results / measurements:**
+  - **Observed:** The Excellent band explicitly names a weighted objective tree for the main solution.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Git pull blocked by FETCH_HEAD permissions. Existing unrelated changes are staged.
+- **Next steps:** Map system requirements to subsystem requirements before drafting.
+
+### 2026-12-20 - Compare localization table values with verified proposal targets
+- **Record ID:** maa-2026-12-20-loc-verdict-proposal
+- **Source:** ChatGPT, 2026-12-20; FORGE_Proposal_Report_T08.pdf, Table 2 p. 6 and Table 6 p. 10; FORGE_RAPTOR_2d_Rev.docx.
+- **Requirements:** FR1.1 position RMS <20 cm and heading error <5 degrees; FR1.2 update rate >=10 Hz and latency <100 ms, verified against T08 proposal Table 2.
+- **What I did:** Created FORGE_RAPTOR_2d_Requirements.docx and populated the Pass/Fail cells in Tables 3–7 by numerical comparison to the proposal limits. Table 7 retains separate module and final targets. LOC-1 is N/A because no calibration bias is tabulated.
+- **Decisions:** **Decision:** Compare the planning values numerically and explicitly distinguish these comparisons from measured validation. **Alternatives considered:** Treat illustrative values as formal compliance. **Reason:** Existing sheet identifies most rows as planning examples, and camera integration and latency are not established.
+- **Results / measurements:** Reopened DOCX and checked verdict counts: Table 3 15 Pass / 15 Fail, Table 4 3 Pass / 3 Fail, Table 5 13 Pass / 1 Fail, Table 6 6 Pass, Table 7 final 3 Pass / 2 Fail / 1 N/A. These are comparisons, not new hardware results.
+- **Problems / open questions:** Full-page rendering unavailable; Git FETCH_HEAD permission denied, no commit or push.
+- **Next steps:** Replace planning values with independently referenced measurements and validate latency and integrated camera input.
+
+### 2026-12-20 - Restore localization verdict columns and equation numbering
+- **Record ID:** maa-2026-12-20-loc-verdict-equations
+- **Source:** ChatGPT, 2026-12-20; user-supplied FORGE_RAPTOR_2d.docx, matching local Downloads copy.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Created FORGE_RAPTOR_2d_Rev.docx. Restored Pass/Fail columns in localization Tables 3–7; Table 1 and Table 2 unchanged. Renumbered retained Table 8 equations 1–10 and corrected in-section references.
+- **Decisions:** Leave verdict cells blank until measurements can establish compliance; current scenario data are not completed measurements.
+- **Results / measurements:** Reopened DOCX and verified all existing table contents and paragraphs outside the requested edits remain intact. No new tests conducted. Full-page rendering unavailable.
+- **Problems / open questions:** Git FETCH_HEAD access denied, no commit or push.
+- **Next steps:** Review page layout and populate verdicts following verified tests.
+
+### 2026-12-20 - Localization discussion and literature references
+- **Record ID:** maa-2026-12-20-loc-discussion
+- **Source:** ChatGPT; 2026-12-20; supplied blank v8 test sheet, assessment rubric, fusion/uwb_ins/README.md and S4/S5 algorithm documentation; IEEE and Sensors publications.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Drafted an English discussion for manual insertion, covering UWB ranging, S3 ZUPT/ZARU/NHC, residual drift, fusion and experimental RINS-W/AI-IMU alternatives. Verified literature references (DOIs 10.3390/s16050707, 10.1109/IROS40897.2019.8968593, 10.1109/TIV.2020.2980758).
+- **Decisions:** **Decision:** Distinguish implemented constraints from experimental learning methods and avoid attributing accuracy to unfilled test tables. **Alternatives considered:** Claiming requirement compliance from expected or illustrative values. **Reason:** The supplied localization tables are unfilled and the learning methods lack physical validation.
+- **Results / measurements:** Reviewed existing documentation and references; no new hardware tests or simulations. No test document edited.
+- **Problems / open questions:** Independent continuous ground truth and validation of the learning approaches remain unavailable. Git pull failed because .git/FETCH_HEAD is read-only; 132 pre-staged paths were present, so no commit or push attempted.
+- **Next steps:** Insert the discussion and references manually; replace planning results with independently verified measurements and validate adaptive constraints and sensor fusion on physical routes.
+
+### 2026-12-20 - Remove Pass/Fail columns from full test sheet
+- **Record ID:** maa-2026-12-20-test-sheet-all-pass-fail
+- **Source:** ChatGPT, 2026-12-20; follow-up user-requested document formatting.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Created FORGE_RAPTOR_Test_Sheets_Final_No_Pass_Fail.docx. Removed the remaining Passed and Pass/Fail columns in Vehicle Motion and Object Detection, and adjusted captions without removing numerical acceptance criteria.
+- **Decisions:** No engineering decision made.
+- **Results / measurements:** Reopened the DOCX and confirmed all 51 tables remain, no Pass/Fail or Passed table labels remain, and unmodified tables retain their text. No additional physical testing; full-page rendering unavailable.
+- **Problems / open questions:** Git pull blocked by FETCH_HEAD permission denied; no commit or push.
+- **Next steps:** Review page layout in Word.
+
+### 2026-12-20 - Scoped empty-v8 localization test sheet cleanup
+- **Record ID:** maa-2026-12-20-loc-empty-v8-cleanup
+- **Source:** ChatGPT, 2026-12-20; user-supplied FORGE_RAPTOR_Test_Sheets_v8_bos (1).docx, local matching filename and byte count, v10 point layout and earlier A1/T2 range table.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Wrote a separate final DOCX based on the newly supplied blank v8. Removed signed mean-error columns, unwanted Table 2 range columns, all localization pass/fail columns, and the corresponding mean-error/pass equations. Preserved RMSE, MAE, SD, reference limits and the five requested coordinate points.
+- **Decisions:** **Decision:** Preserve one disclosure for planning values and use prior observed A1 raw range SD (1.93 and 2.38 cm) and pilot output rates where available. **Alternatives considered:** Misrepresent hypothetical entries as measured or leave all rows empty. **Reason:** Preserve evidence integrity while making the tables useful for planning.
+- **Results / measurements:** DOCX reopened successfully; 51 tables preserved; localization data tables have 4, 3, 6, 6, 6, 5 and 4 columns. Confirmed the non-localization table text matches the source. No new hardware tests, no formal requirement validation. No full-page rendering available.
+- **Problems / open questions:** Library transfer failed (DNS); a matching local Downloads copy was available. Git FETCH_HEAD permission denied, no commit or push. Unrecorded tape verification stays blank with dashes.
+- **Next steps:** Confirm rendered page layout in Word, complete independent tests and replace illustrative numbers.
+
+### 2026-12-20 - Localization reference-point and table cleanup
+- **Record ID:** maa-2026-12-20-loc-test-sheet-v10
+- **Source:** ChatGPT, 2026-12-20; v9 test sheet and user-provided five reference coordinates.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Created FORGE_RAPTOR_Test_Sheets_v10_2D_Localization.docx. Simplified numeric table labels, changed Table 2 to horizontal ranges with slant-domain calibration, updated P1–P5, the schematic, the six-stop route, return poses and HDOP predictions.
+- **Decisions:** **Decision:** Preserve a single explicit disclosure distinguishing illustrative planning numbers from completed measurements. **Alternatives considered:** Keep repetitive cell markers or mislabel plausible examples as observed. **Reason:** Clean table presentation without false measurement claims. **Decision:** Revisit P4 to retain six stops using only the supplied five reference points. **Alternatives considered:** Retain outdated G1/G2 stops. **Reason:** Consistency with the revised grid.
+- **Results / measurements:** Reopened the DOCX successfully; 50 tables preserved, Table 2 has 5 columns and Table 6 has 7. Visually inspected the regenerated floor-plan image. Nominal route length 9.42 m; geometry-only predictions at P1–P5 are 14, 14, 14, 12, 11 cm assuming 0.10 m independent range noise. The newest maali session has no independently recorded reference point metadata; no new measured accuracy claims. Illustrative table values are not requirement evidence.
+- **Problems / open questions:** Full-page rendering is unavailable in the current environment. Git pull failed because .git/FETCH_HEAD is read-only; no commit or push.
+- **Next steps:** Confirm the planned route and surveyed antenna heights/coordinates, run the independent trials, replace example numbers and check page layout in Word.
+
+### 2026-12-20 - Localization test sheet metric and evidence revision
+- **Record ID:** maa-2026-12-20-loc-test-sheet-v9
+- **Source:** ChatGPT, 2026-12-20; local FORGE_RAPTOR_Test_Sheets_v8.docx, earlier Demo1 logs and range_error_table.csv.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Created FORGE_RAPTOR_Test_Sheets_v9_2D_Localization.docx, preserving the other subsystems. Revised heading MAE and return-position RMSE, mean and SD; added explicitly marked illustrative estimates and retained prior-protocol measured summaries.
+- **Decisions:** **Decision:** Label unmeasured planned rows E (illustrative estimates), and instrument verification N/M rather than claim measured compliance. **Alternatives considered:** Leave all unsupported cells empty or incorrectly report illustrative values as measured. **Reason:** Prior-protocol geometry and ground-truth recording do not satisfy new-protocol repetitions.
+- **Results / measurements:** Observed: DOCX reopened with python-docx; 50 tables retained, Table 6 has seven columns. Earlier Stage B A1/T2 raw and held-out biases are documented separately. No new physical test or formal requirement validation was conducted. Estimates are not measurements. Rendering blocked by missing pdf2image and Word COM access denied.
+- **Problems / open questions:** Library source materialization failed; local v8 copy has the same size and matching reviewed text, but byte identity was not independently verified. Git pull failed due to FETCH_HEAD permission denied; pre-existing staged changes preserved. No commit or push.
+- **Next steps:** Confirm layout in Word and replace E entries after independent measured trials and device verification.
+
+### 2026-12-17 - Stationary weighted geometric median in the fusion page
+- **Record ID:** maa-2026-12-17-uwb-rest-implementation
+- **Source:** Codex, follow-up to maa-2026-12-17-uwb-rest.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Added rest_display.py, uwb_ins GUI integration, browser toggle and separate filter/display statistics. Documented the experimental thresholds and added test_rest_display.py.
+- **Decisions:** **Decision:** Apply the weighted tag median to displayed XY only using the existing IMU stationary flag. **Alternatives considered:** overwrite filter state or add a new detector. **Reason:** preserve independent filter telemetry, heading and raw recordings. Snapshot reads do not change state.
+- **Results / measurements:** Full fusion suite: 219/220 passed. RecordedSessionTest.test_replay_runs_and_reports runs UwbInsEngine directly without GUI on cp_r1_20261215_031033; grid.dropped=11 vs expected 0. Worklog guard flagged four existing local files over 50 MB. 19 targeted unittest cases passed (rest_display, gui_diagnostic, point_stats, page). Offline runtime.replay_inputs on Demo1_r1_20261215_001718 yielded 5216 locked fused messages in 14 contiguous equal-lock groups. For 13 groups with >=20 messages, median and maximum underlying filter 2D sample SD were 1.35 and 17.86 cm. Display XY is constant by construction inside each group. No reference RMSE inferred.
+- **Problems / open questions:** No live test. False stationary decisions may hide motion. Git pull failed (FETCH_HEAD permission denied); unrelated staged files preserved, no commit or push.
+- **Next steps:** Validate slow departures, anchor changes, surveyed reference accuracy and release latency on the Pi.
+
+### 2026-12-17 - Stationary UWB display proposal
+- **Record ID:** maa-2026-12-17-uwb-rest
+- **Source:** Codex, user-reported 5-10 cm jitter, local fusion review.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Reviewed UWB gating in estimators.py and prior IMU hold results.
+- **Decisions:** **Decision:** Propose display-only hold around a quality-weighted geometric median after confirmed rest. **Alternatives considered:** freeze EKF or use exact mode. **Reason:** preserve live corrections and avoid requiring repeated identical coordinates.
+- **Results / measurements:** Design only. No implementation or new measurements.
+- **Problems / open questions:** Constant speed and anchor changes can confound detection. Git pull blocked by FETCH_HEAD permissions.
+- **Next steps:** Replay stops, slow starts and anchor loss. Compare jitter, reference error and release latency.
+
+### 2026-12-15 - Separate static-point RMSE and sample deviation displays
+- **Record ID:** maa-2026-12-15-static-point-statistics
+- **Source:** Codex, 2026-12-15, request for independent expandable statistics.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Added İstatistikler in fusion/web/index.html with separate per-source RMSE and standard deviation tables, optional manual or saved reference, start/stop/reset and signed angular differences. Added fusion/tests/test_point_stats.py.
+- **Decisions:**
+  - **Decision:** Use one shared stationary window with per-source Welford moments and independent visibility. **Alternatives considered:** Rolling trail statistics or filter covariance. **Reason:** Compare published estimates at a single point without mixing motion, historical trails or uncertainty predictions. Missing references never default to zero.
+- **Results / measurements:**
+  - **Observed:** 28 tests passed across test_point_stats, test_page, test_gui_diagnostic, test_live_diagnostic_path and test_web with python -m unittest. Node parsed the script.
+  - **Simulation:** Opposite 3/4 cm offsets produced 5 cm 2D RMSE and 7.071 cm combined sample deviation. Headings +/-179 deg about 180 deg yielded 1 deg RMSE. Verified duplicate, stale, invalid and no-reference cases.
+  - **Theoretical expectations:** Sample deviation uses n-1. Angular spread uses locally unwrapped headings around the running mean for stationary tests.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** No live hardware or visual browser validation. Git metadata write blocked, unrelated changes staged.
+- **Next steps:** Check with a measured point while stationary.
+
+### 2026-12-15 - Mean error in 2D localization sheets
+- **Record ID:** maa-2026-12-15-sheet7-mean-error
+- **Source:** User request and local FORGE_RAPTOR_Test_Sheets_v7.docx.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Updated Tables 1-6 and Eq. (7) in the v8 localization section.
+- **Decisions:** **Decision:** Average position distances and signed wrapped heading differences. **Alternatives considered:** Keep the RMSE prediction residual. **Reason:** That residual does not measure mean error.
+- **Results / measurements:** Verified eight headers, the equation, archive integrity and unchanged unrelated tables and paragraphs. No new measurements or simulations.
+- **Problems / open questions:** Git FETCH_HEAD write denied and unrelated files staged. Print layout unverified.
+- **Next steps:** Check pagination and confirm the final 10 s return window before testing.
+
+### 2026-12-15 - Revise 2D localization test sheets
+- **Record ID:** maa-2026-12-15-sheet6-revision
+- **Source:** User-provided FORGE_RAPTOR_Test_Sheets (6).docx, 2026-12-15.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Revised the localization protocol and tables in FORGE_RAPTOR_Test_Sheets_v7.docx. Removed the anchor-loss and IMU-only sheets and separated earlier results from the planned trials.
+- **Decisions:** **Decision:** Fit offsets at 1 and 5 m and validate at 3 m. **Alternatives considered:** Fit all three distances. **Reason:** Preserve independent validation.
+- **Results / measurements:** Observed ZIP integrity and row counts verified with Python, including 30 static trial rows. No hardware measurements or simulation. Prior numerical claims were not independently verified.
+- **Problems / open questions:** Word rendering and Git metadata writes were denied. Existing staged work left unchanged.
+- **Next steps:** Check print layout in Word and collect independent trials.
+
+### 2026-12-15 - Turn tracking and inertial integrity audit
+- **Record ID:** maa-2026-12-15-turn-integrity
+- **Source:** Codex, 2026-12-15, request for offline angular diagnosis with earlier recordings.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Audited gyro range and sample spacing across 18 sessions. Preserved the denemesel2 94 s cutoff. Added yaw_unwrapped_deg and turn_deg to engine estimates and GUI details. Propagated latched INS failures to the GUI. Excluded incomplete runs from research scores. Added fusion/tests/test_turn_integrity.py and generated fusion/analysis/robot_heading.png.
+- **Decisions:**
+  - **Decision:** Keep map yaw wrapped and compute signed net rotation at engine output frequency. **Alternatives considered:** Subtract wrapped endpoints. **Reason:** Endpoint subtraction loses complete turns.
+  - **Decision:** In S3_stop_recovery only, limit the NHC yaw gain after 0.3 s of same-sign large proposals below 0.15 m/s and 10 deg/s. Apply the same gain to the Joseph covariance. **Alternatives considered:** Global yaw clamp, unrestricted NHC. **Reason:** Heading is weakly observable at low speed. A global clamp affected high-rate and mixed motion. Limit is experimental, residual-dependent and does not constrain gyro integration.
+- **Results / measurements:**
+  - **Observed:** Original denemesel2 yaw at cutoff 12.822 deg, startup bias corrected Z-rate integral about 6.60 deg. Demo1_002825 gyro reached full scale. JS parsed in Node. Three targeted tests passed including bidirectional wrap crossing, covariance and invalidation.
+  - **Simulation:** IMU-only replay through fusion.imu_research.replay. Denemesel2 ended at 10.739 deg with XY (1.081, 0.265) m vs (1.064, 0.274) m. CP returned to 0.06 vs -0.365 deg and peak radius remained 0.80 m. Demo1_002825 stopped on gyro saturation and deneme21 on a 60 ms gap. Synthetic Z07/08/09 seed 1 achieved +90.02, +179.17, +356.57 deg. Mirrored seed 2 achieved -90.42, -179.26, -361.66 deg. Z26 correctly failed at a 70 ms gap. Synthetic Z10/11/12/14/15/25 completed.
+  - **Theoretical expectations:** Signed increments assume less than 180 deg between estimates. Heading includes filter corrections. The Z-rate integral is not surveyed ground truth.
+  - **Unverified imported claims:** Physical heading at the stops was not measured.
+- **Problems / open questions:** No hardware run. Lateral drift persists. Git metadata write denied and unrelated changes staged.
+- **Next steps:** Test measured forward and reverse turns and measure sensor offset.
+
+### 2026-12-15 - Two forward legs and experimental braking recovery
+- **Record ID:** maa-2026-12-15-robot-braking
+- **Source:** Codex, 2026-12-15, operator excluded the remainder of denemesel2_r1_20261215_131537.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Limited the research loader to 94 s of session time for this recording. Preserved originals. Exported denemesel2_first100cm.zip and robot_braking.png locally in fusion/analysis. Added BrakeStop in hybrid_ins/navigator.py, updated estimator_ui and added test_brake_stop.py.
+- **Decisions:**
+  - **Decision:** Require a recent speed peak, opposite velocity, a rejected zero-speed observation and growth over a fresh quiet second in experimental S3 stop recovery. **Alternatives considered:** Shorten all holds or suppress all NHC yaw corrections. **Reason:** Quiet cruise is ambiguous and yaw suppression increased Demo1_002825 peak radius from 2.93 to 5.08 m.
+- **Results / measurements:**
+  - **Observed:** Median recorded XY at 81–84 and 92–94 s were (0.527, 0.096) and (1.067, 0.265) m. Final window heading 12.82 degrees. Verified archive boundaries and CRC. 23 tests passed with python -m unittest fusion.tests.test_brake_stop fusion.tests.test_stop_recovery.
+  - **Simulation:** Offline IMU-only S3_stop_recovery replays of 18 local sessions, 11 yielded positions. Only denemesel triggered the new gate. Speed skips 91 to 10, first accepted ZUPT after 186 s at 187.31 s vs 196.33 s, peak radius after 186 s 3.877 to 0.644 m, final radius 0.795 to 0.620 m. Corrected final XY (-0.618, 0.051) m. No change on denemesel2. No Pi deployment.
+  - **Theoretical expectations:** A real smooth reversal may resemble drift. No absolute heading or position reference.
+  - **Unverified imported claims:** Two 50 cm forward legs as described by operator. Rest windows inferred.
+- **Problems / open questions:** Earlier replay test expects zero dropped samples, observes 11. Git metadata inaccessible and unrelated staged work present.
+- **Next steps:** Validate steady travel and reversal on hardware. Measure actual heading at both stops.
+
+### 2026-12-15 - Robot straight travel and final stop audit
+- **Record ID:** maa-2026-12-15-denemesel-130336
+- **Source:** Codex, 2026-12-15, local denemesel_r1_20261215_130336.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Parsed recorded IMU estimates and detector counters using Python and NumPy, plotted fusion/analysis/denemesel_130336.png.
+- **Decisions:**
+  - **Decision:** Compare settled estimates with the requested route. **Alternatives considered:** Continuous trajectory scoring. **Reason:** No surveyed time series or markers.
+- **Results / measurements:**
+  - **Observed:** S3_stop_recovery, identity mount, 4 g, no UWB fixes. Median X at 90–93, 122–130, 151–156, 172–175 and 215–233 s was 0.255, 0.461, 0.936, 0.485 and 0.791 m. Stationary from 186.36 s, 91 speed guard skips, X peak 3.8744 m at 196.28 s, next accepted ZUPT 196.33 s. Last XY (0.7825, -0.1427) m.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** A velocity correction cannot guarantee a return to the origin.
+  - **Unverified imported claims:** Planned stops assumed from the user-described test.
+- **Problems / open questions:** Initial underestimation unresolved. Git metadata access denied and unrelated changes already staged.
+- **Next steps:** Check guard timing on replay and validate against constant speed travel.
+
+### 2026-12-15 - RAPTOR mobile T2 height and per-anchor ranges
+- **Record ID:** maa-2026-12-15-mobile-t2-ranges
+- **Source:** Codex, 2026-12-15, user request for raised T2 and IMU.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Added the per-anchor table and a shortcut to the mobile antenna height at the top of the fusion arena editor. Added fusion/tests/test_mobile_tag.py.
+- **Decisions:**
+  - **Decision:** Reuse tag_z and the existing raw and floor_radius fields. **Alternatives considered:** Separate height control or browser-side projection. **Reason:** The live IMU-to-tag vertical offset is zero and the solver already accounts for the antenna height difference.
+- **Results / measurements:**
+  - **Observed:** python -m unittest fusion.tests.test_web fusion.tests.test_mobile_tag passed 10 tests. Node checked the page script and simulated disconnected and partial data rendering.
+  - **Simulation:** At T2 heights 35, 110 and 185 cm with A1 at 110 cm, a 1 m floor separation produced 1.25, 1 and 1.25 m raw ranges. A1 remained readable with three timeouts.
+  - **Theoretical expectations:** Raising both sensors together changes the slant range for fixed XY.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Hardware untested. Full fusion discovery before adding the new test passed 207/208. RecordedSessionTest.test_replay_runs_and_reports reported 11 dropped samples instead of zero. No replay logic changed. Git metadata write blocked, GitHub DNS unavailable and unrelated files already staged.
+- **Next steps:** Measure and save actual T2 height, then check the live table.
+
+### 2026-12-15 - Overnight IMU-only research: adaptive board / robot profiles
+- **Record ID:** maa-2026-12-15-overnight-imu-adaptive
+- **Source:** Claude Code; work date 2026-12-15; user task brief "RAPTOR - Overnight IMU Localization Research and Optimization". Builds on maa-2026-12-15-sdd-033822, maa-2026-12-15-turn-stop, maa-2026-12-15-cp-031033.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Dataset audit of 13 recordings and a fixed dev/val/holdout split. IMU-only replay harness, 32 synthetic scenarios (measured MPU6500 noise, simulated biases), benchmark, seeded optimizer, figures and `compare` command in `fusion/imu_research/`. Two experimental profiles, `S3_adaptive_board` and `S3_adaptive_robot` (`raptor/IMU/algorithms/hybrid_ins/adaptive.py`, subclass of the S3 navigator): adaptive lateral NHC (kinematic lateral residual, lever-arm slack, turn guard, leak baseline, NIS, Schmidt consider tilt/bias on the board), rest-anchored free strapdown (ISS) deciding ZUPT guard release and cruise hold, ISS invalidation on jolts/saturation, Erken ZUPT fallback, heading consider at rest, multi-window GLRT confidence. GUI modes and diagnostics, `inertial.adaptive` overrides, `motion.adaptive` in outputs.jsonl. Pi bundle excludes `fusion/imu_research`. Report `fusion/imu_research/OVERNIGHT_IMU_RESEARCH.md`; Turkish morning protocol `fusion/SABAH_IMU_TEST_REHBERI.md`; 13 tests `fusion/tests/test_imu_research.py`.
+- **Decisions:**
+  - **Decision:** New profiles are separate selections; the default stays `S3_nhc_zupt_zaru`. **Alternatives considered:** replace S3 or Erken ZUPT. **Reason:** offline evidence only; Erken ZUPT is still better on the Demo1 recordings and on synthetic turns.
+  - **Decision:** Lateral NHC is released on force evidence, not on NIS alone. **Alternatives considered:** NIS only, fixed, off. **Reason:** NIS-only stayed identical to S3 on SDD (Y +5.5 m) because the filter absorbs the slide into tilt/bias; fully off gave synthetic P95 max error 16.9 m.
+  - **Decision:** ZUPT guard release by a rest-anchored free strapdown with rotation-revealed bias compensation, plus Erken ZUPT fallback. **Alternatives considered:** fixed hold time (earlier 1 s), raw ISS speed. **Reason:** raw ISS blocked the CP stop (16 m peak); without the fallback Demo1 reached 37 m peak radius.
+  - **Decision:** Rest position hold and soft ZUPT implemented but off. **Alternatives considered:** on. **Reason:** worse on synthetic static (0.026 vs 0.004 m) and repeated short moves (0.024 vs 0.010 m).
+  - **Decision:** Keep profile defaults after the random search. **Alternatives considered:** best trial. **Reason:** best trial -0.054 vs default -0.022, below the 0.05 acceptance margin; every trial's worst family was Z30.
+  - **Decision:** No commit or push. **Alternatives considered:** commit only the new files; commit all touched files. **Reason:** the profiles depend on uncommitted pre-existing work (S3_stop_recovery, motion diagnostics) and the touched files already contained other uncommitted changes; unrelated files were also already staged.
+- **Results / measurements:**
+  - **Observed:** No hardware test was run. Offline replay of existing recordings (IMU-only, no continuous truth): SDD 033822 slide window median Y -0.97 m and Y peak 0.03 m (board) vs +4.80 / 6.98 m (S3); CP 031033 peak radius 0.63 m (board) vs 11.07 (S3) and 0.80 (Erken ZUPT); sd 033313 (holdout) peak 1.28 / 0.66 m (board / robot) vs 2.19 (Erken ZUPT); sondeneme1 6.89 vs 8.11 m; Demo1 001718 / 002825 peak 4.11 / 4.13 m vs Erken ZUPT 3.76 / 2.93 m; Demo1 001718 user stop RMSE 0.55 vs 0.53 m. Seven short or startup-disturbed recordings produce no estimate in any variant. Default-configuration replay of 5 recordings x 3 modes is identical to the previous code. Tests: fusion 207/208 (pre-existing `test_replay_runs_and_reports` failure, 11 grid drops), raptor/IMU 388 OK (4 skipped), new 13 OK. Windows CPU per IMU sample 390-430 us (adaptive) vs 335-390 us (S3) on recordings; no Pi timing.
+  - **Simulation:** Eval seeds 100-109, 32 scenarios: max error mean / median / P95 / worst 0.93 / 0.12 / 4.85 / 17.8 m (board), 0.84 / 0.11 / 4.82 / 18.1 m (robot), 1.86 / 0.09 / 7.35 / 68.8 m (S3), 1.05 / 0.08 / 4.92 / 39.8 m (Erken ZUPT). Better on slides, slow stop and turn-then-long-stop (Z28 0.43 vs 21.1 m S3); worse in turns (Z08 0.40 vs 0.06 m board). No failed, non-finite or non-PSD run.
+  - **Theoretical expectations:** ESKF Jacobians, F, injection and reset re-derived; signs consistent; ideal-sensor synthetic matches truth to the millimetre. A stop cannot remove position error built while moving (problem D).
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Quiet constant-velocity cruise (Z16) and very slow cruise (Z17) are false-ZUPT cases for every variant; vibrating rest (Z20) about 7 m; board lateral release costs accuracy in turns; horizontal accelerometer bias weakly observable; Demo1_002825 (validation) and sd values were seen during development (contamination recorded in the report); Imucodex holdout has no output. Pre-existing untracked `raptor/UWB/JLink_Windows_V998_x86_64.exe` (> 50 MB) is not ignored by Git.
+- **Next steps:** Run the 15-20 min board protocol in `fusion/SABAH_IMU_TEST_REHBERI.md` and compare all four estimators with `python -m fusion.imu_research compare <session>`. If the board profile holds, commit the earlier S3_stop_recovery work first, then this work. Robot profile on the real robot. Wheel odometry or UWB for cruise observability.
+
+### 2026-12-15 - SDD 033822 lateral constraint audit
+- **Record ID:** maa-2026-12-15-sdd-033822
+- **Source:** User route description and sdd_r1_20261215_033822.zip. Local replay inputs, outputs, session and arena matched the archive byte for byte.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Compared recorded S3 with in-memory lateral NHC ablations on the IMU branch, retaining vertical NHC and the original UWB-disabled control.
+- **Decisions:**
+  - **Decision:** Preserve robot defaults. **Alternatives considered:** Earlier ZUPT release or globally disabling lateral NHC. **Reason:** No preceding large turn and global removal increased early cross-track error.
+- **Results / measurements:**
+  - **Observed:** First three X stops near -17.5, -44.4 and -58.8 cm. Yaw stayed within 4.3 degrees of zero at 180-191 s. Estimated Y peaked near +6.98 m before speed recovered. Median Y at 212-245 s was +4.7991 m. No UWB fix.
+  - **Simulation:** Offline replay disabling lateral NHC at 179 s changed median XY from (-0.0004, 0.0072) m at 171-179 s to (-0.2495, -0.9833) m at 212-245 s. Speed guard skips fell from 144 to zero. Full-run removal yielded (-0.2673, -0.9175) m and third-stop Y rose from 0.0250 to 0.1209 m.
+  - **Theoretical expectations:** Lateral NHC conflicts with sideways translation. Zero velocity alone cannot establish absolute position.
+  - **Unverified imported claims:** Interpreted the user's final distance as 99 cm along negative Y. No independent reference trajectory.
+- **Problems / open questions:** The replay switch time was chosen retrospectively. Physical return to origin before the slide is inferred.
+- **Next steps:** Test a dedicated board profile against forward motion after rotation. Keep the robot profile available. No deployment.
+
+### 2026-12-15 - Adaptive post-turn ZUPT guard release
+- **Record ID:** maa-2026-12-15-turn-stop
+- **Source:** Codex, 2026-12-15. Follow-up to maa-2026-12-15-cp-031033. Local cp_r1_20261215_031033 recording and both Demo1 runs.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Added TurnStop in raptor/IMU/algorithms/hybrid_ins/navigator.py, release counter, synthetic tests in fusion/tests/test_stop_recovery.py and UI explanation. Verified via fusion.runtime.replay_session on CP with the recorded estimator selection and UWB off after 48.485 s.
+- **Decisions:**
+  - **Decision:** Allow early ZUPT only after recent net rotation from settled rest and growing estimated horizontal speed during the first quiet second. **Alternatives considered:** Always shorten the ten-second timeout or disable NHC. **Reason:** Preserve the existing guard during quiet cruising and keep the innovation gate. A fresh turn needs at least 45 degrees within 12 s, a rate of at least 5 degrees/s within 4 s of rest and at least 0.02 m/s growth over the quiet second. These are development thresholds selected on CP.
+- **Results / measurements:**
+  - **Observed:** CP IMU and fused replay both released once at about 141.96 s, speed 0.024 m/s in the output. Skips 189 to 10, peak radius 11.353 to 0.800 m, first four stop medians unchanged. Last median 190-198 s (0.0013, 0.0494) m. No accepted UWB fixes. Demo1 replay with all four optional safeguards and 0 / inferred -90 degree headings retained stop RMSE 0.4639 / 0.4204 m.
+  - **Simulation:** Stop recovery 20/20, UI 13/13, tools 7/7, hybrid 12/12. NHC 31/31. Fusion 194/195. test_replay_runs_and_reports selected CP as first session and observed 11 grid drops instead of zero with the default engine, outside experimental mode.
+  - **Theoretical expectations:** Signed body Z rotation approximates yaw on a level platform. Constant velocity with residual acceleration can still appear stationary.
+  - **Unverified imported claims:** No independently surveyed position after turning. Peak radius is not an accuracy metric.
+- **Problems / open questions:** No Pi deployment. Pull blocked by FETCH_HEAD access. Preserved 132 unrelated staged files. No commit or push.
+- **Next steps:** Validate both turn directions with surveyed stops and constant-speed departures using the experimental mode.
+
+### 2026-12-15 - CP post-turn stop lockout
+- **Record ID:** maa-2026-12-15-cp-031033
+- **Source:** Codex, 2026-12-15. User cp_r1_20261215_031033.zip. Local inputs and outputs match archive bytes. User supplied 8, 8, 7.6 inches along X then return and left turn.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Inspected session controls, raw samples and IMU estimates. Replayed IMU events from experiment_start at 22.954 s with S3_stop_recovery, manual origin/yaw zero and 0.011 s reorder hold. Changed nav.zupt_speed_guard_max_s only in memory.
+- **Decisions:**
+  - **Decision:** Compare a one-second guard hold against the recorded ten seconds without changing production settings. **Alternatives considered:** Also disable NHC. **Reason:** Isolate delayed zero-velocity correction from lateral constraint effects. Smooth cruise can resemble rest.
+- **Results / measurements:**
+  - **Observed:** MPU6500 ±4 g confirmed, maximum absolute acceleration component 1.0845 g. All 988 UWB outputs NO_FIX. Startup completed 52.970 s. Stop medians in 77-83, 88-94, 104-108 and 121-132 s had XY errors 1.80, 1.90, 2.42 and 10.10 cm. At 140.938 s yaw 91.92 degrees and speed 0.20043 m/s triggered the first guard skip. Total 189 skips, zero stop gravity acceptances. Y fell from -1.95 to -8.30 m during detector rest 144.41-154.53 s. At 154.469 s ZUPT failed innovation gating.
+  - **Simulation:** Baseline replay matched 11.353 m peak radius and 189 skips. Short hold gave 0.800 m and 10 skips, same early stop medians. With short hold and NHC off peak radius was 1.891 m.
+  - **Theoretical expectations:** Peak radius is not position error. A turn changes the mapping of body forward to world axes.
+  - **Unverified imported claims:** No surveyed post-turn path.
+- **Problems / open questions:** Pull denied on FETCH_HEAD. Preserved 132 unrelated staged files. No commit, push, deployment or algorithm edits.
+- **Next steps:** Evaluate post-turn stop recovery against true stops and constant-speed motion before live use.
+
+### 2026-12-15 - Add selectable MPU accelerometer range
+- **Record ID:** maa-2026-12-15-mpu-range
+- **Source:** Codex, 2026-12-15. Follow-up to maa-2026-12-15-bias-step and maa-2026-12-15-leg-heading. MPU-6500 Register Map RM-MPU-6500A-00 rev 2.1 section 4.7, https://www.components-store.eu/datasheets/5b/MPU-6500.pdf
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Implemented -AccelRangeG 4 from the PC launcher through station, live/record, and imu_odometry/live.py. Added --accel-range-g to the standalone UWB INS live command. Record the range and sensitivity in the sensor description, propagate range through IMU events and report range mismatch on station reconnect.
+- **Decisions:**
+  - **Decision:** Keep ±2 g as the default with ±4 g opt-in. Abort sensor setup on range bit mismatch. **Alternatives considered:** Always force ±4 g or accept a register warning. **Reason:** A scale mismatch changes all acceleration estimates. Legacy recordings must keep their existing interpretation.
+  - **Decision:** Reconstruct ADC counts for range-tagged MPU events and use existing exact saturation checks. **Alternatives considered:** Raise the global saturation threshold. **Reason:** The sensor scale belongs to each recording and old SI-only events retain their prior path.
+- **Results / measurements:**
+  - **Observed:** No physical MPU or Pi deployment. PowerShell argument dry run forwarded --accel-range-g 4. Live CLI help includes both ranges.
+  - **Simulation:** Six MPU range tests passed with mocked I2C, including scale, readback mismatch, profile mismatch, station warning, and saturation. IMU odometry 122/122 and tools 7/7 passed. Fusion discovery during development 188/189. Existing test_replay_runs_and_reports expected zero grid drops but saw three.
+  - **Theoretical expectations:** ACCEL_CONFIG 0x00 and 0x08 yield 16384 and 8192 counts/g. Greater headroom halves count resolution. Old clipped readings cannot be recovered.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Verify profile B and noise at ±4 g. Pull denied at FETCH_HEAD. Preserved 132 unrelated staged files. No commit or push.
+- **Next steps:** Compare a stationary interval and the same marked route at both settings. Check readback, clipping, startup acceptance and stop RMSE.
+
+### 2026-12-15 - Bound dynamic accelerometer bias increments in IMU-only S3 replay
+- **Record ID:** maa-2026-12-15-bias-step
+- **Source:** Codex, 2026-12-15. Local Demo1 sessions with both XY limits and NHC tilt protection as in maa-2026-12-15-nhc-tilt. Additional sondeneme1 replay.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Traced per-observation residual accelerometer bias changes. Added inertial.limit_accel_bias to the IMU-only S3_stop_recovery path, replay counters and regression tests. Commands in fusion/uwb_ins/README.md.
+- **Decisions:**
+  - **Decision:** Keep dynamic estimation and optionally bound the three-axis increment norm at 0.01 m/s^2 per internal update. **Alternatives considered:** Freezing all accelerometer bias updates increased second stop RMSE to 0.5991 m. A 0.002 m/s^2 cap reduced second stop RMSE to 0.4085 m but increased moving UWB disagreement to 0.6052 m. A separate gravity norm update at rest had negligible benefit. **Reason:** The chosen trial threshold improved both metrics on run two with little change on run one. Keep off by default until validated.
+- **Results / measurements:**
+  - **Observed:** 001718 yaw 0 and 002825 inferred yaw -90. Stop RMSE 0.4627 / 0.4691 to 0.4639 / 0.4204 m. Moving UWB RMS 0.6951 / 0.5407 to 0.6959 / 0.5235 m. NHC caused all 8 / 12 limited updates. Second return radius 0.755 to 0.714 m. Second peak one-second displacement increased 1.7300 to 1.7996 m. Separate sondeneme1 peak radius 10.716 to 11.159 m with no reference truth.
+  - **Simulation:** 22 targeted tests passed. ZUPT/ZARU tests passed 48/48. Fusion discovery 184/185. Existing test_replay_runs_and_reports expected zero grid drops but saw three.
+  - **Theoretical expectations:** Residual-dependent scaling uses the same gain in the Joseph update. This covariance is approximate and repeated updates can accumulate beyond the single-step limit.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Includes INVALID diagnostics, inferred second targets and same-session threshold selection. No Pi deployment. Pull blocked by FETCH_HEAD permissions. Preserved 132 staged files unrelated to the task. No commit or push.
+- **Next steps:** Repeat fixed-heading, surveyed out-and-back runs to evaluate bias stability and one-second transients.
+
+### 2026-12-15 - Measure tilt sensitivity and isolate NHC tilt corrections
+- **Record ID:** maa-2026-12-15-nhc-tilt
+- **Source:** Codex, 2026-12-15. Same local Demo1 recordings, initial headings and score windows as maa-2026-12-15-stop-xy.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Added fusion/uwb_ins/demo1_tilt.py, ESKF NHC gain row protection, configuration validation and replay comparison. See fusion/uwb_ins/README.md for commands.
+- **Decisions:**
+  - **Decision:** Preserve horizontal attitude error states during NHC updates only. Use the modified gain for state and Joseph covariance. **Alternatives considered:** Disable NHC or impose a linear tilt history. **Reason:** Other velocity constraints remain useful. The ramp reduced hypothetical terminal speed on only 14 of 17 complete baseline segments and uses future information.
+  - **Decision:** Default off, IMU-only S3_stop_recovery. **Alternatives considered:** Enable for all modes. **Reason:** No independent hardware validation or attitude truth. Position errors improved while the equivalent residual tilt median increased on one run.
+- **Results / measurements:**
+  - **Observed:** 001718 yaw 0 and 002825 inferred yaw -90. With NHC XY limit and no stop limit, adding tilt protection changed stop RMSE 0.5328 / 0.6267 to 0.4622 / 0.4761 m. Moving UWB disagreement 0.7214 / 0.6573 to 0.6947 / 0.5432 m. Peak steps still 2.827 / 1.6821 m. Median equivalent tilt 0.356 / 0.490 to 0.451 / 0.490 degrees. Complete segments 6/6 and 11/12.
+  - **Observed:** With both XY limits enabled, adding tilt protection changed stop RMSE 0.5494 / 0.6213 to 0.4627 / 0.4691 m. Adjacent peaks 0.5764 / 0.5768 m. One-second peak displacement 2.8495 / 1.7300 m. Speed convergence delay up to 1.03 s.
+  - **Simulation:** Targeted tests 20/20. NHC 31/31, ZUPT/ZARU 48/48. Fusion discovery 182/183. Existing test_replay_runs_and_reports expected zero grid drops and observed three.
+  - **Theoretical expectations:** Residual force can include bias, tilt and translation. Equivalent tilt assumes gravity alignment at rest. Linear ramp integration is a sensitivity estimate.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Diagnostic outputs include INVALID estimates. Second route inferred from UWB. No Pi deployment. Pull blocked by FETCH_HEAD permissions. Preserved 132 unrelated staged files. No commit or push.
+- **Next steps:** Compare on independent runs with surveyed heading, fixed orientation and controlled turns.
+
+### 2026-12-15 - Isolate gravity and ZUPT steps and test a per-observation limit
+- **Record ID:** maa-2026-12-15-stop-xy
+- **Source:** Codex, 2026-12-15. Demo1 001718 and 002825, same headings (0 and inferred -90 degrees), windows and NHC limit as maa-2026-12-15-nhc-xy.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Traced individual ESKF corrections at peak samples. Added inertial.limit_stop_xy, counters, velocity delay and peak displacement diagnostics, tests and replay instructions in fusion/uwb_ins/README.md.
+- **Decisions:**
+  - **Decision:** Test a 0.30 m XY limit separately on gravity and ZUPT by scaling each full gain after gating, including the Joseph update. **Alternatives considered:** ZUPT alone still produced 1.812 / 1.154 m peak steps. Repeated gravity updates reuse overlapping observations. **Reason:** Both corrections can contribute significantly at the same timestamp. Keep off by default because speed convergence slows and one-second peaks remain high.
+- **Results / measurements:**
+  - **Observed:** Baseline gravity and ZUPT XY increments at 98.856 s were (-1.402,-0.710) and (-1.325,-0.323) m. At 182.736 s they were (0.417,0.125) and (-0.786,1.543) m. Adjacent peak steps changed from 2.8624 / 1.6860 to 0.5916 / 0.5851 m. Whole-run peak displacement over 100 ms changed from 2.8624 / 1.6860 to 0.6053 / 0.5789 m. At one second 2.8823 / 1.6787 became 2.8389 / 1.6593 m. Includes real movement.
+  - **Observed:** Stop RMSE 0.5328 / 0.6267 to 0.5494 / 0.6213 m. Moving UWB disagreement 0.7214 / 0.6573 to 0.7284 / 0.6560 m. Maximum time from gravity acceptance to first estimated speed below 0.04 m/s increased from zero to 1.03 / 0.52 s. All 18 reached that threshold within two seconds.
+  - **Simulation:** Targeted 18/18, ZUPT/ZARU 48/48 and tools 7/7 passed. Fusion discovery during development passed 179/180. Existing test_replay_runs_and_reports saw 3 grid drops instead of 0.
+  - **Theoretical expectations:** Residual-dependent gain gives approximate covariance. Per-observation limits are not trajectory error bounds.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Includes INVALID diagnostics and UWB-derived second route. No Pi deployment. FETCH_HEAD access denied on pull, preserved 132 unrelated staged files, no commit or push.
+- **Next steps:** Trace pre-stop velocity and tilt error during motion before retuning recovery. Check independent short stops and immediate restarts.
+
+### 2026-12-15 - Limit NHC correction magnitude in experimental IMU-only replay
+- **Record ID:** maa-2026-12-15-nhc-xy
+- **Source:** Codex, 2026-12-15. Demo1 001718 and 002825 with initial yaw 0 and -90 degrees as in maa-2026-12-15-leg-heading.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Added optional inertial.limit_nhc_xy for IMU-only S3_stop_recovery, CLI diagnostics, synthetic regression tests and reproduction commands in fusion/uwb_ins/README.md. Added full gain scaling to the ESKF after gating and before Joseph covariance propagation.
+- **Decisions:**
+  - **Decision:** Scale the entire NHC gain when a direct XY correction exceeds 0.20 m. **Alternatives considered:** Limit only XY rows, or limit predicted correction RMS at 0.10 m. **Reason:** These alternatives increased 002825 moving UWB disagreement to 0.8448 and 0.8014 m. Separate replays confirmed the variant labels after a mix-up in initial parallel trials. Keep off by default given the small dataset and peak regression.
+- **Results / measurements:**
+  - **Observed:** IMU diagnostic replay including INVALID estimates. 001718 limited 2/146 accepted updates, unchanged at displayed precision (stop RMSE 0.5328 m, moving UWB RMS 0.7214 m, peak step 2.8624 m). 002825 limited 8/115. Stop RMSE 0.6699 to 0.6267 m, moving UWB RMS 0.6968 to 0.6573 m, return radius 0.980 to 0.895 m, peak step 1.6686 to 1.6860 m. Both peaks coincided with stop gravity counter increments at 98.856 and 182.736 s.
+  - **Simulation:** Fusion discovery during development passed 177/178. Existing test_replay_runs_and_reports saw 3 grid drops instead of 0. Final gain tests and Demo1 tests passed 15/15, NHC 31/31, hybrid 12/12 and tools 7/7.
+  - **Theoretical expectations:** Residual-dependent gain makes covariance approximate. No bound on accumulated displacement or other measurement updates.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Second heading and grid inferred using these recordings. No independent ground truth or Pi test. Pull blocked by FETCH_HEAD permissions, preserved 132 unrelated staged files. No commit or push.
+- **Next steps:** Separate direct stop gravity and ZUPT contributions at the peak samples. Validate on new runs with measured heading before promotion.
+
+### 2026-12-15 - Test initial heading and NHC on two Demo1 legs
+- **Record ID:** maa-2026-12-15-leg-heading
+- **Source:** Codex, 2026-12-15. Local Demo1 inputs.jsonl, outputs.jsonl and session.json. Follow-up to maa-2026-12-15-motion-legs.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Added fusion/uwb_ins/demo1_legs.py for per-second IMU projections, raw gyro and full-scale counts, cloned pre-leg state and NHC comparison. Added --yaw-deg and four XY rotation scores to demo1_motion.py. Commands in README.
+- **Decisions:**
+  - **Decision:** Test a different initial yaw offline only. **Alternatives considered:** Change the global sensor transform or disable NHC. **Reason:** Both recordings start with manual zero yaw but the best quarter turns differ. Physical mounting and initial orientation were not independently recorded. UWB is used only to evaluate and select hypotheses.
+- **Results / measurements:**
+  - **Observed:** For 001718, 0 degrees gives 0.5328 m stop RMSE and rotating XY -90 gives 2.594 m. For 002825, rerunning S3_stop_recovery with -90 degrees instead of 0 gives 1.8547 -> 0.6699 m stop RMSE and 1.8790 -> 0.6968 m moving UWB RMS. Return radius unchanged at 0.980 m. X displacement on legs 5-6 and 7-8 changes from -2.390 to +0.299 m and +0.971 to -2.933 m against inferred +1.2 and -3 m. Retrospective smoothing worsens the second moving score to 0.7076 m.
+  - **Observed:** At recorded yaw, 100-114 s displacement X with/without NHC -2.392/-2.047 m, 174-184 s +0.979/+0.979 m. NHC direct X increments summed to -1.063 m during 108-109 s. Wrong sign already visible by 177 s before four positive Z full-scale samples at 177.36-179.29 s. Z projection alone does not measure gravity leakage.
+  - **Simulation:** Fusion discovery during development passed 173/174. Existing test_replay_runs_and_reports expected 0 grid drops and got 3. Final targeted demo1_motion and stop_recovery tests passed 13/13 including two new cases. Worklog tool tests passed 7/7.
+  - **Theoretical expectations:** A rotation about the start preserves radial closure and cannot reduce accumulated error magnitude at the origin. Nearest 90-degree heading error cannot distinguish quarter turns.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Diagnostic outputs include INVALID estimates. Grid targets inferred from UWB for 002825. No independent validation, live change or Pi deployment. Pull blocked by FETCH_HEAD permissions. Preserved 132 unrelated staged files. No commit or push.
+- **Next steps:** Record physical forward axis and arena heading before each run. Repeat measured straight legs with two different initial headings and investigate the remaining turning error.
+
+### 2026-12-15 - IMU leg errors and retrospective Demo1 motion reconstruction
+- **Record ID:** maa-2026-12-15-motion-legs
+- **Source:** Codex, 2026-12-15. Local 001718 and 002825 recordings, follow-up to maa-2026-12-15-stop-gravity.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Added fusion/uwb_ins/demo1_motion.py and fusion/tests/test_demo1_motion.py. Replay sorted IMU events with S3_stop_recovery, zero initial XY and yaw. Compare sensor-time positions with logged UWB tag outputs only after estimation. Run python -m fusion.uwb_ins.demo1_motion fusion/data/sessions/Demo1_r1_20261215_002825 and repeat with 001718.
+- **Decisions:**
+  - **Decision:** Difference consecutive stop errors to isolate leg displacement errors. **Alternatives considered:** Score only return to origin. **Reason:** Opposite X errors cancel.
+  - **Decision:** Keep quadratic redistribution of the recovery step offline only. **Alternatives considered:** Disable NHC or increase acceleration uncertainty during disturbances. **Reason:** These trials did not improve both runs. Redistribution needs a future recovery and cannot correct a wrong endpoint.
+- **Results / measurements:**
+  - **Observed:** Six supplied and ten inferred stop medians give XY RMSE 0.5328 / 1.8547 m before and after. Moving IMU vs UWB RMS 0.7214 -> 0.4228 m on 211 samples and 1.8790 -> 1.8052 m on 249 samples. Maximum adjacent XY step 2.8624 -> 0.3730 and 1.6686 -> 0.8796 m. Second run legs 5 to 6 and 7 to 8 had X displacement errors -3.590 and +3.971 m. Separate 252-259 s return median (-0.970, -0.139) m, radial error 0.980 m.
+  - **Simulation:** python -m unittest fusion.tests.test_demo1_motion fusion.tests.test_stop_recovery passed 11 tests.
+  - **Theoretical expectations:** Constant acceleration error gives quadratic position error. A recovery step can include real movement and filter corrections. Only short continuous segments with an earlier rest are reconstructed.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Includes INVALID diagnostics. UWB tag positions and snapped route 002825 are proxies. No live change, Pi deployment or hardware test. Pull blocked by FETCH_HEAD access. Preserved 132 unrelated staged files. Guard reports four existing large files. No commit or push.
+- **Next steps:** Repeat surveyed straight motions with fixed board orientation, then after a 180 degree turn. Check acceleration projection, tilt and NHC innovations.
+
+### 2026-12-15 - Stop gravity constraint for experimental S3
+- **Record ID:** maa-2026-12-15-stop-gravity
+- **Source:** Codex, 2026-12-15. Follow-up to maa-2026-12-15-stationary-yaw. Local Demo1 001718 / 002825, same windows and proxies as maa-2026-12-15-demo1-imu-stop-replay.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Added stop_gravity_model and one gated recovery update in raptor/IMU/algorithms/hybrid_ins/navigator.py. Added tests for the Jacobian, covariance, activation, cruise and external corrections in fusion/tests/test_stop_recovery.py. Documented assumptions in fusion/uwb_ins/README.md.
+- **Decisions:**
+  - **Decision:** Use the mean horizontal specific force at a recovery stop to correct tilt and residual bias through the ESKF. Add correlated segment uncertainty before ZUPT using a tilt ramp and a velocity ramp. **Alternatives considered:** Gravity observation alone, higher tilt noise during motion, retrospective correction with future samples. **Reason:** The observation alone at sigma 0.02 m/s^2 barely changed RMSE (4.03 / 4.82 m), higher motion noise worsened run 1, and live processing requires past samples only. Trial scales 1 degree, 1 m/s horizontal and 0.3 m/s vertical were selected on these recordings. With 0.6 m/s horizontal the prototype scored 0.53 / 1.94 m.
+  - **Decision:** Clear the rest reference after accepted external updates and retain the experimental switch. **Alternatives considered:** Apply the same covariance increment to externally corrected segments. **Reason:** Their accumulated error is no longer described by an unaided ramp.
+- **Results / measurements:**
+  - **Observed:** Offline replay_inputs with S3 stop_recovery. Stop XY median RMSE including diagnostic IMU outputs changed from 4.033 / 4.831 to 0.533 / 1.855 m. Heading distance from nearest 90 degrees 2.11 / 5.62 to 2.25 / 5.47 degrees. First P1 accepted ZUPT at 98.87 s. IMU gravity updates accepted 6 / 12, rejected 0 / 0. Mean horizontal residual evaluated on the same window before and after injection 0.0754 -> 0.0010 and 0.0766 -> 0.0010 m/s^2. This is an internal consistency check. No PSD violations. Fused gravity updates 0 / 0, unchanged XY RMSE 0.0813 / 0.1693 m and 14 / 22 resets. Max adjacent IMU position jumps 2.86 / 1.67 m. Separate sondeneme1 peak radius increased 6.37 -> 8.10 m without reference truth.
+  - **Simulation:** Eight stop recovery tests passed, 12 hybrid, 31 NHC and 7 worklog tests passed. Fusion discovery 170/171 passed. Existing test_replay_runs_and_reports expected 0 grid drops and found 3.
+  - **Theoretical expectations:** Force residual can reflect tilt, bias or real motion. The assumption of a linear ramp is approximate and the gravity window overlaps propagation samples.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** No continuous ground truth, second-run targets inferred from UWB, second-run worst stop 3.22 m. No Pi deployment or new hardware tests. Pull blocked by FETCH_HEAD permissions, preserved 132 unrelated staged files, no commit or push. Guard flags four existing large local files.
+- **Next steps:** Independently measure new stops, maximum jumps, cruise after bumps, false stops and in-motion accuracy before promotion.
+
+### 2026-12-15 - Limit direct heading corrections in experimental S3 stationary updates
+- **Record ID:** maa-2026-12-15-stationary-yaw
+- **Source:** Codex, 2026-12-15. Local Demo1 recordings 001718 and 002825. Follow-up to maa-2026-12-15-s3-early-stop, same stop windows, targets and metric definitions as maa-2026-12-15-demo1-imu-stop-replay.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Traced wrapped yaw changes across each error-state injection. Compared no constraint, ZUPT only, and ZUPT plus ZARU. Added per-update tilt_only in raptor/IMU/algorithms/zupt_zaru_ins/eskf.py, used for stationary updates and retries in the paired navigator only when enabled by hybrid_ins/navigator.py for S3_stop_recovery. Added covariance and turn/recovery regressions. Kept the default estimator unchanged.
+- **Decisions:**
+  - **Decision:** Treat the global vertical rotation as a Schmidt consider state for both stationary updates, using the constrained gain for state and Joseph covariance. **Alternatives considered:** Keep full gain or constrain only ZUPT. **Reason:** From 98.56 to 120 s in 001718 the original ZUPT injections alone changed IMU yaw by +16.95 degrees. With ZUPT-only protection ZARU contributed +4.77 degrees from 30 to 360 s and stop heading deviations averaged 5.70 / 6.91 degrees. Neither stationary observation measures absolute heading. Preserve tilt, bias, gyro propagation, NHC and external updates.
+  - **Decision:** Keep this opt-in. **Alternatives considered:** Promote the new mode to default. **Reason:** Second-run IMU position RMSE and fused resets increased. No independent heading survey.
+- **Results / measurements:**
+  - **Observed:** Offline replay_inputs using the S3 stop_recovery GUI selection. Mean absolute deviation of stop circular mean from the nearest 90 degrees, old experimental -> new, IMU 23.147 -> 2.111 / 6.031 -> 5.621 degrees, fused 4.506 -> 2.663 / 7.647 -> 6.431 degrees. IMU XY stop RMSE 4.705 -> 4.033 / 4.714 -> 4.831 m. Fused XY RMSE 0.08136 -> 0.08132 / 0.17008 -> 0.16926 m. Fused resets 16 -> 14 / 20 -> 22. First P1 acceptance unchanged at 99.779 s, 1.18 s after detection. No PSD violations in either engine. Diagnostic INVALID estimates included, run 2 grid inferred from UWB. Separate sondeneme1 peak distance from origin 6.50 -> 6.37 m, final heading 60.04 -> 77.08 degrees, no truth to rank them. No new hardware tests.
+  - **Simulation:** Four ideal consecutive 90-degree turns at 60 degrees/s with 4 s rests returned to initial heading (<0.1 degree error). IMU unittest discovery test_zupt*.py 48/48, test_hybrid_ins.py 12/12, test_nhc*.py 31/31. Worklog tools 7/7. Fusion discovery 168/169 passed. Existing test_replay_runs_and_reports expected zero grid drops, observed 3 as before.
+  - **Theoretical expectations:** Suppressing a global vertical attitude increment can leave small Euler yaw changes when tilted. This does not supply an absolute heading reference.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Git pull blocked by FETCH_HEAD permissions. Preserved 132 unrelated staged UWB files. No commit, push or Pi deployment. Existing oversized local files remain outside the work scope.
+- **Next steps:** Compare against surveyed headings and evaluate residual horizontal acceleration after gravity compensation during stops, especially in 002825.
+
+### 2026-12-15 - Experimental early S3 ZUPT after a disturbed move
+- **Record ID:** maa-2026-12-15-s3-early-stop
+- **Source:** Codex, 2026-12-15. Follow-up to maa-2026-12-15-demo1-imu-stop-replay using the same local recordings and scoring windows.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Added opt-in S3_stop_recovery to fusion/uwb_ins/inertial.py, gui_core.py and fusion/estimator_ui.py, plus s3_recovery in raptor/IMU/algorithms/hybrid_ins. Added fusion/tests/test_stop_recovery.py and replay instructions. The current S3 default, base detector, NHC, ZARU, UWB measurement logic and hardware settings are unchanged.
+- **Decisions:**
+  - **Decision:** After two moving samples with force norm deviations >= 1 m/s^2 within 100 ms, require 0.30 s of detector rest and residual horizontal acceleration >= 0.03 m/s^2 or vertical speed > 0.10 m/s within 3 s. Permit the ordinary gated ESKF update and recovery. **Alternatives considered:** Shorten or remove the speed veto unconditionally, or force velocity to zero. **Reason:** Preserve the existing guard on smooth cruises and require evidence of a mismatch on a level floor. This empirical rule cannot establish zero velocity from IMU alone.
+  - **Decision:** Expose an experimental S3 choice for both engines and retain the existing default. **Alternatives considered:** Replace the default immediately. **Reason:** Heading worsened in some windows and held-out ground truth is unavailable.
+- **Results / measurements:**
+  - **Observed:** Browser runtime replay_inputs with an imu_estimator control before session_begin selected both engines. Demo1 001718 / 002825 IMU-only stop XY RMSE 18.43 -> 4.70 m / 13.07 -> 4.71 m. First P1 detector rest 98.599 s to first accepted ZUPT 99.779 s (1.18 vs 14.23 s). Mean distance to nearest 90 degrees 15.72 -> 23.15 degrees / 7.51 -> 6.03 degrees. Fused RMSE 0.0806 -> 0.0814 m / 0.1822 -> 0.1701 m. Fused heading proxy 4.58 -> 4.51 / 5.99 -> 7.65 degrees. Position resets 16 -> 16 / 43 -> 20. Second-run targets inferred from UWB. Includes INVALID IMU diagnostics. Same-session development results, no new hardware measurements. Separate sondeneme1 replay peak IMU distance from origin 97.63 -> 6.50 m, no position truth.
+  - **Simulation:** All 5 new tests passed, including smooth forward travel for 5.2 s, transient motion/gap rejection, single spike rejection and gated recovery. python -m unittest discover -s fusion/tests -t . passed 167/168. Existing test_replay_runs_and_reports again expected 0 grid drops and found 3 on 001718. Hybrid 12/12, NHC 31/31 and worklog tools 7/7 passed.
+  - **Theoretical expectations:** Rough motion followed by steady travel can mimic a stop. The 10 s fallback still applies in ambiguous cases.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** No Pi deployment. Saturation handling unchanged. Git pull failed on FETCH_HEAD permissions, 132 unrelated staged files preserved, no commit or push. Worklog guard flags four existing local files over 50 MB.
+- **Next steps:** Compare both modes on new measured straight cruises, bumps followed by continued travel, turns and stops. Investigate yaw correction during ZUPT before considering a default change.
+
+### 2026-12-15 - Demo1 IMU drift, delayed stops and gyro saturation
+- **Record ID:** maa-2026-12-15-demo1-imu-stop-replay
+- **Source:** Codex, 2026-12-15. Local fusion/data/sessions/Demo1_r1_20261215_001718 and 002825. Follows maa-2026-12-14-fused-guard-release-gaps. Both local ZIP archives match their extracted files byte for byte. Session names and sizes match the supplied copies (4536014 and 2853703 bytes). DNS prevented independent attachment hash verification.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Compared recorded MPU6500, UWB and S3 nhc_zupt_zaru outputs. Replayed timestamp-ordered inputs through UwbInsEngine with profile B, manual zero start, 10 ms period, 11 ms reorder hold, zero UWB latency. Tested alternative guard durations and NHC in memory only. No production edits, deployment or new hardware run.
+- **Decisions:**
+  - **Decision:** Investigate stop recovery and saturation reporting first. **Alternatives considered:** Replace the IMU, turn off NHC, or shorten the guard globally. **Reason:** Residual acceleration and a delayed velocity correction explain substantial drift. Removing NHC alone did not help. Shorter holds can worsen heading and cause false stops at constant velocity.
+  - **Decision:** Score stationary windows only. **Alternatives considered:** Round the full path or score against fused positions. **Reason:** No time-stamped truth was recorded. The second run uses UWB-derived grid proxies and is unsuitable for independent accuracy claims.
+- **Results / measurements:**
+  - **Observed:** Equal-weight XY RMSE of window medians including diagnostic INVALID estimates. Run 1 windows in seconds from session start: 120-145, 161-181, 203-211, 235-256, 281-312, 330-360. User targets in metres: (0.6,0.6), (1.2,0.6), (0.6,-0.6), (-1.8,-0.6), (-3,0.6), (-2.4,0). UWB 0.126 m, fused 0.081 m, IMU 18.43 m. Excluded the extra stop after P6. P5 errors were 0.284 m UWB and 0.153 m fused. Run 2 windows: 43-50, 55-59, 64-71, 79-89, 94-101, 123-145, 166-174, 183-184.8, 201-222, 239-243. Nearest 0.6 m grid points from UWB medians: (0,0) x3, (0,-0.6) x2, (1.2,1.2), (1.8,0), (-1.2,-1.2), (-2.4,-1.2), (-1.2,-1.2). Approximate RMSE 0.146 / 0.182 / 13.07 m respectively. Mean absolute distance of circular mean heading to nearest 90 degrees, IMU vs fused: 15.72 vs 4.58 degrees, 7.51 vs 5.99 degrees. These are diagnostics, not surveyed heading errors.
+  - **Observed:** At P1 the detector indicated rest at 98.599 s, speed 0.87 m/s and position error 2.81 m. First subsequent ZUPT acceptance at 112.829 s after 131 guard skips and 10 rejections, error 27.67 m. UWB median (0.568,0.567) m. The 0.2 m/s guard uses 3D speed. A detector interruption restarted the 10 s wait. In run 2 at 42 s, horizontal speed ~0.18 m/s plus ~0.18 m/s vertical crossed the guard. Run 2 gyro Z reached the positive rail for 11 samples from 250.691 s. Both engines reported halted from 250.753 s through end, including 19 fused VALID records. Raw acceleration hit a rail on 10 / 9 samples. The SI-only engine omits raw counts so +32767 at 1.99994 g misses the 2 g check.
+  - **Simulation:** Offline replay matched all recorded IMU and fused XY values with motion diagnostics (6816 / 4098 per engine). IMU RMSE at 1 s guard 5.15 / 5.38 m, at 0 s 4.19 / 4.38 m. With 1 s the fused reset count changed 16 to 15 and 43 to 21. Fused XY RMSE 0.081 / 0.170 m. Disabling NHC alone gave ~18.8 / 23.1 m IMU RMSE. No new synthetic data.
+  - **Offline exploratory calculation:** Manually selected motion intervals (s) 90.6-98.6, 148-153.5, 182.4-190.5, 212.1-220.3, 257.4-264 plus 268.1-269.3, 313-317.4 and 39.2-42, 50.5-53.8, 59.6-62.9, 72-77.5, 89.8-92.4, 101.1-110.9, 145.9-152, 174.8-182.5, 184.9-188.8, 222.4-227.2. Integrated gyro from 50 ms before each interval using preceding rest bias, rotated B-corrected acceleration, subtracted interpolated pre/post rest specific force, removed linear velocity drift to enforce zero end speed, accumulated XY. Rest averages from start minus 1.2 to minus 0.15 s and end plus 0.1 to plus 1.1 s. No UWB or grid corrections. RMSE 0.457 / 1.933 m, shifting all interval ends by +/-0.1 s gave 0.447-0.473 / 1.925-1.942 m. Uses future data and manual boundaries.
+  - **Theoretical expectations:** P1 residual horizontal acceleration ~0.12 m/s^2 during rest is consistent with ~0.7 degree gravity projection error or equivalent bias. Cause not uniquely identifiable.
+  - **Unverified imported claims:** User-supplied grid and intended headings, no independent pose survey.
+  - **Validation:** python -m unittest discover -s fusion/tests -t . ran 163 tests. 162 passed. RecordedSessionTest.test_replay_runs_and_reports picks the first session and expects zero grid drops. ImuTimeGrid dropped 3 at 30.2554, 30.3363 and 30.3578 s in 001718, before the first movement. Run 002825 had one at 30.2374 s. All 7 tools tests passed. Scoped git diff --check passed. The worklog guard flagged four pre-existing local files above 50 MB. Existing UWB staging (132 files) and read-only Git metadata prevented commit and push.
+- **Problems / open questions:** No continuous truth or measured tag offset. Git pull failed on FETCH_HEAD permissions. Unrelated staged UWB artifacts preserved.
+- **Next steps:** Detect clipped raw counts and propagate halt status. Compare confirmed-stop updates, gravity alignment and short buffered motion reconstruction against held-out stops, steady travel and rotations. Keep UWB independent of IMU-only estimation.
+
+### 2026-12-14 - Fused vs IMU-only divergence with UWB off: S3 speed-guard release blocked by IMU timestamp gaps
+- **Record ID:** maa-2026-12-14-fused-guard-release-gaps
+- **Source:** Claude Code; user request; work date 2026-12-14. Follows maa-2026-12-14-default-zupt-zaru-startup-norm (kept unchanged).
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **Problem:** Live, `S3_nhc_zupt_zaru`, UWB fusion switch off: IMU-only (-1.33, 1.40) m sigma 0.12 m; fused (3.84, 149.13) m sigma 12.96 m, mean NIS 465.89, INVALID.
+- **What I did:** Compared the two paths: `gui_core` builds both engines with the same config except `mode`, same profile, period, start, detector, startup norm, NHC/ZUPT/ZARU, covariance and gates; with the switch off the fused engine gets no UWB events. Replay of `sondeneme1_r1_20261214_211125` through the live core with UWB off from the start: both engines bit-identical (same x, y, ZUPT/ZARU/NHC counts, g_ref 9.8955). NIS is computed only from UWB innovations (`filter.py` nis_window), so 465.89 shows the fused filter had UWB updates earlier in that experiment; the value stays frozen after switch-off. Fix: `StationaryDetector.rest_duration_s` (`raptor/IMU/algorithms/zupt_zaru_ins/detector.py`, classification unchanged) and the S3 speed-guard release in `raptor/IMU/algorithms/nhc_ins/navigator.py` uses it instead of `stationary_duration_s`. Thresholds (0.2 m/s, 10 s), NIS gating and UWB handling unchanged. Test: `StartupNormReferenceTest.test_speed_guard_releases_despite_imu_timestamp_gaps`.
+- **Root cause:** When a stop begins with |v| above the 0.2 m/s S3 speed guard (here left by earlier UWB updates in the fused filter), ZUPT is held until 10 s of continuous rest. On the Pi, single missed IMU samples (`sondeneme1`: 156 intervals > 15 ms in 238 s; rest 140-160 s: 149.8, 150.0, 154.0 s) reset the detector window (`reset_on_gap`), which restarted `stationary_duration_s`; the release never fired, so the velocity error stayed uncorrected and the fused position ran away. IMU-only, without the UWB-induced velocity error, stopped below the guard and kept its ZUPTs.
+- **Results / measurements:**
+  - **Measured hardware results:** None new; recorded inputs replayed offline, raw data unchanged.
+  - **Simulation / replay:** Live core, `sondeneme1`, UWB on then switched off at 82 s. At 154 s (rest): before, fused v 0.56 m/s, sigma 2.38 m, 7.1 m from IMU-only, ZUPT 550 vs 775; after, fused v 0.00 m/s, sigma 0.83 m, 0.6 m from IMU-only. Over 240 s the fused peak |p| fell from 111.9 m to 98.2 m; the rest is shared with IMU-only (both run away during the 200-215 s fast motion while the 10 s guard hold lasts; unchanged design). UWB off from the start: engines still identical. Synthetic regression (rest at 100 Hz, one missed sample per 3 s, injected 0.3 m/s): speed < 0.02 m/s after 25 s; without the fix it stays 0.2999 m/s (test fails). Tests: `fusion.tests` live_diagnostic_path, uwb_ins, gui_diagnostic, live_ui (48 OK); `raptor/IMU/tests` zupt_zaru_detector, nhc_ins, nhc_s32, hybrid_ins, zupt_zaru_pipeline (72 OK).
+  - **Theoretical expectations:** A missed sample shows no motion; motion during the window refill fails a test when the window is full and ends the rest, so the release cannot follow real motion.
+  - **Unverified imported claims:** None.
+- **Decisions:** **Decision:** Measure the guard release from the rest start that gap resets do not interrupt. **Alternatives considered:** Disable `reset_on_gap`; shorten the 10 s release; widen the guard; reset fused velocity on switch-off. **Reason:** The first three change detector or threshold behaviour for all estimators; the last edits state outside the ESKF.
+- **Open issues:** Live run not reproduced from a recording (no session of it); not redeployed or hardware-tested. Mean NIS stays at the last UWB value after switch-off. S6 significance guard (`hybrid_ins/navigator.py` `_guard_reason`) still uses `stationary_duration_s` (not changed). Pi IMU timing gaps remain. Not committed (unrelated files staged).
+- **Next steps:** Redeploy; repeat the live UWB-off test and record a session.
+
+### 2026-12-14 - Default S3 NHC + ZUPT + ZARU with startup norm reference for the stationary detector
+- **Record ID:** maa-2026-12-14-default-zupt-zaru-startup-norm
+- **Source:** Claude Code; user request; work date 2026-12-14. Follows maa-2026-12-14-live-api-motion-diagnostics and maa-2026-12-14-deploy-live-diagnostics.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **Problem:** Live default `S3_nhc` disables ZUPT/ZARU (`motion.zupt.reason="disabled_by_mode"`); the robot at rest showed stationary=True 0 % and 40+ cm/s false speed.
+- **What I did:** Default estimator is now `S3_nhc_zupt_zaru` (`fusion/uwb_ins/config.py` `InertialParams.algorithm`; `fusion/uwb_ins/gui_core.py` `DEFAULT = ('S3', 'nhc_zupt_zaru')`). For this algorithm only, `fusion/uwb_ins/inertial.py` (`STARTUP_NORM`) enables the existing S3.2 option `detector.norm_reference=startup`: the detector compares |f| against |mean f| of the at-rest INS startup window instead of 9.80665 m/s^2. Detector thresholds, ZUPT/ZARU noise, NIS gates, speed guard, ESKF structure and the other algorithms are unchanged; the GUI catalog label (`estimator_ui.RECOMMENDED`, "önerilen" S3 nhc) and `web/index.html` are unchanged. Regression tests: `fusion/tests/test_live_diagnostic_path.py::StartupNormReferenceTest` (2 tests); `test_uwb_ins.ConfigTest.test_defaults` expects the new default.
+- **Root cause:** With profile B the calibrated specific-force norm at rest is 9.90 m/s^2 on the current robot (startup window of `Raw_test1_1_r1_20261214_205207`: 9.9014; `sondeneme1_r1_20261214_211125`: 9.8957; live /state 2026-12-14: `accel_norm_dev` 0.078). The `accel_norm_dev` entry test (0.042 m/s^2) and `motion_energy` (13.0) against the nominal 9.80665 therefore never pass, so even `S3_nhc_zupt_zaru` never declared STATIONARY (replay: `accel_norm_dev+motion_energy`, 0 ZUPT). Raw |a| of the 2026-12-14 recordings is 1.058 g versus 1.040 g on 2026-12-10, so profile B no longer matches the sensor's norm.
+- **Results / measurements:**
+  - **Measured hardware results:** None new; recorded raw inputs replayed offline (`mode=imu_only`, raw files unchanged, not added to Git).
+  - **Simulation / replay:** `sondeneme1_r1_20261214_211125`, first 130 s only (60 s rest, three motion bursts with stops). Motion proxy from raw IMU (not ground truth): moving where |gyro - startup bias| > 1.5 deg/s or ||a| - mean| > 0.02 g within +-0.25 s. Before (`S3_nhc`): rest after 60 s stationary 0.0 %, rest speed median 1.788 m/s (max 3.575), |p| 39.5 m, 0 ZUPT/ZARU. After (`S3_nhc_zupt_zaru` + startup norm): stationary 92.0 %, rest speed median 0.006 m/s (max 0.488 just after a stop), |p| 2.34 m, 620 ZUPT / 62 ZARU accepted, 0 rejected; 0 ZUPT/ZARU on core-motion samples, 6 ZUPT / 1 ZARU within 0.25 s of a motion edge. To 160 s: every rest segment ends at 0.001-0.016 m/s; 10 ZUPT NIS rejections just after stops. Synthetic (`StartupNormReferenceTest`): calibrated |f| = 9.89 m/s^2 gives reference 9.890, ZUPT and ZARU accepted at rest; an injected 0.020 m/s velocity error falls to 0.006 m/s in 1 s (10 ZUPT updates; NHC alone does not observe forward velocity); 30 deg/s in-place yaw leaves STATIONARY at its first processed sample with no ZUPT/ZARU accepted. Without the fix the test fails (reference 9.80665). `python -m unittest fusion.tests.test_live_diagnostic_path fusion.tests.test_uwb_ins fusion.tests.test_estimator_ui fusion.tests.test_web fusion.tests.test_gui_diagnostic fusion.tests.test_live_ui`: 69 tests OK.
+  - **Theoretical expectations:** A constant scale-factor residual of profile B shifts |f| at rest; with the robot flat the shift is nearly constant, so the startup reference removes it without widening thresholds. A constant linear acceleration with no rotation or vibration is indistinguishable from tilt for this detector (unchanged limitation).
+  - **Unverified imported claims:** None.
+- **Decisions:** **Decision:** Default `S3_nhc_zupt_zaru` with `norm_reference=startup` for that algorithm only; no threshold changes. **Alternatives considered:** Widening `accel_norm_dev` / `motion_energy`; re-running the profile B calibration; `startup` plus bounded reference adaptation (`reference_tau_s`); applying it to S2 too. **Reason:** The mismatch is a calibration offset, not noise; widening thresholds would admit motion. The startup window is already required at rest and is calibrated with the same profile. Adaptation was the option that added false stationary time on development seeds (nhc_ins.yaml note). S2 and the other estimators stay as they were by request.
+- **Open issues:** No hardware validation on the Pi yet; the deployed backend still runs `S3_nhc` until redeployed. S2_zupt_zaru keeps the nominal reference and stays non-stationary on this robot. The S4/S5 fused fallback (`gui_core.FUSED_FALLBACK = 'S3_nhc'`) and `evaluate.py` default are unchanged. The synthetic fused ablation (uwb_ins README) previously reported 12 resets for S3+ZUPT/ZARU; not re-run. Profile B may need re-calibration for the 2026-12-14 sensor state. Not committed: unrelated files are already staged in the index (AGENTS.md Git rule).
+- **Next steps:** Redeploy the backend, restart at rest (30 s startup), check `/state` motion: `stationary` true at rest, `norm_reference_m_s2` ~9.9, `zupt.reason` accepted/waiting_update_period, and false ZUPT/ZARU during motion and in-place turns.
+
+### 2026-12-14 - Live page: IMU tab, UWB fusion switch label, browser-only reference points
+- **Record ID:** maa-2026-12-14-fusion-ui-imu-tab-refpoints
+- **Source:** Claude Code; user request; work date 2026-12-14. Follows maa-2026-12-10-fusion-ui-simplify.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Changed only `fusion/web/index.html` and its page tests (`fusion/tests/test_page.py`, `test_estimator_ui.py`, `test_web.py`). The main view now shows only the UWB and fusion readouts and map points. A new third tab, **IMU**, holds the IMU X/Y readout, the IMU estimator selector and the rest-confirmation buttons (moved from Gelişmiş), plus **IMU Konumunu Göster** (default off). When it is on, the IMU point and trail are drawn and the IMU readout moves back into the top row. The UWB switch is relabelled **UWB'yi Füzyonda Kullan**; it still sends `uwb_fusion` and does not touch the independent UWB position. Added reference points in the Görünüm box: enter X/Y in metres, add, edit, delete; drawn as a cross labelled R1..Rn. Removed the extra "hesabı değiştirir, çizimi değil" text (the info box keeps the explanation). No backend, estimator or fusion code changed; colours unchanged.
+- **Decisions:** **Decision:** Reuse the existing drawing-only `vis.imu` flag for IMU Konumunu Göster and bump `VIS_KEY` to `raptor.fusion.gorunum.v2`. **Alternatives considered:** A separate flag; keeping v1. **Reason:** One flag already hides the point, trail and arrow; with v1, browsers that saved `imu: true` would not start with IMU hidden. Cost: other Görünüm choices reset once. **Decision:** Keep reference points in `localStorage` (`raptor.fusion.refs.v1`) only. **Alternatives considered:** Store them in the arena file or the session. **Reason:** The request says they must not affect the fusion; never sending them also keeps them out of recordings and the replay comparison.
+- **Results / measurements:**
+  - **Measured hardware results:** None; not run against the Pi.
+  - **Simulation:** `python -m unittest discover -s fusion/tests -t .` from `MehmetAliAkinci/`: 160 tests OK (2 new page tests). Headless Chrome against `fusion_cli.py demo`: no page exceptions; IMU readout hidden at start and inside the IMU tab; checkbox on moves it before the fusion readout, off moves it back; reference add/edit/delete/invalid input and reload persistence work; reference actions sent no POST (the only POST was `/control` from the UWB switch); with the switch off the UWB readout kept updating.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Opening the IMU readout's detail popover from the IMU tab shows it under the top row, not next to the tab. In demo/review the "Senaryo"/"Kayıt Aç" button is visible, so IMU is the fourth visible button there; in live it is the third.
+- **Next steps:** Check the page on the live station (reload the GUI) before the next hardware test.
+
+### 2026-12-14 - Deploy current backend and leave live station running
+- **Record ID:** maa-2026-12-14-deploy-live-diagnostics
+- **Source:** Codex; authorized Pi deployment/restart; work date 2026-12-14. Follows maa-2026-12-14-live-api-motion-diagnostics.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Confirmed no active recording, backed up Pi configuration, stopped old process 3796, deployed current local backend code and restarted process 5199. Reconnected the existing PC GUI and restored S3/nhc, UWB fusion disabled and previous manual initialization. Left GUI running at http://127.0.0.1:8090/.
+- **Decisions:** **Decision:** Replace code only, excluding configuration/data from the deployment archive. **Alternatives considered:** Reattach to old process or overwrite bundled configuration. **Reason:** User explicitly required current backend deployment and preservation of configuration/recordings.
+- **Results / measurements:**
+  - **Observed:** Backend hashes match local engine.py/filter.py/gui_core.py; deployment stamp 2026-12-14T13:08:32Z. All 23 backed-up configuration files are byte-identical after deployment; all three recording folders remain. Backup: ~/raptor/fusion_config_backup_20261214_diagnostics.tgz. Local /state reports new session 6fede9e6, connected/running, S3/nhc, diagnostics_contract=raptor.diagnostics/1 and motion.contract=raptor.motion/1 for IMU/fused. ZUPT reports disabled_by_mode; sigma 0.1437 m at inspection. Before/after responses and deployment hashes retained under .worklog-state/deploy-20261214-diagnostics/.
+  - **Simulation:** None; no tests/evaluations run.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** This verifies deployment and live telemetry availability, not navigation accuracy or combined-mode hardware success. Existing startup control acknowledgement says 5 s although ESKF initialization uses 30 s; no development authorized or performed.
+- **Next steps:** Leave live GUI running for operator use. No Git writes, commit or push.
+
+### 2026-12-14 - Trace live missing diagnostics and expose stationary constraints
+- **Record ID:** maa-2026-12-14-live-api-motion-diagnostics
+- **Source:** Codex; work date 2026-12-14; authorized read-only localhost `/state`, local source/history and regression tests. Corrects/extends maa-2026-12-14-gui-invalid-diagnostics. No remote commands, deployment, restart or Git writes.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Traced engine -> GUI core -> station proxy/hub -> HTTP -> browser. The live INVALID messages omit both pose and diagnostic_pose, unlike patched local source. Station._attempt attaches to an existing FUSION process without deploying. Added a diagnostic contract marker and missing-backend notice, and exported existing stationary detector state/reasons/flags/statistics/thresholds, gyro gate, estimated XYZ velocity/speed, calibration profile/norm reference, sample time/step, ZUPT/ZARU per-sample outcomes and all-sample counters to IMU details. Preserved the earlier diagnostic coordinate fix, navigation thresholds, configuration and local data.
+- **Decisions:**
+  - **Decision:** Keep INVALID diagnostics separate from navigation and explicitly identify an older backend. **Alternatives considered:** Reconstruct missing coordinates in the PC proxy, relax covariance limits, or restart the Pi now. **Reason:** Coordinates are absent from the actual wire response; inference would be false evidence and remote changes require approval.
+  - **Decision:** Export existing detector/update telemetry without changing calibration, timing, modes or algorithms. **Alternatives considered:** Force ZUPT or retune thresholds. **Reason:** S3/nhc and S6/s3_nhc intentionally disable ZUPT/ZARU; the present API cannot establish live rejection reasons for combined modes. Cumulative counters avoid missing constraint activations between GUI publications.
+- **Results / measurements:**
+  - **Observed:** Invoke-RestMethod http://127.0.0.1:8090/state returned session f857e91b, IMU input 100 Hz (later 100.05), running manual initialization, S3/nhc active, algorithm S3_nhc, position sigma 22.0863 m, fresh IMU/fused timestamps 1894.2583 s, pose=null, no diagnostic_pose/stale fields. UWB packets arrive around 4.98 Hz but all 4 anchors report SYNC_LOST; zero usable ranges. User's earlier S6/s3_nhc and 6.62 m observation differs in time, but both estimator selections map to S3_nhc. Source confirms g -> m/s^2 and deg/s -> rad/s conversion, time-grid mapping, profile B diagonal accelerometer calibration and 30 s startup gyro bias upstream of the detector. Legacy fusion imu/ekf parameter fields do not select these S3/S6 constraints. No evidence of a units/conversion defect found in this path; actual live detector statistics are unavailable.
+  - **Simulation:** Targeted 7-test run passed. New raw-input test runs 35 s at 100 Hz with inverse profile-B acceleration and nonzero gyro bias through S3 NHC-only, S3 combined and S6 deterministic. Combined modes accept ZUPT/ZARU; NHC-only reports disabled. Injected covariance above 6.62 m yields INVALID while changed coordinates survive station HTTP /state and actual browser JavaScript functions, without navigation poses/trails. Nonquiet input and timestamp gap rejection also checked. Existing Node tests now cover the legacy missing-field response and motion rejection display. Full fusion regression: `python -m unittest discover -s fusion/tests -t . -q` passed 158 tests in 99.112 s; the extended HTTP-to-Node test also passed separately after its final addition. `git diff --check` passed. Worklog guard preserved historical records and reported only the existing large-file findings listed below.
+  - **Theoretical expectations:** Without absolute UWB corrections, covariance can grow past the unchanged 1 m validity threshold; NHC leaves forward velocity unconstrained. IMU stationarity alone cannot distinguish constant velocity from rest.
+  - **Unverified imported claims:** Earlier 9-test success is local regression evidence, not hardware acceptance; user-reported GUI 17.4 Hz was not independently measured here. Configured publication period is 0.05 s (20 Hz target), distinct from 100 Hz IMU input.
+- **Problems / open questions:** Running Pi remains unchanged and cannot supply missing coordinates or motion telemetry. Hardware calibration/gating and post-deployment diagnostics still need verification. Worklog guard reports only four preserved pre-existing local artifacts above 50 MB (raw static CSV and three SEGGER installers/archives); no staging or deletion performed.
+- **Next steps:** Obtain approval to deploy/restart after preserving any recording; verify diagnostics_contract and motion in live /state, then verify stationary combined-mode activation and diagnostic updates beyond the unchanged covariance limit. No hardware success claimed.
+
+### 2026-12-14 - Show INVALID estimates as separate live GUI diagnostics
+- **Record ID:** maa-2026-12-14-gui-invalid-diagnostics
+- **Source:** Codex; work date 2026-12-14; owner report of a frozen map with continuous 100 Hz IMU input; local main `7fe7260`. Follows maa-2026-12-14-gui-uwb-ins-integration.
+- **Requirements:** Unverified - Proposal Report mapping pending.
+- **What I did:** Updated `fusion/uwb_ins/gui_core.py`, `fusion/status.py` and `fusion/web/index.html`: preserve fresh finite INVALID coordinates in `details.diagnostic_pose`, keep `pose=null` / `NO_FIX` and `valid=false`, retain estimate timestamps in the session clock, draw red diagnostic markers, and keep navigation trails separate. Readouts/details/status show sigma, heading and reasons; stale/disconnected states remain distinct. Corrected startup text to 30 s, documented Pi `python3-numpy` and restart steps, and added targeted regressions. Checked for `sigm_yaw`: absent in fusion and the hybrid INS; `engine.py` uses `sigma_yaw` and is unchanged. Preserved thresholds, algorithms, configuration, datasets, recording and launch workflow.
+- **Decisions:**
+  - **Decision:** Add a diagnostic field alongside the existing NO_FIX message, never promote INVALID to a navigation pose. **Alternatives considered:** Reclassify as DEGRADED or discard coordinates. **Reason:** Preserve estimator validity while making ongoing unreliable estimates visible.
+  - **Decision:** Use original estimate time and the same estimate messages for status rows. **Alternatives considered:** Stamp cached estimates with publication time or retain legacy status objects. **Reason:** Avoid false freshness and contradictory cards/details.
+- **Results / measurements:**
+  - **Observed:** Six tests in `python -m unittest fusion.tests.test_gui_diagnostic -v` pass (including Node page syntax/behavior, finite checks, stale timestamps, source independence and trail recovery). `python -m unittest fusion.tests.test_uwb_ins.GuiRuntimeTest -v` passed as part of the initial targeted invocation; two existing tests in `python -m unittest fusion.tests.test_live_ui.StatusTextTests fusion.tests.test_live_ui.TrailTests -v` pass. Initial diagnostic run exposed a non-finite heading wrap exception and Windows subprocess encoding issue; both corrected and the six diagnostic tests passed. No full regression, benchmark or evaluation was run.
+  - **Repository checks:** `git diff --check` clean; historical LOG entries preserved (addition only). Worklog guard reports only four pre-existing local files over 50 MB (ALLAN raw CSV and three J-Link archives/installers), left untouched and unstaged.
+  - **Simulation:** Only fabricated estimates and the existing runtime plumbing test; no new accuracy measurement.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** Owner-reported live freeze/100 Hz input not re-observed on hardware; the coordinate discard is confirmed by local source inspection.
+- **Problems / open questions:** No Pi access or browser pixel/click check. Physical display remains unverified. Local arena configuration and datasets preserved. No Git writes, staging, commit or push, per owner instruction.
+- **Next steps:** Finish any recording, stop the station with Ctrl+C, restart from `fusion` with `.\fusion_live.ps1`, reload the browser and initialize at rest for 30 s. Install `python3-numpy` on the Pi if missing. No further implementation planned in this task.
+
 ### 2026-12-14 - Live localization page connected to fusion/uwb_ins (merge of the GUI branch)
 - **Record ID:** maa-2026-12-14-gui-uwb-ins-integration
 - **Source:** Claude Code; owner brief of 2026-12-14 (main edee0ab, merge of `mehmetali/localization-gui-update` d202843 in progress). Builds on maa-2026-12-14-uwb-imu-eskf.

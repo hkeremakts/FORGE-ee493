@@ -1,5 +1,122 @@
 # MehmetAliAkinci
 
+Repository update (2026-12-26, maa-20261226-repo-update). Published in this update:
+- [fusion/](fusion/README.md): live page, diagnostics, accelerometer range option, experimental S3 and adaptive profiles, and the [IMU-only research benchmark](fusion/imu_research/OVERNIGHT_IMU_RESEARCH.md).
+- [Imu_locations/](Imu_locations/README.md): stand-alone IMU heading estimator with replay, live and acceptance tools. Its README still describes the state before the heading part was written. Replay plots exist for three stationary recordings. Heading accuracy in motion is not validated on hardware.
+- [T2-A1 range error figures](raptor/UWB/results/figures/range_T2_A1/README.md): one tag-anchor pair, static, one room.
+- [Simulation/](Simulation/WEBOTS_TASK.md): Webots brief only. No world or controller exists yet.
+
+Clean-clone check on Windows: imu_odometry, Imu_locations, raptor/UWB, raptor/IMU and tools tests pass. In fusion, 8 of 220 tests error, all in fusion/tests/test_imu_research.py, because they need the local session cp_r1_20261215_031033. That module passes on the PC that has the recordings.
+
+2026-12-17: The uwb_ins page defaults to a stationary WGM display. See fusion/GUI_CONTRACT.md. Filter outputs and raw recordings remain unchanged.
+
+Fusion map → İstatistikler: while stationary, optionally choose a saved point or enter true X/Y in metres and heading in degrees. Start and stop one shared sampling window. Open the RMSE and sample standard deviation tables independently. Results are browser-local, reset on refresh or a new experiment, and use valid published poses per source. The 2D columns combine the two axis values in quadrature.
+
+2026-12-15 turn audit: the map keeps a wrapped direction and shows signed net rotation from the start. Experimental S3 Erken ZUPT limits sustained, low-speed NHC yaw corrections. On IMU navigation failure after a long gap or gyro saturation restart the experiment at rest with a known heading. Tests and validation are offline only.
+
+2026-12-15: Experimental S3 Erken ZUPT now checks for growing reverse velocity at detected rest after braking. It requires a recent opposing speed peak and a rejected zero-speed observation. The default profile is unchanged. Research replays of denemesel2_r1_20261215_131537 stop at session second 94 by operator request. Raw files are intact.
+
+The fusion map's Anchor mesafeleri panel shows raw slant, accepted horizontal range and fixed antenna Z in metres, even before an XY fix. Use RAPTOR yüksekliğini ayarla before recording to set the moving T2 antenna height above the floor in the displayed arena units, then Uygula ve Kaydet. The live IMU and T2 share that height. Leave the fixed A1–A4 heights unchanged when raising the robot.
+
+Overnight IMU-only research (2026-12-15, maa-2026-12-15-overnight-imu-adaptive).
+New experimental profiles: IMU > S3 > Adaptive Board (deneysel) / Adaptive Robot (deneysel).
+Default unchanged; replay of 5 recordings x 3 modes with the default is identical to the previous code.
+Offline replay: SDD slide median Y -0.97 m (S3 +4.80), CP peak 0.63 m (S3 11.07, Erken ZUPT 0.80).
+Erken ZUPT stays better on both Demo1 recordings and on synthetic turns. No hardware run yet.
+Report: fusion/imu_research/OVERNIGHT_IMU_RESEARCH.md. Morning protocol: fusion/SABAH_IMU_TEST_REHBERI.md.
+Committed 2026-12-26 together with the earlier work they depend on (S3_stop_recovery, motion diagnostics).
+
+SDD 033822 sideways-motion audit (2026-12-15, maa-2026-12-15-sdd-033822).
+Standard S3 assumes negligible sideways body velocity. During a reported -Y
+slide the IMU still faced roughly +X. Disabling lateral NHC at 179 s in offline
+replay recovered the Y displacement but left 25 cm of X drift. Disabling it
+throughout worsened early cross-track error. Test a separate board profile
+before changing robot defaults. No live changes.
+
+Adaptive post-turn stop recovery (2026-12-15, maa-2026-12-15-turn-stop).
+Select IMU > S3 > Erken ZUPT (deneysel) before starting the experiment.
+A recent turn followed by growing estimated speed at detector rest can release
+the speed guard early. The default mode is unchanged. See fusion/uwb_ins/README.md.
+Offline CP replay only. No Pi deployment.
+
+CP 031033 turn audit (2026-12-15, maa-2026-12-15-cp-031033).
+The first post-turn stop crossed the 0.2 m/s speed guard. A one-second hold in
+offline replay reduced peak radius from 11.35 to 0.80 m. No live change.
+Validate against constant-speed travel before adopting a shorter hold.
+
+Selectable MPU accelerometer range (2026-12-15, maa-2026-12-15-mpu-range).
+From MehmetAliAkinci run `.\fusion\fusion_live.ps1 -AccelRangeG 4` to request ±4 g.
+The default remains ±2 g. Finish any active recording before changing range.
+If the Pi program is already running, stop it first with `.\fusion\fusion_live.ps1 -Stop`.
+Verify imu_sensor.range_g and imu_sensor.accel_lsb_per_g in session.json.
+Hardware accuracy and the built-in S3 calibration at ±4 g remain unverified.
+
+Accelerometer bias experiment (2026-12-15, maa-2026-12-15-bias-step).
+The optional --limit-accel-bias flag bounds each internal ESKF bias correction.
+Default off. Demo1 comparison commands are in fusion/uwb_ins/README.md.
+Validate on an independent measured route before deployment.
+
+NHC tilt experiment (2026-12-15, maa-2026-12-15-nhc-tilt).
+IMU-only S3_stop_recovery now accepts --set inertial.protect_nhc_tilt=true.
+Demo1 commands are in fusion/uwb_ins/README.md. Keep off by default until independent
+runs confirm the observed stop errors and check transient motion.
+
+Stop correction experiment (2026-12-15, maa-2026-12-15-stop-xy).
+The IMU-only Demo1 option `--limit-stop-xy` reduces 100 ms jumps but barely changes
+one-second displacement and slows zero-velocity convergence. Default off.
+See fusion/uwb_ins/README.md for replay. Investigate pre-stop velocity drift next.
+
+Optional IMU-only NHC limit (2026-12-15, maa-2026-12-15-nhc-xy).
+Demo1 diagnostic flag `--limit-nhc-xy` scales the full NHC gain when the proposed XY
+correction exceeds 0.20 m. Default off. See fusion/uwb_ins/README.md for replay.
+Both peak jumps coincide with stop gravity updates. Inspect those next.
+
+Demo1 heading audit (2026-12-15, maa-2026-12-15-leg-heading).
+From this folder, set the session to fusion/data/sessions/Demo1_r1_20261215_002825.
+Run `python -m fusion.uwb_ins.demo1_legs SESSION` for per-second NHC comparisons and
+`python -m fusion.uwb_ins.demo1_motion SESSION --yaw-deg -90` for the candidate initial heading.
+Replace SESSION with the session path. Recorded yaw was 0 in both runs. Verify physical +X
+at startup before changing live settings. The -90 hypothesis fits only the second recording.
+
+Demo1 IMU motion audit (2026-12-15, maa-2026-12-15-motion-legs).
+Run `python -m fusion.uwb_ins.demo1_motion fusion/data/sessions/Demo1_r1_20261215_002825`
+or substitute 001718. Optional `--csv new_file.csv` preserves raw positions and statuses beside
+retrospective XY. Two legs in 002825 reverse the expected X displacement. Check body axes,
+tilt and side motion on measured straight and turning runs. No live changes. See LOG.md.
+
+Experimental stop gravity correction (2026-12-15, maa-2026-12-15-stop-gravity).
+S3 / Erken ZUPT stop XY RMSE reached 0.53 / 1.85 m on the two Demo1 development recordings.
+IMU estimates can still jump by metres. No continuous truth, deployment or default change.
+
+S3 stop recovery follow-up (2026-12-15, maa-2026-12-15-stationary-yaw). The experimental
+mode limits direct heading corrections during ZUPT/ZARU, including recovery retries.
+Demo1 IMU heading deviation averaged 2.11 / 5.62 degrees from the nearest right angle.
+XY RMSE was 4.03 / 4.83 m. Second-run targets are approximate. No Pi or default change.
+
+Experimental S3 stop recovery (2026-12-15, maa-2026-12-15-s3-early-stop) is selectable in the
+local IMU catalog as S3 / Erken ZUPT (deneysel). No Pi deployment or default change.
+Demo1 IMU-only stop RMSE improved to 4.70 / 4.71 m, but first-run heading error increased.
+Test rough-to-smooth cruising and marked stops before promotion. See fusion/uwb_ins/README.md.
+
+Demo1 offline review (2026-12-15, maa-2026-12-15-demo1-imu-stop-replay in LOG.md).
+At six supplied stops, XY RMSE of medians was 0.126 m UWB, 0.081 m fused and 18.43 m IMU-only.
+Check delayed ZUPT recovery and gyro saturation before the next run. In the second session
+the inertial estimator halted while some fused records still reported VALID. No live changes.
+
+Deployment completed 2026-12-14: current backend running on Pi; localhost:8090 /state confirms
+`raptor.diagnostics/1` and `raptor.motion/1`, session `6fede9e6`. Configuration and recordings
+preserved; S3/nhc restored; GUI left running. Deployment record: `maa-2026-12-14-deploy-live-diagnostics`.
+This supersedes the deployment-pending note below; no accuracy tests or Git writes.
+
+
+Latest live diagnostic follow-up (2026-12-14, `maa-2026-12-14-live-api-motion-diagnostics`):
+local `/state` confirms fresh INVALID messages omit coordinates; running backend differs from
+patched source. Station reattachment does not deploy code. Added explicit API mismatch notice
+and IMU detector / velocity / ZUPT / ZARU telemetry with all-sample counters; no thresholds changed.
+S3/nhc (also S6/s3_nhc) disables ZUPT/ZARU. Deployment/restart and hardware validation remain pending
+approval; no Git writes. This qualifies earlier statements that the diagnostic fix works live.
+
+
 **Owner:** Mehmet Ali Akıncı
 **Subsystem:** Localization, State Estimation and Sensor Fusion
 **Related requirements:** Unverified - Proposal Report mapping pending.
@@ -12,6 +129,7 @@ Develop and validate robot pose, velocity, and sensor-state estimation using UWB
 
 ## Current status
 
+- **Live GUI diagnostic fix (2026-12-14):** fresh finite INVALID estimates now appear in red, separate from navigation poses/trails; stale data are labelled separately, with sigma, heading and reasons consistent across readouts and details. Startup text is 30 s; Pi requires `python3-numpy`. Restart instructions: [fusion/README.md](fusion/README.md). Targeted local regression only; no Pi access or Git writes for this fix.
 - **[UWB + IMU error-state fusion](fusion/uwb_ins/README.md)** (2026-12-14, `fusion/uwb_ins/`; [synthetic table](fusion/uwb_ins/results/table.md), [real replays](fusion/uwb_ins/results/real_replay.md)): one ESKF (S3 NHC-only preset behind the S6 interface; S1-S6 selectable) with direct calibrated UWB range updates through the existing `LocalizationEngine`, anchor XYZ, tag lever arm, latency compensation, gating, anchor exclusion, re-initialisation and VALID / DEGRADED / INVALID status; UWB-only, IMU-only and fused modes; replay, simulated live, live on the existing reader threads, Pi bundle. Run: `python -m fusion.uwb_ins evaluate --workers 4` and `python -m unittest discover -s fusion/tests -t .` (137 tests OK).
   - **Evidence (simulation only, 12 held-out trajectories per scenario):** median tag RMSE fused 0.030-0.061 m, UWB-only 0.064-0.386 m, IMU-only 0.85-45 m; NLOS fused 0.039 m vs UWB-only 0.386 m; position-level fusion 0.155 m under NLOS. NEES/2 0.68-1.30, except a permanently mis-surveyed anchor (7.3).
   - **Live page (2026-12-14):** `cd fusion; .\fusion_live.ps1` now runs this engine (UWB-only, IMU-only and fused shown together; estimator selection per `fusion/GUI_CONTRACT.md`; S3 NHC-only default). Old engine: `-Set 'ekf.engine=planar'`.
@@ -88,4 +206,4 @@ Launch Codex or Claude Code from `MehmetAliAkinci/` and follow WORKFLOW.md to re
 
 ## Large files (Google Drive links)
 
-No verified artifact links have been supplied. Raw IMU recordings (about 250 MB per 5 h) are kept on the Pi and the PC only; their ids and SHA-256 checksums are in `raptor/IMU/datasets/manifest.json`. Raw UWB captures, packet-bearing JSON reports, and per-packet fix records remain local and are excluded from Git. Stored evaluation summaries, calibration metadata and the compact physical smoke summary are published. Upload datasets to the team Google Drive and add verified links before claiming that capture-based evaluations are reproducible from a fresh clone.
+No verified artifact links have been supplied. Raw T2-A1 captures, fusion sessions, IMU recordings, model weights, the J-Link installer, the course DWM3001CDK kit and Word report drafts are kept on the PC only (see `.gitignore`). Raw IMU recordings (about 250 MB per 5 h) are kept on the Pi and the PC only; their ids and SHA-256 checksums are in `raptor/IMU/datasets/manifest.json`. Raw UWB captures, packet-bearing JSON reports, and per-packet fix records remain local and are excluded from Git. Stored evaluation summaries, calibration metadata and the compact physical smoke summary are published. Upload datasets to the team Google Drive and add verified links before claiming that capture-based evaluations are reproducible from a fresh clone.
