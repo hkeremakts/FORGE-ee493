@@ -2,6 +2,21 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-26 - CDR: repeated content cut from the main part
+- **Record ID:** maa-20261226-cdr-repetition-cuts
+- **Source:** Claude, owner request, 2026-12-26. Team web LaTeX editor, project ConceptualDesignReport. Follows maa-20261226-cdr-repetition-review.
+- **Requirements:** FR2.3, FR2.5 (justification wording only; no target changed).
+- **What I did:** Removed or shortened repeated text, mostly by referring to the section that already explains it: current status, mechanical and power descriptions, link-loss behaviour, Plan B steps, concept trade-off and alternative-concept risks, detection evaluation, tracking and control decisions, and standards. Edited main.tex, gunes/requirements.tex, gunes/power.tex, kerem/system_concept.tex and kerem/risk_detection.tex. The Conclusion was not edited, at the owner's request.
+- **Decisions:**
+  - **Decision:** Keep one full explanation of each topic and refer to it elsewhere. **Alternatives considered:** Also move the remaining-tasks table to an appendix. **Reason:** Moving that table removes no repeated text.
+- **Results / measurements:**
+  - **Observed:** The report builds, still 62 pages. The changed places were checked in the built PDF.
+  - **Simulation:** None.
+  - **Theoretical expectations:** The earlier estimate of a 2 to 3 page saving was not reached.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** The cuts did not change the page count. Teammates should be told that sentences in their sections were shortened.
+- **Next steps:** For a lower page count, shorten long subsections or move large tables to appendices.
+
 ### 2026-12-26 - CDR: review of repeated content in the main part
 - **Record ID:** maa-20261226-cdr-repetition-review
 - **Source:** Claude, owner request, 2026-12-26. Built PDF of the team's ConceptualDesignReport. Follows maa-20261226-cdr-gui-shortening-layout.
