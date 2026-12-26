@@ -2,6 +2,85 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-15 – Automatic moves, test sheet for the new rubric, calibration
+- **What I did:**
+  - Wrote `firmware/test9_odometri_v2/`: locked driving panel, a Wi-Fi cut test button, total heading without ±180° wrap, m/s next to rpm, and automatic moves (180°/360° left/right, 100/200/300 cm) based on the encoders.
+  - Rewrote the vehicle motion test sheet for the new rubric (`tests/Vehicle_Motion_Test_Sheet.docx`): device checks with ground truth, then T-VM1 speed control, T-VM2 straight line, T-VM3 turn in place, T-VM4 safe stop, each with parameter range and step, procedure and analysis method.
+  - Ran the vehicle motion tests on the robot and helped the localization team plan how to use the odometry in the UWB/IMU fusion.
+- **Decisions:**
+  - **Decision:** Effective wheel diameter 60.9375 mm in the firmware.
+    **Alternatives considered:** Nominal 65 mm.
+    **Reason:** 3 m straight runs showed the encoder distance was about 6 % too long with 65 mm (tyre compression and gear-ratio tolerance).
+  - **Decision:** Automatic moves hold the heading (wheel speeds corrected by 60 rpm/rad of heading error), slow down in the last 15 cm / 20° and brake early by speed × 0.08 s.
+    **Alternatives considered:** Plain open-loop moves.
+    **Reason:** Less sideways drift and less overshoot; in a simple motor model 300 cm ended within 2 cm and 360° within 2°.
+  - **Decision:** Test sheet with 4 system-level tests and 3 trials per setting instead of 5 component tests with 5 trials.
+    **Alternatives considered:** Keeping the old T-VM1 to T-VM5.
+    **Reason:** The rubric grades completeness of each test (ground truth, range and step, analysis), not the number of tests; no oscilloscope is needed because the encoders and the Wi-Fi page give the data.
+- **Results / measurements:**
+  - Speed over 3 m (stopwatch, 1 trial, 65 mm assumed): 60 rpm −3.7 %, 90 rpm −0.2 %, 120 rpm −2.1 %.
+  - 526 cm drive with several turns: final estimated heading 1.9°.
+- **Problems / open questions:**
+  - Track width (184 mm) not yet calibrated; automatic moves of v2 not yet tried on the robot.
+  - Test results still to be written into the test sheet tables with mean and std.
+- **Next steps:**
+  1. 360° turn calibration of the track width.
+  2. Analyse the test results.
+  3. Serial protocol with the Pi.
+
+### 2026-12-14 – PI speed control, Wi-Fi control page and odometry
+- **What I did:**
+  - `firmware/test7_pid/`: PI wheel speed control (20 Hz loop, feed-forward + PI with anti-windup), commands in rpm.
+  - `firmware/test8_wifi/`: the ESP32 opens its own access point (RAPTOR) and serves a drive page; hold a button to drive, release to stop.
+  - `firmware/test9_odometri/`: encoder odometry (x, y, heading) with a reset button and path map on the page. The team later raised the limit to 450 rpm and PWM 100 % (`test9_odometri_450rpm/`).
+  - The ESP32 now runs from the Raspberry Pi USB port (power + data); the Pi runs from a power bank for now.
+- **Decisions:**
+  - **Decision:** PI instead of PID.
+    **Alternatives considered:** Full PID.
+    **Reason:** The encoder speed is quantised (about 1.5 rpm per step at 50 ms); a D term would amplify this noise, and the motor behaves like a first-order system.
+  - **Decision:** 50 ms control period.
+    **Alternatives considered:** 10 ms or 200 ms.
+    **Reason:** At 60 rpm about 41 counts arrive in 50 ms (≈2 % resolution), and 50 ms is still several times shorter than the motor time constant (~0.1 s).
+  - **Decision:** ESP32 creates its own Wi-Fi network instead of joining METU-Roam.
+    **Alternatives considered:** METU-Roam, a team router.
+    **Reason:** METU-Roam needs a personal login (it would have to be stored in the code) and may block device-to-device traffic. In the final system the ESP32 gets commands from the Pi over USB anyway.
+  - **Decision:** Stop if no web command arrives for 0.5 s.
+    **Alternatives considered:** The 5 s Serial timeout.
+    **Reason:** If the Wi-Fi drops the robot must not keep driving.
+- **Results / measurements:**
+  - Both wheels follow the commanded rpm; manual trim (TS/TR) is no longer needed.
+- **Next steps:** automatic test moves and calibration.
+
+### 2026-12-13 – Second ESP32, full wiring, both motors together
+- **What I did:**
+  - The first ESP32's header pins had bad solder joints; switched to an ESP32-WROOM-32D. Checked the pins with `firmware/pin_test_hepsi/`, `pin_bul/` and `pin_test_sol_sira/`.
+  - Wired both BTS7960 boards and both encoders. Before connecting the battery: 3V3 on every VCC/R_EN/L_EN pin, no continuity between B+ and B−, continuity between battery − and ESP32 GND.
+  - `firmware/test6_iki_motor/`: both motors in open loop with rpm printout and direction / encoder sign commands.
+  - Set up Arduino IDE 2 on the Mac: esp32 core 3.3.13 (not 4.0.0), upload speed 115200.
+- **Decisions:**
+  - **Decision:** Fix motor and encoder directions in firmware (motorYon / encYon) instead of re-wiring.
+    **Alternatives considered:** Swapping motor or encoder wires.
+    **Reason:** The motors are mirror-mounted; a sign in the code is faster to change and is documented in one place.
+  - **Decision:** Pin map left 18/14/21/22, right 23/19/32/33 (see README).
+    **Alternatives considered:** Original plan with 25/26/27.
+    **Reason:** Those pins had bad joints on the first board; the wiring was done this way and the code follows it.
+- **Results / measurements:**
+  - Both encoders give clean quadrature (A/B alternate). Both motors turn the right way after the sign fix.
+- **Problems / open questions:**
+  - Uploading failed with "serial TX path seems to be down" while the encoder wires were on GPIO 21/22 (next to RX0/TX0). It worked with them unplugged. Keep RX0/TX0 free and check for solder bridges.
+  - Setting all outputs high at once reset the first ESP32; one by one it did not.
+- **Next steps:** speed control (PI).
+
+### 2026-12-03 – Encoder counts measured, single-motor test passed
+- **What I did:**
+  - `firmware/test5_motor_encoder/`: one motor + driver + encoder from the Serial Monitor.
+  - `firmware/pin_test_19_23/`, `pin_test_all/`, `pin_test_sag/`, `pin_test_21_22/`: pin checks before wiring.
+- **Results / measurements:**
+  - 10 hand turns = 8250 counts → **825 counts per wheel turn** (datasheet 836; the real gear ratio is about 18.75).
+  - 20 % PWM ≈ 50 rpm.
+  - LPWM did not work at first: a loose contact on GPIO 19, fixed.
+- **Next steps:** second motor and both together.
+
 ### 2026-11-26 – First bench tests and test procedure
 - **What I did:**
   - Planned the bench tests one part at a time: motor alone, driver without the ESP32, ESP32 alone, encoder with the ESP32, then ESP32 + driver + motor.

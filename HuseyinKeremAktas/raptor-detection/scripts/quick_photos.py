@@ -7,6 +7,7 @@ photo because the model missed the person would falsify the recall.
 
 Usage (SSH name `pi`, see scripts/pi_address.py; the live stream must be stopped):
     python scripts/quick_photos.py              # add --rotate if the camera is mounted upside down
+    python scripts/quick_photos.py --pi pi3     # the Pi 3 (old camera programs; no exposure, gain and lux in photos.csv)
 Keys in the window:
     SPACE  photo            a  automatic: one photo every 3 s (on/off, --every)       u  delete the last photo
     1-6    distance in m    j / k / l  person left / centre / right                   q  quit
@@ -31,7 +32,7 @@ import cv2
 import numpy as np
 
 from common import ROOT
-from od_capture import MODES, beep, sensor
+from od_capture import beep, camera
 
 WINDOW = "Quick photos"
 FOLDER = ROOT / "data" / "test_photos"
@@ -44,12 +45,15 @@ META = "/tmp/quick_photos_meta.json"
 class Camera(threading.Thread):
     """Reads the JPEG stream of the Pi. `latest` = (picture number, JPEG bytes)."""
 
-    def __init__(self, mode, fps):
+    def __init__(self, mode, fps, host="pi", old=False):
         super().__init__(daemon=True)
-        self.latest, self.count, self.ended = None, 0, False
-        cmd = (f"exec rpicam-vid -t 0 -n --codec mjpeg -q 93 --flush --mode {mode} --width 640 --height 480 --framerate {fps} "
-               f"--metadata {META} --metadata-format json -o -")
-        self.p = subprocess.Popen(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "pi", cmd],
+        self.latest, self.count, self.ended, self.host, self.old = None, 0, False, host, old
+        if old:     # this program keeps the JPEG quality above 93 at this bit rate
+            cmd = f"exec raspivid -t 0 -n -cd MJPEG -b 25000000 -fl -md {mode} -w 640 -h 480 -fps {fps} -o -"
+        else:
+            cmd = (f"exec rpicam-vid -t 0 -n --codec mjpeg -q 93 --flush --mode {mode} --width 640 --height 480 --framerate {fps} "
+                   f"--metadata {META} --metadata-format json -o -")
+        self.p = subprocess.Popen(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", host, cmd],
                                   stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
 
     def run(self):
@@ -70,8 +74,9 @@ class Camera(threading.Thread):
         self.ended = True
 
     def stop(self):
-        """Stop the Pi's camera program and return the metadata of all pictures."""
-        r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "pi",
+        """Stop the Pi's camera program and return the metadata of all pictures (none from the old program)."""
+        r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", self.host,
+                            "pkill -INT -x raspivid; echo []" if self.old else
                             f"pkill -INT -f '^rpicam-vid.*{META}'; sleep 1; cat {META}; rm -f {META}"],
                            capture_output=True, text=True, stdin=subprocess.DEVNULL)
         self.p.kill()
@@ -105,12 +110,15 @@ def main():
     p.add_argument("--every", type=float, default=3, help="seconds between photos in automatic mode")
     p.add_argument("--fps", type=int, default=5, help="pictures per second from the Pi (meturoam allows about 8 Mbit/s)")
     p.add_argument("--car", action="store_true", help="RC car test OD-8: guided list of 90 photos")
+    p.add_argument("--pi", default="pi", help="SSH name of the Pi with the camera: pi (default) or pi3")
     a = p.parse_args()
 
     folder, plan = (FOLDER / "OD-8" if a.car else FOLDER), car_plan()
     folder.mkdir(parents=True, exist_ok=True)
     number = max([int(f.name[:4]) for f in folder.glob("[0-9][0-9][0-9][0-9]*.jpg")], default=0)
-    cam = Camera(MODES[sensor()], a.fps)
+    name, mode, old = camera(a.pi)
+    print(f"Camera {name} on {a.pi}")
+    cam = Camera(mode, a.fps, a.pi, old)
     cam.start()
     print("Starting the camera ...")
     taken, d, side, auto, next_auto, flash = [], "", "", False, 0.0, 0.0

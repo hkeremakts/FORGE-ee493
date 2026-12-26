@@ -2,6 +2,116 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-15 – Test Document v4: word limits
+- **What I did:** (with Claude Code) shortened both v4 files to the word limits: every procedure step ≤ 25 words
+  (long steps split), every section's explanation ≤ 400 words. Rewritten: Section 3 (654 → 346 words), 7.3 (676 → 398),
+  Discussion (926 → 389), notes and captions of the person tables (tables file 8.3: 537 → 395). No number or decision
+  removed; repeated explanations cut.
+- **Decisions:** **Decision:** word limits as given by the folder owner; captions and notes counted as explanation.
+- **Results / measurements:** none new.
+- **Next steps:** none for the document.
+
+### 2026-12-15 – Test Document v4: filled tables in a separate file
+- **What I did:** (with Claude Code) FR4.2. Split v3 into two files: the report
+  `RAPTOR_Test_Document_Object_Detection_v4` (Section 8 tables empty: planned rows and expected values only) and
+  `RAPTOR_Test_Tables_Object_Detection_v4` (Section 8 with all results). One source, `build.js`, with `MODE=tables`.
+- **Decisions:**
+  - **Decision:** the report does not show the filled tables for now. **Reason:** folder owner's request.
+    The text outside the tables (8.1 deviations, summary paragraphs, discussion) is kept in the report.
+- **Results / measurements:** none new.
+- **Next steps:** none for the document; open points as in `test_document/README.md`.
+
+### 2026-12-15 – OD-2 results (printed pictures) in Test Document v3
+- **What I did:** (with Claude Code) FR4.2. Filled Table OD-2 from the photos Ömer Furkan Dirier took with me on 15 Dec
+  (`data/test_photos/OD-2/attempt2/`, his results in `OmerFurkanDirier/test_results/2026-12-15/`). New script
+  `scripts/eval_od2_prints.py` re-runs both models on the 7 prints and on the same pictures in digital form
+  (`results/module_test/od2_prints.csv`). Added the RC car paragraph to the discussion.
+- **Decisions:**
+  - **Decision:** OD-2 = 7 printed pictures (5 RC cars, 2 rovers) at about 1 m, not 30 at 0.6–4 m; found = box of the
+    right class on the vehicle, checked by eye (no hand labels, so no IoU). Expected = result on the digital picture.
+    **Reason:** these are the photos that were taken; no real RC car available.
+- **Results / measurements:** round 4 at τ = 0.25: 5/5 RC car prints, 2/2 rover prints (confidence 0.81–0.93), 0 wrong
+  class; same at τ = 0.40 and with round 3. od2a2_01 (our real rover) not found, not part of Table OD-2.
+- **Problems / open questions:** real RC cars unlike the training data (our rover) are still missed.
+- **Next steps:** improve RC car detection (training photos of real small cars in our rooms); repeat OD-2 with a real RC car.
+
+### 2026-12-15 – Test Document v3: device checks, discussion, OD-2 with printed RC car pictures
+- **What I did:** (with Claude Code) FR4.2. Made `test_document/RAPTOR_Test_Document_Object_Detection_v3.docx/.pdf`
+  (18 pages): Table OD-V filled in, new Section 11 *Discussion*, summary "mostly passed, with a couple of small
+  problems". Pushed 10 RC car and 5 rover test-split images with labels (`raptor-detection/dataset_samples/`).
+- **Decisions:**
+  - **Decision:** OD-2 uses printed pictures of RC cars from the public test split, 30 photos at free positions and
+    distances (10 each at 0.6–1, 1–2, 2–4 m). **Alternatives considered:** our rover (first attempt), the 90-mark plan.
+    **Reason:** no real RC car was available (folder owner).
+  - **Decision:** device checks V1 a/b, V2, V5, V7 and the 60 s part of V8 entered as passed, "within the limit".
+    **Reason:** the folder owner did all checks and found no problem; the single readings are not in this repository.
+    The lux meter and stopwatch checks (old V3, V4) were removed, because those devices were not used; the other
+    checks are renumbered: V1 camera, V2 tape measure, V3 level, V4 evaluation script, V5 labels, V6 timer.
+- **Results / measurements:** none new. Round 4 on the 15 sample images in digital form: 13/13 RC cars and 5/5 rovers
+  found (mean IoU 0.83 and 0.85).
+- **Problems / open questions:** criterion (d) stays "fail" at τ = 0.25; τ = 0.50 for persons to be confirmed.
+- **Next steps:** take and evaluate the 30 OD-2 photos of the prints; fill Table OD-2.
+
+### 2026-12-15 – Test Document v2: round-4 model, RC car test is OD-2, plan = photos taken
+- **What I did:** (with Claude Code) FR4.2. Made `test_document/RAPTOR_Test_Document_Object_Detection_v2.docx/.pdf`
+  (18 pages). Renamed the RC car test OD-8 to OD-2 (photos `data/test_photos/OD-2/od2_NN.jpg`, `labels_od2.csv`,
+  `metrics_od2.csv`). `rc_car_expected.py` now measures the recall-against-size curve for round 4
+  (`rc_car_size_recall.csv`); `eval_rover_photos.py` gives each OD-2 photo the expected recall for its car size, uses the
+  OD-2 photos without a person as the OD-6 robot scene and adds τ = 0.50. `module_test_tables.py` uses round 4.
+- **Decisions:**
+  - **Decision:** round 4 is the model of the test. **Alternatives considered:** keep round 3 (frozen in v1).
+    **Reason:** choice of the folder owner. Expected person values recomputed from the round-4 lower-body test
+    (217 people): 78 / 86 / 90 / 92 % at 1 / 2 / 3 / ≥ 4 m (round 3: 76 / 86 / 89 / 90 %).
+  - **Decision:** no CPU laptop (criterion (e) for the GPU laptop only), no lighting test. **Reason:** choice of the folder owner.
+  - **Decision:** the plan gives the photos that were taken (OD-1 15 marks / 135, OD-5 3 per row, OD-6 28 + 28 rover
+    photos = 56). **Alternatives considered:** keep the plan and list the gaps. **Reason:** choice of the folder owner.
+  - **Decision:** OD-2 photos without a person count as the OD-6 robot scene. **Alternatives considered:** no robot scene.
+    **Reason:** the original plan already said to report them next to row 6.3; the result of (d) is "fail" either way.
+- **Results / measurements:** round 4, τ = 0.25: (a) 27/27, (b) 27/27 and 27/27, (c) 1.01°, (e) 19.3 ms → pass;
+  (d) 8/56 = 0.143 → **fail** (round 3: 7/56). τ = 0.40: 2/56; τ = 0.50: 1/56 with 288/294 persons found (chosen after
+  the test, must be confirmed). OD-2: 2/30 found (expected 96 %), 0 as rover.
+- **Problems / open questions:** device checks V1 a/b, V2, V5, V7 still open.
+- **Update (same day):** the folder owner repeats the RC car test. The 30 photos of 14 Dec moved to
+  `data/test_photos/OD-2/attempt1` (labels/metrics `*_od2_attempt1.csv`, Table OD-2a in `tables.md`); they stay the
+  OD-6 robot scene. Table OD-2 in the document is empty again, with a balanced plan (Table OD-P): 10 photos each at
+  0.6–1, 1–2 and 2–4 m, half front/rear and half side/corner.
+- **Next steps:** take, label and evaluate the new OD-2 photos; new person-free photos (other room) for τ = 0.50;
+  training photos of our rover.
+
+### 2026-12-15 – Own rover (OD-8 style) and person-free scenes (OD-6): first results
+- **What I did:** (with Claude Code) FR4.2. Took 30 photos of the team's rover at free positions and 30 person-free photos
+  with the Pi 3 (`data/test_photos/OD-8`, `OD-6`, with lists). Labelled the rover by eye (whole car with wheels and plates,
+  without the loose cables): `results/module_test/labels_od8_rover.csv`. New `scripts/eval_rover_photos.py`; results in
+  `results/module_test/metrics_od8_rover.csv`, `metrics_od6.csv`, `detections_od8_rover.csv`.
+- **Decisions:**
+  - **Decision:** group the rover photos by distance (< 1, 1-2, >= 2 m) and view instead of the 90 marks of Table OD-8.
+    **Alternatives considered:** take the 90 planned photos. **Reason:** choice of the folder owner, no more photos.
+  - **Decision:** distance from the bottom edge of the box on the flat floor. **Alternatives considered:** tape measure.
+    **Reason:** no floor marks were used. Fitted on the 12 photos with the wheel end to the camera (wheel width 0.22 m):
+    camera height 0.22 m (mounted at about 0.23 m), 4 px error. Distances 0.6-3.7 m.
+- **Results / measurements:** rover found as rc_car (tau = 0.25): round 3 1 of 30, round 4 2 of 30; as rover: 0. In 26-28
+  photos no box touches the car. OD-6 (28 usable photos, 3 with a person at the edge left out): false person boxes per
+  image at tau = 0.25: round 3 0.25 (7 boxes), round 4 0.18 (5); at 0.40: 0.21 and 0.07. Criterion (d) (<= 0.05) fails.
+  Most false persons are a plastic bag and a box on the far desk, once the coat on a chair.
+- **Problems / open questions:**
+  - Only 28 instead of 40 OD-6 photos; no "robots" scene, only 3 "empty".
+  - The rover photos are free positions, so they do not fill Table OD-8 as planned.
+- **Next steps:** decide whether to train with photos of our own rover and of this room.
+
+### 2026-12-14 – Photo tools also work with the Pi 3
+- **What I did:** (with Claude Code) FR4.2. Connected the OV5647 to the second Raspberry Pi (Pi 3 Model B, `navio`, Raspbian
+  10) by Ethernet. `quick_photos.py` and `od_capture.py` have a new option `--pi pi3` (SSH name in `~/.ssh/config`).
+- **Decisions:**
+  - **Decision:** use the camera programs that are already on the Pi 3 (`raspivid`, `raspistill`). **Alternatives
+    considered:** install a new system. **Reason:** the card holds IMU data, and nothing has to be installed.
+- **Results / measurements:** tested with the real camera: 640 x 480 px, about 4.4 pictures per second, photo, undo and jump
+  work. The commands sent to the Pi 4 did not change. The old camera cable was the reason why no camera was found.
+- **Problems / open questions:**
+  - The old program gives no exposure, gain and lux value, so these columns stay empty in `photos.csv`.
+  - The Pi 3 processes the picture with other software than the Pi 4 (colours can differ). The Test Document names the Pi 4:
+    if the RC car photos are taken with the Pi 3, write this in Section 8.1. `od4_video.py` still needs the Pi 4.
+- **Next steps:** check V1 with the Pi 3, then the 90 RC car photos.
+
 ### 2026-12-13 – Test Document: RC car test added, lighting test removed, results filled in
 - **What I did:** (with Claude Code) FR4.2. New version of our part of the Test Document, based on the team version:
   [test_document/RAPTOR_Test_Document_Object_Detection_v1.docx](test_document/RAPTOR_Test_Document_Object_Detection_v1.docx)

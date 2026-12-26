@@ -44,13 +44,11 @@ for b in (-25, 0, 25):
     ax.text(6.55 * math.sin(t), 6.55 * math.cos(t), f"θ = {b:+d}°" if b else "θ = 0°", ha="center",
             fontsize=8.5, color=TEXT)
 for d in range(1, 7):
-    for b, real in ((-25, LEFT[d - 1]), (0, 0), (25, RIGHT[d - 1])):
-        t = math.radians(b if real is None else real)
-        ax.scatter(d * math.sin(t), d * math.cos(t), s=34, color="white" if real is None else BLUE, zorder=4,
-                   edgecolor="#999999" if real is None else "white", linewidth=1.2)
-    for b in (-15, 0, 15):                               # OD-8 marks (RC car)
-        t = math.radians(b)
-        ax.scatter(d * math.sin(t), d * math.cos(t), s=120, facecolor="none", edgecolor="#8e44ad", marker="D", linewidth=1.3, zorder=5)
+    for real in (LEFT[d - 1], 0, RIGHT[d - 1]):
+        if real is None:                                 # not part of the test (v2: the plan is what was photographed)
+            continue
+        t = math.radians(real)
+        ax.scatter(d * math.sin(t), d * math.cos(t), s=34, color=BLUE, zorder=4, edgecolor="white", linewidth=1.2)
 # OD-4 walking path at 4 m
 ax.annotate("", xy=(1.5, 4.0), xytext=(-1.5, 4.0),
             arrowprops=dict(arrowstyle="<->", color=ORANGE, lw=1.8), zorder=3)
@@ -64,9 +62,7 @@ ax.text(-0.3, 3.38, "OD-3 board", ha="center", va="top", fontsize=8, color="#008
 ax.add_patch(FancyBboxPatch((-0.18, -0.22), 0.36, 0.22, boxstyle="round,pad=0.02", color=TEXT, zorder=5))
 ax.text(0.35, -0.1, "Robot camera (OV5647) at height h_cam,\noptical axis along θ = 0°, pitch 0°",
         ha="left", va="center", fontsize=8.5)
-ax.scatter([], [], s=34, color=BLUE, label="OD-1 person, recorded (15)")
-ax.scatter([], [], s=34, color="white", edgecolor="#999999", label="OD-1 person, planned, not recorded (3)")
-ax.scatter([], [], s=90, facecolor="none", edgecolor="#8e44ad", marker="D", label="OD-8 RC car marks (18)")
+ax.scatter([], [], s=34, color=BLUE, label="OD-1 person positions as photographed (15)")
 ax.legend(loc="lower left", frameon=False, fontsize=8)
 ax.set_xlim(-3.9, 3.9)
 ax.set_ylim(-1.5, 7.0)

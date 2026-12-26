@@ -83,6 +83,20 @@ Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 - **Problems / open questions:** Residual RMS does not establish position accuracy. Firmware timing protocol unconfirmed. Git pull denied access to FETCH_HEAD.
 - **Next steps:** Practice predicting a range from candidate coordinates.
 
+### 2026-12-26 - Test dates and link-loss wording in the shared CDR
+- **Record ID:** maa-2026-12-26-cdr-t8-dates-link-loss-edits
+- **Source:** Claude; work date 2026-12-26; owner request in chat. Shared LaTeX project ConceptualDesignReport, main.tex.
+- **Requirements:** FR2.3, FR2.5.
+- **What I did:** Edited the shared report in the web editor. Moved the T8 test dates from 15-26 March and 5-16 April to 15-21 and 22-28 March. Added the 5 s slowdown to the link-loss risk row, the autonomous return paragraph and Table N1. Changed the manual stop criterion in Table N1 from 0.5 s to 1.0 s.
+- **Decisions:** Owner: the dates were estimates and may follow the common plan; autonomous link loss slows at 5 s and returns at 10 s. Manual driving keeps the existing stop behaviour; the 5 s and 10 s values were not applied to it (reviewer choice, awaiting owner confirmation).
+- **Results / measurements:**
+  - **Observed:** The 10 s limit was already present in the report before these edits. The built PDF opens with 71 pages.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** None.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** The 5 s slowdown is not implemented or tested. The requirements table was not given the 5 s step.
+- **Next steps:** Owner to confirm the manual driving behaviour and inform the team.
+
 ### 2026-12-25 - Lesson 1 on IMU and UWB measurements
 - **Record ID:** maa-20261225-lesson1
 - **Source:** Codex, user scope clarification, 2026-12-25.
@@ -231,6 +245,76 @@ Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 - **Problems / open questions:** Thresholds require calibration. Git pull denied, unrelated staged changes present.
 - **Next steps:** Compare injected range offsets and unsynchronized anchor moves against fault-free trials.
 
+### 2026-12-25 - Correction to the revised CDR review entry
+- **Record ID:** maa-2026-12-25-cdr-second-draft-review-correction
+- **Source:** Claude; work date 2026-12-25; corrects maa-2026-12-25-cdr-second-draft-review.
+- **Requirements:** FR2.5.
+- **What I did:** Corrected the record of one edit. Commit 0f8d6f5 changed the earlier entry in place and was pushed although the worklog guard reported the change.
+- **Decisions:** Keep the history as pushed and record the edit here; no force push.
+- **Results / measurements:**
+  - **Observed:** Original wording: "the target tracking fallback stops the robot after 2 s while the new autonomous return rule returns it to the safe zone". Current wording: "the target tracking Plan B keeps driving with the Pi detector after laptop loss while the new autonomous return rule suspends the mission after 2 s". The current wording describes the report more accurately.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** None.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** The guard failed on the run before commit 0f8d6f5.
+- **Next steps:** Add corrections as new entries only.
+
+### 2026-12-25 - Rubric re-review of the revised CDR draft
+- **Record ID:** maa-2026-12-25-cdr-second-draft-review
+- **Source:** Claude; work date 2026-12-25; owner-attached revised report draft (65 PDF pages). Follows maa-2026-12-25-cdr-full-draft-review.
+- **Requirements:** FR1.1, FR1.2, FR2.1, FR2.2, FR2.5.
+- **What I did:** Re-checked the localization, extra features, test results, risk, test plan and Appendix L-N parts. The report was not edited.
+- **Decisions:** No engineering decision made.
+- **Results / measurements:**
+  - **Observed:** Most earlier review points are addressed. Still open: notes addressed to the owner on PDF pages 6, 10, 35 and 59; the target tracking Plan B keeps driving with the Pi detector after laptop loss while the new autonomous return rule suspends the mission after 2 s; the Table M1 caption can read as if the proposal set the thresholds.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Reviewer estimates out of 10, not an official grade: subsystem 9, extra features 8, test results 8, risk 9, test plans 8, Appendix L 9, M 8, N 9.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** See observed.
+- **Next steps:** Owner to close the remaining points.
+
+### 2026-12-25 - Close the test sheet wording item
+- **Record ID:** maa-2026-12-25-testsheet-wording-closed
+- **Source:** Claude; work date 2026-12-25; owner statement. Follows maa-2026-12-25-cdr-full-draft-review.
+- **Requirements:** FR1.1, FR1.2.
+- **What I did:** Recorded the owner's statement on the "planned values" wording in the 2D localization test sheet.
+- **Decisions:** No engineering decision made.
+- **Results / measurements:**
+  - **Observed:** Not performed.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** Owner states the values are measured, not planned, and that the instructor has been told.
+- **Problems / open questions:** None for this item; closed by the owner.
+- **Next steps:** Do not raise this item again.
+
+### 2026-12-25 - Rubric review of localization, extra features, risk and test plan parts of the full CDR draft
+- **Record ID:** maa-2026-12-25-cdr-full-draft-review
+- **Source:** Claude; work date 2026-12-25; owner-attached full report draft (52 PDF pages), rubric (2023 v1), proposal report v1.1 and final test sheets. Follows maa-2026-12-24-cdr-localization-review.
+- **Requirements:** FR1.1, FR1.2, FR2.1, FR2.2 (proposal of 30 October 2026).
+- **What I did:** Reviewed PDF pages 10-14, 27-28, 34 and 47-52 against the rubric, the proposal, the test sheets and fusion/uwb_ins. The report and test sheets were not edited.
+- **Decisions:** No engineering decision made.
+- **Results / measurements:**
+  - **Observed:** Report Table 5 values match fusion/uwb_ins/results/table.md. The same table holds simulated anchor-relocation and NLOS fault-window results that the report does not use. Code excludes an anchor after 5 consecutive rejections (fusion/uwb_ins/config.py); report L.4 proposes 3 of 4. Proposal names re-identification and trajectory prediction as the planned extras; the report lists four other extras.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Reviewer estimates out of 10, not an official grade: subsystem 8, extra features 5, test results 7, risk 7, test plans 7, Appendix L 8, M 6, N 8.
+  - **Unverified imported claims:** Owner states the 2D localization tests were performed and that the "planned values" wording in the test sheet is wrong. No raw logs for these runs were checked.
+- **Problems / open questions:** Test sheet still calls the values planning values and has no localization test date. Report page 4 still holds the note asking for the state of the real tests.
+- **Next steps:** Owner to apply the review points and correct the test sheet.
+
+### 2026-12-25 - Insert the localization section into the team Overleaf report
+- **Record ID:** maa-2026-12-25-cdr-localization-overleaf
+- **Source:** Claude; work dates 2026-12-24 to 2026-12-25; owner request with the team Overleaf project link. Follows maa-2026-12-24-cdr-localization-v3.
+- **Requirements:** FR1.1, FR1.2; anchor-fault text (FR2.2) left to the owner.
+- **What I did:** Added the v3 localization text to the report's main.tex as Sub-system-1, with its tables, TikZ redraws of the three figures, Appendix L and five new references at the end of the list. Teammates' text and notes were not edited.
+- **Decisions:** No engineering decision made.
+- **Results / measurements:**
+  - **Observed:** Overleaf compile reported 0 errors and 0 warnings after the insertion; 26 pages. Inserted pages were checked visually; one overlapping label in the Appendix L figure was shortened and the report recompiled.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** Measured status of the 2D localization values, as recorded in maa-2026-12-24-cdr-localization-v3.
+- **Problems / open questions:** Teammate notes addressed to the owner (state of real tests; angle sign convention) are still unanswered in the report.
+- **Next steps:** Owner to review the section, answer the two notes and add the anchor-fault text.
+
 ### 2026-12-24 - Align localization citations with submitted reports
 - **Record ID:** maa-20261224-loc-ref-official
 - **Source:** ChatGPT, 2026-12-24, FORGE Proposal Report T08 v1.1 and FORGE_RAPTOR_Test_Sheets_final.pdf pp. 10-18.
@@ -344,6 +428,49 @@ Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
   - **Unverified imported claims:** None.
 - **Problems / open questions:** Logo and dates pending. Git pull denied access to FETCH_HEAD. Unrelated changes staged and four existing files exceed size limit.
 - **Next steps:** Confirm cover metadata and add English report content.
+
+### 2026-12-24 - Revise the CDR localization section (v3)
+- **Record ID:** maa-2026-12-24-cdr-localization-v3
+- **Source:** Claude; work date 2026-12-24; owner request. Follows maa-2026-12-24-cdr-localization-text.
+- **Requirements:** FR1.1, FR1.2; anchor-fault text (FR2.2) left to the owner.
+- **What I did:** Produced RAPTOR_Localization_v3.docx (delivered in chat, not committed): subsystem requirement table, results and range-variability text, vehicle odometry evidence, main-design statement, Plan B trigger, reference [2] and internal stage names.
+- **Decisions:**
+  - **Decision:** Plan B is also evaluated if full VIO misses the position or heading target. **Alternatives considered:** latency and update-rate trigger only. **Reason:** review point, included in the revision requested by the owner.
+- **Results / measurements:**
+  - **Observed:** LibreOffice render reviewed, 8 pages; equations render blank there and were not checked.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** Owner states the 2D localization test sheet values are measured and that the sheet's "planning values" notes were left in by mistake. No raw logs for these runs were checked.
+- **Problems / open questions:** The submitted test sheet still calls these values planning values.
+- **Next steps:** Owner to correct the test sheet, supply raw logs for checking and add the anchor-fault text.
+
+### 2026-12-24 - Draft requirement table and result wording for the CDR localization section
+- **Record ID:** maa-2026-12-24-cdr-localization-text
+- **Source:** Claude; work date 2026-12-24; owner follow-up with FORGE_RAPTOR_Test_Sheets_final.pdf. Follows maa-2026-12-24-cdr-localization-review.
+- **Requirements:** FR1.1, FR1.2 (proposal of 30 October 2026); anchor-fault text (FR2.2) left to the owner.
+- **What I did:** Drafted, in chat, a subsystem requirement table (LOC-1 to LOC-5), a results paragraph and a range-variability paragraph. The report file was not edited.
+- **Decisions:** No engineering decision made.
+- **Results / measurements:**
+  - **Observed:** Test sheet pages 14 and 17 state that the 2D localization numbers are planning values or prior observations, except as noted (two A1 spread values and output rates carried over), not formal validation. They were not used as measured position or heading results.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** Vehicle motion values (15 December 2026) as reported in the team test sheet; not re-checked.
+- **Problems / open questions:** No measured 2D position or heading accuracy is recorded in the reviewed sources. The cause of the session-to-session range bias is not identified.
+- **Next steps:** Owner to place the text in the report.
+
+### 2026-12-24 - Rubric review of the Conceptual Design Report localization section
+- **Record ID:** maa-2026-12-24-cdr-localization-review
+- **Source:** Claude; work date 2026-12-24; owner-attached RAPTOR_Localization_v2.docx and conceptual design evaluation rubric (2023 v1).
+- **Requirements:** FR1.1, FR1.2, FR2.2 as recorded in maa-2026-12-05-approved-aim-requirements (proposal of 30 October 2026).
+- **What I did:** Reviewed the section against the rubric, the recorded proposal targets and stored results. The reviewed document was not edited.
+- **Decisions:** No engineering decision made.
+- **Results / measurements:**
+  - **Observed:** Table L1 omits FR2.2. Table L2 values match fusion/uwb_ins/results/table.md; that file also holds heading and anchor-fault results that the section does not report. The section omits the T2-A1 range bias and calibration results. Equation rendering was not checked (the local renderer showed them blank).
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Reviewer estimate: subsystem criterion about 7/10, test-results criterion about 6/10. Not an official grade.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** The section has no explicit subsystem-to-system requirement mapping, interface description or computer/camera identification.
+- **Next steps:** Owner to decide which review points to apply.
 
 ### 2026-12-23 - Review sensor substitution and adaptation for localization
 - **Record ID:** maa-20261223-sensor-literature

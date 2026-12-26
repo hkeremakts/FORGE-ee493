@@ -53,17 +53,30 @@ in the camera image, and tracks the target across frames so the robot can follow
 - **Our document v1 (2026-12-13), with results:**
   [test_document/RAPTOR_Test_Document_Object_Detection_v1.docx](test_document/RAPTOR_Test_Document_Object_Detection_v1.docx).
   Lighting test OD-2 removed for now, RC car test OD-8 added (90 photos, not recorded yet). Not in the team document yet.
+- **Our document v4 (2026-12-15), current:**
+  [report with empty result tables](test_document/RAPTOR_Test_Document_Object_Detection_v4.pdf) and, separately,
+  [the filled tables](test_document/RAPTOR_Test_Tables_Object_Detection_v4.pdf).
+- **Our document v3 (2026-12-15):**
+  [test_document/RAPTOR_Test_Document_Object_Detection_v3.pdf](test_document/RAPTOR_Test_Document_Object_Detection_v3.pdf).
+  Device checks done, discussion added, "mostly passed"; OD-2 done with 7 printed pictures (all found, 15 Dec).
+- **Our document v2 (2026-12-15):**
+  [test_document/RAPTOR_Test_Document_Object_Detection_v2.pdf](test_document/RAPTOR_Test_Document_Object_Detection_v2.pdf).
+  All person tests for the round-4 model; RC car test is now OD-2 and is being repeated (empty table, plan: 30 photos at
+  free positions); no CPU laptop; plan = photos taken. Criterion (d) fails (8 false persons in 56 person-free images).
+  First OD-2 attempt in `data/test_photos/OD-2/attempt1`: rover found in 2 of 30 photos.
 - **Module test (2026-12-12), in progress:** OD-1, OD-3 and OD-4 recorded, OD-5 half done. Photos, videos and lists:
   [raptor-detection/data/test_photos/](raptor-detection/data/test_photos/). The deviations from the plan are in
   [LOG.md](LOG.md). **Filled tables:**
   [raptor-detection/results/module_test/tables.md](raptor-detection/results/module_test/tables.md) (recall 100 % except at
   about half hidden: 67 %; labels still need the second annotator).
   - Evaluate again: `python scripts/eval_module_test.py`, then `python scripts/module_test_tables.py`.
-  - RC car (OD-8): `python scripts/quick_photos.py --rotate --car`, later `python scripts/eval_module_test.py --car`.
+  - RC car (OD-2) and person-free scenes (OD-6): `python scripts/eval_rover_photos.py` (photos in `data/test_photos/OD-2`,
+    `OD-6`). With the camera on the Pi 3 (Ethernet cable): add `--pi pi3` to the photo tools. The guided 90-photo plan
+    (`quick_photos.py --car`, `eval_module_test.py --car`) belongs to the old OD-8 plan and is not used.
   - Photos: `python scripts/quick_photos.py --rotate`. Walking clips: `python scripts/od4_video.py --rotate`.
   - The `.h264` clips are stored upside down, rotate them by 180° when reading.
 - **Next:**
-  - measure the RC car and `h_cam`; take the 90 RC car photos (OD-8); second annotator for 10 % of the labels;
+  - criterion (d): new person-free photos to check τ = 0.50 for persons; train with photos of our rover;
   - give the new Test Document version to the team;
   - live detection + tracking demo (step 10) with the round-4 model;
   - our own Pi-camera recordings at robot height (independent test set), see the rounds table in

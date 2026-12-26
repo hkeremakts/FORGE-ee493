@@ -1,0 +1,15 @@
+model,photo,printed_picture,cls,found_digital,best_conf,found_025,found_040,wrong_class_025
+round3,od2a2_02.jpg,rc_car_07,rc_car,1,0.885,1,1,0
+round3,od2a2_03.jpg,rc_car_08,rc_car,1,0.913,1,1,0
+round3,od2a2_04.jpg,rc_car_09,rc_car,1,0.373,1,0,0
+round3,od2a2_05.jpg,rc_car_10,rc_car,1,0.921,1,1,0
+round3,od2a2_06.jpg,rover_04,rover,1,0.776,1,1,0
+round3,od2a2_07.jpg,rover_05,rover,1,0.892,1,1,0
+round3,od2a2_08.jpg,rc_car_05,rc_car,1,0.852,1,1,0
+round4,od2a2_02.jpg,rc_car_07,rc_car,1,0.893,1,1,0
+round4,od2a2_03.jpg,rc_car_08,rc_car,1,0.904,1,1,0
+round4,od2a2_04.jpg,rc_car_09,rc_car,1,0.834,1,1,0
+round4,od2a2_05.jpg,rc_car_10,rc_car,1,0.928,1,1,0
+round4,od2a2_06.jpg,rover_04,rover,1,0.812,1,1,0
+round4,od2a2_07.jpg,rover_05,rover,1,0.88,1,1,0
+round4,od2a2_08.jpg,rc_car_05,rc_car,1,0.81,1,1,0

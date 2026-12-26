@@ -1,0 +1,32 @@
+file,original,time,scene,usable,notes
+empty/od6_empty_01.jpg,0044.jpg,2026-12-14T23:41:11,empty,yes,
+empty/od6_empty_02.jpg,0045.jpg,2026-12-14T23:41:14,empty,yes,
+empty/od6_empty_03.jpg,0047.jpg,2026-12-14T23:41:29,empty,yes,"dark object at the right edge, looks like a bag"
+obstacles/od6_obstacles_01.jpg,0048.jpg,2026-12-14T23:41:46,obstacles,yes,
+obstacles/od6_obstacles_02.jpg,0050.jpg,2026-12-14T23:42:06,obstacles,yes,
+obstacles/od6_obstacles_03.jpg,0051.jpg,2026-12-14T23:42:08,obstacles,yes,
+obstacles/od6_obstacles_04.jpg,0052.jpg,2026-12-14T23:42:14,obstacles,yes,
+obstacles/od6_obstacles_05.jpg,0053.jpg,2026-12-14T23:42:38,obstacles,yes,
+obstacles/od6_obstacles_06.jpg,0054.jpg,2026-12-14T23:42:41,obstacles,yes,
+obstacles/od6_obstacles_07.jpg,0055.jpg,2026-12-14T23:42:42,obstacles,yes,
+obstacles/od6_obstacles_08.jpg,0056.jpg,2026-12-14T23:42:46,obstacles,yes,
+obstacles/od6_obstacles_09.jpg,0057.jpg,2026-12-14T23:43:00,obstacles,yes,
+obstacles/od6_obstacles_10.jpg,0058.jpg,2026-12-14T23:43:07,obstacles,yes,
+obstacles/od6_obstacles_11.jpg,0059.jpg,2026-12-14T23:43:09,obstacles,yes,
+obstacles/od6_obstacles_12.jpg,0060.jpg,2026-12-14T23:43:13,obstacles,yes,
+clutter/od6_clutter_01.jpg,0061.jpg,2026-12-14T23:43:36,clutter,yes,
+clutter/od6_clutter_02.jpg,0062.jpg,2026-12-14T23:43:41,clutter,yes,
+clutter/od6_clutter_03.jpg,0063.jpg,2026-12-14T23:43:45,clutter,yes,
+clutter/od6_clutter_04.jpg,0064.jpg,2026-12-14T23:43:46,clutter,yes,
+clutter/od6_clutter_05.jpg,0065.jpg,2026-12-14T23:43:49,clutter,yes,
+clutter/od6_clutter_06.jpg,0066.jpg,2026-12-14T23:44:04,clutter,yes,
+clutter/od6_clutter_07.jpg,0067.jpg,2026-12-14T23:44:18,clutter,yes,
+clutter/od6_clutter_08.jpg,0068.jpg,2026-12-14T23:44:29,clutter,yes,
+clutter/od6_clutter_09.jpg,0069.jpg,2026-12-14T23:44:31,clutter,yes,
+clutter/od6_clutter_10.jpg,0070.jpg,2026-12-14T23:44:37,clutter,yes,
+clutter/od6_clutter_11.jpg,0071.jpg,2026-12-14T23:44:39,clutter,yes,
+clutter/od6_clutter_12.jpg,0072.jpg,2026-12-14T23:44:41,clutter,yes,
+clutter/od6_clutter_13.jpg,0073.jpg,2026-12-14T23:44:42,clutter,yes,
+person_visible/od6_person_visible_01.jpg,0043.jpg,2026-12-14T23:38:40,person_visible,no,hand and foot of a person at the left edge
+person_visible/od6_person_visible_02.jpg,0046.jpg,2026-12-14T23:41:17,person_visible,no,leg and shoe of a person at the left edge
+person_visible/od6_person_visible_03.jpg,0049.jpg,2026-12-14T23:41:51,person_visible,no,shoe of a person at the left edge

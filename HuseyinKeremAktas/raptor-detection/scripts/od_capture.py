@@ -12,6 +12,7 @@ Usage (SSH name `pi`, see scripts/pi_address.py; the live stream must be stopped
     python scripts/od_capture.py OD-1 --persons p1 --delay 10           # alone: 10 s to walk to the mark
     python scripts/od_capture.py OD-2 --levels 100 --lux 104
     python scripts/od_capture.py OD-3 | OD-5 | OD-6
+    python scripts/od_capture.py check --pi pi3                         # the Pi 3 with the old camera programs
 Keys in the window: SPACE = take / keep, r = repeat the photo, s = skip, q = quit.
 """
 import argparse
@@ -26,10 +27,12 @@ from datetime import date, datetime
 
 import cv2
 import numpy as np
+from PIL import Image
 
 from common import ROOT
 
 MODES = {"imx219": "1640:1232:10:P", "ov5647": "1296:972:10:P"}      # full-view modes, Table OD-A
+OLD_MODES = {"imx219": 4, "ov5647": 4, "imx477": 3}    # full-view modes of raspistill / raspivid (Pi 3, Raspbian 10)
 HFOV = {"imx219": 62.2, "ov5647": 53.5}
 ORIENTATIONS = ["front", "side", "back"]
 COLUMNS = ["file", "test", "d_m", "theta_deg", "E_lux", "o_pct", "v_mps", "k", "person", "orientation",
@@ -79,23 +82,46 @@ def plan(a):
     return out
 
 
-def sensor():
-    r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "pi",
-                        "pgrep -x rpicam-vid >/dev/null && echo BUSY; rpicam-hello --list-cameras 2>&1"],
+def camera(host="pi"):
+    """Find the camera of a Pi. Returns (sensor name, full-view mode, old): old = the Pi has raspistill, not rpicam."""
+    r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", host,
+                        "if command -v rpicam-hello >/dev/null; then pgrep -x rpicam-vid >/dev/null && echo BUSY; "
+                        "rpicam-hello --list-cameras 2>&1; else echo OLD; pgrep -x raspivid >/dev/null && echo BUSY; "
+                        "raspistill -n -t 300 -w 640 -h 480 -o - 2>/dev/null | grep -a -o -m1 'RP_[a-z0-9]*'; fi"],
                        capture_output=True, text=True, stdin=subprocess.DEVNULL)
     if "BUSY" in r.stdout:
         sys.exit("The live stream is using the camera. Stop it first (Ctrl+C in the stream window).")
-    found = [s for s in MODES if s in r.stdout]
+    old = r.stdout.startswith("OLD")
+    modes = OLD_MODES if old else MODES
+    found = [s for s in modes if s in r.stdout]
     if not found:
-        sys.exit("No known camera on the Pi (or no connection; try scripts/pi_address.py).\n" + r.stdout + r.stderr)
-    return found[0]
+        sys.exit(f"No known camera on {host} (or no connection; for `pi` try scripts/pi_address.py). A camera is only found "
+                 "if it was connected before the Pi was turned on.\n" + r.stdout + r.stderr)
+    return found[0], modes[found[0]], old
 
 
-def shoot(mode):
+def sensor():
+    return camera()[0]
+
+
+def shoot_old(mode, host):
+    """shoot() for a Pi with raspistill. The exposure time comes from the JPEG header; the gain is not known."""
+    r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", host,
+                        f"raspistill -n -t 1500 -md {mode} -w 640 -h 480 -q 93 -o -"],
+                       capture_output=True, stdin=subprocess.DEVNULL)
+    if not r.stdout:
+        raise RuntimeError("no photo: " + r.stderr.decode(errors="replace").strip()[-300:])
+    exif = Image.open(io.BytesIO(r.stdout)).getexif().get_ifd(0x8769)
+    return r.stdout, {"ExposureTime": float(exif.get(33434, 0)) * 1e6, "ISO": exif.get(34855)}
+
+
+def shoot(mode, host="pi", old=False):
     """Take one photo on the Pi. Returns (jpeg bytes, metadata dict)."""
+    if old:
+        return shoot_old(mode, host)
     cmd = (f"d=$(mktemp -d) && cd $d && rpicam-still -n -t 1000 --mode {mode} --width 640 --height 480 -q 93 "
            "--metadata m.json -o i.jpg >log 2>&1 && tar c i.jpg m.json || tail -3 log >&2; rm -rf $d")
-    r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "pi", cmd], capture_output=True,
+    r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", host, cmd], capture_output=True,
                        stdin=subprocess.DEVNULL)
     if not r.stdout:
         raise RuntimeError("no photo: " + r.stderr.decode(errors="replace").strip()[-300:])
@@ -143,16 +169,18 @@ def log(folder, row):
         w.writerows(rows + [row])
 
 
-def check(mode, cam, folder):
-    jpeg, meta = shoot(mode)
+def check(mode, cam, folder, host, old):
+    jpeg, meta = shoot(mode, host, old)
     img = cv2.imdecode(np.frombuffer(jpeg, np.uint8), 1)
     (folder / "check.jpg").write_bytes(jpeg)
     h, w = img.shape[:2]
     cv2.line(img, (w // 2, 0), (w // 2, h), (0, 255, 255), 1)
     cv2.line(img, (0, h // 2), (w, h // 2), (0, 255, 255), 1)
-    width = 2 * np.tan(np.radians(HFOV[cam] / 2))
-    lines = [f"V1: {cam}, {w} x {h} px, exposure {meta['ExposureTime'] / 1000:.0f} ms, gain {meta['AnalogueGain']:.1f}",
-             f"(a) board at 1.00 m: the picture must be {width:.2f} m wide (+-0.04 m)",
+    gain = f", gain {meta['AnalogueGain']:.1f}" if "AnalogueGain" in meta else ""
+    board = (f"the picture must be {2 * np.tan(np.radians(HFOV[cam] / 2)):.2f} m wide (+-0.04 m)" if cam in HFOV
+             else "measure the width, it depends on the lens")
+    lines = [f"V1: {cam}, {w} x {h} px, exposure {meta['ExposureTime'] / 1000:.0f} ms{gain}",
+             f"(a) board at 1.00 m: {board}",
              "(b) marker at 3 m on the axis must be on the vertical line (+-5 px)", "any key = close"]
     print("\n".join(lines[:3]))
     show(img, lines)
@@ -168,13 +196,14 @@ def main():
     p.add_argument("--levels", nargs="+", type=int, help="OD-2 lux levels or OD-3 hidden widths in %%")
     p.add_argument("--lux", default="", help="measured illuminance, written to the log for every photo of this run")
     p.add_argument("--delay", type=int, default=0, help="seconds to walk to the mark after pressing SPACE")
+    p.add_argument("--pi", default="pi", help="SSH name of the Pi with the camera: pi (default) or pi3")
     a = p.parse_args()
 
     folder = ROOT / "data" / "module_test" / a.session
     folder.mkdir(parents=True, exist_ok=True)
-    cam = sensor()
+    cam, mode, old = camera(a.pi)
     if a.test == "check":
-        return check(MODES[cam], cam, folder)
+        return check(mode, cam, folder, a.pi, old)
 
     todo = plan(a)
     done = taken = 0
@@ -192,7 +221,7 @@ def main():
                 cv2.waitKey(900)
             show(None, [head, "taking the photo, stand still ..."], 50)
             try:
-                jpeg, meta = shoot(MODES[cam])
+                jpeg, meta = shoot(mode, a.pi, old)
             except Exception as e:
                 key = ask(None, [head, str(e)[:80], "r = try again   s = skip   q = quit"], "rsq")
                 continue
@@ -203,9 +232,9 @@ def main():
                 path.write_bytes(jpeg)
                 path.with_suffix(".json").write_text(json.dumps(meta), encoding="utf-8")
                 log(folder, {"test": a.test, "file": path.name, "E_lux": a.lux, **fields,
-                             "exposure_ms": round(meta["ExposureTime"] / 1000, 2), "gain": round(meta["AnalogueGain"], 2),
+                             "exposure_ms": round(meta["ExposureTime"] / 1000, 2), "gain": round(meta["AnalogueGain"], 2) if "AnalogueGain" in meta else "",
                              "time": datetime.now().isoformat(timespec="seconds"),
-                             "camera_lux_estimate": round(meta.get("Lux", 0))})
+                             "camera_lux_estimate": round(meta["Lux"]) if "Lux" in meta else ""})
                 taken += 1
                 break
         if key == "q":
