@@ -2,6 +2,21 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-26 - CDR: shorter GUI section and tighter page layout
+- **Record ID:** maa-20261226-cdr-gui-shortening-layout
+- **Source:** Claude, owner request, 2026-12-26. Team web LaTeX editor, project ConceptualDesignReport, main.tex. Follows maa-20261226-cdr-consistency-appendix-cover.
+- **Requirements:** FR5.1, FR5.2 (report wording and layout only; no threshold changed).
+- **What I did:** Shortened the GUI subsection to about 0.7 page: short introduction, one compact requirement table and the screenshot beside short text. Moved the operating steps, fault example, program type choice and next steps to the user-scenario appendix (G). Reduced paragraph, float, heading and equation spacing. Let the appendices follow each other without forced page breaks. Fixed one Conclusion line that fell onto an empty page.
+- **Decisions:**
+  - **Decision:** Save space by reducing vertical spacing and appendix page breaks only. **Alternatives considered:** Smaller body font or margins. **Reason:** Keeps the 11 pt text and 1 in margins readable.
+- **Results / measurements:**
+  - **Observed:** The report builds, 62 pages (69 before). The GUI section and selected main and appendix pages were checked visually, not every page.
+  - **Simulation:** None.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Some pages still have blank space around large tables and figures. Publication, start and end dates are still placeholders, and teammate notes remain. The complete GUI is not tested. A teammate was editing other files at the same time.
+- **Next steps:** Shorten other long subsections of the main part, fill the dates and resolve teammate notes.
+
 ### 2026-12-26 - CDR: IMU wording, consistency fixes, sequential appendices and cover
 - **Record ID:** maa-20261226-cdr-consistency-appendix-cover
 - **Source:** Claude, owner request, 2026-12-26. Team web LaTeX editor, project ConceptualDesignReport. Cover information from FORGE Weekly Progress Report 12 supplied by the owner.
