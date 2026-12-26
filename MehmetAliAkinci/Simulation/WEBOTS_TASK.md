@@ -1,0 +1,33 @@
+# RAPTOR Webots implementation brief for Claude Code
+
+Implement and test this project in MehmetAliAkinci/Simulation. Follow the parent AGENTS.md and WORKFLOW.md. Preserve all existing work and the staging area. Keep hardware defaults and real sessions intact. Report progress in Turkish. Deliver the visual milestone first, then continue with the experiment controls.
+
+## 1. Recover the project and inspect the vehicle
+
+- Locate the previous Webots .wbt, PROTOs, controllers and resources in the workspace and user-provided project locations. Compare candidates by content, especially four-anchor ranging and moving target behavior. Copy only the required project tree here with relative paths. Preserve the original. Record source and baseline launch results. If unavailable, report this and build a standalone world here, keeping the old project import possible.
+- Inspect assets/raptor/ for the supplied CAD or mesh and materials. Preserve originals. Verify units against a known dimension, identify front, axle midpoint, wheel radius, track width, caster, camera, IMU and T2. Document uncertain dimensions and mounts in one editable configuration. If missing, use a clearly identified provisional body for testing and defer final vehicle figures.
+- Build a reusable RAPTOR PROTO with separate driven wheels, joints, encoders, caster, simplified collision shapes and physical mass properties. Verify straight motion, braking and in-place rotation without teleporting. Avoid duplicated wheels, floating parts, clipping or a chassis collider blocking wheel contact.
+
+## 2. Prepare the arena and figures
+
+- Inspect raptor/UWB/config and fusion arena settings. Use verified surveyed XYZ if available. Check against reported side lengths A1-A2 8.64 m, A2-A3 3.86 m, A3-A4 8.64 m, A4-A1 3.38 m. These alone do not determine unique coordinates. Label any inferred geometry provisional. Set each antenna height separately. Keep bench-test heights separate from room geometry.
+- Provide a realistic indoor floor with subtle texture, walls, restrained lighting, contact shadows, visible stands and readable A1-A4 labels. Allow a 0.5 m grid, origin, axes, sensor frames, FOV and range lines to be hidden. Use distinctive objects in the camera view. Keep labels out of the raw camera stream.
+- Save repeatable viewpoints and a capture command. Export clean PNGs at 1920 x 1080 or higher where supported. Deliver an oblique full arena, overhead anchor layout, front three-quarter vehicle close-up with sensor callouts, and the actual onboard camera frame at native resolution. Add a separate trajectory comparison after testing. Review each image for occlusion and orientation. Include short English captions identifying simulation and provisional details. Never present generated poses or illustrative overlays as measured accuracy.
+
+## 3. Make every device functional
+
+- Define base, IMU, T2 antenna, wheel and camera optical frames with documented axes, SI units and rigid transforms. Derive visual placement and measurement origins from the same transforms. Validate positive yaw, gravity at rest and left/right image direction against the real pipeline.
+- Inspect whether a camera housing exists. If absent, add a front-facing housing and lens at the front of RAPTOR. In either case attach one functional Webots Camera at the optical center looking forward, clear of the body. Display a live preview and export simulation timestamps, intrinsics, extrinsics, resolution, FPS and frames for later use. Verify an object straight ahead projects near center and moves correctly during turns. Defer VO, VIO and tracking algorithms.
+- Use Accelerometer and Gyro at the IMU mount, both wheel PositionSensors and simulated T2-to-A1..A4 slant distances in 3D. Use simulation time, independent sample rates and the existing packet conventions. Preserve gravity conventions and avoid double noise, calibration or height compensation. Do not feed simulator orientation, true velocity or true rest into any estimator.
+- Inspect fusion/synthetic.py, acquisition.py, sensors.py, core.py, estimators.py, imu_profile.py, uwb_adapter.py and GUI_CONTRACT.md. Trace the actual live path first. Implement a simulation adapter that reuses the existing preprocessing, startup calibration, estimator and gates. Keep truth isolated for scoring and sensor synthesis. No Pi or serial port should be required.
+
+## 4. Run controlled experiments
+
+- Provide a Turkish control panel with manual drive, repeatable route, pause, reset, seed, recording, camera preview and independent UWB, IMU and encoder input controls. Only expose supported combinations. Show unsupported modes explicitly. Compare UWB-only, IMU-only and fusion against truth at a common reference point. Show heading, XY, status, data age and rejected updates.
+- Provide selectable existing profiles plus independent ZUPT, ZARU and NHC switches where supported. Wire each to the real update path. Show enabled, triggered, accepted and rejected separately. If profile changes require reset, restart cleanly and disclose it. Include raw INS baseline where feasible. Verify effective switches through update counts and state changes. Never use true rest to trigger corrections.
+- Support ideal and noisy presets, per-axis gyro and accelerometer bias, random walk, spikes and dropout. Distinguish startup bias from bias introduced after calibration. Use measured MPU6500 parameters only with documented sources. Keep planned BMI270 assumptions separate. Allow per-anchor range bias, dropout, outliers, physical move only versus move and sync, plus encoder loss. Provide magnitude, units, start time, duration and clear-all. Log injected events separately from estimator inputs.
+- Replay identical timestamped sensor streams across configurations. Include rest, straight drive, stop, 90-degree turn, square return, single-anchor bias and outage. Compare position RMSE, wrapped heading MAE, stationary drift, fix availability, update rate and recovery. Exclude unavailable samples explicitly and report coverage. Do not promise improvement or hardware validation.
+
+## 5. Acceptance and handoff
+
+Test ideal slant ranges against geometry, stationary IMU signs, encoder directions, optical alignment, fault timing, estimator isolation, reset and deterministic replay. Run existing relevant regressions and a real Webots smoke run if available. Document exact Windows commands, versions, dependencies, launch steps, controls, output locations, assumptions and failed or skipped checks in Simulation/README.md. Keep large assets, recordings and datasets out of Git. Update project records per AGENTS.md. Report the actual files, screenshots and remaining uncertainties.
