@@ -214,7 +214,7 @@ class PageTests(unittest.TestCase):
         for node in ('v_uwb', 'v_imu', 'v_fused', 'v_trail', 'v_heading', 'v_circles', 'c_uwb', 't_arena', 't_start',
                      't_rec', 't_adv', 't_open', 'fit'):
             self.assertIn(f'id="{node}"', PAGE)
-        self.assertIn("const VIS_KEY = 'raptor.fusion.gorunum.v1';", SCRIPT)
+        self.assertIn("const VIS_KEY = 'raptor.fusion.gorunum.v2';", SCRIPT)
         self.assertTrue(re.search(r'--uwb: #[0-9a-f]{6}', PAGE) and re.search(r'--imu: #', PAGE))
 
 

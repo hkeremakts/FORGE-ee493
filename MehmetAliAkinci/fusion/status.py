@@ -95,6 +95,8 @@ def facts(core, now_s):
         values = core.fused.values()
         out['fused'] = {'status': status, 'state': state, 'text': text,
                         'sigma_m': round(max(values['std_x'], values['std_y']), 4)}
+    if core.phase == 'running' and hasattr(core, 'latest'):
+        out['estimates'] = {m['source']: m for m in core.messages(core.t0_ns + int(now_s * 1e9))}
     return out
 
 
@@ -224,6 +226,23 @@ def conditions(f, mode, readers=None, link=None, no_uwb=False):
                                              'sapması hatasını kapsamaz).'),
             'stale': ('error', 'IMU verisi yok: füzyon durdu.'),
             'failed': ('error', 'Filtre hatası: ' + turkish(fused['text']))}.get(fused['state'], ('warn', fused['text']))))
+    # The ESKF adapter has no legacy imu_only/fused objects. Use its actual estimates for both rows.
+    for source, key in (('imu', 'imu_pose'), ('fused', 'fusion')):
+        p = (f.get('estimates') or {}).get(source)
+        if p is None or (source == 'fused' and no_uwb):
+            continue
+        d = p['details']
+        stale = d.get('stale') or f['now_s'] - p['t'] > imu['stale_s']
+        level = 'error' if stale or not d.get('valid') else ('warn' if p['status'] == 'DEGRADED' else 'ok')
+        text = 'Güncel değil (eski veri)' if stale else ('Güncel · güvenilmez (INVALID)' if not d.get('valid') else p['status'])
+        sigma, yaw = (d.get('sigma') or {}).get('h_m'), d.get('yaw_deg')
+        if sigma is not None:
+            text += f' · σh {sigma:.2f} m'
+        if yaw is not None:
+            text += f' · yön {yaw:.1f}°'
+        if p.get('reason'):
+            text += ' · ' + p['reason']
+        rows = [_row(key, level, text) if r['key'] == key else r for r in rows]
     return rows
 
 

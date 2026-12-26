@@ -38,7 +38,7 @@ class ConfigTest(unittest.TestCase):
     def test_defaults(self):
         cfg = C.UwbInsConfig()
         self.assertEqual(cfg.mode, 'fused')
-        self.assertEqual(cfg.inertial.algorithm, 'S3_nhc')   # S3 NHC-only through the S6 interface
+        self.assertEqual(cfg.inertial.algorithm, 'S3_nhc_zupt_zaru')   # S3 NHC + ZUPT + ZARU
         self.assertEqual(cfg.uwb.update, 'range')             # direct range updates are the default
 
     def test_overrides_and_validation(self):

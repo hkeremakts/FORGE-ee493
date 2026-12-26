@@ -28,12 +28,14 @@ param(
     [switch]$NoUwb,
     [switch]$NoBrowser,
     [switch]$Stop,
-    [switch]$Fetch
+    [switch]$Fetch,
+    [ValidateSet(2,4)][int]$AccelRangeG = 2
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot                 # MehmetAliAkinci
 $arguments = @((Join-Path $PSScriptRoot 'fusion_cli.py'), 'station', '--pi', $PiAddress, '--key', $Key,
                '--port', $Port, '--page-port', $PagePort, '--arena', (Join-Path $root "raptor/UWB/$Arena"))
+$arguments += @('--accel-range-g', $AccelRangeG)
 foreach ($item in $Set) { $arguments += @('--set', $item) }
 if ($ImuProfile) { $arguments += @('--imu-profile', $ImuProfile) }
 if ($NoImu) { $arguments += '--no-imu' }

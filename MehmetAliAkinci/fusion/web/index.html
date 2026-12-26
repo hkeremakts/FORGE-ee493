@@ -72,6 +72,15 @@ button.info[aria-expanded=true] { background: var(--ink); color: var(--surface);
 #summary.error .dot.error { background: #fff; }
 #tools { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
 #tools button.on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+#t_stats.measuring { box-shadow: inset 0 -3px var(--fused); }
+#p_stats table { font-variant-numeric: tabular-nums; margin: 6px 0; }
+#p_stats :is(th, td) { width: auto; padding: 6px 2px; text-align: right; }
+#p_stats :is(th, td):first-child { text-align: left; }
+#p_stats td:nth-child(5) { font-weight: 700; }
+#p_stats summary { padding: 8px 0; }
+#p_stats select { width: 100%; margin-bottom: 6px; }
+#p_stats .grid3 input { width: 100%; min-width: 0; }
+#p_stats p { font-size: 12px; line-height: 1.45; }
 #tools button.recording { background: var(--critical); color: #fff; border-color: var(--critical); }
 
 #readouts { position: relative; display: flex; gap: 8px; flex-wrap: wrap; align-items: stretch; }
@@ -101,6 +110,7 @@ button.info[aria-expanded=true] { background: var(--ink); color: var(--surface);
 .ro .mt .bad { color: var(--critical); font-weight: 700; }
 .ro .mt .warn { color: var(--warn-ink); font-weight: 600; }
 .ro.cal .st, .ro.deg .st { color: var(--warn-ink); font-weight: 600; }
+.ro.bad .st, .ro.bad .v b { color: var(--critical); }
 .ro.sim .st { color: var(--critical); font-weight: 700; }
 #estbox { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 3px 10px;
           border: 1px dashed var(--edge); border-radius: 6px; max-width: 360px; }
@@ -132,14 +142,27 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 #banner:empty { display: none; }
 #mapside { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
            max-height: calc(100% - 50px); }
-#layers { width: 200px; min-height: 0; overflow-y: auto; padding: 3px 10px 7px; font-size: 13px; background: var(--surface);
+#layers, #distances { width: 200px; min-height: 0; overflow-y: auto; padding: 3px 10px 7px; font-size: 13px; background: var(--surface);
           border: 1px solid var(--grid); border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
-#layers summary { cursor: pointer; padding: 3px 0; font-weight: 700; }
+#layers summary, #distances summary { cursor: pointer; padding: 3px 0; font-weight: 700; }
+#mapside { overflow-y: auto; }
+#mapside > * { flex: none; }
+#distances table { font-variant-numeric: tabular-nums; }
+#distances :is(td, th) { width: auto; text-align: right; padding: 3px 0; }
+#distances :is(td, th):first-child { text-align: left; }
+#distances td:nth-child(2) { font-weight: bold; }
+#distances button { margin-top: 5px; width: 100%; }
 #layers summary small { font-weight: 400; color: var(--ink2); }
 .lay { display: flex; align-items: center; gap: 6px; padding: 2px 0; cursor: pointer; }
 .lay input { margin: 0; }
 .lay.dim { opacity: .5; }
 #layers hr { border: 0; border-top: 1px solid var(--grid); margin: 5px 0; }
+.refin { display: flex; gap: 4px; margin: 4px 0; }
+.refin input { width: 62px; min-width: 0; }
+#rp_list div { display: flex; justify-content: space-between; align-items: center; gap: 4px; padding: 1px 0; white-space: nowrap; }
+#rp_list span { display: flex; gap: 3px; }
+.imuslot { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+#p_imu > * + * { margin-top: 6px; }
 #layers .foot2 { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
 .sw { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex: none; }
 #mapnote { position: absolute; left: 60px; bottom: 32px; font-size: 12.5px; color: var(--ink2); max-width: 55%; }
@@ -210,7 +233,9 @@ td:first-child { color: var(--ink2); width: 40%; padding-right: 8px; }
       <button id="t_open" data-panel="open" class="hidden">Kayıt Aç</button>
       <button id="t_arena" data-panel="arena">Alan ve Anchor Ayarları</button>
       <button id="t_start" data-panel="start">Başlangıç Konumu</button>
+      <button id="t_imu" data-panel="imu">IMU</button>
       <button id="t_rec" data-panel="rec">Kaydı Başlat</button>
+      <button id="t_stats" data-panel="stats">İstatistikler</button>
       <button id="t_adv" data-panel="adv">Gelişmiş</button>
     </nav>
   </div>
@@ -218,32 +243,18 @@ td:first-child { color: var(--ink2); width: 40%; padding-right: 8px; }
     <button type="button" class="ro none" id="ro_uwb" data-src="uwb" aria-expanded="false" aria-controls="pop" style="--c: var(--uwb)"
             title="UWB ayrıntıları"><b class="nm">UWB</b><span class="v">X:<b id="uwb_x">—</b>m</span><span class="v">Y:<b id="uwb_y">—</b>m</span>
       <span class="st" id="uwb_st">Veri yok</span><span class="mt" id="uwb_mt"></span><span class="caret" aria-hidden="true">▾</span></button>
-    <button type="button" class="ro none" id="ro_imu" data-src="imu" aria-expanded="false" aria-controls="pop" style="--c: var(--imu)"
-            title="IMU ayrıntıları"><b class="nm">IMU</b><span class="v">X:<b id="imu_x">—</b>m</span><span class="v">Y:<b id="imu_y">—</b>m</span>
-      <span class="st" id="imu_st">Veri yok</span><span class="mt" id="imu_mt"></span><span class="caret" aria-hidden="true">▾</span></button>
     <button type="button" class="ro none" id="ro_fused" data-src="fused" aria-expanded="false" aria-controls="pop" style="--c: var(--fused)"
             title="Füzyon ayrıntıları"><b class="nm">Füzyon</b><span class="v">X:<b id="fused_x">—</b>m</span><span class="v">Y:<b id="fused_y">—</b>m</span>
       <span class="st" id="fused_st">Veri yok</span><span class="mt" id="fused_mt"></span><span class="caret" aria-hidden="true">▾</span></button>
     <div id="uwbswitch">
-      <label><input type="checkbox" id="c_uwb" checked> Füzyonda UWB kullan</label>
-      <small>hesabı değiştirir, çizimi değil
-        <button type="button" class="info" aria-controls="i_uwbsw" aria-expanded="false" title="Açıklama">i</button></small>
+      <label><input type="checkbox" id="c_uwb" checked> UWB'yi Füzyonda Kullan
+        <button type="button" class="info" aria-controls="i_uwbsw" aria-expanded="false" title="Açıklama">i</button></label>
+      <label title="IMU duruş bildirdiğinde yalnızca ekrandaki füzyon konumunu sabitler."><input type="checkbox" id="c_hold" checked> Duruşta sabitle (WGM)</label>
+      <small id="hold_state" aria-live="polite"></small>
       <div class="infobox float" id="i_uwbsw" hidden>
         <p>Kapalıyken UWB konumu yine hesaplanır, gösterilir ve kaydedilir; yalnız füzyon onu kullanmaz (yalnız IMU ile ilerler,
           belirsizlik artar). Açınca kapalıyken gelen ölçümler uygulanmaz.</p>
         <p>Haritadaki “Görünüm › UWB” kutusundan ayrıdır: o yalnız çizimi gizler, hesaba dokunmaz.</p>
-      </div>
-    </div>
-    <div id="estbox">
-      <div class="row"><b>IMU kestirici</b>
-        <button type="button" class="info" aria-controls="i_est" aria-expanded="false" title="Açıklama">i</button></div>
-      <div class="row"><select id="c_est" title="S1–S6 ve modları"></select>
-        <button type="button" class="small" id="b_est">Uygula</button></div>
-      <small id="est_line">Bilinmiyor</small>
-      <div class="infobox float" id="i_est" hidden>
-        <p>Seçim yalnız arka uç onu desteklediğini bildirirse gönderilir; desteklemiyorsa hiçbir şey değişmez ve sayfa
-          hangi algoritmanın gerçekten çalıştığını yazar. Başka bir kestiriciye ya da simüle veriye kendiliğinden geçilmez.</p>
-        <p>Önerilen: S3 yalnız NHC (sentetik değerlendirmede kovaryansı tutarlı tek seçenek). Robot üzerinde doğrulanmadı.</p>
       </div>
     </div>
     <div id="player" class="hidden">
@@ -264,10 +275,18 @@ td:first-child { color: var(--ink2); width: 40%; padding-right: 8px; }
   <div id="banner"></div>
   <div id="mapside">
     <button id="fit" title="Alanın tamamını göster">Haritaya sığdır</button>
+    <details id="distances" open>
+      <summary>Anchor mesafeleri (m)</summary>
+      <table aria-label="Tag ile anchor antenleri arasındaki mesafeler, metre">
+        <thead><tr><th>ID</th><th title="Antenler arası ham UWB ölçümü">Ham</th><th title="Hesapta kullanılan mesafenin zemindeki izdüşümü">Yatay</th><th title="Anchor anteninin yerden yüksekliği">Z</th></tr></thead>
+        <tbody id="range_rows"></tbody>
+      </table>
+      <small class="muted" id="range_note"></small>
+      <button type="button" class="small" id="range_edit">RAPTOR yüksekliğini ayarla</button>
+    </details>
     <details id="layers" open>
       <summary>Görünüm <small>· yalnız çizim</small></summary>
       <label class="lay"><input type="checkbox" id="v_uwb"><span class="sw" style="background: var(--uwb)"></span>UWB</label>
-      <label class="lay"><input type="checkbox" id="v_imu"><span class="sw" style="background: var(--imu)"></span>IMU</label>
       <label class="lay"><input type="checkbox" id="v_fused"><span class="sw" style="background: var(--fused)"></span>Füzyon</label>
       <label class="lay hidden" id="lay_truth"><input type="checkbox" id="v_truth"><span class="sw" style="background: var(--truth)"></span>Sentetik gerçek</label>
       <hr>
@@ -276,12 +295,18 @@ td:first-child { color: var(--ink2); width: 40%; padding-right: 8px; }
       <label class="lay" id="lay_circles"><input type="checkbox" id="v_circles">Mesafe çemberleri (UWB)</label>
       <div class="foot2"><button id="t_clear" class="small">İzleri Temizle</button>
         <button type="button" class="info" aria-controls="i_layers" aria-expanded="false" title="Açıklama">i</button></div>
+      <hr>
+      <b>Referans noktaları</b>
+      <div class="refin"><input id="rp_x" type="number" step="0.01" placeholder="X [m]"><input id="rp_y" type="number" step="0.01" placeholder="Y [m]">
+        <button id="rp_ok" class="small">Ekle</button></div>
+      <div id="rp_list"></div>
       <div class="infobox" id="i_layers" hidden>
         <p>Bu kutular yalnız haritadaki çizimi değiştirir: üstteki X/Y değerleri, sensör okuma, hesap ve kayıt sürer.
           Gizliyken iz birikmeye devam eder; açınca görünür. Seçimler bu tarayıcıda saklanır.</p>
         <p>Kaynak kutusu o kaynağın noktasını, izini ve yön okunu birlikte açar/kapatır. Soluk kesikli halka: son geçerli
           konum, güncel değil. Mesafe çemberi: güncel UWB mesajında etiketin her anchor’a yatay mesafesi.</p>
         <p>“İzleri Temizle” yalnız çizilen izleri siler; hesap ve kayıt etkilenmez.</p>
+        <p>Referans noktaları yalnız bu tarayıcıda saklanır ve çizilir; sunucuya, füzyona ve kayda gitmez.</p>
       </div>
     </details>
   </div>
@@ -299,6 +324,29 @@ td:first-child { color: var(--ink2); width: 40%; padding-right: 8px; }
     <details id="st_log" class="hidden" open><summary>Pi’deki programın son satırları</summary><pre id="logtail"></pre></details>
   </div>
 
+  <div id="p_stats" class="pane hidden">
+    <header><b>Konum istatistikleri</b><button class="small" data-close>Kapat ✕</button></header>
+    <p>Aracı sabit tutun. İki tablo aynı süre boyunca geçerli konumları toplar. Paneli kapatsanız da ölçüm sürer.</p>
+    <label class="f">Gerçek konum <select id="stat_point"><option value="">Elle gir veya boş bırak</option></select></label>
+    <div class="grid3">
+      <label class="f">X (m)<input id="stat_x" inputmode="decimal" placeholder="—"></label>
+      <label class="f">Y (m)<input id="stat_y" inputmode="decimal" placeholder="—"></label>
+      <label class="f">Yön (°)<input id="stat_yaw" inputmode="decimal" placeholder="—"></label>
+    </div>
+    <div class="buttons"><button id="stat_go" class="primary">Ölçümü başlat</button><button id="stat_reset">Sıfırla</button></div>
+    <p id="stat_state" role="status"></p>
+    <details open><summary>RMSE · Kök ortalama kare hata</summary>
+      <table aria-label="RMSE" id="stat_rmse"></table>
+      <p class="muted">Konum hatası için gerçek X ve Y, açı hatası için gerçek yön gerekir. Boş bırakılan referans için sonuç gösterilmez.</p>
+    </details>
+    <details open><summary>Standart sapma</summary>
+      <table aria-label="Örnek standart sapması" id="stat_sd"></table>
+      <p class="muted">Ölçümlerin kendi ortalaması etrafındaki dağılımı. En az iki örnek gerekir. Referans gerekmez.</p>
+    </details>
+    <p class="muted">X, Y ve 2B değerleri cm, yön derece cinsindedir. 2B, X ve Y sonuçlarının kareleri toplamının kareköküdür. N geçerli konum sayısıdır. Yön yalnızca açı üreten kaynaklarda hesaplanır.</p>
+    <p class="muted">Sonuçlar bu sayfada tutulur. Yeni deney veya sayfa yenileme ölçümü sıfırlar. Kayıt dosyaları ve filtre ayarları değişmez.</p>
+  </div>
+
   <!-- Alan ve Anchor Ayarları -->
   <div id="p_arena" class="pane hidden">
     <header><b>Alan ve Anchor Ayarları</b><span>
@@ -306,6 +354,9 @@ td:first-child { color: var(--ink2); width: 40%; padding-right: 8px; }
       <button class="small" data-close>Kapat ✕</button></span></header>
     <div class="infobox" id="i_arena" hidden><p id="a_file"></p><div id="a_notes"></div></div>
     <div id="a_lock" class="box warn hidden"></div>
+    <h3>RAPTOR · Hareketli UWB ve IMU</h3>
+    <label class="f"><span><b id="mobile_tag">T2</b> anteninin yerden yüksekliği (Z) <span class="u"></span></span><input id="f_tag_z" inputmode="decimal"></label>
+    <p class="muted">Zeminden anten merkezine kadar ölçün. T2 ve IMU birlikte yükseldiğinde yalnızca bu değeri değiştirin. İki sensör aynı yükseklikte ve hareket boyunca sabit yükseklikte kabul edilir.</p>
     <h3>Alan sınırları <span class="u"></span></h3>
     <div class="grid2">
       <label class="f">x en küçük<input id="f_x_min" inputmode="decimal"></label>
@@ -320,8 +371,6 @@ td:first-child { color: var(--ink2); width: 40%; padding-right: 8px; }
       “Haritada seç” kaba bir x, y verir; şerit metre değerini yazın.</div>
     <div class="anch muted"><span></span><span>x</span><span>y</span><span>z (yükseklik)</span><span></span></div>
     <div id="a_anchors"></div>
-    <h3>Etiket</h3>
-    <label class="f">tag z: etiket anteninin yerden yüksekliği <span class="u"></span><input id="f_tag_z" inputmode="decimal"></label>
     <div id="a_sources_row" class="hidden">
       <h3>Önceki bir dosyadan doldur</h3>
       <div class="grid3"><select id="a_sources" style="grid-column: span 2"></select><button id="b_asource">Forma yükle</button></div>
@@ -354,16 +403,42 @@ td:first-child { color: var(--ink2); width: 40%; padding-right: 8px; }
     <button id="b_splace" class="place small" style="margin-top:6px">x0, y0’ı haritada seç (kaba)</button>
     <div class="cond" id="s_state"></div>
     <div class="buttons"><button id="b_sgo" class="primary">Başlangıcı Uygula / Yeni Deney</button></div>
-    <small>Uygulayınca 5 s kalibrasyon yapılır; robotu kıpırdatmayın.</small>
+    <small>Uygulayınca 30 s kalibrasyon yapılır; robotu kıpırdatmayın.</small>
   </div>
 
   <!-- Kayıt -->
+  <div id="p_imu" class="pane hidden">
+    <header><b>IMU</b><button class="small" data-close>Kapat ✕</button></header>
+    <label class="lay"><input type="checkbox" id="v_imu"><span class="sw" style="background: var(--imu)"></span><b>IMU Konumunu Göster</b></label>
+    <small>Açıkken IMU konumu haritada ve üstteki X/Y göstergelerinde görünür. Yalnız çizim; hesap ve kayıt sürer.</small>
+    <div id="imu_slot" class="imuslot">
+    <button type="button" class="ro none" id="ro_imu" data-src="imu" aria-expanded="false" aria-controls="pop" style="--c: var(--imu)"
+            title="IMU ayrıntıları"><b class="nm">IMU</b><span class="v">X:<b id="imu_x">—</b>m</span><span class="v">Y:<b id="imu_y">—</b>m</span>
+      <span class="st" id="imu_st">Veri yok</span><span class="mt" id="imu_mt"></span><span class="caret" aria-hidden="true">▾</span></button>
+    </div>
+    <div id="estbox">
+      <div class="row"><b>IMU kestirici</b>
+        <button type="button" class="info" aria-controls="i_est" aria-expanded="false" title="Açıklama">i</button></div>
+      <div class="row"><select id="c_est" title="S1–S6 ve modları"></select>
+        <button type="button" class="small" id="b_est">Uygula</button></div>
+      <small id="est_line">Bilinmiyor</small>
+      <div class="infobox float" id="i_est" hidden>
+        <p>Seçim yalnız arka uç onu desteklediğini bildirirse gönderilir; desteklemiyorsa hiçbir şey değişmez ve sayfa
+          hangi algoritmanın gerçekten çalıştığını yazar. Başka bir kestiriciye ya da simüle veriye kendiliğinden geçilmez.</p>
+        <p>Önerilen: S3 yalnız NHC (sentetik değerlendirmede kovaryansı tutarlı tek seçenek). Robot üzerinde doğrulanmadı.</p>
+      </div>
+    </div>
+    <div id="v_rest" class="hidden">
+      <p>Deneysel IMU algoritması: yalnız araç gerçekten duruyorsa onaylayın, hareketten önce kaldırın. Sakin IMU, sabit hızla gitmeyi durmaktan ayıramaz.</p>
+      <button id="b_rest">Araç duruyor: onayla</button> <button id="b_move">Duruş onayını kaldır</button>
+      <p>Duruş: <b id="v_reststate">—</b></p></div>
+  </div>
   <div id="p_rec" class="pane hidden">
     <header><b id="r_title">Kayıt</b><span>
       <button type="button" class="info" aria-controls="i_rec" aria-expanded="false" title="Açıklama">i</button>
       <button class="small" data-close>Kapat ✕</button></span></header>
     <div class="infobox" id="i_rec" hidden>
-      <p>Kayıt yeni bir deney başlatır: ilk 5 s robot kıpırdamaz (IMU kalibrasyonu). “Başlatmadan kaydet” yalnız ham UWB ve
+      <p>Kayıt yeni bir deney başlatır: ilk 30 s robot kıpırdamaz (IMU kalibrasyonu). “Başlatmadan kaydet” yalnız ham UWB ve
         IMU’yu yazar; IMU ve füzyon başlatılmaz.</p>
       <p>Durdurmak canlı haritayı kapatmaz; UWB, IMU ve füzyon gösterilmeye devam eder.</p>
     </div>
@@ -392,7 +467,7 @@ td:first-child { color: var(--ink2); width: 40%; padding-right: 8px; }
       </div>
       <label class="f" style="margin-top:6px">Montaj notu<input id="t_mount" placeholder="IMU ve etiket nerede, nasıl sabitlendi"></label>
       <div class="buttons"><button id="b_rgo" class="primary">Kaydı Başlat</button></div>
-      <small>İlk 5 s robotu kıpırdatmayın (IMU kalibrasyonu).</small>
+      <small>İlk 30 s robotu kıpırdatmayın (IMU kalibrasyonu).</small>
     </div>
   </div>
 
@@ -421,10 +496,6 @@ td:first-child { color: var(--ink2); width: 40%; padding-right: 8px; }
   <!-- Gelişmiş -->
   <div id="p_adv" class="pane hidden">
     <header><b>Gelişmiş</b><button class="small" data-close>Kapat ✕</button></header>
-    <div id="v_rest" class="hidden">
-      <p>Deneysel IMU algoritması: yalnız araç gerçekten duruyorsa onaylayın, hareketten önce kaldırın. Sakin IMU, sabit hızla gitmeyi durmaktan ayıramaz.</p>
-      <button id="b_rest">Araç duruyor: onayla</button> <button id="b_move">Duruş onayını kaldır</button>
-      <p>Duruş: <b id="v_reststate">—</b></p></div>
     <details open><summary>Konum ayrıntıları</summary><table id="v_methods"></table></details>
     <details open><summary>Örnek hızları ve veri yaşı</summary><table id="v_timing"></table></details>
     <details><summary>Uyarılar</summary><div id="v_warnings"></div></details>
@@ -477,8 +548,8 @@ for (const m of METHODS) trails[m.key] = [];
 
 // ---- "Görünüm": drawing only. Kept in this browser (localStorage) and never sent to a server, so showing or
 //      hiding a source cannot reach the readers, the estimators, the replay comparison or a recording.
-const VIS_KEY = 'raptor.fusion.gorunum.v1';
-const VIS_DEFAULT = {uwb: true, imu: true, fused: true, truth: true, trail: true, heading: true, circles: false, open: true};
+const VIS_KEY = 'raptor.fusion.gorunum.v2';   // v2: IMU starts hidden
+const VIS_DEFAULT = {uwb: true, imu: false, fused: true, truth: true, trail: true, heading: true, circles: false, open: true};
 const vis = loadVis();
 function loadVis() {
   const out = {...VIS_DEFAULT};
@@ -527,17 +598,22 @@ function age(p) { const n = nowData(); return (p && n !== null) ? Math.max(0, n 
 function connect() {
   const stream = new EventSource('/events');
   stream.onopen = () => { pageUp = tried = true; render(); };
-  stream.onerror = () => { pageUp = false; tried = true; render(); };
+  stream.onerror = () => { pageUp = false; tried = true; pauseStats(); render(); };
   stream.onmessage = e => {
     const m = JSON.parse(e.data);
     if (m.type === 'arena') onArena(m);
     else if (m.type === 'status') onStatus(m);
-    else if (m.type === 'pose') onPose(m);
+    else if (m.type === 'pose') {
+      collectStats(m);
+      const shown = displayFusion(m, $('c_hold').checked);
+      if (m.source === 'fused') collectStats(shown, 'shown');
+      onPose(shown);
+    }
   };
 }
 function forget(keys) { for (const k of keys) { trails[k] = []; delete valid[k]; delete poses[k]; delete arrivals[k]; broken[k] = false; } }
 function onArena(m) {
-  if (m.session !== arenaId) { forget(Object.keys(trails)); lastExperiments = null; fitAuto = true; }
+  if (m.session !== arenaId) { resetStats(true); forget(Object.keys(trails)); lastExperiments = null; fitAuto = true; }
   arena = m; arenaId = m.session;
   layout(); render();
   loadTrails(m.session);
@@ -554,6 +630,13 @@ async function loadTrails(session) {      // after a reload or a reconnection: t
     }
     render();
   } catch (e) { /* trails start from now */ }
+}
+function displayFusion(m, enabled) {
+  const xy = m.details?.rest_display?.xy;
+  if (!enabled || m.source !== 'fused' || !m.pose || m.status === 'NO_FIX' ||
+      m.details?.stale || m.details?.valid === false || !Array.isArray(xy) ||
+      xy.length !== 2 || !xy.every(Number.isFinite)) return m;
+  return {...m, pose: {...m.pose, x:xy[0], y:xy[1]}, held:true};
 }
 function onPose(m) {              // every source is followed whether it is drawn or not
   const k = m.source;
@@ -573,33 +656,44 @@ function onPose(m) {              // every source is followed whether it is draw
 function onStatus(m) {
   status = m; statusAt = performance.now();
   const ex = (m.experiment || {}).experiments;
-  if (lastExperiments !== null && ex !== undefined && ex !== lastExperiments) forget(['imu', 'fused']);   // a new start: old paths end
+  if (lastExperiments !== null && ex !== undefined && ex !== lastExperiments) {
+    resetStats(false);
+    forget(['imu', 'fused']);
+  }
+  if (!piUp()) pauseStats();
   if (ex !== undefined) lastExperiments = ex;
   layout(); render();
 }
 
 // ---- what is known about a source now: veri yok / güncel / güncel değil / bağlantı yok
+function diagnostic(k) {
+  const p = poses[k], d = p && p.details, q = d && d.diagnostic_pose;
+  return p && p.status === 'NO_FIX' && d.valid === false && !d.stale && q &&
+    [q.x, q.y, q.heading].every(Number.isFinite) ? {...p, pose: q} : null;
+}
+function displayPose(k) { return diagnostic(k) || valid[k]; }
 function rowState(k) {
-  const v = valid[k], p = poses[k];
+  const v = displayPose(k), p = poses[k], diag = diagnostic(k);
   if (!pageUp || !piUp()) return v ? ['cut', 'bağlantı kesildi'] : ['none', 'veri yok'];
   if (!v) return ['none', 'veri yok'];
   const a = age(v);
-  if ((p && p !== v) || (a !== null && a > staleS(k))) return ['old', 'eski'];
-  return ['ok', 'güncel'];
+  if ((!diag && p && p !== v) || (a !== null && a > staleS(k))) return ['old', 'eski'];
+  return diag ? ['bad', 'güncel · güvenilmez (INVALID)'] : ['ok', 'güncel'];
 }
 function readoutState(k) {        // [class, short text] of a readout at the top
   if (fusionInfo().no_uwb && k !== 'imu') return ['none', 'Bu kayıtta yok'];
   if (!tried) return ['none', 'Bağlanıyor…'];
-  const [cls] = rowState(k), v = valid[k], p = poses[k];
+  const [cls] = rowState(k), v = displayPose(k), p = poses[k];
   if (!pageUp || !piUp()) return [cls, 'Bağlantı yok' + (v ? ' · son konum ' + ageText(age(v)) + ' önce' : '')];
   if (simulated(k) && mode() === 'live') return ['sim', 'SİMÜLE VERİ: canlı modda beklenmez, konum gerçek değil'];
   const phase = phaseState(k);
   if (phase) return phase;
   if (cls === 'none') return ['none', 'Veri yok'];
   if (cls === 'old') return ['old', 'Güncel değil · ' + ageText(age(v)) + ' önce'];
+  if (cls === 'bad') return ['bad', 'Güncel · güvenilmez (INVALID) · ' + (p.reason || 'geçersiz kestirim')];
   if (p && p.status === 'DEGRADED') return ['deg', k === 'uwb' ? 'güncel · zayıf (DEGRADED)' : 'güncel · kısıtlı (DEGRADED)'];
   const ev = estView();
-  if (k !== 'uwb' && ev && ev.backend === 'contract' && ev.state === 'degraded') return ['deg', 'güncel · kısıtlı çalışma'];
+  if (k === 'imu' && ev && ev.backend === 'contract' && ev.state === 'degraded') return ['deg', 'güncel · kısıtlı çalışma'];
   return ['ok', 'güncel'];
 }
 
@@ -638,16 +732,20 @@ function validity(k, cls) {       // [css class, text]: is the latest message a 
   if (!p) return ['', '—'];
   if (cls === 'old' || cls === 'cut') return ['warn', 'eski'];
   if (p.status === 'NO_FIX' || (p.details && p.details.valid === false)) return ['bad', 'geçersiz'];
-  if (k !== 'uwb' && ev && ev.backend === 'contract' && ev.valid === false) return ['bad', 'geçersiz'];
+  if (k === 'imu' && ev && ev.backend === 'contract' && ev.valid === false) return ['bad', 'geçersiz'];
   if (p.status === 'DEGRADED') return ['warn', 'kısıtlı'];
   return ['', 'geçerli'];
 }
 function renderMeta(k, cls) {
-  const v = valid[k], parts = [];
+  const v = displayPose(k), parts = [];
+  const sigma = (((poses[k] || {}).details || {}).sigma || {}).h_m;
+  if (sigma !== undefined) parts.push(['', 'σh ' + fmt(sigma, 2) + ' m']);
   if (simulated(k)) parts.push(['bad', 'SİMÜLE']);
   if (k !== 'uwb') {
     const h = v && v.pose.heading !== null && v.pose.heading !== undefined && cls !== 'none' ? fmt(wrapDeg(v.pose.heading * 180 / Math.PI), 1) + '°' : '—';
     parts.push(['', 'yön ' + h]);
+    const turn = poses[k]?.details?.turn_deg;
+    if (v && !['none', 'cut', 'old'].includes(cls) && Number.isFinite(turn)) parts.push(['', 'net dönüş ' + fmt(turn, 1) + '°']);
   }
   const r = rateOf(k);
   parts.push(['', r === null ? '— Hz' : fmt(r, r >= 10 ? 0 : 1) + ' Hz']);
@@ -725,7 +823,7 @@ function layout() {
 // ---- the three positions at the top
 function renderReadouts() {
   for (const m of READOUTS) {
-    const [cls, text] = readoutState(m.key), v = valid[m.key];
+    const [cls, text] = readoutState(m.key), v = displayPose(m.key);
     $('ro_' + m.key).className = 'ro ' + cls;
     renderMeta(m.key, cls);
     put($(m.key + '_x'), v && cls !== 'none' ? fmt(v.pose.x) : '—');
@@ -738,7 +836,14 @@ function renderReadouts() {
   $('uwbswitch').classList.toggle('hidden', hide);
   if (status && status.use_uwb !== undefined && document.activeElement !== $('c_uwb')) $('c_uwb').checked = !!status.use_uwb;
   $('c_uwb').disabled = !pageUp || !piUp();
+  const f = poses.fused, rest = f?.details?.rest_display;
+  $('c_hold').disabled = !status?.use_uwb || !!statRun?.active;
+  put($('hold_state'), !status?.use_uwb || !$('c_hold').checked ? 'Kapalı' :
+      !pageUp || !piUp() || !f?.pose || age(f) > staleS('fused') ? 'Veri bekleniyor' :
+      f.held ? 'Konum sabit' : rest ? 'Güvenilir merkez bekleniyor' : 'Canlı füzyon');
   $('lay_circles').classList.toggle('dim', !vis.uwb);
+  const imuHome = vis.imu ? $('readouts') : $('imu_slot');     // IMU readout: top row only when shown on the map
+  if ($('ro_imu').parentNode !== imuHome) imuHome.insertBefore($('ro_imu'), vis.imu ? $('ro_fused') : null);
   renderEstimator();
 }
 
@@ -841,8 +946,30 @@ function renderPlayer() {
   if (document.activeElement !== $('p_speed')) $('p_speed').value = String(p.speed);
   put($('b_pause'), p.paused ? 'Devam' : 'Duraklat');
 }
+$('range_edit').onclick = () => $('t_arena').click();
+function renderDistances() {
+  const anchors = arena?.anchors || [];
+  const fresh = uwbMessageCurrent();
+  const ranges = fresh ? poses.uwb.details.anchors : {};
+  const body = $('range_rows');
+  let invalidHeight = false;
+  while (body.rows.length > anchors.length) body.deleteRow(-1);
+  anchors.forEach((a, i) => {
+    const r = ranges[String(a.id)];
+    const ok = r?.status === 'OK';
+    const row = body.rows[i] || body.insertRow();
+    const values = ['A' + a.id, fmt(ok ? r.raw : null), fmt(ok ? r.floor_radius : null), fmt(a.z)];
+    values.forEach((value, j) => put(row.cells[j] || row.insertCell(), value));
+    invalidHeight ||= r?.excluded === 'range_shorter_than_height_difference';
+  });
+  const note = !fresh ? 'Güncel ölçüm yok' : invalidHeight ? 'Z farkı mesafeden büyük' : '';
+  put($('range_note'), 'T' + (arena?.tag_id ?? 2) + ' / IMU Z ' + fmt(arena?.tag_z, 3) + ' m' + (note ? ' · ' + note : ''));
+  $('range_edit').disabled = $('t_arena').disabled;
+}
 function render() {
   renderReadouts(); renderSummary(); renderBadges(); renderPlayer();
+  renderDistances();
+  if (openPanel === 'stats') renderStats();
   if (popFor) renderPop();
   if (openPanel === 'status') renderStatusPanel();
   if (openPanel === 'adv') renderAdvanced();
@@ -854,9 +981,36 @@ function render() {
 
 // ---- details of one source, opened by clicking its readout
 function techRows(k) {             // technical values of one source (also in Gelişmiş)
-  const rows = [], p = poses[k], d = (p && p.details) || {}, v = valid[k];
+  const rows = [], p = poses[k], d = (p && p.details) || {}, v = displayPose(k);
   const start = ((status || {}).experiment || {}).start, yaw0 = start && start.pose0 ? start.pose0.yaw_deg : null;
+  const continuous = d.yaw_unwrapped_deg ?? d.yaw_deg;
+  const netTurn = d.turn_deg ?? (Number.isFinite(continuous) && Number.isFinite(yaw0) ? continuous - yaw0 : null);
+  const turnRow = ['Birikmiş yaw / net dönüş', [continuous, netTurn].map(a => Number.isFinite(a) ? fmt(a, 1) + '°' : '—').join(' / ')];
   const yaw = () => v && v.pose.heading !== null && v.pose.heading !== undefined ? fmt(wrapDeg(v.pose.heading * 180 / Math.PI), 1) + '°' : '—';
+  if (k !== 'uwb' && d.state === 'invalid' && !d.stale && !d.diagnostic_pose && !d.diagnostics_contract) {
+    rows.push(['Diagnostic API', 'Running backend omits INVALID coordinates. Deploy updated Pi code and restart with approval; browser reload / PC reconnect alone is insufficient.']);
+  }
+  if (k === 'imu') {
+    const m = d.motion;
+    if (!m) rows.push(['Stationary / ZUPT / ZARU', 'Unavailable from running backend']);
+    else {
+      rows.push(['Stationary (IMU heuristic)', `${m.stationary ?? 'unknown'}; ${m.detector_reason || 'tests pass'}; ${(m.detector_flags || []).join(', ')}`]);
+      rows.push(['Estimated velocity (m/s)', (m.velocity_mps || []).map(x => fmt(x, 3)).join(', ') + `; speed ${fmt(m.speed_mps, 3)}`]);
+      for (const name of ['zupt', 'zaru']) {
+        const u = m[name] || {};
+        rows.push([name.toUpperCase() + ' (latest IMU sample)', `${u.enabled ? 'enabled' : 'disabled'}; ${u.accepted ? 'accepted' : 'not applied'}; ${u.reason || 'unknown'}`]);
+      }
+      const ad = m.adaptive;
+      if (ad) rows.push(['Adaptive (' + ad.profile + ')', `hareket ${ad.motion_state}; duruş güveni ${fmt(ad.p_stationary, 2)}; yanal NHC ${ad.lateral_nhc}; ZUPT ${ad.zupt_active ? 'aktif' : 'pasif'}; ZARU ${ad.zaru_active ? 'aktif' : 'pasif'}; hız ${fmt(ad.speed_mps, 3)} m/s; kurtarma ${ad.recovery_state}` + (ad.iss_speed_mps === null || ad.iss_speed_mps === undefined ? '' : `; serbest IMU hızı ${fmt(ad.iss_speed_mps, 3)} m/s`)]);
+      rows.push(['Constraint counters (all IMU samples)', JSON.stringify(m.counts || {})]);
+      rows.push(['Detector statistics / entry thresholds (SI)', JSON.stringify(m.detector_stats_si || {}) + ' / ' + JSON.stringify(m.detector_entry_si || {})]);
+      rows.push(['Calibration / time', `profile ${m.calibration_profile}; norm reference ${fmt(m.norm_reference_m_s2, 4)} m/s^2; sensor ns ${m.t_sensor_ns}; ${m.step}`]);
+    }
+  }
+  if (k !== 'uwb') {
+    rows.push(['Son durum', p ? `${p.status} — ${p.reason || d.text || ''}` : '—']);
+    if (d.sigma && d.sigma.h_m !== undefined) rows.push(['σh, σyaw', `${fmt(d.sigma.h_m, 2)} m, ${fmt(d.sigma.yaw_deg, 1)}°`]);
+  }
   if (k === 'uwb') {
     rows.push(['Son durum', p ? `${p.status}${p.reason ? ' — ' + p.reason.replaceAll('_', ' ') : ''}` : '—']);
     rows.push(['Anchor / HDOP / residual', p ? `${d.anchors_used ?? '—'} / ${fmt(d.hdop, 2)} / ${p.residual_rms == null ? '—' : fmt(p.residual_rms * 100, 1) + ' cm'}` : '—']);
@@ -866,12 +1020,12 @@ function techRows(k) {             // technical values of one source (also in Ge
     rows.push(['Yaw (−180…180°)', yaw()]);
     if (d.causal) rows.push(['Düzeltmesiz (nedensel) x, y', `${fmt(d.causal.x)}, ${fmt(d.causal.y)} m`]);
     if (d.corrected) rows.push([`Durma düzeltmeli (${d.correction}) x, y`, `${fmt(d.corrected.x)}, ${fmt(d.corrected.y)} m`]);
-    if (d.yaw_deg !== undefined) rows.push(['Birikmiş yaw / toplam dönüş', `${fmt(d.yaw_deg, 1)}° / ${yaw0 === null ? '—' : fmt(d.yaw_deg - yaw0, 1) + '°'}`]);
+    if (d.yaw_deg !== undefined) rows.push(turnRow);
     if (d.still !== undefined) rows.push(['Hareket', `${d.still ? 'sakin (kesin durma değil)' : 'hareket'}, hız ${fmt(d.speed, 2)} m/s, roll ${fmt(d.roll_deg, 1)}°, pitch ${fmt(d.pitch_deg, 1)}°`]);
   } else if (k === 'fused') {
     rows.push(['Yaw (−180…180°)', yaw()]);
-    if (d.sigma) rows.push(['σx, σy, σyaw', `${fmt(d.sigma.x * 100, 1)} cm, ${fmt(d.sigma.y * 100, 1)} cm, ${fmt(d.sigma.yaw_deg, 1)}°`]);
-    if (d.yaw_deg !== undefined) rows.push(['Birikmiş yaw / toplam dönüş', `${fmt(d.yaw_deg, 1)}° / ${yaw0 === null ? '—' : fmt(d.yaw_deg - yaw0, 1) + '°'}`]);
+    if (d.sigma && d.sigma.h_m === undefined) rows.push(['σx, σy, σyaw', `${fmt(d.sigma.x * 100, 1)} cm, ${fmt(d.sigma.y * 100, 1)} cm, ${fmt(d.sigma.yaw_deg, 1)}°`]);
+    if (d.yaw_deg !== undefined) rows.push(turnRow);
     if (d.uwb) rows.push(['UWB kabul / red / sıfırlama', `${d.uwb.accepted} / ${d.uwb.rejected} / ${d.uwb.resets}` +
         (d.uwb.last_reason ? ` (son red: ${REASON[d.uwb.last_reason] || d.uwb.last_reason})` : '')]);
     if (d.uwb && d.uwb.last_nis !== null && d.uwb.last_nis !== undefined) rows.push(['Son NIS', fmt(d.uwb.last_nis, 2)]);
@@ -893,10 +1047,12 @@ function restText(d) {
 }
 function startRow() {
   const start = ((status || {}).experiment || {}).start;
-  return start ? ['Başlangıç', `${start.init_source}: x0 ${fmt(start.pose0.x_m)} m, y0 ${fmt(start.pose0.y_m)} m, yaw0 ${fmt(start.pose0.yaw_deg, 1)}°`] : null;
+  return start && start.pose0 ? ['Başlangıç', `${start.init_source}: x0 ${fmt(start.pose0.x_m)} m, y0 ${fmt(start.pose0.y_m)} m, yaw0 ${fmt(start.pose0.yaw_deg, 1)}°`] : null;
 }
 function detailRows(k) {
   const m = METHODS.find(x => x.key === k), v = valid[k], rows = [['Durum', readoutState(k)[1]]];
+  const diag = diagnostic(k);
+  if (diag) rows.push(['Tanısal konum (INVALID; navigasyon için değil)', `x ${fmt(diag.pose.x)} m, y ${fmt(diag.pose.y)} m · ${ageText(age(diag))} önce`]);
   if (v) rows.push(['Son geçerli konum', `x ${fmt(v.pose.x)} m, y ${fmt(v.pose.y)} m · ${ageText(age(v))} önce`]);
   rows.push(['Ölçülen nokta', m.point]);
   const r = rateOf(k);
@@ -983,7 +1139,7 @@ function doAction(a) {
 
 // ---- panels: one at a time, at the right of the map, only while open
 let openPanel = null;
-const PANELS = {status: 'p_status', arena: 'p_arena', start: 'p_start', rec: 'p_rec', open: 'p_open', adv: 'p_adv'};
+const PANELS = {status: 'p_status', arena: 'p_arena', start: 'p_start', imu: 'p_imu', rec: 'p_rec', open: 'p_open', adv: 'p_adv', stats: 'p_stats'};
 function openP(name, keep) {
   if (openPanel === name && !keep) name = null;
   if (openPanel === 'arena' && name !== 'arena') arenaClose();
@@ -1012,6 +1168,7 @@ let aform = null, preview = null, previewTimer = null, previewSeq = 0;
 function anchorInputs() { return Object.keys((aform && aform.form.anchors) || {}); }
 function fillArena(doc) {
   aform = doc;
+  put($('mobile_tag'), 'T' + (arena?.tag_id ?? 2));
   const f = doc.form;
   for (const k of [...LIMITS, 'tag_z']) $('f_' + k).value = f[k] ?? '';
   const box = $('a_anchors'); box.replaceChildren();
@@ -1256,6 +1413,137 @@ $('b_ref').onclick = async () => {
   const doc = await act('reference', {x_m: $('r_x').value, y_m: $('r_y').value, yaw_deg: $('r_yaw').value, how: $('r_how').value, point: $('r_point').value});
   if (doc) for (const id of ['r_x', 'r_y', 'r_yaw']) $(id).value = '';
 };
+// ---- reference points: drawing only, kept in this browser and never sent (not the fusion, not a recording)
+// Static-point measurements. Welford moments use constant space per source.
+function newMoment() { return {n: 0, mean: 0, m2: 0, squared: 0}; }
+function addMoment(a, value, target, angle = false) {
+  if (angle && a.n) value = a.mean + wrapDeg(value - a.mean);
+  const delta = value - a.mean;
+  a.mean += delta / ++a.n;
+  a.m2 += delta * (value - a.mean);
+  if (target !== null) a.squared += (angle ? wrapDeg(value - target) : value - target) ** 2;
+}
+function statValue(a, target, rmse) {
+  if (rmse) return a.n && target !== null ? Math.sqrt(a.squared / a.n) : null;
+  return a.n > 1 ? Math.sqrt(Math.max(0, a.m2) / (a.n - 1)) : null;
+}
+function statValues(row, ref, rmse) {
+  const x = statValue(row.x, ref.x, rmse), y = statValue(row.y, ref.y, rmse);
+  return [row.x.n, x, y, x == null || y == null ? null : Math.hypot(x, y), statValue(row.yaw, ref.yaw, rmse)];
+}
+let statRun = null;
+const statFields = ['stat_x', 'stat_y', 'stat_yaw', 'stat_point'];
+function resetStats(clear) {
+  statRun = null;
+  for (const id of statFields) {
+    $(id).disabled = false;
+    if (clear) $(id).value = '';
+  }
+  put($('stat_state'), 'Ölçüm bekleniyor.');
+  $('t_stats').classList.remove('measuring');
+  put($('t_stats'), 'İstatistikler');
+}
+function pauseStats() {
+  if (!statRun?.active) return;
+  statRun.active = false;
+  $('t_stats').classList.remove('measuring');
+  put($('t_stats'), 'İstatistikler');
+  put($('stat_state'), 'Ölçüm durdu. Yeni ölçüm için sıfırlayın.');
+}
+const statSources = [...READOUTS.map(r => r.key === 'fused' ? {...r,title:'Füzyon (filtre)'} : r),
+                     {key:'shown',title:'Füzyon (ekran)'}];
+function collectStats(m, key = m.source) {
+  if (!statRun?.active || !pageUp || !piUp() || !m.pose || m.status === 'NO_FIX' ||
+      (fusionInfo().no_uwb && m.source !== 'imu') ||
+      m.details?.stale || m.details?.valid === false || ![m.t, m.pose.x, m.pose.y].every(Number.isFinite)) return;
+  const row = statRun.rows[key], elapsed = age(m);
+  if (!row || m.t <= row.last || elapsed === null || elapsed > staleS(m.source)) return;
+  row.last = m.t;
+  const ref = statRun.ref;
+  addMoment(row.x, m.pose.x * 100, ref.x);
+  addMoment(row.y, m.pose.y * 100, ref.y);
+  if (m.source !== 'uwb' && Number.isFinite(m.pose.heading))
+    addMoment(row.yaw, m.pose.heading * 180 / Math.PI, ref.yaw, true);
+}
+function startStats() {
+  const read = id => {
+    const text = $(id).value.trim().replace(',', '.');
+    return text === '' ? null : Number(text);
+  };
+  const x = read('stat_x'), y = read('stat_y'), yaw = read('stat_yaw');
+  if ([x,y,yaw].some(v => v !== null && !Number.isFinite(v)) || (x === null) !== (y === null)) {
+    put($('stat_state'), 'X ve Y değerlerini birlikte girin veya ikisini de boş bırakın. Sayıları kontrol edin.');
+    return;
+  }
+  const rows = Object.create(null);
+  for (const {key} of statSources)
+    rows[key] = {last: poses[key === 'shown' ? 'fused' : key]?.t ?? -Infinity, x: newMoment(), y: newMoment(), yaw: newMoment()};
+  statRun = {active: true, rows, ref: {x: x === null ? null : x*100, y: y === null ? null : y*100, yaw}};
+  for (const id of statFields) $(id).disabled = true;
+  $('t_stats').classList.add('measuring');
+  put($('t_stats'), 'İstatistikler · ölçüyor');
+  put($('stat_state'), 'Ölçüm sürüyor. Hareket etmeden önce durdurun.');
+}
+function renderStats() {
+  const button = $('stat_go');
+  put(button, statRun?.active ? 'Ölçümü durdur' : 'Ölçümü başlat');
+  button.disabled = !statRun?.active && (!!statRun || !pageUp || !piUp());
+  for (const id of ['stat_rmse','stat_sd']) {
+    const tab = $(id);
+    if (!tab.rows.length) {
+      const header = tab.createTHead().insertRow();
+      for (const title of ['Kaynak','N','X','Y','2B','Yön']) header.append(el('th', '', title));
+      const body = tab.createTBody();
+      for (const {title} of statSources) {
+        const tr = body.insertRow();
+        tr.append(el('th', '', title));
+        for (let j=0; j<5; j++) tr.insertCell();
+      }
+    }
+    statSources.forEach(({key}, i) => {
+      const vals = statRun ? statValues(statRun.rows[key], statRun.ref, id === 'stat_rmse') : [0,null,null,null,null];
+      vals.forEach((v,j) => put(tab.rows[i+1].cells[j+1], j ? fmt(v, 2) : String(v)));
+    });
+  }
+}
+$('stat_go').onclick = () => {
+  if (statRun?.active) pauseStats();
+  else if (!statRun) startStats();
+  renderStats();
+};
+$('stat_reset').onclick = () => { resetStats(false); renderStats(); };
+$('stat_point').onchange = () => {
+  const point = refs[$('stat_point').value];
+  $('stat_x').value = point?.x ?? '';
+  $('stat_y').value = point?.y ?? '';
+};
+for (const id of ['stat_x', 'stat_y']) $(id).oninput = () => { $('stat_point').value = ''; };
+resetStats(true);
+
+const REF_KEY = 'raptor.fusion.refs.v1';
+let refs = [], refEdit = null;
+try { refs = (JSON.parse(localStorage.getItem(REF_KEY) || '[]') || []).filter(p => Number.isFinite(p.x) && Number.isFinite(p.y)); } catch (e) { refs = []; }
+function saveRefs() { try { localStorage.setItem(REF_KEY, JSON.stringify(refs)); } catch (e) { /* not kept */ } }
+function renderRefs() {
+  const select = $('stat_point');
+  select.replaceChildren(new Option('Elle gir veya boş bırak', ''));
+  refs.forEach((p, i) => select.add(new Option(`R${i+1} · (${p.x}, ${p.y}) m`, String(i))));
+  $('rp_ok').textContent = refEdit === null ? 'Ekle' : 'Kaydet';
+  $('rp_list').replaceChildren(...refs.map((p, n) => {
+    const edit = el('button', 'small', 'Düzenle'), del = el('button', 'small', 'Sil');
+    edit.onclick = () => { refEdit = n; $('rp_x').value = p.x; $('rp_y').value = p.y; renderRefs(); };
+    del.onclick = () => { refs.splice(n, 1); refEdit = null; saveRefs(); renderRefs(); redraw(); };
+    const row = el('div', '', `R${n + 1} (${fmt(p.x)}, ${fmt(p.y)})`); const b = el('span'); b.append(edit, ' ', del); row.append(b); return row;
+  }));
+}
+$('rp_ok').onclick = () => {
+  const x = parseFloat($('rp_x').value), y = parseFloat($('rp_y').value);
+  if (!Number.isFinite(x) || !Number.isFinite(y)) { note('Referans noktası için X ve Y (m) girin.'); return; }
+  if (refEdit === null) refs.push({x, y}); else refs[refEdit] = {x, y};
+  refEdit = null; $('rp_x').value = ''; $('rp_y').value = ''; saveRefs(); renderRefs(); redraw();
+};
+renderRefs();
+$('c_hold').onchange = () => { broken.fused = true; render(); };
 $('c_uwb').onchange = () => act('uwb_fusion', {enabled: $('c_uwb').checked});    // the algorithm: not a display option
 
 // ---- map: one scale for x and y, metre grid, wheel zoom, drag to pan
@@ -1343,6 +1631,13 @@ function draw() {
   const noteBox = $('mapnote'); noteBox.replaceChildren();
   if (todo.length && !fusionInfo().no_uwb) noteBox.append(el('b', '', todo.join(', ') + ': ölçülmedi (TODO)'), ' — haritada yok');
   if (!shown.anchors.length && fusionInfo().no_uwb) noteBox.append('Bu kayıtta UWB yok · çerçeve: kaydın başlangıcı (0, 0, yaw 0)');
+  // reference points (browser only)
+  g.strokeStyle = cssv('--ink'); g.fillStyle = cssv('--ink'); g.lineWidth = 2; g.font = '600 12px system-ui, "Segoe UI", sans-serif';
+  refs.forEach((p, n) => {
+    const x = X(p.x), y = Y(p.y);
+    g.beginPath(); g.moveTo(x - 7, y - 7); g.lineTo(x + 7, y + 7); g.moveTo(x - 7, y + 7); g.lineTo(x + 7, y - 7); g.stroke();
+    text('R' + (n + 1), x + 9, y + 4, 'left', 'top');
+  });
   if (!preview) {
     // trails (a break at a data gap or after NO_FIX), then the points; a hidden source keeps collecting its trail
     for (const m of METHODS) {
@@ -1356,15 +1651,16 @@ function draw() {
     }
     const labels = [];
     for (const m of METHODS.slice().reverse()) {
-      const v = valid[m.key];
+      const v = displayPose(m.key), diag = diagnostic(m.key);
       if (!vis[m.key] || !v) continue;
-      const [cls] = rowState(m.key), current = cls === 'ok', x = X(v.pose.x), y = Y(v.pose.y), c = cssv(COLOR[m.key]);
+      const [cls] = rowState(m.key), current = cls === 'ok' || cls === 'bad', x = X(v.pose.x), y = Y(v.pose.y), c = cssv(diag ? '--critical' : COLOR[m.key]);
       g.strokeStyle = c; g.fillStyle = c; g.lineWidth = 2.5; g.globalAlpha = current ? 1 : 0.45;
       if (vis.heading && m.yaw && v.pose.heading !== null && v.pose.heading !== undefined) arrow(x, y, x + Math.cos(v.pose.heading) * 30, y - Math.sin(v.pose.heading) * 30);
       g.beginPath(); g.arc(x, y, m.key === 'truth' ? 5 : 8, 0, 2 * Math.PI);
       if (current && m.key !== 'truth') g.fill(); else { g.setLineDash(current ? [] : [3, 3]); g.stroke(); g.setLineDash([]); }
       g.globalAlpha = 1;
-      if (!current && !labels.some(([lx, ly]) => Math.hypot(lx - x, ly - y) < 40)) {      // one label where markers overlap
+      if (diag) { g.fillStyle = c; text(`${m.title} · INVALID${current ? '' : ' · eski'}`, x + 12, y - 12, 'left', 'bottom'); }
+      else if (!current && !labels.some(([lx, ly]) => Math.hypot(lx - x, ly - y) < 40)) {      // one label where markers overlap
         labels.push([x, y]); g.fillStyle = cssv('--ink2'); text(`Son geçerli konum · ${fmt(age(v), 0)} s`, x + 12, y + 12, 'left', 'top');
       }
       else if (m.key === 'uwb' && v.status === 'DEGRADED') { g.fillStyle = c; text('zayıf', x + 12, y - 12, 'left', 'bottom'); }

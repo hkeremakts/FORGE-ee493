@@ -93,6 +93,8 @@ def problem(event):
     if not _int(event.get('seq')) or not _int(event.get('t_recv_ns')):
         return 'envelope_incomplete'
     if kind == 'imu':
+        if event.get('accel_range_g', 2) not in (2, 4):
+            return 'imu_range_invalid'
         values = event.get('acc_g'), event.get('gyro_dps')
         if not all(isinstance(v, list) and len(v) == 3 for v in values):
             return 'imu_values_missing'

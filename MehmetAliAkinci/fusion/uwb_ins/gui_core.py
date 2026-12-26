@@ -16,13 +16,16 @@ import math
 from .. import core as legacy
 from .config import UwbInsConfig
 from .engine import UwbInsEngine
+from .rest_display import RestDisplay
 
 # GUI catalog pair -> fusion/uwb_ins inertial algorithm (only pairs uwb_ins can run; others are not offered)
 ALGORITHM = {('S1', 'baseline'): 'S1_strapdown', ('S2', 'combined'): 'S2_zupt_zaru', ('S3', 'nhc'): 'S3_nhc',
-             ('S3', 'nhc_zupt_zaru'): 'S3_nhc_zupt_zaru', ('S4', 'heuristic'): 'S4_heuristic',
+             ('S3', 'nhc_zupt_zaru'): 'S3_nhc_zupt_zaru', ('S3', 'stop_recovery'): 'S3_stop_recovery',
+             ('S3', 'adaptive_board'): 'S3_adaptive_board', ('S3', 'adaptive_robot'): 'S3_adaptive_robot',
+             ('S4', 'heuristic'): 'S4_heuristic',
              ('S4', 'learned'): 'S4_learned', ('S5', 'fixed'): 'S5_fixed', ('S5', 'learned'): 'S5_learned',
              ('S6', 's3_nhc'): 'S3_nhc', ('S6', 'deterministic'): 'S6_deterministic'}
-DEFAULT = ('S3', 'nhc')
+DEFAULT = ('S3', 'nhc_zupt_zaru')   # stationary aiding at rest (inertial.STARTUP_NORM); S3 NHC-only selectable
 FUSED_FALLBACK = 'S3_nhc'          # S4 / S5 have no measurement interface: the fused engine keeps S3 NHC-only
 STATUS = {'VALID': 'FIX', 'DEGRADED': 'DEGRADED', 'INVALID': 'NO_FIX'}
 
@@ -54,6 +57,7 @@ class UwbInsCore(legacy.FusionCore):
         self.latest = {}                        # 'imu', 'fused' -> newest estimate record
         self.selected, self.active = DEFAULT, None
         self.supported = supported_pairs()
+        self.rest_display = RestDisplay(self.config.ekf.uwb_timeout_s)
         self.engine_failed = None
 
     # ---- engines
@@ -66,6 +70,7 @@ class UwbInsCore(legacy.FusionCore):
         return UwbInsConfig().with_set(sets)
 
     def _start(self, t_ns, init):
+        self.rest_display.clear()
         self.experiments += 1
         self.engines, self.latest, self.engine_failed = {}, {}, None
         self.imu_only = self.fused = self.attitude = None
@@ -107,7 +112,8 @@ class UwbInsCore(legacy.FusionCore):
             for record in engine.submit(event):
                 self.output({'kind': 'uwb_ins', 'engine': name, 't_ns': event['t_ns'], **record})
                 if record['type'] == 'estimate':
-                    self.latest[name] = record
+                    # Engine time starts at its first input, not at the session origin.
+                    self.latest[name] = dict(record, data_t_s=self.rel_s(engine.t0_ns) + record['t_s'])
                 elif record['type'] == 'event':
                     self._event(event['t_ns'], 'uwb_ins_' + record['name'], engine=name, text=record['text'])
 
@@ -119,7 +125,13 @@ class UwbInsCore(legacy.FusionCore):
             failure = imu.filter.startup_failure() if imu.filter is not None else None
             failed = imu.failed or self.engines['fused'].failed
             if failed and self.phase != 'failed':
-                self.phase, self.phase_text = 'failed', f'estimator failed: {failed}'
+                self.phase = 'failed'
+                if 'gyro_saturation' in failed or 'gap_too_large' in failed:
+                    cause = ('Jiroskop ölçüm sınırı aşıldı' if 'gyro_saturation' in failed
+                             else 'IMU ölçümleri arasında uzun boşluk oluştu')
+                    self.phase_text = f'{cause}. Aracı sabit tutup deneyi yeniden başlatın. ({failed})'
+                else:
+                    self.phase_text = f'estimator failed: {failed}'
                 self._event(t_ns, 'fusion_failed', text=self.phase_text)
             elif self.phase == 'calibrating' and failure:
                 self.phase, self.phase_text = 'failed', ('IMU startup rejected (' + ', '.join(failure) +
@@ -130,6 +142,8 @@ class UwbInsCore(legacy.FusionCore):
                 self.start_info = {'source': self.init['mode'], 'imu_estimator': list(self.active)}
                 self._event(t_ns, 'experiment_started', **self.start_info)
         if self.phase == 'running':
+            if self.rest_display.points and not self._at_rest(self.rel_s(t_ns)):
+                self.rest_display.clear()
             self._emit_estimates(t_ns)
         else:
             self._publish_waiting(t_ns)
@@ -139,8 +153,21 @@ class UwbInsCore(legacy.FusionCore):
             self._feed(event, ('imu', 'fused') if self.use_uwb else ('imu',))
         return super()._uwb(event, late)
 
+    def _at_rest(self, t):
+        imu = self.latest.get('imu') or {}
+        return (self.use_uwb and self.phase == 'running'
+                and (imu.get('motion') or {}).get('stationary') is True
+                and 'imu_stale' not in (imu.get('reasons') or [])
+                and 0 <= t - imu['data_t_s'] <= self.config.timing.imu_stale_s)
+
     def _uwb_fix(self, event, record, late):
-        return None      # the fused engine runs its own UWB pipeline on every packet (_uwb)
+        if late:
+            return
+        t = self.rel_s(event['t_ns'])
+        if self._at_rest(t):
+            self.rest_display.add(t, self._uwb_output(event, record))
+        else:
+            self.rest_display.clear()
 
     def _record_imu(self, t_ns):
         return None      # engine records are written by _feed
@@ -150,6 +177,8 @@ class UwbInsCore(legacy.FusionCore):
 
     # ---- controls
     def _control(self, event):
+        if event['name'] == 'uwb_fusion':
+            self.rest_display.clear()
         if event['name'] != 'imu_estimator':
             return super()._control(event)
         value = event.get('value') or {}
@@ -164,17 +193,29 @@ class UwbInsCore(legacy.FusionCore):
     # ---- outputs
     def _pose(self, source, t_s, record):
         status = STATUS[record['status']]
+        data_t = record['data_t_s']
+        stale = t_s - data_t > self.config.timing.imu_stale_s or 'imu_stale' in record.get('reasons', [])
+        finite = all(isinstance(record.get(k), (int, float)) and math.isfinite(record[k])
+                     for k in ('tag_x', 'tag_y', 'yaw_deg'))
         details = {'state': record['status'].lower(), 'text': '; '.join(record.get('reasons') or []),
-                   'valid': record['status'] != 'INVALID', 'simulated': self.mode == 'demo',
-                   'algorithm': record.get('algorithm'), 'point': 'tag', 'yaw_deg': record.get('yaw_deg'),
-                   'yaw_wrapped_deg': None if record.get('yaw_deg') is None else legacy.wrap_deg(record['yaw_deg']),
+                   'valid': record['status'] != 'INVALID' and finite and not stale,
+                   'stale': stale, 'simulated': self.mode == 'demo',
+                   'algorithm': record.get('algorithm'), 'point': 'tag',
+                   'diagnostics_contract': 'raptor.diagnostics/1', 'motion': record.get('motion'),
+                   'yaw_deg': record.get('yaw_deg') if finite else None,
+                   'yaw_unwrapped_deg': record.get('yaw_unwrapped_deg') if finite and not stale else None,
+                   'turn_deg': record.get('turn_deg') if finite and not stale else None,
+                   'yaw_wrapped_deg': legacy.wrap_deg(record['yaw_deg']) if finite else None,
                    'sigma': {'h_m': record.get('sigma_h_m'), 'yaw_deg': record.get('sigma_yaw_deg')},
                    'consistency': record.get('consistency'), 'anchors': record.get('anchors')}
-        if status == 'NO_FIX' or record.get('tag_x') is None:
-            return legacy.pose_message(source, t_s, 'NO_FIX', reason=details['text'] or 'no estimate',
+        if status == 'NO_FIX' or not finite or stale:
+            if status == 'NO_FIX' and finite and not stale:
+                details['diagnostic_pose'] = {'x': record['tag_x'], 'y': record['tag_y'],
+                                              'heading': math.radians(record['yaw_deg'])}
+            return legacy.pose_message(source, data_t, 'NO_FIX', reason=details['text'] or 'no estimate',
                                        details=details)
         heading = None if record.get('yaw_deg') is None else math.radians(record['yaw_deg'])
-        return legacy.pose_message(source, t_s, status, record['tag_x'], record['tag_y'], heading,
+        return legacy.pose_message(source, data_t, status, record['tag_x'], record['tag_y'], heading,
                                    reason=details['text'] or None, details=details)
 
     def messages(self, t_ns):
@@ -186,6 +227,8 @@ class UwbInsCore(legacy.FusionCore):
             record = self.latest.get(name)
             out.append(self._pose(name, t_s, record) if record else
                        legacy.pose_message(name, t_s, 'NO_FIX', reason='no estimate yet', details={'state': 'running'}))
+        if self._at_rest(t_s) and out[1]['pose'] is not None:
+            out[1]['details']['rest_display'] = self.rest_display.snapshot(t_s)
         return out
 
     def estimator_block(self, now_s=None):

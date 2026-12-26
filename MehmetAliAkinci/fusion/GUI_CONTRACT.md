@@ -1,5 +1,11 @@
 # Live localization page: data contract with the fusion backend
 
+## Stationary tag display (2026-12-17)
+
+The uwb_ins fused pose keeps the filter coordinates. Optional details.rest_display contains samples and xy (metres, null while collecting). The browser applies xy to the fused readout, trail and marker only, retaining heading. Duruşta sabitle (WGM) defaults on per page load. The switch is locked during statistics capture. Filter and displayed statistics use matching timestamps. A stable display does not imply accurate positioning.
+
+The existing IMU stationary flag gates a 2 s window with at least 7 distinct in-bounds fixes. Weight is proportional to anchor count (capped at four), inverse squared HDOP (floor 1), and 1/(1+(residual_m/0.10)^2), halved for degraded fixes. At least 70% must lie within 12 cm of the weighted geometric median. A replacement must differ by over 15 cm, stay within 5 cm of its candidate for 2 s and exceed the original inlier weight per sample by over 10%. These are experimental heuristics. Motion, disabled UWB, NO_FIX, device reset or timeout discard the lock. No correction is fed into the filter.
+
 Version `raptor.imu_estimator/1` (2026-12-14, branch `mehmetali/localization-gui-update`). GUI side:
 `fusion/estimator_ui.py` (checks and view), `fusion/web.py` (status, `/control`, `/imu-estimators`),
 `fusion/station.py` (PC link), `fusion/web/index.html` (page). Tests: `fusion/tests/test_estimator_ui.py`.
@@ -10,6 +16,13 @@ mathematics, the EKF, timing or recording. A backend that does not implement it 
 S1-S6 cannot be selected and names the algorithm that really runs (`imu.algorithm`, today `tilt` or `strapdown`).
 
 ## 1. Status document: `imu_estimator`
+
+On the uwb_ins backend, pose details retain wrapped yaw_deg for compatibility. yaw_unwrapped_deg
+accumulates shortest signed heading increments and turn_deg subtracts the requested initial yaw.
+These estimates include filter corrections. They are independent per engine and restart with each
+experiment. A complete turn can therefore read 360 degrees while the map points forward.
+This assumes less than 180 degrees of rotation per engine output. A latched IMU failure
+requires a restart and provides no current pose. Old points remain historical only.
 
 The backend adds this object to the runtime status document (`Runtime.status_doc`, published as `type: status`).
 All fields are required unless marked optional.
@@ -86,3 +99,25 @@ Update rate on the page = pose messages per data second over the last 2 s (page 
 4. Keep `imu` poses from the active estimator only; mark any synthetic source.
 5. Run `python -m unittest fusion.tests.test_estimator_ui` (from `MehmetAliAkinci`); the `FakeBackend` test shows
    the expected block.
+
+
+## 6. Diagnostic telemetry (2026-12-14)
+
+ESKF pose details advertise `diagnostics_contract: raptor.diagnostics/1`. Fresh finite INVALID
+coordinates are carried only in `details.diagnostic_pose` (x/y metres, heading radians); `pose`
+remains null, `status=NO_FIX`, `valid=false`. They never enter navigation trails. A missing
+contract and missing coordinates on an INVALID message means the running backend cannot supply
+that diagnostic; the PC proxy cannot reconstruct it. The page reports this explicitly.
+
+`details.motion` (`raptor.motion/1`) carries the latest IMU sample's detector decision, reason,
+flags, statistics and entry thresholds in SI, gyro quiet gate, estimated navigation-frame velocity
+(x/y/z m/s), speed, profile, norm reference, sensor timestamp and integration step. ZUPT/ZARU each
+report enabled, accepted at this sample, reason and NIS. No update can mean disabled, detector
+rejection, or waiting for its update period; it does not necessarily mean innovation rejection.
+Cumulative constraint counters cover every IMU sample, including updates between GUI publications.
+Stationarity is an IMU heuristic, not independent proof of zero velocity. Unavailable telemetry
+is shown as unavailable, never inferred from NO_FIX or from a legacy configuration checkbox.
+
+The station attaches to an existing Pi process without replacing its code. A browser reload or
+reattachment does not deploy backend changes. Deployment and Pi restart require authorization;
+then verify this contract in `/state` before hardware acceptance.

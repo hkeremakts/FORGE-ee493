@@ -149,7 +149,7 @@ class ServerTests(unittest.TestCase):
         status, kind, body = self.client.get('/')
         self.assertEqual(status, 200)
         self.assertIn('text/html', kind)
-        for text in ('Füzyonda UWB kullan', 'Alan ve Anchor Ayarları', 'Başlangıç Konumu', 'İzleri Temizle', 'Gelişmiş',
+        for text in ("UWB'yi Füzyonda Kullan", 'Alan ve Anchor Ayarları', 'Başlangıç Konumu', 'İzleri Temizle', 'Gelişmiş',
                      'Haritaya sığdır', 'Uygula ve Kaydet', 'Vazgeç', 'Başlangıcı Uygula / Yeni Deney'):
             self.assertIn(text.encode(), body)
         self.assertTrue(wait_for(lambda: self.app.finished, 20))

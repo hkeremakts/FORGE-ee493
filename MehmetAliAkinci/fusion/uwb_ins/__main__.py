@@ -215,7 +215,8 @@ def cmd_live(args):
     begin = {'kind': 'control', 'name': 'session_begin', 't_ns': time.monotonic_ns(),
              'value': {'init': init, 'software': 'fusion.uwb_ins'}}
     inputs.write(json.dumps(begin) + '\n')
-    acq = LiveAcquisition(shim, None if args.no_imu else mpu_opener(), None if args.no_uwb else (args.serial or DEFAULT_SERIAL))
+    acq = LiveAcquisition(shim, None if args.no_imu else mpu_opener(accel_range_g=args.accel_range_g),
+                          None if args.no_uwb else (args.serial or DEFAULT_SERIAL))
     eng = UwbInsEngine(cfg, arena, start, emit=lambda r: (write(r), status(r)))
     eng.submit(begin)     # same event stream as a later `replay` of this folder (same time origin)
     print(f'recording to {folder}; keep the robot still until the EVENT started line (IMU startup window). Ctrl+C stops.')
@@ -309,6 +310,7 @@ def main(argv=None):
     p.add_argument('--arena', help=f'default {paths.LIVE_ARENA}')
     p.add_argument('--serial', default=None, help='UWB tag serial port (default: the fusion default port)')
     p.add_argument('--no-imu', action='store_true')
+    p.add_argument('--accel-range-g', type=int, choices=(2, 4), default=2)
     p.add_argument('--no-uwb', action='store_true')
     p.add_argument('--mode', choices=MODES)
     p.add_argument('--out-dir', default=str(paths.ROOT / 'data' / 'uwb_ins'))

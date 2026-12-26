@@ -41,6 +41,7 @@ class ImuReader(threading.Thread):
         try:
             self.imu = self.open_imu()
             self.description = self.imu.description()
+            self.stats['range_g'] = (self.description or {}).get('range_g')
         except (OSError, ImportError, RuntimeError) as exc:
             self.imu = None
             self.stats['last_error'] = str(exc)
@@ -78,7 +79,10 @@ class ImuReader(threading.Thread):
                 failures = 0
                 self.seq += 1
                 self.stats['samples'] += 1
-                self.emit(imu_event(self.seq, start, end, reading[:3], reading[3:6], self.latency_ns))
+                event = imu_event(self.seq, start, end, reading[:3], reading[3:6], self.latency_ns)
+                if self.stats.get('range_g') in (2, 4):
+                    event['accel_range_g'] = self.stats['range_g']
+                self.emit(event)
             due += self.period_s
             delay = due - time.monotonic()
             if delay > 0:

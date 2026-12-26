@@ -1,6 +1,32 @@
 # UWB + IMU füzyon çalışma alanı
 
-> UWB + IMU error-state fusion (2026-12-14): the new ESKF with direct UWB range updates lives in [uwb_ins/](uwb_ins/README.md) (English; terminal, replay and Pi live). This page and its planar EKF are unchanged.
+Selectable MPU accelerometer range (2026-12-15, maa-2026-12-15-mpu-range).
+From MehmetAliAkinci run `.\fusion\fusion_live.ps1 -AccelRangeG 4` to request ±4 g.
+The default remains ±2 g. Finish any active recording before changing range.
+If the Pi program is already running, stop it first with `.\fusion\fusion_live.ps1 -Stop`.
+Verify imu_sensor.range_g and imu_sensor.accel_lsb_per_g in session.json.
+Hardware accuracy and the built-in S3 calibration at ±4 g remain unverified.
+
+Deployment completed 2026-12-14: current backend running on Pi; localhost:8090 /state confirms
+`raptor.diagnostics/1` and `raptor.motion/1`, session `6fede9e6`. Configuration and recordings
+preserved; S3/nhc restored; GUI left running. Deployment record: `maa-2026-12-14-deploy-live-diagnostics`.
+This supersedes the deployment-pending note below; no accuracy tests or Git writes.
+
+
+**Live diagnostic follow-up (2026-12-14):** read-only `/state` inspection found the running Pi backend
+still omits INVALID coordinates (no `diagnostic_pose`), despite fresh 100 Hz IMU input. Local fixes
+are not deployed. The station can attach to an existing Pi process without copying new code;
+verify `details.diagnostics_contract=raptor.diagnostics/1` after an authorized deployment/restart.
+The IMU details panel now exposes detector reasons/statistics, velocity, ZUPT/ZARU outcomes and
+counters, or explicitly reports unavailable backend telemetry. S3/nhc and S6/s3_nhc disable
+ZUPT/ZARU by design. Thresholds and estimator defaults are unchanged. See [API contract](GUI_CONTRACT.md#6-diagnostic-telemetry-2026-12-14).
+
+
+> Live ESKF update (2026-12-14): the page uses [uwb_ins/](uwb_ins/README.md). Fresh finite INVALID estimates appear as red diagnostic positions, never navigation poses or trail points. Stale data are labelled separately; readouts, status and details show current sigma, heading and reasons. Calibration requires **30 s at rest**. The planar engine remains available explicitly.
+
+Pi dependency for this engine: `python3-numpy` in addition to `python3-yaml`, `python3-serial` and `python3-smbus` (`sudo apt install python3-numpy` if missing). No dependency installation or Pi verification was performed for this fix.
+
+Restart from `MehmetAliAkinci/fusion`: finish any recording, stop the running station with Ctrl+C, then run `.\fusion_live.ps1` and reload the browser. For a Pi process left running, use `.\fusion_live.ps1 -Stop` first. The launch and recording workflow is unchanged.
 
 > Startup validation update (2026-12-11): fusion now rejects a calibration disturbed on any accelerometer or gyro axis. This does not fix lift/turn drift. See [resumed investigation](RESUME_AUDIT_20261211.md). No Pi deployment has been performed.
 
@@ -11,6 +37,8 @@
 > İki algoritmada da sensör ölçüm sınırına (±2 g, ±250 °/s) dayanırsa durum satırı uyarır.
 >
 > **Saha testi planı: [YARIN_TEST_PLANI.md](YARIN_TEST_PLANI.md).**
+>
+> **Deneysel Adaptive Board / Adaptive Robot IMU profilleri (yalnız çevrimdışı doğrulandı): sabah testi [SABAH_IMU_TEST_REHBERI.md](SABAH_IMU_TEST_REHBERI.md), rapor [imu_research/OVERNIGHT_IMU_RESEARCH.md](imu_research/OVERNIGHT_IMU_RESEARCH.md).**
 
 IMU ve UWB etiketi aynı Pi'de, **tek monotonik saatle** okunur; her ölçüm ham hâliyle ve bütün zaman damgalarıyla tek bir oturum klasörüne yazılır. Aynı kayıt PC'de donanımsız tekrar oynatılır ve aynı sonucu verir.
 
@@ -45,7 +73,7 @@ Eski canlı haritanın sadeliğiyle: üstte üç büyük konum, ortada geniş ha
 - **Füzyonda UWB kullan:** göstergelerin yanında ayrı bir anahtar; füzyonun hesabını değiştirir (kapalıyken füzyon yalnız IMU ile ilerler; UWB konumu yine hesaplanır, gösterilir, kaydedilir). Haritadaki görünürlükle ilgisi yoktur.
 - **Harita:** ekranın geri kalanı (panel kapalıyken tam genişlik). Gerçek en-boy oranı, metre ızgarası ve eksenler, anchor adları ve konumları; UWB, IMU ve füzyon noktaları ve izleri; IMU ve füzyonda yön oku. Tekerlekle yakınlaştır, sürükleyerek kaydır, **Haritaya sığdır** ile geri dön. Veri kesilirse son geçerli konum soluk halkayla ve yaşıyla ("Son geçerli konum · 12 s") kalır; iz veri boşluğunda ve NO_FIX'te kopar. Hata metinleri haritanın üstüne kutu olarak basılmaz.
 - **Görünüm** (haritanın sağ üstünde, yalnız çizim): **UWB**, **IMU**, **Füzyon** kutuları o kaynağın noktasını, izini ve yön okunu birlikte açıp kapatır; ilk açılışta üçü de açıktır. Altında **İzler**, **Yön okları**, **Mesafe çemberleri (UWB)** (güncel UWB mesajındaki her anchor'a yatay mesafe; varsayılan kapalı) ve **İzleri Temizle**. Seçimler bu tarayıcıda saklanır (yenileyince korunur) ve **sunucuya hiç gönderilmez**: gizlemek X/Y değerlerini, sensör okumayı, hesabı, kaydı ve kayıt incelemedeki "birebir tekrarlandı" karşılaştırmasını etkilemez. Gizliyken iz birikmeye devam eder; açınca görünür.
-- **Paneller** (sağda, yalnız açıkken; **Kapat ✕**): **Alan ve Anchor Ayarları** x/y en küçük–en büyük (genişlik ve uzunluk metre olarak yazılır), A1–A4 x, y, z, tag z; birimler dosyanın birimidir (cm). Yazarken haritada önizleme görünür; **Uygula ve Kaydet** Pi'deki UWB çözücüsünü hemen günceller ve PC'deki `raptor/UWB/config/arena_live.yaml`'ı yazar (Pi bağlı değilse yalnız PC dosyası). Kayıt sürerken kilitlidir; çalışan IMU/füzyon deneyi kaydedince durur (çerçeve değişti). Kaydedilmiş oturumların `arena.yaml` kopyası hiç değişmez. Dosya adı, birim ve sürüm başlığın yanındaki **i** düğmesinde. **Başlangıç Konumu:** elle (x0, y0, yaw0) ya da UWB'den (x0, y0 UWB ortalaması, yaw0 elle); "Başlangıcı Uygula / Yeni Deney" 5 s kalibrasyon başlatır; alanlar boş gelir, uydurma 0 yazılmaz. **Kayıt**, **Kayıt Aç** (inceleme) ve **Gelişmiş** (örnek hızları, veri yaşları, zamanlama, uyarılar, işaret koyma, ölçülen bitiş referansı, parametreler ve dosyalar, bağlantı ayrıntısı).
+- **Paneller** (sağda, yalnız açıkken; **Kapat ✕**): **Alan ve Anchor Ayarları** x/y en küçük–en büyük (genişlik ve uzunluk metre olarak yazılır), A1–A4 x, y, z, tag z; birimler dosyanın birimidir (cm). Yazarken haritada önizleme görünür; **Uygula ve Kaydet** Pi'deki UWB çözücüsünü hemen günceller ve PC'deki `raptor/UWB/config/arena_live.yaml`'ı yazar (Pi bağlı değilse yalnız PC dosyası). Kayıt sürerken kilitlidir; çalışan IMU/füzyon deneyi kaydedince durur (çerçeve değişti). Kaydedilmiş oturumların `arena.yaml` kopyası hiç değişmez. Dosya adı, birim ve sürüm başlığın yanındaki **i** düğmesinde. **Başlangıç Konumu:** elle (x0, y0, yaw0) ya da UWB'den (x0, y0 UWB ortalaması, yaw0 elle); "Başlangıcı Uygula / Yeni Deney" 30 s kalibrasyon başlatır; alanlar boş gelir, uydurma 0 yazılmaz. **Kayıt**, **Kayıt Aç** (inceleme) ve **Gelişmiş** (örnek hızları, veri yaşları, zamanlama, uyarılar, işaret koyma, ölçülen bitiş referansı, parametreler ve dosyalar, bağlantı ayrıntısı).
 - Uzun açıklamalar başlıkların yanındaki **i** düğmesine tıklayınca açılır (fareyle üzerine gelmek gerekmez); ilk açılışta hepsi kapalıdır. İşlem sonuçları haritanın altında kısa bir bildirim olarak görünür (hatalar kapatılana kadar kalır).
 
 ## Komutlar (bu klasörden: `MehmetAliAkinci/fusion`)
@@ -60,7 +88,7 @@ Eski canlı haritanın sadeliğiyle: üstte üç büyük konum, ortada geniş ha
 | Demo (yalnız geliştirici; sentetik sensör ve anchor) | PC | `python fusion_cli.py demo` → `http://127.0.0.1:8092/` |
 | Kullanılacak parametreleri gör / denetle | PC | `python fusion_cli.py params --set 'mount.tag_offset_m=[0.12,0.0]'` |
 | Kayıt (sayfasız, yalnız terminal) | Pi, SSH | `python3 fusion_cli.py record --test static --repeat 1` (Ctrl+C ile biter; yalnız kayıt, tahminciler başlamaz) |
-| Kayıt + IMU-only + füzyon, elle başlangıç | Pi, SSH | `python3 fusion_cli.py record --test lturn --repeat 1 --start manual --x0 -1.20 --y0 -0.60 --yaw0 0` (ilk 5 s robot kıpırdamaz) |
+| Kayıt + IMU-only + füzyon, elle başlangıç | Pi, SSH | `python3 fusion_cli.py record --test lturn --repeat 1 --start manual --x0 -1.20 --y0 -0.60 --yaw0 0` (ilk 30 s robot kıpırdamaz) |
 | Kayıt + füzyon, x0/y0 UWB'den | Pi, SSH | `python3 fusion_cli.py record --test lturn --repeat 1 --start uwb --yaw0 0` (yaw0 yine elle girilir) |
 | Kayıtlı oturumları listele | PC veya Pi | `python fusion_cli.py sessions` |
 | Replay ile kaydın birebir tekrarlandığını doğrula | PC | `python fusion_cli.py check data/sessions/<oturum>` |

@@ -82,7 +82,8 @@ def probe_command(arena_name):
             "pgrep -f '[f]usion_cli.py live' >/dev/null && echo FUSION; true")
 
 
-def start_command(arena_name, host, port, assignments=(), no_imu=False, no_uwb=False, imu_profile=False):
+def start_command(arena_name, host, port, assignments=(), no_imu=False, no_uwb=False, imu_profile=False,
+                  accel_range_g=2):
     """Unpack the copied code and start the program detached from this SSH session (it keeps running, and
     recording, if the network drops). Prints STARTED, or EXITED and the end of its log."""
     args = ['python3', '-u', 'fusion/fusion_cli.py', 'live', '--host', host, '--port', str(int(port)),
@@ -91,6 +92,10 @@ def start_command(arena_name, host, port, assignments=(), no_imu=False, no_uwb=F
         args += ['--set', f"'{item}'"]
     if no_imu:
         args.append('--no-imu')
+    elif accel_range_g in (2, 4):
+        args += ['--accel-range-g', str(int(accel_range_g))]
+    else:
+        raise ValueError('Invalid accelerometer range')
     if no_uwb:
         args.append('--no-uwb')
     if imu_profile:
@@ -193,6 +198,7 @@ def pack(archive, arena_path, root=paths.ROOT, stamp=None, imu_profile=None):
         parts = info.name.split('/')
         if ('__pycache__' in parts or parts[:2] == ['fusion', 'data'] or parts[:2] == ['fusion', 'tests']
                 or parts[:2] == ['fusion', 'analysis'] or parts[:3] == ['fusion', 'uwb_ins', 'results']
+                or parts[:2] == ['fusion', 'imu_research']          # offline research harness, never needed live
                 or info.name.endswith(('.pyc', '.tmp'))):
             return None
         info.uid = info.gid = 0
@@ -219,7 +225,9 @@ class Station:
 
     def __init__(self, pi_address, port=8090, arena_path=paths.LIVE_ARENA, assignments=(), transport=None,
                  no_imu=False, no_uwb=False, key=None, sessions_dir=paths.SESSIONS, base_url=None,
-                 retry_s=RETRY_S, blocked_retry_s=BLOCKED_RETRY_S, clock=time.monotonic, imu_profile=None):
+                 retry_s=RETRY_S, blocked_retry_s=BLOCKED_RETRY_S, clock=time.monotonic, imu_profile=None,
+                 accel_range_g=2):
+        self.accel_range_g = accel_range_g
         self.address, self.port = pi_address, int(port)
         self.arena_path = Path(arena_path)
         if not SAFE_NAME.match(self.arena_path.name):
@@ -360,7 +368,7 @@ class Station:
         self._set('starting', 'wait', 'Program Pi’de başlatılıyor…')
         code, out, err = self.transport.run(start_command(self.arena_path.name, self.address, self.port,
                                                           self.assignments, self.no_imu, self.no_uwb,
-                                                          bool(self.imu_profile)), timeout=90)
+                                                          bool(self.imu_profile), self.accel_range_g), timeout=90)
         if code != 0:
             self._set('start_failed', 'error', 'Pi’de başlatma komutu çalışmadı: ' + ssh_problem(code, err, self.key))
             return 'retry'
@@ -492,6 +500,12 @@ class Station:
         text, level = info['text'], info['level']
         if info['connected']:
             fusion = (self.pi_arena or {}).get('fusion') or {}
+            reader = ((self.pi_status or {}).get('readers') or {}).get('imu') or {}
+            actual = reader.get('range_g')
+            if not self.no_imu and actual != self.accel_range_g and (actual is not None or self.accel_range_g == 4):
+                level = 'warn'
+                text += (f" IMU ±{self.accel_range_g} g ayarı doğrulanamadı. "
+                         "Kayıt bittikten sonra fusion_live.ps1 -Stop ile durdurup yeniden başlatın.")
             if fusion.get('params_sha') and fusion['params_sha'] != self.expected_sha:
                 level = 'warn'
                 text += (' Pi’deki program başka parametrelerle başlatılmış (-Set farklı); yenileri için '

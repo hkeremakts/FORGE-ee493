@@ -54,11 +54,21 @@ class UwbInsFilter:
         self.cfg, self.arena = config, arena
         algorithm = config.inertial.algorithm
         self.pipe, self.updatable = inertial.make(algorithm, profile, period_ns, config.inertial.nhc_lever_arm_m,
-                                                  mounting)
+                                                  mounting, adaptive=config.inertial.adaptive)
         if config.mode == 'fused' and not self.updatable:
             raise ValueError(f'{algorithm} has no error-state measurement interface: use it with mode=imu_only, or '
                              f'select one of {", ".join(inertial.ESKF)} for fusion')
         self.nav = self.pipe.navigator if self.updatable else None
+        if algorithm == 'S3_stop_recovery':
+            self.nav.limit_slow_nhc_yaw = True
+        if config.inertial.limit_nhc_xy:
+            self.nav.nhc_xy_limit_m = .20
+        if config.inertial.limit_stop_xy:
+            self.nav.limit_stop_xy = True
+        if config.inertial.protect_nhc_tilt:
+            self.nav.protect_nhc_tilt = True
+        if config.inertial.limit_accel_bias:
+            self.nav.limit_accel_bias = True
         self.l_tag = np.array(config.geometry.tag_lever_arm_m, dtype=float)
         self.start = None              # (x, y, yaw_rad, position sigma m, yaw sigma rad)
         self.frame = None              # S4/S5: (x0, y0, yaw0, p_nav0) for the rigid N0 -> arena transform
@@ -154,6 +164,41 @@ class UwbInsFilter:
         if result is not None and not result.succeeded:
             return list(getattr(result, 'reasons', None) or ['failed'])
         return None
+
+    def motion_diagnostics(self):
+        """Read-only telemetry; updates are per IMU sample, totals survive GUI decimation."""
+        o, nav = self.last_out, self.nav
+        if o is None or nav is None:
+            return None
+        from algorithms.zupt_zaru_ins.detector import STAT_NAMES, DetectorFlag
+        finite = lambda x: float(x) if x is not None and math.isfinite(x) else None
+        det = nav.detector.last_output
+        gd = nav.gyro_detector.last_output if nav.gyro_detector is not None else det
+        def update(name, gate):
+            enabled = getattr(nav.aided, name + '_enabled')
+            res = getattr(o, name, None)
+            reason = ('disabled_by_mode' if not enabled else
+                      res.reason if res is not None else
+                      'detector_unavailable' if gate is None else
+                      (gate.reason or 'detector_moving') if not gate.stationary else 'waiting_update_period')
+            return dict(enabled=enabled, accepted=bool(res is not None and res.accepted),
+                        reason=reason, nis=None if res is None else finite(res.nis))
+        return dict(contract='raptor.motion/1', t_sensor_ns=o.t_sensor_ns, step=o.step,
+                    velocity_mps=[float(v) for v in nav.state.v],
+                    speed_mps=float(np.linalg.norm(nav.state.v)),
+                    stationary=None if det is None else det.stationary,
+                    stationary_s=None if det is None else det.stationary_duration_s,
+                    detector_reason='unavailable' if det is None else det.reason,
+                    detector_flags=[] if det is None else DetectorFlag.describe(det.flags),
+                    detector_score=None if det is None else finite(det.score),
+                    detector_stats_si={} if det is None or det.stats is None else
+                        {k: finite(v) for k, v in zip(STAT_NAMES, det.stats)},
+                    detector_entry_si=dict(nav.detector.cfg.entry),
+                    gyro_quiet=None if gd is None else gd.stationary,
+                    zupt=update('zupt', det), zaru=update('zaru', gd),
+                    counts=dict(nav.aid_counts), calibration_profile=self.cfg.inertial.profile,
+                    norm_reference_m_s2=nav.detector.g_ref,
+                    adaptive=nav.adaptive_diag() if hasattr(nav, 'adaptive_diag') else None)
 
     def pose(self):
         """Arena-frame estimate: dict with x, y (IMU point), tag x, y, yaw, 1-sigma values (None before the start)."""

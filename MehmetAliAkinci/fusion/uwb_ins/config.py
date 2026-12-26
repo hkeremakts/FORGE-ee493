@@ -21,11 +21,26 @@ def _positive(section, obj, *names):
 
 @dataclass(frozen=True)
 class InertialParams:
-    algorithm: str = 'S3_nhc'            # inertial.ALGORITHMS; S3 NHC-only through the S6 interface (S6 report decision)
+    algorithm: str = 'S3_nhc_zupt_zaru'  # inertial.ALGORITHMS; S3 NHC + ZUPT + ZARU (stationary aiding at rest)
     profile: str = 'B'                   # S0 calibration profile: B validated default (needs 30 s at rest), A raw baseline
     nhc_lever_arm_m: tuple = (0.0, 0.0, 0.0)   # IMU -> NHC constraint point (rear axle centre), body axes, m
+    limit_nhc_xy: bool = False  # experimental 0.20 m per direct NHC position correction
+    limit_stop_xy: bool = False  # experimental 0.30 m per gravity or ZUPT correction
+    protect_nhc_tilt: bool = False
+    limit_accel_bias: bool = False
+    adaptive: str = ''  # S3_adaptive_* only: 'key=value;...' overrides of AdaptiveConfig (experimental profiles)
 
     def check(self):
+        if not isinstance(self.limit_accel_bias, bool):
+            raise ValueError('inertial.limit_accel_bias must be boolean')
+        if not isinstance(self.protect_nhc_tilt, bool):
+            raise ValueError('inertial.protect_nhc_tilt must be boolean')
+        if not isinstance(self.limit_nhc_xy, bool):
+            raise ValueError('inertial.limit_nhc_xy must be boolean')
+        if not isinstance(self.limit_stop_xy, bool):
+            raise ValueError('inertial.limit_stop_xy must be boolean')
+        if not isinstance(self.adaptive, str):
+            raise ValueError("inertial.adaptive must be a 'key=value;key=value' string")
         if self.profile not in ('A', 'B'):
             raise ValueError("inertial.profile must be 'A' or 'B' (profile C is experimental and not used for fusion)")
         if len(self.nhc_lever_arm_m) != 3:
@@ -137,6 +152,10 @@ class UwbInsConfig:
             raise ValueError(f'mode must be one of {MODES}')
         for name in SECTIONS:
             getattr(self, name).check()
+        if self.mode != 'imu_only' or self.inertial.algorithm != 'S3_stop_recovery':
+            for option in ('limit_nhc_xy', 'limit_stop_xy', 'protect_nhc_tilt', 'limit_accel_bias'):
+                if getattr(self.inertial, option):
+                    raise ValueError(f'{option} requires imu_only and S3_stop_recovery')
         if self.uwb.latency_s >= self.health.reorder_hold_s:
             raise ValueError('uwb.latency_s must be smaller than health.reorder_hold_s')
 

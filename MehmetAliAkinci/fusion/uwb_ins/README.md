@@ -1,14 +1,176 @@
 # UWB + IMU error-state fusion (`fusion/uwb_ins`, 0.1.0, 2026-12-14)
 
-One error-state Kalman filter for the RAPTOR robot. It uses the IMU-stage ESKF (default: S3 NHC-only through the S6
+One error-state Kalman filter for the RAPTOR robot. It uses the IMU-stage ESKF (default: S3 NHC + ZUPT + ZARU through the S6
 interface) for propagation, and UWB enters as measurement updates of that same 15-state error covariance. UWB-only,
 IMU-only and fused operation run from the same input events. Evidence status: **offline only.** The software is
-verified on synthetic inputs and replayed local recordings. No real UWB + IMU data with a usable UWB signal exist, the
-Pi has not run it, and no physical accuracy is claimed.
+verified on synthetic inputs and replayed local recordings. The December 15 Demo1 logs include valid UWB ranges.
+There is no surveyed continuous trajectory.
 
 Evaluation: [results/table.md](results/table.md) (synthetic), [results/real_replay.md](results/real_replay.md)
-(recordings). The older loosely coupled planar EKF of `fusion/` (fusion_live.ps1, map page) is unchanged and is still
-the system behind the live map page.
+(recordings). The browser runtime uses `gui_core.py` with `ekf.engine=uwb_ins`.
+
+## Experimental adaptive profiles: Adaptive Board / Adaptive Robot (2026-12-15)
+
+`S3_adaptive_board` and `S3_adaptive_robot` (GUI: **IMU > S3 > Adaptive Board (deneysel)** /
+**Adaptive Robot (deneysel)**) are `AdaptiveNavigator` (`raptor/IMU/algorithms/hybrid_ins/adaptive.py`), a subclass
+of the S3 navigator with the same inputs and outputs. They add an adaptive lateral NHC, a rest-anchored free
+strapdown that decides ZUPT guard releases and cruise holds, and the Erken ZUPT heuristics as fallback. Both work in
+every mode (IMU-only, fused). They are **not** the default; the default and every existing option are unchanged
+(replay of 5 recordings x 3 modes with the default configuration is identical to the previous code).
+Evidence: offline replay and synthetic simulation only; no hardware run with these profiles yet. Report:
+[../imu_research/OVERNIGHT_IMU_RESEARCH.md](../imu_research/OVERNIGHT_IMU_RESEARCH.md); morning protocol:
+[../SABAH_IMU_TEST_REHBERI.md](../SABAH_IMU_TEST_REHBERI.md).
+
+```powershell
+python -m fusion.uwb_ins replay $session --mode imu_only --set inertial.algorithm=S3_adaptive_board --set health.reorder_hold_s=0.011 --set uwb.latency_s=0
+python -m fusion.uwb_ins replay $session --mode imu_only --set inertial.algorithm=S3_adaptive_board --set "inertial.adaptive=lateral_mode=fixed;iss_release=false"
+python -m fusion.imu_research compare <session folder name>    # S3 / Erken ZUPT / Adaptive Board / Adaptive Robot at each rest
+```
+
+`inertial.adaptive` takes `key=value;...` overrides of `AdaptiveConfig` and is rejected for other algorithms.
+Diagnostics (`motion.adaptive` in outputs.jsonl and the IMU tab): motion state, stationary confidence, lateral NHC
+state, ZUPT/ZARU active, speed, free-strapdown speed, recovery state.
+
+## Experimental acceleration bias step limit (2026-12-15)
+
+From MehmetAliAkinci run the following, then repeat without --limit-accel-bias.
+For 001718 use --yaw-deg 0. The -90 degree heading for 002825 is inferred.
+
+```powershell
+$session = 'fusion/data/sessions/Demo1_r1_20261215_002825'
+python -m fusion.uwb_ins.demo1_motion $session --yaw-deg -90 --limit-nhc-xy --limit-stop-xy --protect-nhc-tilt --limit-accel-bias
+```
+
+The replay setting `--set inertial.limit_accel_bias=true` requires IMU-only S3_stop_recovery.
+It is off by default. The ESKF already estimates the residual body-frame accelerometer bias.
+After gating and other gain limits, this option scales only the three accelerometer bias
+gain rows when the proposed increment exceeds 0.01 m/s² in Euclidean norm. It applies
+to NHC, ZUPT, ZARU and stop gravity. Multiple updates may occur per sample. The same
+modified gain enters the Joseph covariance update, which is approximate under this
+residual-dependent rule. The threshold was evaluated on the two Demo1 recordings.
+The replay prints final bias and per-observation limit counts for the last segment.
+
+## Experimental NHC tilt protection (2026-12-15)
+
+Run from MehmetAliAkinci. Repeat with 002825 and --yaw-deg -90 (inferred).
+
+```powershell
+$session = 'fusion/data/sessions/Demo1_r1_20261215_001718'
+python -m fusion.uwb_ins.demo1_motion $session --yaw-deg 0 --limit-nhc-xy --protect-nhc-tilt
+python -m fusion.uwb_ins.demo1_tilt $session --yaw-deg 0 --protect-nhc-tilt
+```
+
+Remove --protect-nhc-tilt for the comparison. The tilt audit always uses the NHC XY limit.
+The replay option `--set inertial.protect_nhc_tilt=true` is off by default and restricted
+to IMU-only S3_stop_recovery. It zeroes the two horizontal attitude gain rows for NHC
+before the Joseph update. Gyro propagation, bias coupling and gravity updates remain active.
+The audit estimates an equivalent angle from residual force at rest. Bias and real motion
+can produce the same signal. Its linear tilt ramp is a sensitivity check with no feedback.
+It uses no UWB fixes. Incomplete segments are excluded from the audit.
+
+## Experimental stop correction limit (2026-12-15)
+
+For IMU-only S3 stop recovery, compare these commands from MehmetAliAkinci.
+Repeat with 002825 and --yaw-deg -90 (an inferred initial heading).
+
+```powershell
+$session = 'fusion/data/sessions/Demo1_r1_20261215_001718'
+python -m fusion.uwb_ins.demo1_motion $session --yaw-deg 0 --limit-nhc-xy
+python -m fusion.uwb_ins.demo1_motion $session --yaw-deg 0 --limit-nhc-xy --limit-stop-xy
+```
+
+The equivalent replay option is `--set inertial.limit_stop_xy=true`. It is disabled by default
+and independent of the NHC flag. After the innovation gate, each gravity and zero-velocity
+observation can directly correct horizontal position by up to 0.30 m. Both can run in one
+sample. This scales the full gain in both state and Joseph updates, so the covariance is
+approximate and velocity convergence can slow down. ZARU and external fixes are unchanged.
+
+This spreads the correction over time. Whole-run one-second peak displacement barely
+changed even though 100 ms peaks fell. These distances include actual movement.
+Speed delay starts at gravity acceptance and ends on the first estimate below 0.04 m/s.
+It does not measure physical stopping time. Keep this option experimental.
+
+## Optional NHC correction limit (2026-12-15)
+
+For IMU-only S3 stop recovery, add `--set inertial.limit_nhc_xy=true` to the replay CLI.
+The default is off. This option is separate from the GUI estimator choice.
+To compare the same initial heading with the Demo1 diagnostic, run both commands from MehmetAliAkinci.
+
+```powershell
+$session = 'fusion/data/sessions/Demo1_r1_20261215_002825'
+python -m fusion.uwb_ins.demo1_motion $session --yaw-deg -90
+python -m fusion.uwb_ins.demo1_motion $session --yaw-deg -90 --limit-nhc-xy
+```
+
+Use 0 degrees for 001718. The -90 degree hypothesis for 002825 was chosen on this recording.
+After innovation gating, if an NHC correction would move XY by more than 0.20 m,
+scale the entire Kalman gain by 0.20 divided by the proposed XY distance in metres.
+The Joseph update uses that same gain. Residual-dependent scaling makes covariance approximate.
+This experimental value limits only a single NHC correction. Other updates can still produce
+large jumps. Validate on new runs with measured initial headings before considering deployment.
+
+## Experimental S3 stop recovery (2026-12-15)
+
+Select **IMU > S3 > Erken ZUPT (deneysel)** before starting a new experiment on a matching
+station and backend. The selection applies to both engines. The existing default remains
+`S3_nhc_zupt_zaru`. Select it again for a baseline run. No new hardware deployment has been made.
+
+From MehmetAliAkinci, compare the two IMU-only runs with the same raw session. The CLI prints a
+summary. Add `--out` with a different JSONL path per run to inspect motion counters.
+
+```powershell
+$session = 'fusion/data/sessions/Demo1_r1_20261215_001718'
+python -m fusion.uwb_ins replay $session --mode imu_only --set inertial.algorithm=S3_nhc_zupt_zaru --set health.reorder_hold_s=0.011 --set uwb.latency_s=0
+python -m fusion.uwb_ins replay $session --mode imu_only --set inertial.algorithm=S3_stop_recovery --set health.reorder_hold_s=0.011 --set uwb.latency_s=0
+```
+
+There are two early release heuristics for planar stop-and-go tests.
+
+After a settled stop, integrate bias-corrected body Z angular rate during movement.
+Require at least 45 degrees of net rotation within a 12 s leg and a rate of at least
+5 degrees/s within 4 s before detector rest. If estimated horizontal speed grows
+by at least 0.02 m/s during the first uninterrupted quiet second, allow a normal
+ZUPT attempt above the speed guard. This path does not trigger a gravity update.
+Motion resumption, missing samples or an accepted external correction discard the
+turn evidence. Check `motion.counts.turn_stop_released` for this specific release.
+These thresholds were chosen on cp_r1_20261215_031033. Cruise with residual
+acceleration can still pass this heuristic. Test on independent data.
+
+The separate disturbance path requires two moving samples within 100 ms that
+must each deviate from the startup force norm by at least 1 m/s^2. Within 3 s of the pair, require
+another 0.30 s of uninterrupted detector rest and either mean horizontal acceleration magnitude
+(norm of the vector mean) >= 0.03 m/s^2 or absolute vertical speed > 0.10 m/s.
+The early path bypasses only the 0.20 m/s speed veto. It retains the innovation gate, covariance
+recovery and normal update period. A detector exit, invalid sample or gap clears the active release.
+Without evidence, the original 10 s fallback remains. `motion.counts.zupt_guard_released` counts
+early releases per interval. Check `zupt_accepted` separately for actual updates.
+
+In this experimental mode only, both ZUPT and ZARU treat navigation-frame vertical rotation
+as a Schmidt consider state. The update zeros that gain row before applying the correction and
+computing the Joseph covariance. The same rule applies to a retried ZUPT. Tilt and gyro bias
+updates remain enabled. On a tilted platform an Euler yaw change can still accompany a tilt
+correction. Gyro propagation, NHC and UWB retain their heading behavior. There is no rounding
+to the test grid or use of a heading reference in the filter. See maa-2026-12-15-stationary-yaw
+for the two-session comparison.
+
+The same experimental mode uses a one-time horizontal gravity constraint on entering
+stop recovery. The previous rest requires more than 0.5 s of detected stillness and speed
+below 0.04 m/s. An accepted external correction clears this reference. A new stable rest
+is required before processing another free segment after an external correction.
+For a segment of duration T (capped at 10 s), the filter adds covariance for a linearly
+growing tilt error and an independent velocity error. The assumed scales are 1 degree,
+1 m/s horizontal and 0.3 m/s vertical. These are trial parameters from Demo1.
+The horizontal force residual uses the stationary detector's window mean and the estimated
+accelerometer bias. It is gated at NIS 13.82 with 0.02 m/s^2 per-axis uncertainty. A rejected
+update restores the prior covariance. The gain excludes direct vertical rotation.
+The sensor window overlaps propagation data, so covariance calibration is unverified.
+Check motion counts `stop_gravity_accepted` and `stop_gravity_rejected`. Large discrete
+position corrections are possible. The replay results in maa-2026-12-15-stop-gravity
+describe stops only. Do not infer trajectory accuracy from them.
+
+The thresholds are experimental. Constant velocity can look stationary, particularly after
+a bump. Validate against straight cruising, turns and marked stops on new data before changing
+the default. See LOG.md record maa-2026-12-15-s3-early-stop for replay results and heading tradeoffs.
 
 ## Architecture
 
@@ -25,8 +187,8 @@ events (fusion inputs.jsonl envelope, any arrival order)
 ```
 
 - `config.py` holds all parameters, with units and the source of each default; `--set section.name=value`.
-- `inertial.py` selects the IMU stage. ESKF family (updates possible): `S1_strapdown`, `S2_zupt_zaru`, `S3_nhc`
-  (default), `S3_nhc_zupt_zaru`, `S6_deterministic`, all as one `HybridNavigationPipeline` re-moded. IMU-only (no
+- `inertial.py` selects the IMU stage. ESKF family (updates possible): `S1_strapdown`, `S2_zupt_zaru`, `S3_nhc`,
+  `S3_nhc_zupt_zaru` (default), `S6_deterministic`, all as one `HybridNavigationPipeline` re-moded. IMU-only (no
   error-state interface; refused for `mode=fused`): `S4_heuristic`, `S4_learned`, `S5_fixed`, `S5_learned` (need
   torch and local weights; not in the Pi bundle).
 - `filter.py` (`UwbInsFilter`) holds the arena frame, start pose, UWB/floor/external updates, outlier logic, anchor
@@ -88,7 +250,7 @@ events (fusion inputs.jsonl envelope, any arrival order)
 |---|---|
 | VALID | fused, recent UWB update, position sigma <= 0.25 m, heading sigma <= 10 deg, innovations consistent, all anchors ok |
 | DEGRADED | usable with care; the reasons say why (IMU-only dead reckoning, UWB outage, heading not yet observed, anchor excluded / suspect, optimistic innovations, 3-anchor fix) |
-| INVALID | no position: IMU startup (or failed startup: restart at rest), position sigma > 1 m, IMU stale, filter failed, UWB-only without a fix |
+| INVALID | no navigation position: IMU startup (or failed startup: restart at rest), position sigma > 1 m, IMU stale, filter failed, UWB-only without a fix. The browser may show a fresh finite estimate in red for diagnostics only; it never enters valid trails. |
 
 ## Commands (from `MehmetAliAkinci/`; on the Pi from the unpacked folder, `python3`)
 
@@ -113,7 +275,7 @@ python -m unittest fusion.tests.test_uwb_ins                                # 21
 Since 2026-12-14 the existing page runs this engine: `ekf.engine=uwb_ins` (set by `fusion_cli.py live / station /
 record`; `demo` and old sessions keep the planar EKF). `gui_core.UwbInsCore` keeps the page runtime (anchor editing,
 map, recording, review) and publishes three independent tracks: `uwb` (existing solver), `imu` (IMU-only engine),
-`fused` (ESKF). Estimator selection follows `fusion/GUI_CONTRACT.md`; default S3 `nhc`; S4/S5 drive only the IMU-only
+`fused` (ESKF). Estimator selection follows `fusion/GUI_CONTRACT.md`; default S3 `nhc_zupt_zaru`; S4/S5 drive only the IMU-only
 track and appear only where torch / their modules exist (not in the Pi bundle). The start needs 30 s at rest.
 
 ```powershell
@@ -161,6 +323,13 @@ Only tape / floor-mark positions are ground truth. Intermediate positions of a h
 
 ## Decisions
 
+**Decision (2026-12-14, maa-2026-12-14-default-zupt-zaru-startup-norm, supersedes the default below):** the default is
+`S3_nhc_zupt_zaru`, and for it the stationary detector takes its norm reference from the at-rest startup window
+(`inertial.STARTUP_NORM`, existing `detector.norm_reference=startup`; thresholds unchanged). **Alternatives considered:**
+keep S3 NHC-only; widen the detector thresholds. **Reason:** on the live robot profile B gives |f| ~ 9.90 m/s^2 at rest, so
+the 0.042 m/s^2 norm test against 9.80665 never passed; S3 NHC-only showed 0 % stationary and 40+ cm/s false speed at rest.
+Replay of `sondeneme1` (130 s, IMU-only): rest speed median 1.788 -> 0.006 m/s, no ZUPT/ZARU on moving samples.
+
 **Decision:** S3 NHC-only through the S6 interface (`configs/ins/hybrid_ins_s3_nhc.yaml`) is the default propagation
 model; S1, S2, S3+ZUPT/ZARU and S6 are selectable ESKF alternatives; S4/S5 are IMU-only alternatives.
 **Alternatives considered:** S3 combined; S6 deterministic; S4/S5 learned. **Reason:** decision of the S6 report
@@ -190,7 +359,7 @@ anchor, innovation-only exclusion removed a correct anchor and kept the error (s
 
 ## Known limitations
 
-- No real UWB + IMU data with valid ranges exist; real fusion accuracy is unmeasured. The 2026-12-10 sessions fail
+- The 2026-12-10 sessions fail
   the 30 s S0/S1 startup window, because the device moved, and contain only `SYNC_LOST` ranges.
 - `anchor_mismatch` (a constant mis-survey of 0.5 m) is detected only partly: median RMSE 0.102 m vs. 0.147 m
   UWB-only, NEES/2 7.3 (overconfident), 10 resets over 12 trajectories. A survey error that is constant in time

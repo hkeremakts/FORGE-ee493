@@ -25,6 +25,8 @@ def _params(parser):
 
 
 def _profile_option(parser):
+    parser.add_argument('--accel-range-g', type=int, choices=(2, 4), default=2,
+                        help='MPU accelerometer full scale in g (default 2)')
     parser.add_argument('--imu-profile', metavar='FILE',
                         help='accelerometer calibration profile of this very sensor (imu_odometry/calibrate_faces.py); '
                              'used by the experimental strapdown only, never chosen by itself')
@@ -76,7 +78,7 @@ def cmd_record(args):
     config, profile = _imu_profile(args)
     init = init_request(args)
     runtime = Runtime(config, args.arena, 'live', Hub(), sessions_root=args.sessions)
-    acquisition = LiveAcquisition(runtime, None if args.no_imu else mpu_opener(args.accel_dlpf, profile),
+    acquisition = LiveAcquisition(runtime, None if args.no_imu else mpu_opener(args.accel_dlpf, profile, args.accel_range_g),
                                   None if args.no_uwb else args.serial, imu_profile=profile)
     for name in ('SIGTERM', 'SIGHUP'):
         if hasattr(signal, name):
@@ -132,7 +134,7 @@ def cmd_live(args):
 
     config, profile = _imu_profile(args)
     runtime = Runtime(config, args.arena, 'live', TrailHub(), sessions_root=args.sessions)
-    acquisition = LiveAcquisition(runtime, None if args.no_imu else mpu_opener(args.accel_dlpf, profile),
+    acquisition = LiveAcquisition(runtime, None if args.no_imu else mpu_opener(args.accel_dlpf, profile, args.accel_range_g),
                                   None if args.no_uwb else args.serial, imu_profile=profile)
     app = LiveApp(runtime, acquisition)
     server = FusionServer((args.host, args.port), app)
@@ -205,7 +207,7 @@ def cmd_station(args):
         print('\n'.join(lines))
         return 0
     station = Station(args.pi, args.port, args.arena, args.set, no_imu=args.no_imu, no_uwb=args.no_uwb,
-                      key=args.key, sessions_dir=args.sessions, imu_profile=args.imu_profile)
+                      key=args.key, sessions_dir=args.sessions, imu_profile=args.imu_profile, accel_range_g=args.accel_range_g)
     server = _bind(FusionServer, ('127.0.0.1', args.page_port), station)
     station.start()
     last = [None]

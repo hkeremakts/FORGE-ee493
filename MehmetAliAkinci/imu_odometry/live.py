@@ -71,7 +71,11 @@ class MPU:
     """MPU6050 or MPU6500-type sensor on I2C. The model is told by WHO_AM_I."""
     BUS, ADDRESS = 1, 0x68
 
-    def __init__(self, accel_filter=DEFAULT_ACCEL_DLPF):
+    def __init__(self, accel_filter=DEFAULT_ACCEL_DLPF, accel_range_g=2):
+        if accel_range_g not in (2, 4):
+            raise ValueError("accel_range_g must be 2 or 4")
+        self.range_g = int(accel_range_g)
+        self.accel_lsb_per_g = 32768 // self.range_g
         from smbus import SMBus      # python3-smbus; smbus2 0.5.0 crashes on this Pi
         self.claim = Claim(self.BUS, self.ADDRESS)     # before any write: one program per sensor
         self.bus = None
@@ -90,7 +94,7 @@ class MPU:
         self.written = {
             CONFIG: 0x03,           # DLPF_CFG = 3: gyro 41 Hz on MPU6500; both sensors on MPU6050
             GYRO_CONFIG: 0x00,      # +-250 deg/s, FCHOICE_B = 00 (filter on)
-            ACCEL_CONFIG: 0x00,     # +-2 g
+            ACCEL_CONFIG: 0x08 if self.range_g == 4 else 0x00,  # ACCEL_FS_SEL bits 4:3
         }
         self.warnings = []
         if self.who_am_i not in SENSOR_NAMES:
@@ -100,6 +104,9 @@ class MPU:
         for register, value in self.written.items():
             self._write(register, value)
         self.readback = {register: self.bus.read_byte_data(self.ADDRESS, register) for register in REGISTER_NAMES}
+        if (self.readback[ACCEL_CONFIG] & 0x18) != self.written[ACCEL_CONFIG]:
+            raise OSError(f"ACCEL_CONFIG range mismatch: expected +/-{self.range_g} g, "
+                          f"read {self.readback[ACCEL_CONFIG]:#04x}")
         for register, value in self.written.items():
             if self.readback[register] != value:
                 self.warnings.append(f"{REGISTER_NAMES[register]} yazılan {value:#04x}, okunan "
@@ -128,6 +135,7 @@ class MPU:
         return {
             "model": self.name, "who_am_i": f"{self.who_am_i:#04x}", "bus": self.BUS, "address": hex(self.ADDRESS),
             "accel_dlpf": "off" if self.accel_filter is None else self.accel_filter,
+            "range_g": self.range_g, "accel_lsb_per_g": self.accel_lsb_per_g,
             "written": registers(self.written), "readback": registers(self.readback),
             "setup_warnings": self.warnings, "factory_offsets": self.factory_offsets,
         }
@@ -138,7 +146,8 @@ class MPU:
 
     def read(self):
         ax, ay, az, _, gx, gy, gz = self.read_counts()
-        return ax / 16384, ay / 16384, az / 16384, gx / 131, gy / 131, gz / 131
+        scale = self.accel_lsb_per_g
+        return ax / scale, ay / scale, az / scale, gx / 131, gy / 131, gz / 131
 
     def close(self):
         if self.bus is not None:
@@ -275,6 +284,7 @@ def main(argv=None, imu=None):
     parser.add_argument("--accel-dlpf", type=accel_dlpf, default=DEFAULT_ACCEL_DLPF, metavar="0-7|off",
                         help="MPU6500 ivmeölçer süzgeci A_DLPF_CFG (varsayılan 3: 41 Hz); off: yazma. "
                              "MPU6050'de 0x1D yazılmaz")
+    parser.add_argument("--accel-range-g", type=int, choices=(2, 4), default=2)
     parser.add_argument("--out", default="data", help="kayıt klasörü")
     args = parser.parse_args(argv)
     if not args.test.replace("_", "").replace("-", "").isalnum():
@@ -283,7 +293,7 @@ def main(argv=None, imu=None):
     nominal, default_duration = TESTS.get(args.test, (None, None))
     if imu is None:
         try:
-            imu = MPU(args.accel_dlpf)
+            imu = MPU(args.accel_dlpf, args.accel_range_g)
         except ImportError:
             sys.exit("smbus yok: sudo apt install python3-smbus")
         except OSError as error:

@@ -37,17 +37,33 @@ class VisibilityTests(unittest.TestCase):
         self.assertIsNotNone(handler)
         self.assertEqual(handler.group(1).strip(), 'vis[k] = box.checked; saveVis(); render();')
 
-    def test_three_independent_layers_visible_at_first_and_kept_in_the_browser(self):
+    def test_uwb_and_fusion_layers_visible_at_first_and_kept_in_the_browser(self):
         defaults = re.search(r'const VIS_DEFAULT = \{([^}]*)\};', SCRIPT).group(1)
-        for source in ('uwb', 'imu', 'fused'):
+        for source in ('uwb', 'fused'):
             self.assertIn(f'{source}: true', defaults)
             self.assertIn(f'id="v_{source}"', PAGE)          # Görünüm box (drawing)
             self.assertIn(f'id="ro_{source}"', PAGE)         # X/Y readout at the top
         self.assertIn('localStorage.setItem(VIS_KEY', SCRIPT)
         self.assertIn('localStorage.getItem(VIS_KEY', SCRIPT)
 
+    def test_imu_is_hidden_at_first_and_shown_from_the_imu_tab(self):
+        defaults = re.search(r'const VIS_DEFAULT = \{([^}]*)\};', SCRIPT).group(1)
+        self.assertIn('imu: false', defaults)
+        tab = PAGE[PAGE.index('<div id="p_imu"'):PAGE.index('<div id="p_rec"')]
+        for node in ('v_imu', 'ro_imu', 'estbox', 'v_rest'):
+            self.assertIn(f'id="{node}"', tab)
+        self.assertIn('IMU Konumunu Göster', tab)
+        self.assertIn('<button id="t_imu" data-panel="imu">IMU</button>', PAGE)
+
+    def test_reference_points_stay_in_the_browser(self):
+        code = SCRIPT[SCRIPT.index('const REF_KEY'):SCRIPT.index("$('c_uwb').onchange")]
+        self.assertNotIn('act(', code)
+        self.assertNotIn('fetch(', code)
+        for node in ('rp_x', 'rp_y', 'rp_ok', 'rp_list'):
+            self.assertIn(f'id="{node}"', PAGE)
+
     def test_fusion_switch_is_a_separate_control(self):
-        self.assertRegex(PAGE, r'<input type="checkbox" id="c_uwb"[^>]*> Füzyonda UWB kullan')
+        self.assertRegex(PAGE, r'<input type="checkbox" id="c_uwb"[^>]*> UWB.yi Füzyonda Kullan')
         self.assertIn("$('c_uwb').onchange = () => act('uwb_fusion'", SCRIPT)
         self.assertNotIn("$('v_uwb').onchange", SCRIPT)
 

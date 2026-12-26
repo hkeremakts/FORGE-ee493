@@ -11,14 +11,14 @@ from .timebase import to_ns
 DEFAULT_SERIAL = '/dev/serial/by-id/usb-SEGGER_J-Link_000760231265-if00'   # as uwb_cli.py
 
 
-def mpu_opener(accel_dlpf=3, profile=None):
+def mpu_opener(accel_dlpf=3, profile=None, accel_range_g=2):
     """The MPU6500/MPU6050 driver of imu_odometry/live.py, with its register set-up and read-back.
 
     profile: the calibration profile in use, if any; another sensor than its own is refused.
     """
     def open_mpu():
         from live import MPU   # imu_odometry/live.py; needs python3-smbus (only on the Pi)
-        return MPU(accel_dlpf)
+        return MPU(accel_dlpf, accel_range_g)
     return checked(open_mpu, profile)
 
 

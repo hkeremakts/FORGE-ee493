@@ -10,7 +10,8 @@ Nothing here reads a clock for estimation; processing time is measured only to r
 
 Output records (dicts, one JSON line each):
   {'type': 'estimate', 't_s', 'mode', 'algorithm', 'status' VALID|DEGRADED|INVALID, 'reasons', 'x', 'y' (IMU point),
-   'tag_x', 'tag_y', 'yaw_deg', 'sigma_h_m', 'sigma_yaw_deg', 'consistency', 'anchors'}  every health.output_period_s
+   'tag_x', 'tag_y', 'yaw_deg', 'yaw_unwrapped_deg', 'turn_deg', 'sigma_h_m', 'sigma_yaw_deg', 'consistency',
+   'anchors'} every health.output_period_s. turn_deg is signed net rotation from the requested initial yaw.
   {'type': 'uwb', 't_s', 'status' FIX|DEGRADED|NO_FIX, 'x', 'y' (tag), 'hdop', 'reason', 'update'}  every UWB packet
   {'type': 'event', 't_s', 'name', 'text'}  start, failures, resets, anchor exclusion
 """
@@ -103,6 +104,8 @@ class UwbInsEngine:
         start: {'source': 'manual'|'uwb'|'unknown', 'x', 'y' (tag, m; manual), 'yaw_deg', optional 'position_sigma_m',
         'yaw_sigma_deg'}. emit: callable(record) or None (records are then returned by submit/finish only)."""
         self.cfg, self.arena, self.start_spec = config, arena, dict(start)
+        self._initial_yaw = math.radians(float(start.get('yaw_deg') or 0.0))
+        self._continuous_yaw = self._initial_yaw
         self.emit = emit
         self.reorder = ReorderBuffer(int(config.health.reorder_hold_s * 1e9))
         u = config.uwb
@@ -171,6 +174,9 @@ class UwbInsEngine:
 
     def _imu(self, event):
         t_ns = event['t_ns']
+        if event.get('accel_range_g', 2) not in (2, 4):
+            self.counts['imu_rejected'] += 1
+            return [self._event(t_ns, 'imu_rejected', 'Unsupported accelerometer range')]
         if self.last_imu_t is not None and t_ns <= self.last_imu_t:
             self.counts['imu_rejected'] += 1
             return []
@@ -182,14 +188,27 @@ class UwbInsEngine:
         t_grid = self.grid.map(t_ns)
         if self.filter is not None and self.failed is None and t_grid is not None:
             from calibration.interface import RawImuSample
+            # New MPU recordings carry the range. Recover the signed ADC counts
+            # for exact saturation checks. Keep the SI path for legacy replays.
+            counts = None
+            if 'accel_range_g' in event:
+                scale = 32768 // event['accel_range_g']
+                counts = (tuple(round(a * scale) for a in event['acc_g']) +
+                          tuple(round(w * 131) for w in event['gyro_dps']))
             raw = RawImuSample(sample_id=int(event.get('seq', self.counts['imu'])), t_sensor_ns=int(t_grid),
                                accel_m_s2=tuple(a * G for a in event['acc_g']),
                                gyro_rad_s=tuple(math.radians(w) for w in event['gyro_dps']),
-                               t_host_ns=event.get('t_recv_ns'))
+                               t_host_ns=event.get('t_recv_ns'), raw_counts=counts)
             started = self.filter.started
             t = time.perf_counter()
             try:
                 self.filter.imu(raw)
+                # The INS latches invalid on a long gap or gyro saturation.
+                # Fresh incoming packets do not make its frozen pose usable.
+                reason = getattr(self.filter.nav, 'invalid_reason', None)
+                if reason:
+                    self.failed = f'IMU navigation stopped: {reason}. Restart at rest.'
+                    out.append(self._event(t_ns, 'failed', self.failed))
             except (ValueError, RuntimeError, FloatingPointError) as exc:
                 self.failed = str(exc)
                 out.append(self._event(t_ns, 'failed', self.failed))
@@ -314,6 +333,13 @@ class UwbInsEngine:
                                                      'window was rejected (motion or missing samples); restart at rest'])
             return self._finish(rec, 'INVALID', ['imu_startup: keep the robot still (IMU calibration window)'])
         pose = f.pose()
+        rec['motion'] = f.motion_diagnostics()
+        # Keep the map angle wrapped. Sum shortest signed changes at engine
+        # output rate, independent of the slower browser refresh.
+        if math.isfinite(pose['yaw']):
+            self._continuous_yaw += wrap_pi(pose['yaw'] - self._continuous_yaw)
+            rec['yaw_unwrapped_deg'] = round(math.degrees(self._continuous_yaw), 3)
+            rec['turn_deg'] = round(math.degrees(self._continuous_yaw - self._initial_yaw), 3)
         rec.update(x=round(pose['x'], 4), y=round(pose['y'], 4), tag_x=round(pose['tag_x'], 4),
                    tag_y=round(pose['tag_y'], 4), yaw_deg=round(math.degrees(wrap_pi(pose['yaw'])), 3))
         status = 'VALID'

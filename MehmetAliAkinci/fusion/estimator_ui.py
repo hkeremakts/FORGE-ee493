@@ -34,6 +34,17 @@ CATALOG = (
      'modes': [{'mode': 'nhc', 'label': 'yalnız NHC', 'config': 'configs/ins/nhc_ins.yaml',
                 'note': 'Önerilen: sentetik değerlendirmede kovaryansı tutarlı tek seçenek.'},
                {'mode': 'nhc_zupt_zaru', 'label': 'NHC + ZUPT + ZARU', 'config': 'configs/ins/nhc_ins.yaml', 'note': ''},
+               {'mode': 'stop_recovery', 'label': 'Erken ZUPT (deneysel)',
+                'config': 'configs/ins/hybrid_ins_s3_nhc.yaml',
+                'note': 'NHC + ZUPT + ZARU. Ani hareket veya dönüş sonrası duruşta ve frenleme sonrası ters yönde büyüyen hız hatasında erken düzeltme yapabilir.'},
+               {'mode': 'adaptive_board', 'label': 'Adaptive Board (deneysel)',
+                'config': 'configs/ins/hybrid_ins_s3_nhc.yaml',
+                'note': 'Tahta testi: yanal kayma algılanınca yanal NHC gevşer; dönüş sonrası duruşta serbest IMU '
+                        'kontrolüyle ZUPT erken açılır. Yalnızca çevrimdışı doğrulandı.'},
+               {'mode': 'adaptive_robot', 'label': 'Adaptive Robot (deneysel)',
+                'config': 'configs/ins/hybrid_ins_s3_nhc.yaml',
+                'note': 'Diferansiyel robot: güçlü yanal NHC, kayma algılanınca gevşer; sabit hızda yanlış ZUPT '
+                        'koruması. Yalnızca çevrimdışı doğrulandı.'},
                {'mode': 'nhc_zupt', 'label': 'NHC + ZUPT', 'config': 'configs/ins/nhc_ins.yaml', 'note': ''},
                {'mode': 'nhc_zaru', 'label': 'NHC + ZARU', 'config': 'configs/ins/nhc_ins.yaml', 'note': ''}]},
     {'id': 'S4', 'title': 'S4 RINS-W', 'package': 'algorithms/rins_w', 'status': 'partial',
