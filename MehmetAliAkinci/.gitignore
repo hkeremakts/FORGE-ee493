@@ -8,3 +8,38 @@
 
 # Recomputed per-sample analysis traces are local datasets.
 /fusion/analysis/
+
+# --- Raw captures and local analysis (kept on this PC / team Drive, not in Git) ---
+# The repository root already ignores data/, datasets/, archives, model weights and caches.
+# Raw T2-A1 ranging captures. The per-run summary is tracked in raptor/UWB/docs/T2_A1_field_runs.csv
+# and the figures in raptor/UWB/results/figures/range_T2_A1/.
+/raptor/UWB/tests/uwb_single_distance/
+/raptor/UWB/tests/uwb_live_smoke/*.log
+/raptor/UWB/tests/uwb_live_smoke/*.jsonl
+# Second copy of raptor/UWB/docs/T2_A1_field_runs.csv
+/raptor/UWB/tests/T2_A1_field_runs.csv
+
+# --- Installers, vendor packages and upstream clones ---
+*.exe
+*.msi
+# Course DWM3001CDK kit: firmware images, flasher and per-board flash backups
+/raptor/RAPTOR_UWB_GUIDE/
+# Upstream clones keep their own Git history
+/raptor/IMU/third_party/RINS-W/
+
+# --- Run logs ---
+/raptor/IMU/**/*.log
+
+# --- Device access notes: network addresses and login procedure (public repository) ---
+/RAPTOR_ERISIM_REHBERI.md
+
+# --- Local report drafts, superseded document copies and scratch output ---
+/*.docx
+/*.png
+/CDR24/
+/Ders_Gereklilikleri/
+/Haftalık_rapor/
+/Claude outputs/
+/_sheet6/
+/.raptor_doccheck23/
+/.library_transfer_tmp/
