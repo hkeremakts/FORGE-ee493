@@ -20,6 +20,66 @@ Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 - **Problems / open questions:** Linux not tested. UWB noise has no multipath and the IMU no vibration, so results are optimistic. S4/S5 work only as IMU-only; fusion then uses S3 NHC. No estimator uses the encoders.
 - **Next steps:** Survey the anchors, measure mass and IMU position, calibrate the camera, compare a recorded hardware run with the simulation.
 
+### 2026-12-26 - CDR: repeated content cut from the main part
+- **Record ID:** maa-20261226-cdr-repetition-cuts
+- **Source:** Claude, owner request, 2026-12-26. Team web LaTeX editor, project ConceptualDesignReport. Follows maa-20261226-cdr-repetition-review.
+- **Requirements:** FR2.3, FR2.5 (justification wording only; no target changed).
+- **What I did:** Removed or shortened repeated text, mostly by referring to the section that already explains it: current status, mechanical and power descriptions, link-loss behaviour, Plan B steps, concept trade-off and alternative-concept risks, detection evaluation, tracking and control decisions, and standards. Edited main.tex, gunes/requirements.tex, gunes/power.tex, kerem/system_concept.tex and kerem/risk_detection.tex. The Conclusion was not edited, at the owner's request.
+- **Decisions:**
+  - **Decision:** Keep one full explanation of each topic and refer to it elsewhere. **Alternatives considered:** Also move the remaining-tasks table to an appendix. **Reason:** Moving that table removes no repeated text.
+- **Results / measurements:**
+  - **Observed:** The report builds, still 62 pages. The changed places were checked in the built PDF.
+  - **Simulation:** None.
+  - **Theoretical expectations:** The earlier estimate of a 2 to 3 page saving was not reached.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** The cuts did not change the page count. Teammates should be told that sentences in their sections were shortened.
+- **Next steps:** For a lower page count, shorten long subsections or move large tables to appendices.
+
+### 2026-12-26 - CDR: review of repeated content in the main part
+- **Record ID:** maa-20261226-cdr-repetition-review
+- **Source:** Claude, owner request, 2026-12-26. Built PDF of the team's ConceptualDesignReport. Follows maa-20261226-cdr-gui-shortening-layout.
+- **Requirements:** None (report wording review only).
+- **What I did:** Read printed pages 4-39 and listed repeated content: link-loss behaviour, module test results, robot and power descriptions, detector settings, standards and planning tables. No report text was changed.
+- **Decisions:**
+  - **Decision:** List the cuts before editing. **Alternatives considered:** Delete the repeats directly. **Reason:** Several repeats are in teammates' sections of a shared document.
+- **Results / measurements:**
+  - **Observed:** Link-loss timing (0.5 s, 5 s, 10 s) is explained in several places. The mechanical and power descriptions are each given twice.
+  - **Simulation:** None.
+  - **Theoretical expectations:** A saving of about 2 to 3 pages; a rough estimate, not tested.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** The owner has not yet chosen which cuts to apply.
+- **Next steps:** Apply the chosen cuts, build and check the page count.
+
+### 2026-12-26 - CDR: shorter GUI section and tighter page layout
+- **Record ID:** maa-20261226-cdr-gui-shortening-layout
+- **Source:** Claude, owner request, 2026-12-26. Team web LaTeX editor, project ConceptualDesignReport, main.tex. Follows maa-20261226-cdr-consistency-appendix-cover.
+- **Requirements:** FR5.1, FR5.2 (report wording and layout only; no threshold changed).
+- **What I did:** Shortened the GUI subsection to about 0.7 page: short introduction, one compact requirement table and the screenshot beside short text. Moved the operating steps, fault example, program type choice and next steps to the user-scenario appendix (G). Reduced paragraph, float, heading and equation spacing. Let the appendices follow each other without forced page breaks. Fixed one Conclusion line that fell onto an empty page.
+- **Decisions:**
+  - **Decision:** Save space by reducing vertical spacing and appendix page breaks only. **Alternatives considered:** Smaller body font or margins. **Reason:** Keeps the 11 pt text and 1 in margins readable.
+- **Results / measurements:**
+  - **Observed:** The report builds, 62 pages (69 before). The GUI section and selected main and appendix pages were checked visually, not every page.
+  - **Simulation:** None.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Some pages still have blank space around large tables and figures. Publication, start and end dates are still placeholders, and teammate notes remain. The complete GUI is not tested. A teammate was editing other files at the same time.
+- **Next steps:** Shorten other long subsections of the main part, fill the dates and resolve teammate notes.
+
+### 2026-12-26 - CDR: IMU wording, consistency fixes, sequential appendices and cover
+- **Record ID:** maa-20261226-cdr-consistency-appendix-cover
+- **Source:** Claude, owner request, 2026-12-26. Team web LaTeX editor, project ConceptualDesignReport. Cover information from FORGE Weekly Progress Report 12 supplied by the owner.
+- **Requirements:** FR1.1, FR2.3, FR2.5 (report wording only; no threshold changed).
+- **What I did:** Stated that the module tests used an MPU6500 and the final robot will use a BMI270, with calibration, heading and drift tests to be repeated. Changed the Table 6 battery voltage to 10.8 V nominal. Marked VM-R1 as partly met and limited VM-R4 to the tested speed without the Pi. Made Plan B, Figure 2 and Table 4 agree: the Pi detector takes over at 0.5 s without laptop results, the robot slows down after 5 s and returns after 10 s. Fixed the broken table reference in Table 4. Renamed the system concepts from C1-C3 to SC1-SC3 to avoid the clash with constraint IDs. Removed the empty "Test-1" appendix, relabelled the appendices A to K with their cross-references and added A-numbering for Appendix A tables. Filled team name, project title and member names on the cover.
+- **Decisions:**
+  - **Decision:** Slow-down time of 5 s without laptop results. **Alternatives considered:** Keep the older 0.5 s wording. **Reason:** The owner set 5 s slow-down and 10 s return earlier on 2026-12-26.
+- **Results / measurements:**
+  - **Observed:** The report builds, 69 pages (70 before). The table of contents lists Appendices A to K. The build log shows only "already defined" warnings, which were present before. Selected pages were checked visually, not the whole document.
+  - **Simulation:** None.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** BMI270 is the owner's stated choice; no BMI270 test has been run.
+- **Problems / open questions:** The logo file must be uploaded to the editor as logo.png. Publication date, version and project start and end dates are still placeholders. Teammate notes marked for confirmation remain in the report. Normal speed up to 5 s without laptop results needs a system test.
+- **Next steps:** Upload logo.png, fill the dates, and shorten the main part.
+
 ### 2026-12-26 - Import earlier RAPTOR Webots baseline into Simulation/
 - **Record ID:** maa-20261226-webots-baseline-import
 - **Source:** Claude Code, owner request, 2026-12-26. Source project `~/RAPTOR` (local git commit e3b3c16 plus working tree) on the owner's Ubuntu PC.
