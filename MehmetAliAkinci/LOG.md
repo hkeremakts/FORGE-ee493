@@ -2,6 +2,24 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-26 - Appendix layout: page breaks between appendices removed
+
+- **Record ID:** maa-20261226-cdr-appendix-spacing
+- **Source:** User request; shared LaTeX project main.tex.
+- **Requirements:** Conceptual design report rubric (organization and appearance).
+- **What I did:** Made the appendices flow one after another: disabled \clearpage inside the appendix part, placed appendix tables and figures in order with [H], added the float package and restored \clearpage before the document end. No text, table or figure content was changed.
+- **Decisions:**
+  - **Decision:** Change only layout commands in main.tex.
+  - **Alternatives considered:** Resizing figures or splitting large tables to fill the remaining gaps.
+  - **Reason:** The user asked not to change the content.
+- **Results / measurements:**
+  - **Observed:** Build succeeded; the PDF went from 48 to 46 pages. Some partial gaps remain where a large figure or table does not fit on the rest of a page.
+  - **Simulation:** None.
+  - **Theoretical expectations:** None.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Teammates were editing the same file at the same time.
+- **Next steps:** If more space is needed, reduce the size of large appendix figures.
+
 ### 2026-12-26 - Full rubric review of the current Conceptual Design Report (no report changes)
 
 - **Record ID:** maa-20261226-cdr-full-rubric-review
