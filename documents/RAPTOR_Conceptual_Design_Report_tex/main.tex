@@ -1,0 +1,2352 @@
+% !TeX program = pdflatex
+% Compile twice to update the table of contents.
+\documentclass[10pt,letterpaper]{article}
+\usepackage[hmargin=0.57in,top=0.54in,bottom=0.68in,footskip=20pt]{geometry}
+\usepackage{multicol}
+\usepackage{microtype}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+\fi
+\usepackage{graphicx,xcolor,fancyhdr}
+\usepackage{amsmath,booktabs}
+% Localization figures
+\usepackage{tikz}
+% === Kerem: start ===
+\usetikzlibrary{positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+% === Kerem: end ===
+\tikzset{lbox/.style={font=\sffamily\footnotesize, every node/.style={draw, align=center, minimum width=3cm, minimum height=0.95cm, fill=white}}, dark/.style={fill=black!80, text=white}, new/.style={dashed, draw=accent, text=accent}}
+% ---------- Added for Omer's sections ----------
+\usepackage{array,textcomp,enumitem,caption}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{\dimexpr #1\linewidth-2\tabcolsep\relax}}
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\setlength{\tabcolsep}{3.5pt}
+\setlist{topsep=2pt,itemsep=1pt,parsep=0pt,beginpenalty=10000}
+% Notes for the team. Change \shownotestrue to \shownotesfalse to hide all of them
+% (only after the missing information has been filled in).
+\newif\ifshownotes
+\shownotestrue
+\newcommand{\teamnote}[1]{\ifshownotes\textcolor{red}{\textbf{[#1]}}\fi}
+\newcommand{\reviewnote}[1]{\ifshownotes\par\textcolor{blue}{\small\textbf{Review note:} #1}\par\fi}
+% >>> Şevval (Claude), 25.12: colour for Şevval's new or changed text.
+% Change \showseveditstrue to \showseveditsfalse before submission to print it in black.
+\newif\ifshowsevedits
+\showseveditsfalse
+\definecolor{sevedit}{HTML}{1F4E9E}
+\newcommand{\sevcolor}{\ifshowsevedits\color{sevedit}\else\color{black}\fi}
+\newenvironment{sevedit}{\par\sevcolor}{\par}
+\newcommand{\sev}[1]{{\sevcolor #1}}
+% >>> Furkan (Claude), 25.12: green colour for the text written by Furkan.
+% Change \showfureditstrue to \showfureditsfalse before submission to print it in black.
+\newif\ifshowfuredits
+\showfureditsfalse
+\definecolor{furedit}{HTML}{1E7B34}
+\newcommand{\furcolor}{\ifshowfuredits\color{furedit}\fi}
+\newenvironment{furedit}{\par\furcolor\nobreak}{\par}
+\newcommand{\fur}[1]{\leavevmode{\furcolor #1}}
+% <<< Furkan (Claude)
+% Set \cadimagetrue once figures/raptor_cad_iso.png (the real image) is uploaded.
+\newif\ifcadimage
+\cadimagetrue
+% <<< Şevval (Claude)
+% -----------------------------------------------
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{accent}{HTML}{993300}
+\definecolor{titlegray}{HTML}{808080}
+
+% Cover information. Upload logo.png to replace the placeholder.
+\newcommand{\companyname}{FORGE}
+\newcommand{\projecttitle}{Resilient Autonomous Navigation and Persistent Target Observation in Contested Indoor Environments (RAPTOR)}
+\newcommand{\reportversion}{Version 1.0}
+\newcommand{\publishdate}{26/12/2026}
+\newcommand{\groupmembers}{Mehmet Ali Ak{\i}nc{\i}, Furkan Onur, \c{S}evval Nida Sa\u{g}{\i}r,\\G\"une\c{s} Ceylan, \"Omer Furkan Dirier, H\"useyin Kerem Akta\c{s}}
+\newcommand{\projectstart}{30/10/2026}
+\newcommand{\projectend}{04/06/2027}
+
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{2}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1.75pt plus 0.5pt}
+\linespread{0.965}
+% Compact vertical spacing (26.12)
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\floatsep}{5pt plus 2pt minus 2pt}
+\setlength{\intextsep}{5pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
+\usepackage{titlesec,needspace,longtable}
+\usepackage{placeins}
+\usepackage{float}
+\titlespacing*{\section}{0pt}{8pt plus 2pt}{3pt}
+\titlespacing*{\subsection}{0pt}{6pt plus 2pt}{2pt}
+\titlespacing*{\subsubsection}{0pt}{5pt plus 1pt}{2pt}
+\AtBeginDocument{\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}}
+\setlength{\headheight}{14pt}
+\raggedbottom
+\renewcommand{\contentsname}{Table of Contents}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\scriptsize\publishdate}
+\fancyfoot[C]{\scriptsize Conceptual Design Report}
+\fancyfoot[R]{\scriptsize Page \thepage}
+
+\input{gunes_ayar}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\thispagestyle{empty}
+\raggedleft
+\IfFileExists{logo.png}{%
+  \includegraphics[width=2.65in,height=2.4in,keepaspectratio]{logo.png}%
+}{%
+  \parbox[c][2.4in][c]{2.65in}{\centering\sffamily\bfseries
+  \fontsize{30}{35}\selectfont Your\\Logo\\Here}%
+}\par
+\vfill
+{\color{accent}\fontsize{16}{19}\selectfont\companyname\par}
+{\color{titlegray}\bfseries\fontsize{24}{28}\selectfont\projecttitle\par}
+\vspace{36pt}
+{\color{titlegray}\hrule height 0.6pt}
+{\color{titlegray}\reportversion\par}
+{\color{accent}\publishdate\par}
+\vspace{10pt}
+Presented by:\par
+{\color{accent}\groupmembers\par}
+\vspace{10pt}
+Project Start Date:\par
+{\color{accent}\projectstart\par}
+\vspace{10pt}
+Project End Date:\par
+{\color{accent}\projectend\par}
+\end{titlepage}
+
+\pagenumbering{arabic}\hypersetup{pageanchor=true}
+\begingroup
+\setlength{\parskip}{0pt}
+\setlength{\columnsep}{18pt}
+\small
+\begin{multicols}{2}[\section*{Table of Contents}]
+\makeatletter\@starttoc{toc}\makeatother
+\end{multicols}
+\endgroup
+\clearpage
+
+\section{Executive Summary}
+
+% Do not forget that this is the most important section of your report! This section of
+% the report is intended for executives who do not have enough time to read the entire
+% report. Therefore, it is not just an outline of the report but it should include the
+% key message of every section. Moreover, it should be concise, precise, and appealing.
+
+\input{kerem/executive_summary.tex}
+
+\setcounter{secnumdepth}{3}% Şevval (Claude), 26.12: numbered headings from the Introduction to the Conclusion
+\section{Introduction}
+
+% Include a clear statement of the project, the current status of the work, and the
+% scope and organization of the report.
+
+\subsection{Motivation of the project}
+
+% === Omer: start ===
+Indoor inspection and search teams need a robot that can reach waypoints and follow a target despite GNSS denial and sensor faults. RAPTOR must operate in at least $10\times10$~m, keep a 1--2~m gap and stop safely when its position becomes unreliable~\cite{forge_proposal}. Professional service robot sales approached 250,000 in 2025, up 24\%~\cite{ifr2026}.
+
+\subsection{Literature/Market Survey (State of the Art)}
+
+\textbf{Localization.} UWB offers decimetre-level accuracy, but it suffers when the signal is blocked or reflected~\cite{alarifi2016}. Liu et al. tested a wheeled robot with four UWB anchors. With blocked signals, the error of UWB alone was above 80~cm. Combining UWB with wheel odometry reduced it to 7.5~cm~\cite{liu2024}. This supports two of our choices: UWB is combined with other sensors, and the error target is below 20~cm. Other work compares the measured and expected distances to find and exclude faulty UWB data~\cite{zabalegui2021}. RAPTOR needs this function because it must continue with one faulty anchor.
+
+\textbf{Target following.} Many methods for person-following robots exist~\cite{islam2019}. The system of Algabri and Choi is close to ours: the detector runs on a separate computer connected over Wi-Fi. When the target is lost, the robot drives to the last seen position and turns to search. It completed 16 of 18 runs with several people~\cite{algabri2020}. However, it uses a depth camera and a LiDAR, which RAPTOR cannot use.
+
+\textbf{Navigation.} Fox et al. developed the dynamic window approach to avoid obstacles. The robot compares only those speeds and turning rates that it can reach in a short time and that still allow a safe stop. Their robot drove at up to about 0.95~m/s in rooms with people~\cite{fox1997}, which is close to the 1.0~m/s at which our target may move.
+
+\textbf{Commercial products.} Table~\ref{tab:market} compares RAPTOR with three available robots.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Comparison with commercial robots}
+\label{tab:market}
+\begin{tabular}{@{}L{0.182}L{0.327}L{0.150}L{0.160}L{0.182}@{}}
+\toprule
+\textbf{Robot} & \textbf{Main sensors} & \textbf{Follows a person} & \textbf{Maximum speed} & \textbf{Price (USD)} \\
+\midrule
+temi V3~\cite{temi_specs} & LiDAR, depth cameras, camera, IMU & Yes & 1.0~m/s & 4,499~\cite{temi_price} \\
+\addlinespace[2pt]
+gita~\cite{gita2019} & Visual sensors & Yes & 2.7~m/s & 3,250 (2019) \\
+\addlinespace[2pt]
+TurtleBot 4~\cite{turtlebot_specs} & LiDAR, depth camera & Not listed & 0.46~m/s & 2,884~\cite{turtlebot_price} \\
+\addlinespace[2pt]
+RAPTOR (target) & UWB, IMU, one camera & Yes & Target up to 1.0~m/s & Parts $\le$~350 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The prices are not directly comparable, because RAPTOR's value covers only its parts. Still, the table shows our position: RAPTOR must follow a target without LiDAR or a depth camera and with low-cost parts. In addition, detecting its own faulty sensor data is a main requirement, not an extra function.
+\subsection{Status and Scope}
+Separate tests demonstrated speed control, UWB--IMU positioning, four of five detector criteria, video and drive commands. Heading and false detections remain open. The design now uses a GPU laptop and direct UDP/TCP. We link requirements to design choices, evaluate module results and plan integration on the moving robot.
+% === Omer: end ===
+
+\section{Problem Statement}
+
+% Describe the underlying engineering problems in developing and producing your product
+% from a technical point of view.
+
+% === Omer: start ===
+\textbf{Development.} Reflections bias UWB ranges and the IMU drifts. Encoders overestimate travel by 2.0--4.5\%. At 1~m the low camera sees only the lower 40\% of a 1.75~m person. A lateral target at 1~m/s can reach the image edge in 0.6~s. Loss of the laptop detector must leave localization, obstacle checks and stopping available on board.
+
+\textbf{Timing.} The Raspberry Pi must align UWB, IMU, encoder and camera data by acquisition time. During turns, clock offsets can mimic heading errors. Concurrent video processing and navigation can delay pose updates, so we will measure both rate and latency under full load.
+
+\textbf{Production.} At 2~m a $0.5^\circ$ camera tilt changes estimated distance by about 14~cm. Use a rigid mount and calibrate each chassis (200~mm measured wheel circumference versus 204~mm nominal~\cite{forge_tests}). Test USB cables and solder joints after assembly, as both interrupted trials. Software compensation must keep parts within USD~350.
+% === Omer: end ===
+
+\section{Objectives and Requirements}
+
+% Discuss your refined objectives and system level requirements based on the feedback
+% from your design studio coordinator and your improved understanding of the problem.
+
+\subsection{System targets and revisions}
+The proposal~\cite{forge_proposal} sets five objectives. To allow for control error, we target a position RMSE below 20~cm for a 30~cm waypoint radius. A $5^\circ$ heading error causes about 8.7~cm of lateral deviation over 1~m. At 1~m/s, the robot travels 10~cm between regular 10~Hz updates. A 100~ms delay also corresponds to 10~cm of travel. Appendix~\hyperref[app:designEvidence]{L} details the requirements and revisions (Tables~\ref{tab:req-system}--\ref{tab:req-revisions}).
+\begin{table}[!htbp]\centering\small
+\caption{Acceptance criteria for the integrated robot}\label{tab:mainlimits}
+\begin{tabular}{@{}L{.23}L{.77}@{}}\toprule
+\textbf{Objective} & \textbf{Required performance}\\\midrule
+FR1 Localization & Position RMS $<20$~cm, relative heading error $<5^\circ$, new estimates $\ge10$~Hz, sensor-to-output delay $<100$~ms.\\
+FR2 Robustness & Detect $\ge90\%$ of UWB faults within 1~s. Maintain error $<40$~cm with one faulty anchor. Flag vision loss within 0.5~s. Tolerate up to 10~s of link loss, then return within 30~cm of safety if feasible. Stop within 1~s if unsafe or $2\sigma>50$~cm.\\
+FR3 Navigation & Reach at least five waypoints within 30~cm. Keep 20~cm clearance and avoid collisions in ten runs. Follow at 1--2~m, never closer than 0.7~m.\\
+FR4 Tracking & Scan in $\le10$~s, detect within 2~s, retain visibility $\ge90\%$ at up to 1~m/s and reacquire within 3~s of reappearance.\\
+FR5 Monitoring & Refresh status at $\ge5$~Hz with $<0.5$~s delay. Respond to emergency stop in $<0.5$~s.\\\bottomrule
+\end{tabular}\end{table}
+The autonomous link tolerance rose from 2 to 10~s to allow local fallback. The proposed battery warning and stop thresholds are 10 and 9~V. C1--C10 require autonomous indoor operation with four anchors, an IMU and one camera, no GNSS, LiDAR or extra ranging devices, and at least 30~min per charge within USD~350 and EE493--494. Tests assume a level floor, 100--1000~lux, static obstacles and one person, rover or RC car.
+% Detailed material printed in the appendix.
+\long\gdef\RaptorRequirements{%
+\input{gunes/requirements.tex}
+\par\FloatBarrier}
+
+\section{System Design}
+
+% Clearly explain the working principles of your main solution using a top to bottom
+% approach. Justify your main solution using a weighted objective tree. (The detailed
+% objective tree can be added to appendix.) The section should include a block diagram
+% of the sub-systems, which clearly shows the interaction between them and signaling
+% interfaces with relevant standards or protocols. This section should also include the
+% expected weight, dimensions, and total power consumption of your design, as well as a
+% rough 3D drawing. Relevant standards that your final product should comply with,
+% should also be included. Make sure that you cover all the details and keep it simple,
+% as if talking to a golden retriever, so that a person without a technical background
+% and prior information about your project can understand your solution.
+
+% === Furkan: start ===
+\begin{furedit}
+\subsection{Overall System Architecture}
+RAPTOR consists of a robot and a ground station, which is a laptop used by the operator. The robot has two computers. A Raspberry Pi~4 (the Pi) works out where the robot is and where it should go. A small ESP32 controller makes the wheels turn at the requested speed. The laptop finds the target in the camera image and shows the operator what the robot is doing. Figure~\ref{fig:arch} shows the parts and their connections. The section ``\nameref{sec:interfaces}'' gives the units, rates and standards.
+
+\begin{figure}[!htbp]
+\centering\furcolor
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[>=latex,font=\sffamily\small,
+ b/.style={draw,fill=white,rounded corners=2pt,align=center,minimum width=33mm,minimum height=10mm,inner sep=3pt},
+ n/.style={b,minimum width=24mm}, l/.style={font=\sffamily\footnotesize,align=center,inner sep=1.5pt},
+ p/.style={->,densely dashed}, w/.style={->,orange!85!black,line width=1.1pt}]
+% containers
+\draw[rounded corners=4pt,fill=blue!5]  (-2.9,0.6) rectangle (1.5,10.6);
+\draw[rounded corners=4pt,fill=black!4] (6.4,-3.0) rectangle (17.8,10.6);
+\draw[rounded corners=4pt,fill=blue!5]  (6.7,1.3) rectangle (11.1,9.9);
+\node[l,font=\sffamily\small\bfseries] at (-0.7,10.2) {Ground station (laptop)};
+\node[l,font=\sffamily\small\bfseries] at (14.2,10.2) {Robot};
+\node[l,font=\sffamily\small\bfseries] at (9.2,10.15) {Raspberry Pi 4};
+% nodes
+\node[b] (det) at (-0.7,8.9) {Target detection\\and tracking};
+\node[b,minimum height=15mm] (gui) at (-0.7,2.3) {GUI: map, status,\\alarms, commands,\\emergency stop};
+\node[b] (vid) at (9.2,8.9) {Video encoding};
+\node[b] (loc) at (9.2,7.2) {Localization\\(sensor fusion)};
+\node[b,minimum width=18mm] (obs) at (9.95,5.65) {Obstacle\\detection};
+\node[b] (nav) at (9.2,4.1) {Navigation};
+\node[b] (br) at (9.2,2.2) {Command bridge\\and watchdog};
+\node[n] (cam) at (15.6,8.9) {Camera};
+\node[n] (uwb) at (15.6,7.6) {UWB tag};
+\node[n] (imu) at (15.6,6.3) {IMU};
+\node[n] (bat) at (15.6,3.5) {Battery (3S)};
+\node[n] (reg) at (12.9,3.5) {5 V supply};
+\node[n] (es) at (15.6,1.7) {Hardware\\e-stop};
+\node[b] (esp) at (9.2,-0.5) {ESP32: wheel speed\\control, odometry};
+\node[n] (drv) at (12.9,-0.5) {Motor drivers};
+\node[n] (mot) at (15.9,-0.5) {Two motors\\and wheels};
+\node[n] (enc) at (12.9,-2.2) {Wheel encoders};
+\node[n] (anc) at (21.0,7.6) {4 UWB\\anchors};
+% data
+\draw[->] (cam) -- node[l,above]{CSI} (vid);
+\draw[->] (uwb.west) -- node[l,above,pos=.42]{USB serial, ranges} (loc.east |- uwb.west);
+\draw[->] (imu.west) -- node[l,below]{I$^2$C, 100 Hz} ++(-1.9,0) |- ([yshift=-2.5mm]loc.east);
+\draw[<->] (anc) -- node[l,above,pos=.36]{UWB radio} (uwb);
+\draw[->] (vid) -- node[l,above,pos=.52]{H.264 over TCP\\640$\times$480, 30 fps} (det);
+\draw[p] (det.south) |- node[l,above,pos=.8]{target bearing, validity} (nav.west);
+\draw[p] (loc.west) -- node[l,above,pos=.63]{position, heading, status} (2.0,7.2) -- (2.0,3.0) -- (gui.east |- 0,3.0);
+\draw[p] (8.0,0 |- loc.south) -- node[l,right]{$x, y, \theta$} (8.0,0 |- nav.north);
+\draw[p] (cam.east) -- (17.35,8.9) |- ([yshift=-2.5mm]obs.east);
+\draw[p] ([xshift=-6mm]cam.south) |- (10.2,8.2) -- (10.2,0 |- loc.north);
+\draw[p] (7.9,0 |- br.north) |- (7.1,3.15) -- node[l,rotate=90,below,pos=.66]{odometry} (7.1,6.9) -- ([yshift=-3mm]loc.west);
+\draw[p] (obs.south) -- (obs.south |- nav.north);
+\draw[p] (nav) -- node[l,right]{$v, \omega$} (br);
+\draw[->] ([yshift=2mm]gui.east |- br.west) -- node[l,above,pos=.52]{commands, stop (UDP)} ([yshift=2mm]br.west);
+\draw[->] ([yshift=-3mm]br.west) -- node[l,below,pos=.48]{telemetry (UDP)} ([yshift=-3mm]gui.east |- br.west);
+\draw[<->] (br) -- node[l,right,pos=.62]{USB serial, 115200 baud} (esp);
+\draw[->] (esp) -- node[l,above]{PWM} (drv);
+\draw[->] (drv) -- (mot);
+\draw[->] (mot.south) |- (enc.east);
+\draw[->] (enc.west) -| (esp.south);
+% power
+\draw[w] (bat) -- (reg);
+\draw[w] (reg.west) -- (11.1,3.5);
+\draw[w] (bat) -- (es);
+\draw[w] (es.west) -| (drv.north);
+\draw[w] (18.0,0.9) -- (18.9,0.9) node[l,right,black]{power};
+\draw[->] (18.0,0.3) -- (18.9,0.3) node[l,right]{data, working};
+\draw[p] (18.0,-0.3) -- (18.9,-0.3) node[l,right]{planned or not yet verified};
+\end{tikzpicture}}
+\caption{System block diagram. The power path shown is the planned final one}
+\label{fig:arch}
+\end{figure}
+
+Each task runs where its timing and computing needs are met best:
+\begin{itemize}
+\item \textbf{Laptop: target detection and user interface.} The GPU of the laptop needs 13.7~ms per image~\cite{forge_tests}, and the Pi has no comparable GPU. The disadvantage is that detection depends on Wi-Fi.
+\item \textbf{Pi: localization, obstacle detection (planned), navigation and safety decisions.} These stay on the robot, so it can still locate itself and stop safely when Wi-Fi is lost.
+\item \textbf{ESP32: wheel control.} Speed control needs a fixed 50~ms cycle and reliable pulse counting, which a Linux computer does not guarantee.
+\end{itemize}
+\end{furedit}
+% === Furkan: end ===
+
+\input{kerem/functional_flow.tex}
+
+\subsection{Weighted Objectives and Concept Selection}
+Pairwise comparisons~\cite{forge_proposal} assign localization and tracking 0.25 each, and robustness, navigation and monitoring one sixth each. We compared split, on-board and off-board processing against these objectives by engineering judgement and selected split processing. The GPU processes an image in 13.7~ms~\cite{forge_tests}, while the Pi retains position and stop authority if Wi-Fi fails.
+The on-board design (SC2) needs no Wi-Fi, but we expect only about 2 images per second from it.
+The off-board design (SC3) was rejected, because a loss of Wi-Fi would stop the robot.
+Our split design (SC1) sacrifices independence from Wi-Fi for fast detection.
+With these weights and our scores from 1 to 5, SC1 reaches 4.25, SC2 3.08 and SC3 3.25.
+A smaller local detector trades accuracy for continuity. Appendix~\hyperref[app:tree]{A} gives the objective tree and the comparison (Table~\ref{tab:conceptwhy}). Appendix~\hyperref[app:designEvidence]{L} describes the concepts.
+% Detailed material printed in the appendix.
+\long\gdef\RaptorConcepts{%
+\input{kerem/system_concept.tex}
+\par\FloatBarrier}
+
+% === Şevval (Claude), 25.12: start (new subsection) ===
+\subsection{Preliminary Mechanical Design and Specifications}
+\label{sec:mech}
+\begin{sevedit}
+Figure~\ref{fig:cad} shows the robot.
+It has two 3D-printed PETG plates joined by five pillars.
+The heavy parts sit on the lower plate: the battery, the two motor drivers and the ESP32.
+The upper plate carries the Pi and the 5~V supply of the Pi.
+The camera looks forward from a mast at the front, with the lens about 250~mm above the floor.
+The two driven wheels are at the front, and one ball caster supports the rear.
+\end{sevedit}
+
+\begin{figure}[!htbp]
+\centering\sevcolor
+\ifcadimage
+\includegraphics[width=\linewidth]{figures/raptor_cad_iso.png}%
+\else
+\teamnote{\c{S}evval: upload figures/raptor\_cad\_iso.png, then set \textbackslash cadimagetrue}%
+\fi
+\caption{Preliminary 3D model of the robot. The UWB tag, the camera mast, cables and screws are not shown}
+\label{fig:cad}
+\end{figure}
+
+The $211\times231\times110$~mm chassis (excluding mast) has 184~mm wheel spacing, 14.5~mm clearance, and it turns in place within a circle of 0.36~m. Estimated mass is 1.1--1.25~kg against a 2.5~kg drive design load. We will weigh the assembled vehicle. The estimated power is 20.4~W on average and 76.6~W at peak (section ``\nameref{sec:power}''). % Şevval (Claude), 26.12: power added, as the template asks for weight, size and power here
+Table~\ref{tab:spec} in Appendix~\hyperref[app:designEvidence]{L} lists ratings and the applicable motion, battery, radio and enclosure standards.
+% Detailed material printed in the appendix.
+\long\gdef\RaptorBody{%
+\subsection{Mechanical ratings and standards}
+\begin{table}[!htbp]
+\centering\small\sevcolor
+\caption{Physical specifications of the robot}
+\label{tab:spec}
+\begin{tabular}{@{}L{0.42}L{0.38}L{0.20}@{}}
+\toprule
+\textbf{Quantity} & \textbf{Value} & \textbf{Source} \\
+\midrule
+Size without camera mast (width $\times$ length $\times$ height) & $211\times231\times110$~mm & 3D model \\
+Camera height (centre of the lens) & 250~mm & Planned, to be measured \\
+Distance between the wheels & 184~mm & 3D model \\
+Ground clearance & 14.5~mm & 3D model \\
+Space needed to turn in place & Circle of 0.36~m diameter & 3D model \\
+Mass & 1.1--1.25~kg (estimate) & Part data \\
+Speed: highest / tested & 1.36~m/s at rated load / up to 0.40~m/s & Datasheet / test \\
+Motor current: no load / rated / stall & 0.12 / 1.0 / 2.3~A per motor & Datasheet \\
+Battery & 3S lithium-ion, 10.8~V nominal, 2.5~Ah & Datasheet \\
+Total power (estimate) & 20.4~W average, 76.6~W peak & Table~\ref{tab:power-budget} \\
+Run time (estimate) & 63~min, $\ge$~30~min required & Eq.~\eqref{eq:trun} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{sevedit}
+The mass is estimated from the part data and the volume of the 3D model.
+The robot will be weighed before integration.
+The estimate is below the 2.5~kg used to size the motors, so the drive has margin for cables and extra parts.
+
+\textbf{Standards.} RAPTOR is a student prototype and will not be certified, but it follows the main points of these standards:
+\begin{itemize}
+\item \textbf{ISO 13482 and ISO 3691-4} (service robots, driverless vehicles): a speed limit in the software, a stop when commands or the position are lost, and no sharp edges.
+\item \textbf{IEC 62133-2} (lithium-ion batteries): branded cells with a protection board, a fuse and a main switch.
+\item \textbf{ETSI EN 302 065} (UWB radio) and the Radio Equipment Regulation~\cite{btk2020}: ready-made UWB modules whose radio is not changed.
+\item \textbf{IEC 60529} (protection class): indoor use on a dry floor only, so an open frame is acceptable.
+\end{itemize}
+\end{sevedit}
+\par\FloatBarrier}
+% === Şevval (Claude): end ===
+
+\subsection{Localization (Critical Subsystem)}
+
+% Clearly describe all sub-systems. Indicate all sub-system level requirements and
+% relate them with the associated system level requirements. A table may be extremely
+% useful. Clearly explain the main solution for each sub-system with all relevant
+% algorithms. Indicate at least one alternative solution for your critical sub-systems.
+
+\label{sec:localization}
+
+\begingroup
+\setlength{\parskip}{2pt}\setlength{\intextsep}{6pt}\setlength{\abovecaptionskip}{4pt}\setlength{\belowcaptionskip}{1pt}
+\subsubsection{Subsystem Description and Requirements}
+RAPTOR estimates planar position, velocity and heading relative to four UWB anchors. The operator initializes heading because a single stationary tag cannot measure yaw. We tested the MPU6500 and DWM3001CDK units on a Raspberry Pi~4~\cite{forgeRepo}. The final BMI270 supports gyro scale calibration to reduce turn-angle errors (Appendix~\hyperref[app:L]{I.2}). Table~\ref{tab:locreq} links module limits~\cite{forge_tests} to system targets~\cite{forge_proposal}.
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Localization requirements and current evidence}
+\label{tab:locreq}
+\begin{tabular}{@{}L{0.083}L{0.270}L{0.225}L{0.422}@{}}
+\toprule
+\textbf{ID} & \textbf{Module limit} & \textbf{System target} & \textbf{Evidence and assessment} \\
+\midrule
+\mbox{LOC-1} & Absolute range bias $\le$~10~cm & RMSE $<$~20~cm (FR1.1) & A1 held-out bias $+49\to{}\approx0$~mm~\cite{forgeRepo}. Separate session $-30$~cm (fail). \\
+\mbox{LOC-2} & Static position RMSE $\le$~35~cm & RMSE $<$~20~cm (FR1.1) & Max. 17.8~cm. Both met. \\
+\mbox{LOC-3} & Heading MAE $\le$~10\textdegree{} within 60~s & Heading $<$~5\textdegree{} (FR1.1) & Max. 7.4\textdegree{}. Module limit only. \\
+\mbox{LOC-4} & RMSE at stops and return $\le$~35~cm & RMSE $<$~20~cm (FR1.1) & Max. 18.8~cm. Both met. \\
+\mbox{LOC-5} & Output rate $\ge$~4~Hz (UWB only), $\ge$~5~Hz (fused) & $\ge$~10~Hz, $<$~100~ms (FR1.2) & UWB 5.0~Hz, fused 17.7~Hz. Latency untested. \\
+\mbox{LOC-6} & Detect UWB faults & $\geq 90\%$ within 1~s (FR2.1) & Range screening active. Detection rate and delay unverified. \\
+\mbox{LOC-7} & Operate with one faulty anchor & Error $<40$~cm (FR2.2) & Simulation only~\cite{forgeRepo}. Median peak over 12 routes per fault was 8.0~cm for relocation and 8.5~cm for NLOS. \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsubsection{Current UWB and Inertial Estimator}
+A nonlinear least-squares (NLS) fix at known tag height initializes and checks the filter. Independent range checks let the filter reject one faulty link while retaining the others (Appendix~\hyperref[app:L]{\mbox{I.1--I.2}}, Figure~\ref{fig:locflow}).
+
+The 15-state error-state extended Kalman filter (ES-EKF) integrates the IMU (MPU6500 in the module tests, BMI270 on the final robot) gyroscope and accelerometer data. It rotates specific force into the arena frame and accounts for gravity before updating velocity and position. At rest, zero-velocity updates (ZUPT) constrain speed and zero-angular-rate updates (ZARU) refine gyro bias. During rolling, nonholonomic constraints (NHC) limit lateral and vertical velocity.
+
+\subsubsection{Design Selection and Planned Sensor Integration}
+Inertial dead reckoning drifts. Table~\ref{tab:locsim} compares UWB position and individual range corrections against UWB alone.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Simulated horizontal tag-position RMSE (cm), median of 12 routes per scenario~\cite{forgeRepo}.}
+\label{tab:locsim}
+\begin{tabular}{@{}L{0.370}L{0.180}L{0.230}L{0.220}@{}}
+\toprule
+\textbf{Simulated condition} & \textbf{UWB only} & \textbf{IMU + UWB fix} & \textbf{IMU + ranges} \\
+\midrule
+Ordinary motion & 9.44 & 3.18 & 3.31 \\
+Non-line-of-sight bias & 38.56 & 15.50 & 3.87 \\
+UWB dropout & 9.28 & 5.50 & 6.11 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Position fixes performed slightly better in ordinary motion and dropout. We chose individual ranges because isolating a biased link cut median non-line-of-sight error from 15.50 to 3.87~cm. Appendix~\hyperref[app:L]{I.2} gives availability and comparison limits. LOC-7 medians establish neither worst-case error nor LOC-6 detection time.
+
+The ES-EKF reuses the calibrated IMU model and screens ranges without propagating sigma points or particles. UKF and particle-filter benchmarks remain open. Incorrect initial heading raised median simulated yaw RMSE from $0.82^\circ$ to $8.05^\circ$.
+
+\subsubsection{Plan A: UWB-Aided Visual--Inertial and Wheel Odometry}
+Monocular visual--inertial odometry (VIO) will combine time-stamped IMU samples with static feature tracks outside the moving target~\cite{vins2018}. The ES-EKF will retain recent camera poses and constrain relative motion using image reprojection errors (Figure~\ref{fig:locplana}).
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{0.98\linewidth}{!}{%
+\begin{tikzpicture}[>=latex,font=\sffamily\small,y=0.95cm,
+ loc/.style={draw=black,line width=.5pt,text=black,rounded corners=2pt,align=center,minimum height=1.06cm,inner sep=2pt,fill=white},
+ flow/.style={->,line width=.75pt,draw=black,rounded corners=2pt}]
+\node[loc,minimum width=3.4cm] (imu) at (0,0) {\textbf{IMU}\\[1pt]{\footnotesize Timed samples}};
+\node[loc,minimum width=3.4cm] (uwb) at (0,-1.5) {\textbf{UWB tag}\\[1pt]{\footnotesize Anchor ranges}};
+\node[loc,minimum width=3.4cm] (cam) at (0,-3) {\textbf{Single camera}\\[1pt]{\footnotesize Image sequence}};
+\node[loc,minimum width=3.4cm] (enc) at (0,-4.5) {\textbf{Wheel encoders}\\[1pt]{\footnotesize Left and right}};
+\node[loc,minimum width=3.9cm] (prop) at (4.4,0) {\textbf{Propagate state}\\[1pt]{\footnotesize Compensate bias}};
+\node[loc,minimum width=3.9cm] (rng) at (4.4,-1.5) {\textbf{Check ranges}\\[1pt]{\footnotesize Geometry and residuals}};
+\node[loc,minimum width=3.9cm] (feat) at (4.4,-3) {\textbf{Track static points}\\[1pt]{\footnotesize Mask moving target}};
+\node[loc,minimum width=3.9cm] (wheel) at (4.4,-4.5) {\textbf{Estimate motion}\\[1pt]{\footnotesize Check wheel slip}};
+\node[loc,minimum width=3.55cm,minimum height=5.62cm] (est) at (8.9,-2.25) {\textbf{Joint ES-EKF}\\[1pt]{\footnotesize Pose and velocity}\\[3pt]{\footnotesize Sensor biases}\\[3pt]{\footnotesize Covariance}\\[3pt]{\footnotesize Camera pose history}};
+\node[loc,minimum width=3.45cm] (nav) at (13.1,-1.5) {\textbf{Navigation}\\[1pt]{\footnotesize Position and yaw}};
+\node[loc,minimum width=3.45cm] (stat) at (13.1,-3) {\textbf{Status}\\[1pt]{\footnotesize Age and uncertainty}};
+\draw[flow] (imu) -- (prop);
+\draw[flow] (uwb) -- (rng);
+\draw[flow] (cam) -- (feat);
+\draw[flow] (enc) -- (wheel);
+\draw[flow] (prop.east) -- (est.west |- prop.east);
+\draw[flow] (rng.east) -- (est.west |- rng.east);
+\draw[flow] (feat.east) -- (est.west |- feat.east);
+\draw[flow] (wheel.east) -- (est.west |- wheel.east);
+\draw[flow] (est.east |- nav.west) -- (nav.west);
+\draw[flow] (est.east |- stat.west) -- (stat.west);
+\end{tikzpicture}%
+}
+\caption{Plan A. All corrections share one state and covariance.}
+\label{fig:locplana}
+\end{figure}
+
+The gyro tracks rapid turns from the initial heading. The filter propagates IMU data once to avoid double-counting yaw. Two wheel encoders provide forward travel and an independent heading check~\cite{plviwo2025}. Tests found 2.0--4.5\% distance error over 1--3~m and $+4^\circ$ to $+8^\circ$ heading error after half and full turns~\cite{forge_tests}. The filter will check for slip and visual loss before accepting updates (Appendix~\hyperref[app:L]{I.3}, Table~\ref{tab:locfaults}).
+
+\subsubsection{Plan B: Sparse Optical Flow for Planar Motion}
+If VIO misses FR1.1 or FR1.2, Plan~B uses sparse Lucas--Kanade flow~\cite{lk1981} to correct wheel odometry with less computation while retaining UWB and IMU updates. Too few floor matches or large residuals suspend visual updates, leaving FR1.1 open. Appendix~\hyperref[app:L]{I.3} details the method and two optional aids, RINS-W~\cite{rinsw2019} and AI-IMU~\cite{aiimu2020}, both disabled by default.
+
+\textbf{Selection test.} Webots provides camera frames (Appendix~\hyperref[app:raptorwebots]{I.5}). Both visual estimators remain untested. In March 2027 we will compare matched replays and Pi runs with tracking active. We prefer A if it passes FR1.1 and FR1.2. Otherwise B must pass both or camera integration remains open.
+
+\subsubsection{UWB Anchor Fault Detection and Recovery}
+Both plans check packet age separately from range consistency because biased readings can arrive on time. FR2.1 requires detection of at least 90\% of faults within 1~s. FR2.2 limits single-fault error to below 40~cm~\cite{forge_proposal}.
+
+The ES-EKF screens each range. One outlier costs one reading. After five consecutive rejections on A3, for example, the monitor will check that A1, A2 and A4 agree with predicted motion and constrain both axes before flagging A3 in the GUI. Three well-placed anchors can correct drift (Figure~\ref{fig:locfaultplan}). Poor geometry lowers confidence and triggers a stop at the VM-R10 limit. During Wi-Fi loss the Pi keeps estimating pose and reports validity to the safe-zone return planner. Excluded links remain monitored. Moved anchors require synchronized coordinates before readmission (Appendix~\hyperref[app:locanchor]{I.4}).
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{0.98\linewidth}{!}{%
+\begin{tikzpicture}[>=latex,font=\sffamily\small,y=0.97cm,
+ loc/.style={draw=black,line width=.5pt,text=black,rounded corners=2pt,align=center,minimum height=1.06cm,inner sep=2pt,fill=white},
+ flow/.style={->,line width=.75pt,draw=black,rounded corners=2pt}]
+\node[loc,minimum width=6.9cm] (check) at (5.65,0) {\textbf{Check range consistency and packet age}\\[1pt]{\footnotesize Compare each link with predicted motion}};
+\node[loc,minimum width=4.95cm] (left) at (0,-1.87) {\textbf{Isolated outlier}\\[1pt]{\footnotesize Other readings agree}};
+\node[loc,minimum width=4.95cm] (mid) at (5.65,-1.87) {\textbf{One link confirmed faulty}\\[1pt]{\footnotesize Three reliable anchors remain}};
+\node[loc,minimum width=4.95cm] (right) at (11.3,-1.87) {\textbf{Ambiguous fault}\\[1pt]{\footnotesize Several links disagree}};
+\node[loc,minimum width=4.95cm] (a) at (0,-3.55) {\textbf{Skip this sample}\\[1pt]{\footnotesize Keep the anchor active}};
+\node[loc,minimum width=4.95cm] (b) at (5.65,-3.55) {\textbf{Isolate and continue}\\[1pt]{\footnotesize Fuse three ranges and odometry}};
+\node[loc,minimum width=4.95cm] (c) at (11.3,-3.55) {\textbf{Compare anchor subsets}\\[1pt]{\footnotesize Stop at the VM-R10 limit}};
+\draw[flow] (check.south) -- (mid.north);
+\draw[flow] (check.south) -- ++(0,-.30) -| (left.north);
+\draw[flow] (check.south) -- ++(0,-.30) -| (right.north);
+\draw[flow] (left) -- (a);
+\draw[flow] (mid) -- (b);
+\draw[flow] (right) -- (c);
+\end{tikzpicture}%
+}
+\caption{UWB fault response for both plans. Position uncertainty governs stopping.}
+\label{fig:locfaultplan}
+\end{figure}
+\textbf{Ambiguous faults.} Compare three-anchor solutions with odometry (Appendix~\hyperref[app:locanchor]{I.4}). Without a unique, persistent match, alert the operator, suspend UWB and use local odometry until recovery or a VM-R10 stop.
+\par\endgroup
+
+\subsection{Vehicle Motion (Critical Subsystem)}
+% === Furkan: start ===
+\label{sec:motion}
+\begin{furedit}
+% >>> Şevval (Claude), 26.12: section rewritten as need -> requirement -> design -> test; supporting details moved to Appendix C
+\begin{sevedit}
+
+\subsubsection{Subsystem Description and Requirements}
+This subsystem drives the robot.
+Its inputs are the forward speed $v$ and the turn rate $\omega$ from navigation and the stop command.
+Its outputs are the wheel motion and the wheel odometry, an estimate of position and heading from counting wheel rotation.
+Each requirement of the subsystem follows from a need of the project~\cite{forge_proposal}:\nopagebreak
+\begin{itemize}
+\item \textbf{Following the target (FR3.3, C8).} The target moves at up to 1.0~m/s and the robot must stay 1.0--2.0~m behind it, so the robot must hold 1.0~m/s and have a reserve to close a gap (VM-R1).
+\item \textbf{Searching for the target and keeping it in view (FR4.1, FR4.3).} The camera is fixed to the robot, so the robot itself must turn: a full turn in place within 10~s (VM-R5).
+\item \textbf{Waypoints and localization (FR1.1, FR3.1).} Localization combines the wheel odometry with UWB and IMU data, so the distance and heading from the encoders must be accurate (VM-R2, VM-R3), and each waypoint must be reached (VM-R7).
+\item \textbf{Avoiding obstacles (FR3.2).} The robot must see an obstacle in time, keep 20~cm away from it and stop if a wheel is blocked (VM-R8, VM-R9, VM-R11).
+Until curves are possible (VM-R6), the robot follows its path as straight segments joined by turns in place, so every turn must end close to the commanded angle.
+A heading error of 10\textdegree{} moves the robot about 17~cm sideways over 1~m, which is still less than the 20~cm clearance (VM-R3).
+\item \textbf{Stopping safely (FR2.5, FR5.2).} The robot must stop within 1~s after a fault and when its position becomes uncertain (VM-R4, VM-R10).
+\end{itemize}
+Table~\ref{tab:vmreq} gives the limits; the parts, the controller and the tests below were chosen to meet them.
+
+\begin{table}[!htbp]
+\centering\footnotesize\sevcolor
+\caption{Vehicle motion requirements and their present status}
+\label{tab:vmreq}
+\begin{tabular}{@{}L{0.090}L{0.230}L{0.335}L{0.150}L{0.195}@{}}
+\toprule
+\textbf{ID} & \textbf{Requirement} & \textbf{Limit} & \textbf{System req.} & \textbf{Status} \\
+\midrule
+\mbox{VM-R1} & Hold the commanded speed & $\pm5$~\%, up to 1.0~m/s & FR3.3, FR4.3 & Partly met (tested up to 0.4~m/s) \\
+\addlinespace[2pt]
+\mbox{VM-R2} & Measure the distance; drive straight & $\pm3$~\% over 1--3~m; drift $\le$~10~cm over 3~m & FR1.1, FR3.1 & Not met at 1~m; drift met \\
+\addlinespace[2pt]
+\mbox{VM-R3} & Measure the heading & $\pm$10\textdegree{} after a half or full turn & FR1.1, FR3.1, FR3.2 & Met \\
+\addlinespace[2pt]
+\mbox{VM-R4} & Stop safely & $\le$~0.5~s after a command, $\le$~1.0~s after link loss & FR2.5, FR5.2 & Met up to 0.4~m/s \\
+\addlinespace[2pt]
+\mbox{VM-R5} & Turn for the target scan & 360\textdegree{} in $\le$~10~s & FR4.1 & Not tested \\
+\addlinespace[2pt]
+\mbox{VM-R6} & Drive curves & Separate speed for each wheel & FR3.3 & Planned \\
+\addlinespace[2pt]
+\mbox{VM-R7} & Reach each waypoint & Estimated distance $\le$~10~cm & FR3.1 & Planned \\
+\addlinespace[2pt]
+\mbox{VM-R8} & Keep clear of obstacles & $\ge$~20~cm; no collision in 10 runs & FR3.2 & Planned \\
+\addlinespace[2pt]
+\mbox{VM-R9} & Measure the obstacle distance & Error $\le$~10~cm up to 1.5~m & FR3.2 & Planned \\
+\addlinespace[2pt]
+\mbox{VM-R10} & Stop if the position is uncertain & Stop at 2$\sigma$ $>$~50~cm; go on at $<$~30~cm & FR2.5 & Planned \\
+\addlinespace[2pt]
+\mbox{VM-R11} & Detect a blocked wheel & Stop $\le$~0.5~s after blocking & FR3.2 & Planned \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The team set the limits of VM-R1 to VM-R4 for the module test~\cite{forge_tests}; the heading limit is wider than the 5\textdegree{} of FR1.1, because localization combines the wheel heading with other sensors.
+
+\subsubsection{Design Choices}
+Each choice follows from a requirement above.
+Appendix~\hyperref[app:D]{C} compares the alternatives, and the section ``\nameref{sec:mech}'' describes the chassis.
+
+\textbf{Drive layout (VM-R5).} Differential drive turns in place within a circle of 0.36~m and needs no steering mechanism.
+Ackermann (car-like) steering was rejected, because it cannot turn in place and therefore cannot scan for the target (FR4.1).
+
+\textbf{Motor and wheel (VM-R1, VM-R2).} Following at 1.0~m/s needs 300~rpm at the 65~mm wheel (measured circumference $C=0.200$~m~\cite{forge_tests}) and about 0.48~kg\,cm from each motor (Appendix~\hyperref[app:D]{C.1}).
+The selected JGB37-520 encoder motor reaches 407~rpm, or about 1.36~m/s, at its rated load~\cite{sagir_motion}.
+This 36~\% reserve lets the robot close a gap to the target, and the rated torque is about 4.5 times the need.
+The encoder gives about 831 counts per wheel turn, or 0.24~mm of travel per count, which is fine enough for VM-R2.
+The smooth wheel vibrates less and gives better odometry than a treaded one; it cannot cross obstacles higher than about 1~cm, which the flat floor of C7 allows.
+
+\textbf{Speed control (VM-R1).} The power needed for one speed changes with the battery voltage and the load.
+In simulation, open-loop and P control left an error of 8 to 73~\% at 120~rpm, PI control removed it, and PID was faster only with a low battery but at least five times noisier (Table~\ref{tab:vmctrl}), so we selected PI control.
+
+\textbf{Obstacles and path (VM-R7 to VM-R9).} C4 forbids additional ranging devices, so free-floor detection~\cite{ulrich2000} finds obstacles with the camera: every part of the image that does not look like the floor is an obstacle, and no new data set is needed (Table~\ref{tab:obsalt}).
+A*~\cite{hart1968} with pure pursuit~\cite{coulter1992} plans the shortest free path on a map, while DWA~\cite{fox1997} and VFH~\cite{borenstein1991} choose only the next motion and can lead into a dead end (Table~\ref{tab:navalt}).
+
+\subsubsection{Motion Control Architecture}
+Figure~\ref{fig:vmloop} shows the control structure.
+The Pi turns $v$ and $\omega$ into a set speed for each wheel, with the distance $b=184$~mm between the wheels:
+\begin{equation}
+n_L=\frac{60}{C}\Bigl(v-\frac{\omega b}{2}\Bigr),\qquad n_R=\frac{60}{C}\Bigl(v+\frac{\omega b}{2}\Bigr).
+\end{equation}
+A positive $\omega$ is a left turn.
+Every 50~ms, the ESP32 corrects the power of each motor with PI control and a feed-forward term (control law and gains in Appendix~\hyperref[app:D]{C.3}); a stop command sets the power to zero directly.
+The present firmware drives straight and turns in place; curves need the separate set speed for each wheel (VM-R6).
+For the scan of VM-R5, each wheel turns at only 17~rpm, slower than the tested speeds.
+
+\begin{figure}[!htbp]
+\centering\sevcolor
+\resizebox{0.85\linewidth}{!}{%
+\begin{tikzpicture}[>=latex,font=\sffamily\small,
+ b/.style={draw,rounded corners=2pt,align=center,minimum height=11mm,minimum width=20mm,inner sep=4pt,font=\sffamily\small\bfseries}]
+\node[b,fill=black!5] (pos) at (0,0) {Position};
+\node[b,fill=green!8] (pi) at (3.2,0) {Raspberry Pi};
+\node[draw,circle,inner sep=1.5pt] (sum) at (5.8,0) {$\Sigma$};
+\node[b,fill=blue!6] (esp) at (8.2,0) {ESP32 (PI)};
+\node[b,fill=black!8] (drv) at (11.9,0) {Motor controller\\(BTS7960)};
+\node[b,fill=orange!10] (mot) at (15.5,0) {Motor};
+\node[b,fill=violet!8] (whl) at (18.1,0) {Wheel};
+\node[b,fill=yellow!12] (enc) at (15.5,-2) {Encoder};
+\draw[->] (pos) -- node[above]{$x, y, \theta$} (pi);
+\draw[->] (pi) -- node[above]{$n^*$} (sum);
+\draw[->] (sum) -- node[above]{$e$} (esp);
+\draw[->] (esp) -- node[above]{PWM} (drv);
+\draw[->] (drv) -- node[above]{voltage} (mot);
+\draw[->] (mot) -- (whl);
+\draw[->] (mot) -- (enc);
+\draw[->] (enc.west) -- node[above]{$n$} (5.8,-2) -- node[pos=0.8,right]{$-$} (sum.south);
+\node at (5.42,0.36) {$+$};
+\draw[->,densely dashed,green!50!black] (enc.south) -- (15.5,-3.2) -- node[below]{odometry} (3.2,-3.2) -- (pi.south);
+\end{tikzpicture}}
+\caption{Motion control loop. The Pi sets the wheel speeds $n^*$ from the position; the ESP32 runs the PI speed loop every 50~ms, separately for each wheel, and returns the odometry}
+\label{fig:vmloop}
+\end{figure}
+
+\subsubsection{Navigation and Obstacle Avoidance}
+\label{sec:nav}
+None of these methods has been tested on the robot yet; all values are planned or calculated, and Appendix~\hyperref[app:D]{C.4} gives the steps, the calculations and an example mission.
+Before the mission, the arena walls and the known obstacles are entered in a map of 10~cm cells, so A* avoids them from the start; this is the main protection, and the camera only adds obstacles that are not in the map. % Şevval (Claude), 26.12: suggested by Mehmet Ali
+In every camera image, the Pi marks the floor by its colour, converts the image row where the floor ends into a distance (Eq.~\eqref{eq:distance}) and enters the obstacle in a map of 10~cm cells.
+This runs on the Pi, so it still works when the Wi-Fi to the laptop is lost.
+% Kerem (Claude), 25.12: camera height changed from 0.095 m to the team value 0.25 m; the numbers here and in D.4 were recalculated
+With the camera at $h \approx 0.25$~m (planned), the error at 1~m is about 0.8~cm per pixel and 3.5~cm for a tilt of 0.5\textdegree{}, so the map uses distances only up to 1.5~m (VM-R9).
+A* treats a safety circle around every obstacle as blocked (0.38~m; 0.20~m more for walls and known obstacles) and plans again whenever a new obstacle enters the map.
+The goal is the next waypoint or, when the robot follows the target, a point 1.5~m from the target on the robot's side (FR3.3).
+Because the image arrives late, the robot needs about 0.55~m, including the 0.20~m clearance, to stop from 0.40~m/s; it slows down from 1.0~m and stops at 0.7~m, which leaves 0.15~m of margin to the clearance of FR3.2.
+
+\subsubsection{Plan A and Plan B}
+\textbf{Plan A} is the design above: PI speed control with encoder feedback on the ESP32, wheel odometry for localization, and A* with free-floor detection.
+The speed control already works on the robot (section ``\nameref{sec:vmtests}''); the navigation is designed but not built.
+
+\textbf{Fault handling in Plan A.} The most dangerous fault is the loss of an encoder signal: the controller reads zero speed and keeps raising the power, and in simulation the wheel accelerates from 120 to 530~rpm (Figure~\ref{fig:vmsim}b).
+If no encoder pulse arrives for about 0.2~s although the motor has enough power to turn, both motors stop and the laptop shows the fault; in simulation the wheel is below 5~\% of its set speed 0.50~s later, within the 1~s of FR2.5.
+With a valid position, the robot then returns to the safe zone at about 0.2~m/s without speed feedback; the operator clears the fault after a slow test of both encoders.
+A blocked wheel gives the same signal (VM-R11); the robot then backs off 10~cm, marks the cell as blocked and plans again.
+If A* finds no path, the robot turns in place to update the map and plans again, and skips the waypoint if there is still no path.
+It stops if the 2$\sigma$ position uncertainty rises above 50~cm and continues only below 30~cm (VM-R10), and it stops if no new floor result arrives for 2~s (FR2.4).
+
+\textbf{Plan B} is an alternative design for the two parts of Plan A that may not meet their requirements.
+Both use parts that are already on the robot:\nopagebreak
+\begin{itemize}
+\item \textbf{Turns and waypoints checked by the IMU and UWB (VM-R2, VM-R3).}% Şevval (Claude), 26.12: the encoders stay in use
+\emph{Why Plan A may fail:} the wheel odometry depends on the wheel size, the encoder count and the grip of the wheels; it already failed the distance limit at 1~m, its turn error reached 8\textdegree{}, and wheel slip may grow at 1.0~m/s or on another floor.
+\emph{Plan B:} the encoders stay in use, but a turn ends when the IMU gyro reaches the commanded angle, and a waypoint counts as reached from the fused UWB and IMU position.
+A turn takes only a few seconds, so the gyro drift, which reached 8.9\textdegree{} only after 120~s at rest, stays small.
+The cost is a stronger dependence on localization (FR1.1).
+\emph{Switch:} if the distance and turn tests still exceed $\pm$3~\% or $\pm$10\textdegree{} after the software corrections.
+\item \textbf{Obstacles found by a trained detector (VM-R9).}
+\emph{Why Plan A may fail:} free-floor detection needs a floor whose colour differs from the obstacles; shadows, glossy floors and floor-coloured objects can hide an obstacle (Table~\ref{tab:obsalt}).
+\emph{Plan B:} the detector of target tracking is trained with two more classes, box and wall, and the distance follows from the lower edge of the box with Eq.~\eqref{eq:distance}.
+This stays within C4, but it needs a new data set and runs on the laptop, so the robot stops during a Wi-Fi loss.
+\emph{Switch:} if the obstacle distance test fails or an obstacle is missed in the obstacle course (Appendix~\hyperref[app:D]{C.5}).
+Two laser dots seen by the camera remain a further option, only if the advisor accepts them under C4.
+\end{itemize}
+\end{sevedit}
+% <<< Şevval (Claude)
+\end{furedit}
+% === Furkan: end ===
+
+% === Omer: start ===
+\subsection{Subsystem Interfaces and Communication Protocols}
+\label{sec:interfaces}
+
+Figure~\ref{fig:arch} shows how the devices are connected.
+Table~\ref{tab:interfaces} in Appendix~\hyperref[app:I]{F} gives the data, unit, rate and status of every connection.
+% Ömer (Claude), 26.12: interface table moved to Appendix F; the paragraph on standards is now part of this list
+\begin{itemize}
+  \item \textbf{Wi-Fi (IEEE 802.11), laptop and Pi.} The Pi sends the camera video over TCP and its status over UDP. The laptop sends drive commands and the emergency stop over UDP, 20 times per second; it will also send the detection results and the mission data over Wi-Fi (planned). Wi-Fi works with common laptops and routers, but it shares its radio bands and its speed is not guaranteed, so a lost connection must be detected.
+  \item \textbf{USB serial, Pi with ESP32 and UWB tag.} The Pi sends the wheel speeds to the ESP32 and receives the wheel odometry; the UWB tag sends the distances to the anchors. The odometry arrives only 2 times per second, but at least 5 are required (FR5.1). The USB cable also supplies the ESP32 with power.
+  \item \textbf{I\textsuperscript{2}C, IMU and Pi.} The IMU sends the acceleration and the turning rate 100 times per second. I\textsuperscript{2}C is made for short wires, so the IMU must be mounted close to the Pi.
+\end{itemize}
+
+\textbf{Axes.} Appendix~\hyperref[app:I]{F} defines the axes and the conversions between them.
+The most important one is the direction of the target: the detector counts angles to the right as positive, but localization counts to the left.
+The sign must be changed before the result is sent; otherwise the robot would turn away from the target.
+% Şevval (Claude), 25.12: review note removed; Şevval agrees that left is positive (the wheel odometry already counts left turns as positive)
+% Ömer (Claude), 26.12: definitions of the axes and the odometry conversion moved to Appendix F
+
+\textbf{From position to wheel motion.} Localization sends the position to navigation, navigation sends the wheel speeds to the ESP32, and the ESP32 controls the wheels (section ``\nameref{sec:motion}'').
+% Ömer (Claude), 26.12: the four steps and the note on the ESP32 commands removed; they are in the section on vehicle motion
+
+\subsection{Target Tracking (Critical Subsystem)}
+\label{sec:tracking}
+
+\subsubsection{Subsystem Description and Requirements}
+
+This subsystem finds the target in the camera image and tells the robot where it is. Its input is the camera video. Its output is the class of the target, a tracking number (ID), its direction and, when available, its distance. The navigation software uses this output to follow the target. Table~\ref{tab:requirements} links each subsystem requirement to the system requirements of the Proposal Report~\cite{forge_proposal}.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Target tracking requirements and their present status}
+\label{tab:requirements}
+\begin{tabular}{@{}L{0.070}L{0.250}L{0.420}L{0.140}L{0.120}@{}}
+\toprule
+\textbf{ID} & \textbf{Requirement} & \textbf{Limit} & \textbf{System req.} & \textbf{Status} \\
+\midrule
+\mbox{TT-1} & Detect the target & Recall $\ge$~70~\% at 1--2~m, $\ge$~90~\% if fully visible & FR4.2 & Met \\
+\mbox{TT-2} & Process each image quickly & $\le$~500~ms per image & FR4.2 & Met \\
+\mbox{TT-3} & Avoid false targets & $\le$~0.05 false persons per image & FR4.2 & Not met \\
+\mbox{TT-4} & Measure the direction & Mean error $\le$~2\textdegree{} & FR3.3, FR4.3 & Met \\
+\mbox{TT-5} & Scan the area & 360\textdegree{} in $\le$~10~s & FR4.1 & Not tested \\
+\mbox{TT-6} & Keep the target in view & $\ge$~90~\% of the time, target up to 1.0~m/s & FR4.3 & Not tested \\
+\mbox{TT-7} & Find a lost target again & $\le$~3~s after it is visible & FR4.4 & Not tested \\
+\mbox{TT-8} & Notice missing results & $\le$~0.5~s & FR2.4 & Planned \\
+\mbox{TT-9} & Continue during a link loss & Up to 10~s & FR2.3 & Planned \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The team set the limits of TT-1 to TT-4 for the module test; the others come from the Proposal Report, but the limit of TT-9 was raised from 2~s to 10~s.
+
+\subsubsection{Image Acquisition and Processing}
+
+RAPTOR uses one camera, as the course does not allow stereo cameras. The department will provide the Raspberry Pi Camera Module~2, which has a wide view (62.2\textdegree{}~\cite{rpi_camera}).
+The module tests used an older OV5647 camera (53.5\textdegree{}), because the new one had not arrived.
+The Pi sends 640~$\times$~480 video at 30 images per second to the laptop, compressed to 3~Mbit/s.
+We rejected 1280~$\times$~720, because it needs about 8~Mbit/s, almost all of the 8.4~Mbit/s measured on the campus network.
+The laptop processes only the newest image, so waiting images add no delay.
+Appendix~\hyperref[app:E]{D} compares the cameras and explains motion blur.
+
+\input{kerem/detection.tex}
+
+\subsubsection{Target Tracking and Position Estimation}
+
+\textbf{Tracking.} BoT-SORT~\cite{botsort2022} predicts where each object should be in the next image, matches new detections to these predictions and so keeps one ID per object (steps in Appendix~\hyperref[app:E]{D}).
+It also corrects for camera motion, which is important on a turning robot.
+One setting will change: the tracker will remember a lost object for 3~s at any image rate; now it remembers it for 30 images.
+% Ömer (Claude), 26.12: the confidence threshold setting removed; it is in the section "Target Detection Algorithm"
+
+\textbf{Direction and distance.} The direction of the target follows from the horizontal centre $u$ of its box:\nopagebreak
+
+\begin{equation}
+  \theta = \arctan\frac{u - c_x}{f}
+  \label{eq:bearing}
+\end{equation}
+
+Here $c_x$ = 320 is the image centre and $f$ is the focal length in pixels; a positive angle means that the target is on the right.
+The distance will be calculated from the camera height and the point where the feet touch the floor (Appendix~\hyperref[app:E]{D}).
+
+\textbf{Target states (planned).} The target is the first confirmed object of the selected class.
+The result is \emph{valid} (TRACK) after it is seen in 3 images in a row.
+If the target is lost (LOST), the result is \emph{degraded}: the robot uses the predicted direction for up to 3~s.
+After that it is \emph{invalid} (SEARCH), and the robot searches, starting on the side where the target left (Figure~\ref{fig:states} in Appendix~\hyperref[app:E]{D}).
+
+\textbf{Present status.} Detection and tracking work on live video, and the direction was calculated from recorded images.
+The distance, the target states and the transfer of the results to the robot are not implemented yet.
+
+\subsubsection{Design Justification and Contingency Plan}
+\label{sec:planb}
+
+\textbf{Plan A} runs the full detector and the tracker on the laptop.
+A GPU laptop is much faster than the Pi and allows a more accurate model, but it needs Wi-Fi.
+\textbf{Plan B} runs a smaller detector onboard when laptop results are unavailable. If the Raspberry Pi~4 cannot run the small detector together with localization (Table~\ref{tab:dettests}), we will replace it with a Raspberry Pi~5 (8~GB) and check the power supply and the video encoding again. Figure~\ref{fig:plans} in Appendix~\hyperref[app:E]{D} shows the data flow of both plans.
+% Ömer (Claude), 26.12: figure moved to Appendix D.9
+
+\textbf{Switching from Plan A to Plan B}\nopagebreak
+
+\begin{enumerate}
+  \item If the Pi receives no new result for 0.5~s, it marks the vision as DEGRADED, and the detector on the Pi takes over.
+  \item If there is still no laptop result after 5~s, the robot slows down to about 0.2~m/s.
+  \item If there is still no laptop result after 10~s, the robot ends the mission and returns to the safe zone. If the position is not valid or the way is not free, it stops within 1~s.
+  \item When laptop results arrive without a break for 3~s, the robot returns to Plan A. This waiting time prevents fast switching between the two plans.
+\end{enumerate}
+
+\textbf{Advantages and risks of Plan B.} The mission can continue for up to 10~s without Wi-Fi.
+The main risks are a slower and less accurate detection and a higher load on the Pi; Table~\ref{tab:planb} in Appendix~\hyperref[app:E]{D} lists the precautions.
+
+\textbf{Other problems.} If fewer than 10 images per second are processed, the faster ByteTrack algorithm~\cite{bytetrack2022} takes over. Its risk is that it does not correct for camera motion, so IDs can change in turns. BoT-SORT returns when the rate stays above 15 images per second.
+
+\input{kerem/detection_planb.tex}
+
+The time and speed limits in this section that are not in Table~\ref{tab:requirements} are first proposals. They will be adjusted after tests on the moving robot.
+
+\subsection{Communication System}
+\label{sec:comm}
+
+\textbf{Protocol selection.} We replaced ROS~2 with direct UDP commands and TCP video to simplify motor tests and address reported ROS~2 performance losses on lossy Wi-Fi links~\cite{lee2025}. The Pi discards stale UDP commands by sequence number. TCP supports standard video clients. This design requires application-level error checks. We propose a dedicated router because the campus network limited each device to about 8~Mbit/s. Appendix~\hyperref[app:I]{F} lists connections, message formats and alternatives (Tables~\ref{tab:interfaces}--\ref{tab:comm}).
+
+\textbf{Algorithm for a lost connection.} The laptop sends a numbered drive command 20 times per second, even when the robot should stand still, and the Pi ignores every command that is older than the last one.
+If no command arrives for 0.5~s, the Pi stops the motors and sends a warning.
+When new commands arrive, the robot can drive again; after an emergency stop, the operator must release it first.
+If the Pi itself fails, the ESP32 stops the motors.
+This backup now takes 5~s and must be shortened to meet the 1~s limit (FR2.5).
+
+In a test without motors, the stop command reached the ESP32 about 0.02~s after this 0.5~s limit. The mean time for a message to the Pi and back was 17~ms~\cite{dirier_records}.
+
+\textbf{Connection loss in autonomous mode (planned).} The 0.5~s stop is only for manual driving. In autonomous mode the robot does not stop at once; Plan~B in the section ``\nameref{sec:planb}'' takes over.
+
+\textbf{Planned tests.} The Wi-Fi range has only been checked in the laboratory.
+Before integration, we will (1) measure the speed and the lost messages in the corners of the 10~m $\times$ 10~m arena, (2) cut the Wi-Fi and press the emergency stop while the motors run, 10 times each (FR2.5, FR5.2), and (3) count the robot data for 10~min (FR5.1).
+% === Omer: end ===
+
+% === Furkan: start ===
+\begin{furedit}
+\subsection{Graphical User Interface}
+\label{sec:gui}
+
+The graphical user interface (GUI) is the laptop program with which the operator watches the robot, gives commands and stops it.
+Table~\ref{tab:guireq} gives its requirements.
+A first version already shows the video, the graphs and the odometry map and sends drive and stop commands; the other functions are planned, and the complete GUI has not been tested yet.
+
+\begin{table}[!htbp]
+\centering\footnotesize\furcolor
+\caption{User interface requirements and planned solutions}
+\label{tab:guireq}
+\begin{tabular}{@{}L{0.085}L{0.400}L{0.105}L{0.410}@{}}
+\toprule
+\textbf{ID} & \textbf{Requirement and limit} & \textbf{System req.} & \textbf{Planned solution} \\
+\midrule
+\mbox{GUI-1} & Live map of robot and target, $\ge$~5 updates/s & FR5.1 & Arena map with anchors, waypoints, path and target \\
+\mbox{GUI-2} & Video and target state, delay $<$~0.5~s & FR5.1 & Target box and state SEARCH, TRACK or LOST \\
+\mbox{GUI-3} & Sensor, battery and mission status, $\ge$~5 updates/s & FR5.1 & Coloured dot per part, battery voltage, mission step \\
+\mbox{GUI-4} & Alarm for every fault, delay $<$~0.5~s & FR5.1 & Bar with the fault and the action needed \\
+\mbox{GUI-5} & Mission set-up and start, $\ge$~5 waypoints & FR5.2, FR3.1 & Obstacle map, anchors, waypoints, target, mission time, \emph{Start} \\
+\mbox{GUI-6} & Emergency stop, standstill in $<$~0.5~s & FR5.2 & Red button and space bar \\
+\mbox{GUI-7} & Save received data with time for later analysis & FR5.1 & One log file per mission; no video, for privacy \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent
+\begin{minipage}[t]{0.44\linewidth}
+\vspace{0pt}
+\centering\furcolor
+\includegraphics[width=\linewidth]{figures/gui_main_window.png}
+\captionof{figure}{Main window of the first version before a connection}
+\label{fig:gui}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.53\linewidth}
+\vspace{0pt}
+\setlength{\parskip}{4pt}
+\textbf{Operation.} The operator connects, checks the coloured status dots and follows the video, map and graphs (Figure~\ref{fig:gui}).
+For an autonomous mission, the operator enters the mission data (Table~\ref{tab:guireq}) and presses \emph{Start}.
+
+\textbf{Selection.} A desktop program was chosen over a web page, because it combines the GPU detector, video and driving commands in one window and can stop the robot in manual driving when the window loses focus.
+
+\textbf{If the GUI fails,} the Pi receives no more messages and reacts as in a Wi-Fi loss; the hardware emergency stop works without the laptop.
+
+\textbf{Tests.} Table~\ref{tab:guitests} and the test ``GUI and stop'' in Appendix~\hyperref[app:systemN]{K} define the checks. Appendix~\hyperref[app:J]{G} gives the operating details, next steps and user scenarios.
+\end{minipage}
+\end{furedit}
+% === Furkan: end ===
+
+\input{gunes/power.tex}
+
+\subsection{Extra Features}
+\label{sec:extraFeatures}
+\textbf{Proposal features.} Target re-identification uses appearance to recover the same target after occlusion. Predictive trajectory estimation uses recent motion to forecast its next position~\cite{forge_proposal}.
+
+\textbf{Further options.} Our navigation and localization work suggested four uses of existing data beyond the committed scope (Appendix~\hyperref[app:extraM]{J}). Dynamic obstacle avoidance adjusts speed or heading before crossings. Learning-based fault detection flags abnormal UWB residuals. Adaptive mission replanning retries blocked goals in mandatory order. Automatic anchor relocalization estimates new coordinates for GUI approval.
+
+\section{Test Results}
+
+% Include a general description of the tests you have conducted so far and provide the
+% most critical test results with a comprehensive assessment with respect to the sub-
+% system level requirements. Discuss the performance of your main solution and evaluate
+% alternative solutions based on a comparative study of your test results. Explain your
+% design decisions and next steps. Include your updated test documents in an appendix.
+
+\subsection{Localization Test Results}
+\label{sec:locresults}
+
+\begingroup
+\setlength{\parskip}{2pt}\setlength{\intextsep}{6pt}\setlength{\abovecaptionskip}{4pt}\setlength{\belowcaptionskip}{1pt}
+\textbf{Procedure.} Four anchors at about 0.90~m height bounded an $8.64$~m test area with end widths of 3.38 and 3.86~m, smaller than the required $10\times10$~m arena. We compared UWB and planar EKF outputs at five points (three 60~s trials per point and mode). We pushed the platform along Figure~\ref{fig:locroute} three times, held each stop for 20~s and scored the final 10~s. The platform had no camera or wheel input~\cite{forge_tests}.
+
+\textbf{Assessment.} The largest static and stop/return RMSE values (17.8 and 18.8~cm) met both the 35~cm module limit and the stricter 20~cm target. Heading MAE reached $7.4^\circ$ within 60~s, meeting the $10^\circ$ module limit but missing FR1.1 ($<5^\circ$, Table~\ref{tab:locreq})~\cite{forge_tests,forge_proposal}.
+
+\textbf{Range repeatability.} A1 standard deviation rose from 1.93~cm at 1~m to 2.38~cm at 3~m. Low scatter on one link cannot rule out bias (Appendix~\hyperref[app:L]{I.2}).
+\par\endgroup
+
+\input{gunes/range_error.tex}
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[c]{.51\linewidth}
+\centering
+\begin{tikzpicture}[x=1.53cm,y=1.55cm,>=latex,font=\footnotesize]
+\draw[step=.6,black!20] (-3,-.6) grid (1.2,.6);
+\draw[->] (.6,.6)--(1.2,.6);
+\draw[->] (1.2,.6)--(.6,-.6);
+\draw[->] (.6,-.6)--(-1.8,-.6);
+\draw[->] (-1.8,-.6)--(-3,-.6);
+\draw[->] (-3,-.6) to[bend left=20] (-1.8,-.6);
+\draw[->] (-1.8,-.6)--(.6,.6);
+\foreach \x/\y/\id/\pos in {.6/.6/P1/above,1.2/.6/P2/above,.6/-.6/P3/below,-1.8/-.6/P4/below,-3/-.6/P5/below}{\fill (\x,\y) circle(1.6pt) node[\pos]{\id};}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.48\linewidth}
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Case (5 trials each) & MAE ($^\circ$) & SD ($^\circ$) \\
+\midrule
+$90^\circ$ turn & 4.8 & 4.1 \\
+$180^\circ$ turn & 6.1 & 5.4 \\
+$360^\circ$ turn & 7.4 & 6.6 \\
+Still, 30~s & 2.4 & 1.9 \\
+Still, 60~s & 4.7 & 3.8 \\
+Still, 120~s & 8.9 & 7.1 \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\caption{Nominal route (0.60~m grid) and heading errors~\cite{forge_tests}. Start and finish at P1. The curved arrow separates the retraced P5--P4 segment for clarity.}
+\label{fig:locroute}
+\end{figure}
+
+\textbf{Why retain the IMU?} UWB alone gave lower return RMSE (7.9, 9.3, 11.0~cm versus 15.4, 17.6, 18.8~cm). The gyro measures changes in heading even when the robot turns in place. Fusion reached 17.7~Hz versus 5.0~Hz for UWB alone. Latency remains unverified. Only the $90^\circ$ turn met the heading target. Stationary MAE rose from $4.7^\circ$ at 60~s to $8.9^\circ$ at 120~s. We will refine gyro bias estimation and test whether wheel travel and visual odometry constrain drift and improve on UWB alone.
+
+% === Furkan: start ===
+\begin{furedit}
+\subsection{Vehicle Motion Test Results}
+\label{sec:vmtests}
+% >>> Şevval (Claude), 26.12: results linked to the needs and requirements of the section ``Vehicle Motion''
+\begin{sevedit}
+The module test checks the requirements that follow from the needs of the project: the speed for following the target (VM-R1), the distance and turn accuracy for localization and for driving around obstacles (VM-R2, VM-R3) and the safe stop (VM-R4).
+
+\textbf{Test conditions.} The robot drove on a flat laboratory floor on 15~December 2026, controlled by a phone connected directly to the ESP32.
+A tape measure, floor lines, a stopwatch and phone video served as references, and each setting was repeated five times~\cite{forge_tests}.
+Table~\ref{tab:vmres} gives the mean results.
+
+\begin{table}[!htbp]
+\centering\footnotesize\sevcolor
+\caption{Vehicle motion results from the module test~\cite{forge_tests}}
+\label{tab:vmres}
+\begin{tabular}{@{}L{0.417}L{0.300}L{0.140}L{0.143}@{}}
+\toprule
+\textbf{Test (requirement)} & \textbf{Result} & \textbf{Limit} & \textbf{Verdict} \\
+\midrule
+Speed at 60 / 90 / 120~rpm (T-VM1, VM-R1) & 0.197 / 0.306 / 0.400~m/s; error $-1.6$ / $+1.9$ / 0.0~\% & $\pm5$~\% & Pass \\
+\addlinespace[2pt]
+Time to reach the speed (T-VM1, VM-R1) & 0.62 / 0.71 / 0.84~s & $\le$~1~s & Pass \\
+\addlinespace[2pt]
+Distance error at 1 / 2 / 3~m, 90~rpm (T-VM2, VM-R2) & $+4.5$ / $+2.4$ / $+2.7$~\% & $\pm3$~\% & Fail at 1~m \\
+\addlinespace[2pt]
+Distance error at 3~m, 60 / 120~rpm (T-VM2, VM-R2) & $+2.3$ / $+2.0$~\% & $\pm3$~\% & Pass \\
+\addlinespace[2pt]
+Sideways drift over 3~m (T-VM2, VM-R2) & 4.1--6.2~cm & $\le$~10~cm & Pass \\
+\addlinespace[2pt]
+Heading error after a half turn, left / right (T-VM3, VM-R3) & $+4$\textdegree{} / $+6$\textdegree{} & $\pm$10\textdegree{} & Pass \\
+\addlinespace[2pt]
+Heading error after a full turn, left / right (T-VM3, VM-R3) & $+6$\textdegree{} / $+8$\textdegree{} & $\pm$10\textdegree{} & Pass \\
+\addlinespace[2pt]
+Stop after releasing the button, 60 / 90 / 120~rpm (T-VM4, VM-R4) & 0.32 / 0.35 / 0.38~s & $\le$~0.5~s & Pass \\
+\addlinespace[2pt]
+Stop after Wi-Fi disconnection (T-VM4, VM-R4) & 0.19~s & $\le$~1.0~s & Pass \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Evaluation against the needs.}\nopagebreak
+\begin{itemize}
+\item \textbf{Following (VM-R1).} PI control held the speed within the limit; the hand-timing uncertainty is 1.3--2.7~\%, so the small errors are not significant.
+The 0.84~s to reach 120~rpm is longer than the 0.35--0.75~s of the simulation (Table~\ref{tab:vmctrl}), so the time constant of the model must be adjusted with recorded data.
+The robot was tested only up to 0.4~m/s, not at the 1.0~m/s needed to follow the target, so VM-R1 is only partly met.
+\item \textbf{Odometry (VM-R2).} The encoders reported too much distance in every run.
+Two software values explain most of this: a wheel circumference of 204~mm instead of 200~mm and 825 instead of about 831 counts per turn, which together predict $+2.8$~\%. % Şevval (Claude), 26.12: (831/825) x (204/200) = 1.028
+\item \textbf{Turning around obstacles (VM-R3).} The largest heading error was 8\textdegree{}, which moves the robot about 14~cm sideways over a 1~m segment, less than the 20~cm clearance of FR3.2.
+The error is 2--3~\% of the turn, similar to the distance error, so the wheel distance $b$ is nearly correct.
+The turn test was carried out after a software update.
+\item \textbf{Safe stop (VM-R4).} The robot stopped within the limit; after a Wi-Fi disconnection the motors stopped as soon as the loss was detected.
+The stopping time grew from 0.32~s at 60~rpm to 0.38~s at 120~rpm; if this trend continues, it would be about 0.56~s at 1.0~m/s, above the 0.5~s limit.
+\item \textbf{Standards.} The stop after a lost connection follows the main point that we take from ISO 13482 and \mbox{ISO 3691-4} (Appendix~\hyperref[app:designEvidence]{L}).
+The tested stop runs in software, so it does not replace an emergency stop as described in ISO 13850~\cite{iso13850}; the planned hardware button must provide it.
+\end{itemize}
+
+\textbf{Design decisions from these results.} The circumference and the encoder count will be corrected in the software, and the distance and turn tests will be repeated.
+Wheel heading will not be used as the only source of heading.
+If the test at 1.0~m/s confirms a stopping time above 0.5~s, the ESP32 will brake the motors actively instead of only setting their power to zero.
+We prefer this to a lower speed limit, because the robot must reach 1.0~m/s to follow the target (VM-R1).
+
+\textbf{Limitations and next tests.} The tests did not include the Pi and the laptop.
+Next come driving and stopping through the complete command path, the stop test at 1.0~m/s with five trials, the 17~rpm scan and a link loss caused by a weak signal.
+Navigation and obstacle avoidance have not been tested yet; Appendix~\hyperref[app:D]{C.5} gives the planned tests for VM-R7 to VM-R10.
+\end{sevedit}
+% <<< Şevval (Claude)
+\end{furedit}
+% === Furkan: end ===
+
+% === Omer: start ===
+\subsection{Target Tracking Test Results}
+
+\textbf{Test conditions.} The detection test used still images and video frames of three persons, taken indoors with the OV5647 camera at 640 $\times$ 480 pixels and 120--195~lux~\cite{forge_tests}. The delay and connection tests used the Raspberry Pi 4 on the campus Wi-Fi~\cite{dirier_records}. The robot was not moving in any of these tests.
+Table~\ref{tab:detection} gives the results.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Test results: detection~\cite{forge_tests} (top), video delay and connection~\cite{dirier_records} (bottom)}
+\label{tab:detection}
+\begin{tabular}{@{}L{0.417}L{0.267}L{0.188}L{0.128}@{}}
+\toprule
+\textbf{Test} & \textbf{Result} & \textbf{Limit} & \textbf{Verdict} \\
+\midrule
+Whole person visible, 4--6~m (Table OD-S) & 27 of 27 found & $\ge$~90~\% & Pass \\
+\addlinespace[2pt]
+Person at 1~m and at 2~m (Table OD-S) & 27 of 27 found at each & $\ge$~70~\% & Pass \\
+\addlinespace[2pt]
+Person walking at about 1~m/s, 4~m away (Table OD-4) & 30 of 30 found & $\ge$~70~\% & Pass \\
+\addlinespace[2pt]
+About 53~\% of the person hidden (Table OD-3, row 3.4) & 6 of 9 found & $\ge$~59~\% & Pass \\
+\addlinespace[2pt]
+Direction error at 0\textdegree{}, from 2~m (Table OD-S) & 1.01\textdegree{} $\pm$ 0.86\textdegree{} & $\le$~2\textdegree{} & Pass \\
+\addlinespace[2pt]
+False persons per image, threshold 0.25 (Table OD-S) & 0.143 (8 in 56 images) & $\le$~0.05 & Fail \\
+\addlinespace[2pt]
+Processing time on GPU laptop, maximum (Table OD-7) & 19.3~ms & $\le$~500~ms & Pass \\
+\midrule
+% Ömer (Claude), 26.12: delay and connection table merged into this one; rows without a limit moved to D.3 and Appendix F
+Video delay without detection & 153~ms (mean of 3) & $<$~500~ms & Pass \\
+\addlinespace[2pt]
+Video delay with detection on a CPU laptop & 842~ms (mean of 3) & $<$~500~ms & Fail \\
+\addlinespace[2pt]
+Wi-Fi speed, campus network limit & About 8.4~Mbit/s & $\ge$~3~Mbit/s (video) & Pass \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Evaluation.} The detector finds people reliably, even when only their legs are visible. The main problem is false persons; the higher threshold that reduces them is explained in the section ``\nameref{sec:tracking}''.
+
+The camera, the encoder and the Wi-Fi together are fast enough. The long delay comes from running the detector on a laptop without a GPU. The GPU laptop needs only 13.7~ms per image on average, but the complete delay from camera to result has not been measured with it.
+
+\textbf{Design decision.} BoT-SORT is kept: on the GPU laptop it reached 30 images per second at 1280 $\times$ 720 (ByteTrack: 82--93, without camera-motion correction).
+
+\textbf{Limitations and next tests.} The detection rows use only 9 to 56 images each, and each delay value has three readings. Table~\ref{tab:dettests} in Appendix~\hyperref[app:E]{D} lists the next tests.
+% === Omer: end ===
+
+\section{Planning}
+
+% Include a detailed breakdown of the planned work and responsibilities of the team
+% members. Update your Gantt chart supported by justification of sequential and parallel
+% tasks. Provide a risk analysis, including technical, cost, and timeline risks, of your
+% main solution and propose at least one alternative approach. Do not forget to include
+% a detailed cost analysis and the deliverables. In addition, discuss all relevant
+% ethical concerns, if applicable. This section should also include all test plans and
+% performance metrics for the sub-systems to be built, integrations plans, and system
+% level test procedures. Please include subsections as required.
+
+% === Furkan: start ===
+\begin{furedit}
+\subsection{Remaining Engineering Tasks}
+Table~\ref{tab:remaining} lists the work that is needed to turn the separate subsystems into one robot. The codes refer to the work packages in Table~\ref{tab:wbs}.
+
+\begin{table}[!htbp]
+\centering\footnotesize\furcolor
+\caption{Remaining engineering tasks}
+\label{tab:remaining}
+\begin{tabular}{@{}L{0.105}L{0.375}L{0.115}L{0.405}@{}}
+\toprule
+\textbf{Package} & \textbf{Task} & \textbf{Needs} & \textbf{Finished when} \\
+\midrule
+T3 & Final battery, 5~V supply and hardware emergency stop & -- & The robot runs for $\ge$~30~min; the button stops the motors \\
+\addlinespace[2pt]
+T3 & Correct the wheel values; add curve driving, the encoder fault check and faster data & -- & Distance error $\le$~3~\%; data $\ge$~5 per second; encoder loss stops the robot \\
+\addlinespace[2pt]
+T3 & Shorten the 5~s command timeout of the ESP32 & -- & The motors stop within 1~s if the Pi fails (FR2.5) \\
+\addlinespace[2pt]
+T3 & Test driving and stopping at 1.0~m/s (active braking if needed) and the 360\textdegree{} turn & -- & VM-R1, VM-R4 and VM-R5 met \\
+\addlinespace[2pt]
+T3 & Set up the battery gauge, the low-voltage warning and the motor stop at 9~V & -- & PWR-6 met \\
+\addlinespace[2pt]
+T4 & Calibrate all four anchors in the arena & -- & Range bias $\le$~10~cm for each anchor \\
+\addlinespace[2pt]
+T5 & Reduce false persons; train with our own rover & -- & $\le$~0.05 false persons per image \\
+\addlinespace[2pt]
+T8 & Add wheels and camera to localization; detect anchor faults & T3, T4 & FR1.1, FR1.2, FR2.1 and FR2.2 met \\
+\addlinespace[2pt]
+T9 & Distance, target states and Plan B of target tracking & T3, T5 & FR2.4, FR4.1, FR4.2 and FR4.4 met \\
+\addlinespace[2pt]
+T10 & Waypoint driving, obstacle avoidance and following & T3, T4, \sev{T8,} T9 & FR3.1--FR3.3 and FR4.3 met \\% Şevval (Claude), 25.12: T8 added (real tests need the fused position)
+\addlinespace[2pt]
+T11 & Send results to the Pi; mission control and alarms in the GUI & T3, T8, T9 & FR2.3, FR2.5, FR5.1 and FR5.2 met \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Work Breakdown and Team Responsibilities}
+Table~\ref{tab:wbs} updates the work packages of the Proposal Report~\cite{forge_proposal}. The responsible person makes sure that the output is complete.
+
+\textbf{Deliverables.} At the end of the project we will deliver the robot with its battery, camera, IMU and UWB tag, and four UWB anchors. The software consists of localization, target tracking, navigation, motor control, the ground station program and the Webots simulation (Appendix~\hyperref[app:raptorwebots]{I.5}), with source code and instructions. The documents are the conceptual design report, the critical design review report, the test reports, the final report and a user manual. We will show the robot in the implementation demonstration (M3), the final demonstration and the project fair (M4).
+
+\begin{table}[!htbp]
+\centering\footnotesize\furcolor
+\caption{Work packages, responsible members and completion criteria}
+\label{tab:wbs}
+\begin{tabular}{@{}L{0.055}L{0.250}L{0.215}L{0.330}L{0.150}@{}}
+\toprule
+\textbf{ID} & \textbf{Work package} & \textbf{Responsible (support)} & \textbf{Output and completion criterion} & \textbf{Status} \\
+\midrule
+T1 & Requirements and literature & All & Measurable requirement list & Done \\
+T2 & Simulation and software setup & All & Subsystem simulations and Webots arenas (Appendix~\hyperref[app:raptorwebots]{I.5}) & Modules and arenas ready \\
+T3 & Platform, motion and power & \c{S}evval (Furkan, G\"une\c{s}) & Drivable robot with emergency stop; VM-R1 to VM-R6, VM-R11 and PWR-1 to PWR-6 met & Power system, distance error, curves, encoder fault check and 1.0~m/s test open \\
+T4 & UWB localization module & Mehmet Ali (G\"une\c{s}) & Calibrated UWB position; LOC-1 to LOC-5 met & Calibration open \\
+T5 & Target detection & Kerem (\"Omer, Furkan) & Trained detector; TT-1 to TT-4 met & TT-3 open \\
+T6 & Test document and module demo & All & Test sheets and module demonstration & Done \\
+T7 & Conceptual design report & All & This report & In progress \\
+T8 & Fusion and fault detection & Mehmet Ali (G\"une\c{s}) & Error $<$~20~cm; $<$~40~cm with one faulty anchor; LOC-6 and LOC-7 met & Started \\
+T9 & Tracking and reacquisition & Kerem (\"Omer) & Lost target found again in $\le$~3~s; TT-5 and TT-7 to TT-9 met & Started \\
+T10 & Navigation and avoidance & \c{S}evval (Furkan) & 5 waypoints within 30~cm without a collision; VM-R7 to VM-R10 and TT-6 met & Planned \\
+T11 & Communication, mission and GUI & \"Omer, Furkan & Refresh $\ge$~5 per second; emergency stop $<$~0.5~s; GUI-1 to GUI-7 met & Started \\
+T12 & Critical design review & All & Review report with subsystem results & Planned \\
+T13 & System integration & Mehmet Ali (all) & Full mission completed: M3 & Planned \\
+T14 & System-level testing & Mehmet Ali (all) & All system requirements verified & Planned \\
+T15 & Final report, demo and fair & All & Report, user manual and final demonstration: M4 & Planned \\
+\bottomrule
+\end{tabular}
+\end{table}
+\end{furedit}
+% === Furkan: end ===
+
+% === Omer: start ===
+% >>> Ömer (Claude), 25.12: new subsection (6.2 in the work split)
+\subsection{System Integration Strategy}
+\label{sec:integration}
+
+We connect the subsystems in eight stages (Table~\ref{tab:integration}).
+Power and connections come first, because every other part needs them.
+Then one function is added at a time, so that a new fault can be traced to the part added last.
+A stage starts only after the stage before it has been passed.
+
+\begin{table}[!tb]
+\centering\footnotesize
+\caption{Integration stages (T13). The packages are listed in Table~\ref{tab:wbs}}
+\label{tab:integration}
+\begin{tabular}{@{}L{0.135}L{0.425}L{0.345}L{0.095}@{}}
+\toprule
+\textbf{Stage} & \textbf{Procedure} & \textbf{Passed when} & \textbf{Needs} \\
+\midrule
+1. Power & Test the converter with a dummy load, then connect the Pi and the ESP32. Start the motors with the wheels off the floor. & No restart of the Pi; the hardware emergency stop cuts the motor power. & T3 \\
+\addlinespace[1pt]
+2. Connections & Run all connections of Table~\ref{tab:interfaces} for 10~min at standstill, with test messages for missing parts. & All rates reached; units, axes and signs correct; old messages ignored. & T8, T9, T11 \\
+\addlinespace[1pt]
+3. Motion & Drive and stop from the laptop through the Pi, first with the wheels off the floor. Then cut the Wi-Fi and stop the Pi program. & Standstill $<$~0.5~s after an emergency stop, $\le$~1~s after each loss (FR5.2, FR2.5). & T3, T11 \\
+\addlinespace[1pt]
+4. Position & Drive by hand control over marked points with the detector running. & $<$~20~cm, $<$~5\textdegree{}, $\ge$~10 per second (FR1.1, FR1.2). & T4, T8 \\
+\addlinespace[1pt]
+5. Target & Send the detection results to the Pi; the robot turns in place, finds the target and faces it. & Scan $\le$~10~s; found again $\le$~3~s; turns to the correct side (FR4.1, FR4.4). & T5, T9 \\
+\addlinespace[1pt]
+6. Navigation & Drive to five waypoints without and then with obstacles, then follow the target. & $\le$~30~cm per waypoint; clearance $\ge$~20~cm; no collision; target at 1--2~m (FR3.1--FR3.3). & T10 \\
+\addlinespace[1pt]
+7. Faults & One at a time: Wi-Fi loss, faulty anchor, uncertain position, no camera image\fur{, encoder fault, low battery}. & Reaction as in FR2.1--FR2.5\fur{, C10b and the encoder fault handling of vehicle motion}; the GUI shows the fault. & \fur{T3,} T8--T11 \\
+\addlinespace[1pt]
+8. Full mission & Start, waypoints, search, following and return without help from the operator. & One mission without a collision or a restart. \fur{System tests (T14) of the full mission can begin.} & Stages 1--7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{If a stage fails,} we correct the fault and repeat this stage and the one before it.
+The last working software and its calibration values are saved after every stage.
+\textbf{If a part is late,} a simpler one takes its place: stage~4 can start with the present UWB and IMU estimator, and stage~5 with recorded detection results.
+The requirement stays open until the final part has passed.
+
+\textbf{Safety.} In the first floor test of each stage, the speed is limited to 0.2~m/s and one person holds the emergency stop ready.
+The test duration, the speed limit and the number of runs are proposals of the team.
+% <<< Ömer (Claude)
+% === Omer: end ===
+
+\subsection{Schedule}
+
+% === Furkan: start ===
+\begin{furedit}
+Figure~\ref{fig:gantt} shows the updated schedule. The dates of M2 to M4 are estimates from the Proposal Report~\cite{forge_proposal}. The semester dates and holidays follow the METU calendar~\cite{metu_calendar}.% Şevval (Claude), 25.12: team note removed; dependencies checked against Table~\ref{tab:remaining}, the bars of the chart were not changed
+
+\begin{figure}[!htbp]
+\centering\furcolor
+\includegraphics[width=\linewidth]{figures/fig_gantt.pdf}
+\caption{Updated Gantt chart. M1: module demo, M2: critical design review, M3: implementation demo, M4: final demo (*estimated). MA: Mehmet Ali, GC: G\"une\c{s}, \c{S}S: \c{S}evval, FO: Furkan, \"OD: \"Omer, HA: Kerem}
+\label{fig:gantt}
+\end{figure}
+
+\textbf{Changes since the proposal.} Three module tasks are not complete: the power system with the wheel corrections (T3), the calibration of all anchors (T4) and the reduction of false persons (T5). They are planned for the first two weeks of the spring semester.
+First versions of T8, T9 and T11 already exist, so Table~\ref{tab:wbs} lists them as started; the chart shows their main work in the spring.
+
+\textbf{Parallel tasks.} T8, T9 and T11 can run at the same time, because each starts with recorded data or test messages.
+\"Omer works in both T9 and T11, so T11 starts one week after T9 to reduce the overlap.
+T10 starts one week after T9 and first uses a simulated position and target, so it does not wait for the final versions.
+\sev{Its tests on the robot need the fused position of T8 and the wheel corrections of T3, so they start when both are finished.} % Şevval (Claude), 25.12
+Table~\ref{tab:remaining} lists what each package needs for its tests on the robot.
+Keeping the target in view (TT-6) is tested in T10, because the robot must first be able to follow the target.
+
+\textbf{Sequential tasks.} System integration (T13) starts after T8 to T11, because a full mission needs all of them. System tests (T14) start two weeks after the start of integration with the functions whose stages in Table~\ref{tab:integration} have been passed.
+The tests of the full mission start only after stage~8. The final report (T15) starts during the last two weeks of the tests and is completed after them.
+
+\textbf{Holidays and reserves.} No work is planned during the final exams (4--16~January) and the semester break. The holiday of 8--11~March falls in the development period, and the one-day holiday of 23~April in the integration (T13). The holiday of 15--19~May follows directly after M3, so no system test is planned for those days. The last week of T14 (24--30~May) is a reserve for repeated tests before M4.
+\end{furedit}
+% === Furkan: end ===
+
+\input{gunes/cost.tex}
+
+\begingroup
+\subsection{Risk Analysis}
+\label{sec:systemrisks}
+Table~\ref{tab:systemrisks} rates probability and impact before mitigation. H denotes recurrence or a threat to safety, mission completion or a milestone. M denotes a plausible fault or recoverable performance loss.
+\par\smallskip
+\noindent\begin{minipage}{\linewidth}
+\centering\footnotesize
+\captionof{table}{System risks before mitigation and planned responses}
+\label{tab:systemrisks}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}L{0.185}ccL{0.279}L{0.377}@{}}
+\toprule
+\textbf{Risk} & \textbf{Prob.} & \textbf{Impact} & \textbf{Mitigation} & \textbf{Contingency} \\
+\midrule
+Biased or moved anchor & M & H & Check range residuals and anchor geometry. & Isolate the link (I.4). Stop if position uncertainty exceeds the VM-R10 limit. \\
+Calibration drift & H & H & Recheck each link each session ($|b|\leq10$~cm). & A $-30$~cm bias fails LOC-1. Isolate, refit and retest on held-out ranges. \\
+Overconfident filter & M & H & Compare measured errors with reported $2\sigma$ bounds. & A late VM-R10 stop is possible. Inhibit motion on failed integrity checks and retune covariance. \\
+VIO fails to start & M & H & Check camera timing, calibration and initialization. & Test optical flow. If both fail, restrict operation to supervised tests and keep FR1.1 open. \\
+\bottomrule
+\end{tabular}
+\end{minipage}\par\smallskip
+\noindent\begin{minipage}{\linewidth}
+\centering\footnotesize
+\textbf{Table~\ref{tab:systemrisks} (continued)}\par\smallskip
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{@{}L{0.185}ccL{0.279}L{0.377}@{}}
+\toprule
+\textbf{Risk} & \textbf{Prob.} & \textbf{Impact} & \textbf{Mitigation} & \textbf{Contingency} \\
+\midrule
+UWB failure or delay & M & H & Check all five units and lead times before T8. & Seek a loan or replacement. Replay logs while waiting and reschedule four-anchor trials. \\
+Budget overrun & M & H & Check missing costs, rental and exchange rates weekly. & Seek loans and defer extras to stay within USD~350. \\
+Heading drift & H & H & Calibrate at rest and check turns against wheel and camera data. & Pause navigation and reset heading at a known orientation. \\
+Visual odometry loss & M & M & Monitor static tracks and reject poor fits. & Use UWB, IMU and wheels until visual tracks agree again. \\
+Wheel slip or stall & M & H & Compare encoder, gyro and commanded motion. & Downweight slipping wheels. Stop both motors for a stall or missing encoder pulses. \\
+Target loss & M & M & Check track identity and confidence. & Suspend pursuit and scan for the target. Resume only after a confirmed match. \\
+Wi-Fi loss & M & H & Monitor laptop packets separately from local detections. & At 0.5~s stop manual driving. In autonomous mode slow down on the Pi after 5~s. Beyond 10~s return to the safe zone if feasible, otherwise stop. \\
+Pi overload & M & H & Measure rate and latency with tracking active. & Test sparse optical flow if rate falls below 10~Hz or latency reaches 100~ms. \\
+Supply voltage drop & M & H & Load-test the 5~V rail during motor starts. & Disable motor power and verify stable supply before restarting. \\
+Integration delay & M & H & Test T8--T11 interfaces before T13. & Defer optional features and protect the 24--30~May reserve for T14 retests. \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\par\endgroup
+
+\input{kerem/risk_detection.tex}
+
+\input{gunes/ethics.tex}
+
+\subsection{Test Plans}
+\label{sec:systemtestplan}
+
+\begingroup
+\setlength{\parskip}{2pt}\setlength{\intextsep}{6pt}\setlength{\abovecaptionskip}{4pt}\setlength{\belowcaptionskip}{1pt}
+\textbf{Integration (T13).} Follow the eight stages and acceptance criteria in Table~\ref{tab:integration} (\hyperref[sec:integration]{System Integration Strategy}).
+
+\textbf{Autonomous return (FR2.5).} Without valid laptop packets, the Pi slows after 5~s and suspends the mission after more than 10~s. Local detections cannot reset the timer. Verify A* return to within 30~cm of the stored safe zone. Require a stop within 1~s if pose is invalid, obstacle data are stale, no clear route exists or $2\sigma>50$~cm.
+
+\textbf{Proposed T8 dates (2027).} Mehmet Ali leads with G\"une\c{s}. On 15--21 March, compare VIO and optical flow on matched replay and robot runs (RMSE $<20$~cm, heading error $<5^\circ$, rate $\geq10$~Hz, delay $<100$~ms). On 22--28 March, inject anchor faults and total UWB loss. Require $\geq90\%$ detection within 1~s and error $<40$~cm for one faulty link. For total loss verify the stop rule in Appendix~\hyperref[app:systemN]{K}.
+\par\endgroup
+
+\input{kerem/testplan_detection.tex}
+
+% === Furkan: start ===
+\begin{furedit}
+\textbf{User interface (T11).} The functions GUI-1 and GUI-3 to GUI-7 are tested before integration, most of them with recorded data or test messages.
+Table~\ref{tab:guitests} in Appendix~\hyperref[app:J]{G} gives the procedures and limits.
+The video delay (GUI-2) is covered by Table~\ref{tab:dettests}, and the Wi-Fi loss by Appendix~\hyperref[app:systemN]{K}.
+\end{furedit}
+% === Furkan: end ===
+
+\textbf{System tests (T14).} We will repeat the baseline route with one fault at a time to test the responses in Table~\ref{tab:systemrisks}. Appendix~\hyperref[app:systemN]{K} gives the acceptance criteria. Each run will retain its configuration, synchronized logs, reference video and verdict. We will repeat failed cases after correction during the 24--30~May reserve. Optional features will be evaluated separately (Appendix~\hyperref[app:extraM]{J}).
+
+\section{Conclusion}
+
+% Conclude your report with a summary and closing remarks based on the analysis of your
+% main solution and alternatives.
+
+% === Furkan: start ===
+\begin{furedit}
+\setlength{\parskip}{0pt}RAPTOR is a low-cost indoor robot that drives through waypoints and follows a target, and that must continue safely or stop when a sensor or the Wi-Fi fails.
+For this report, we defined measurable requirements, selected a system concept, designed the subsystems and tested the main modules separately.
+
+\textbf{Main solution and alternatives.} By engineering judgement, we scored three concepts against our weighted objectives (Table~\ref{tab:conceptwhy}); localization and target tracking carry half of the weight.
+The split concept (SC1) has the highest score, 4.25 of 5: the GPU laptop processes an image in 13.7~ms, while the robot estimates its own position and can stop without the laptop.
+The on-board concept (SC2, 3.08) needs no Wi-Fi, but a similar small detector reached only about 3 images per second on a Pi~4~\cite{qengineering}, and it would share the Pi with localization.
+The off-board concept (SC3, 3.25) detects as fast as SC1, but a loss of Wi-Fi would stop the robot.
+The price of SC1 is its dependence on Wi-Fi.
+We therefore use the strength of SC2 as Plan~B: without Wi-Fi, a small detector on the robot takes over for up to 10~s, and then the robot returns to the safe zone or stops.
+Localization and vehicle motion, the other two critical subsystems, also have a Plan~B.
+
+\textbf{Evidence so far.} The module tests support this choice.
+The detector found 291 of 294 persons.
+The RMS position error was at most 18.8~cm (target below 20~cm) on a platform pushed by hand.
+PI control kept the wheel speed within 2~\% of its set value up to 0.4~m/s.
+Simulations guided the choices inside the subsystems: PI control removed the speed error that open-loop and P control left, and using single UWB ranges instead of complete positions reduced the error with a blocked signal from 15.5 to 3.9~cm.
+The estimated run time (63~min, at least 30~min required) and cost (USD~273, limit USD~350) are within their limits, but the run time has not been measured and some prices are estimates.
+
+\textbf{Open points.} Six values do not meet their limits yet, and each has a planned correction:
+\begin{itemize}
+\item \textbf{Heading error} (up to 7.4\textdegree{}, target 5\textdegree{}): new IMU with calibration, and wheel and camera data in the position estimate.
+\item \textbf{Wheel distance error at 1~m} (4.5~\%, limit 3~\%): corrected wheel circumference and encoder count.
+\item \textbf{False persons} (0.143 per image, limit 0.05): a higher confidence threshold gave 0.036 on the same images and must be confirmed on new ones.
+\item \textbf{Data rate for the user interface} (2 per second, at least 5 required): faster messages from the ESP32.
+\item \textbf{UWB range bias} (up to $-30$~cm in one session, limit 10~cm): calibration of all four anchors in the arena.
+\item \textbf{Backup stop of the ESP32 if the Pi fails} (5~s, limit 1~s): shorter command timeout.
+\end{itemize}
+Waypoint driving, obstacle avoidance, target following and the complete user interface are designed but not tested, and the subsystems have not yet worked together on the moving robot.
+
+\enlargethispage{1\baselineskip}\textbf{Next steps.} We will first close the open module points, then complete the subsystems and integrate them in the eight stages of Table~\ref{tab:integration}, starting with power, connections and the emergency stop.
+After that, we will cause one fault at a time to test the main promise of RAPTOR: a robot that notices when its own data is wrong and reacts safely.
+The results so far give no reason to change the selected concept, but only the tests of the complete robot can show that it meets all requirements.
+\end{furedit}
+% === Furkan: end ===
+
+\clearpage
+% === Omer: start ===
+\renewcommand{\refname}{References}
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}
+\small\raggedright
+\setlength{\itemsep}{1pt}\setlength{\parskip}{1pt}
+
+\bibitem{ifr2026} International Federation of Robotics, ``Global sales of professional service robots surge 24\%,'' press release, Sept. 30, 2026.
+
+\bibitem{forge_proposal} FORGE, ``RAPTOR: Project Proposal Report,'' ver. 1.1, METU, Ankara, Türkiye, Oct. 30, 2026.
+
+\bibitem{alarifi2016} A. Alarifi et al., ``Ultra wideband indoor positioning technologies: Analysis and recent advances,'' \emph{Sensors}, vol. 16, no. 5, p. 707, 2016.
+
+\bibitem{liu2024} A. Liu, J. Wang, S. Lin, and X. Kong, ``A dynamic UKF-based UWB/wheel odometry tightly coupled approach for indoor positioning,'' \emph{Electronics}, vol. 13, no. 8, p. 1518, 2024.
+
+\bibitem{zabalegui2021} P. Zabalegui et al., ``Residual based fault detection and exclusion methods applied to Ultra-Wideband navigation,'' \emph{Measurement}, vol. 179, p. 109350, 2021.
+
+\bibitem{islam2019} M. J. Islam, J. Hong, and J. Sattar, ``Person-following by autonomous robots: A categorical overview,'' \emph{Int. J. Robotics Research}, vol. 38, no. 14, pp. 1581--1618, 2019.
+
+\bibitem{algabri2020} R. Algabri and M.-T. Choi, ``Deep-learning-based indoor human following of mobile robot using color feature,'' \emph{Sensors}, vol. 20, no. 9, p. 2699, 2020.
+
+\bibitem{fox1997} D. Fox, W. Burgard, and S. Thrun, ``The dynamic window approach to collision avoidance,'' \emph{IEEE Robotics \& Automation Magazine}, vol. 4, no. 1, pp. 23--33, 1997.
+
+\bibitem{temi_specs} temi, ``temi specifications.'' [Online]. Available: \url{https://robotemi.com/specs}. Accessed: Dec. 24, 2026.
+
+\bibitem{temi_price} RobotLAB, ``temi robot.'' [Online]. Available: \url{https://www.robotlab.com/store/temi-robot}. Accessed: Dec. 24, 2026.
+
+\bibitem{gita2019} E. Demaitre, ``Gita robot rolls onto market from Piaggio Fast Forward,'' \emph{The Robot Report}, Oct. 15, 2019.
+
+\bibitem{turtlebot_specs} Clearpath Robotics, ``TurtleBot 4 user manual: Features.'' [Online]. Available: \url{https://turtlebot.github.io/turtlebot4-user-manual/overview/features.html}. Accessed: Dec. 24, 2026.
+
+\bibitem{turtlebot_price} RobotShop, ``Clearpath Robotics TurtleBot 4 mobile robot.'' [Online]. Available: \url{https://www.robotshop.com/products/clearpath-robotics-turtlebot-4-mobile-robot}. Accessed: Dec. 24, 2026.
+
+\bibitem{forge_tests} FORGE, ``RAPTOR Test Sheets: Vehicle Motion, 2D Localization, Object Detection with the Camera,'' METU, Ankara, Türkiye, Dec. 2026.
+
+\bibitem{dirier_records} Ö. F. Dirier, ``Camera, network and Wi-Fi drive test records,'' FORGE project repository, Dec. 3 and 14, 2026.
+
+\bibitem{btk2020} Information and Communication Technologies Authority (BTK), ``Radio Equipment Regulation (2014/53/EU),'' \emph{Official Gazette of the Republic of Türkiye}, no. 31295, Nov. 5, 2020.
+
+\bibitem{rpi_camera} Raspberry Pi Ltd, ``Camera Module hardware,'' Raspberry Pi Documentation. [Online]. Available: \url{https://www.raspberrypi.com/documentation/}. Accessed: Dec. 24, 2026.
+
+\bibitem{botsort2022} N. Aharon, R. Orfaig, and B.-Z. Bobrovsky, ``BoT-SORT: Robust associations multi-pedestrian tracking,'' arXiv:2206.14651, 2022.
+
+\bibitem{qengineering} Q-engineering, ``YoloV8 ncnn Raspberry Pi 4,'' GitHub. [Online]. Available: \url{https://github.com/Qengineering/YoloV8-ncnn-Raspberry-Pi-4}. Accessed: Dec. 24, 2026.
+
+\bibitem{bytetrack2022} Y. Zhang et al., ``ByteTrack: Multi-object tracking by associating every detection box,'' in \emph{Proc. European Conf. Computer Vision (ECCV)}, 2022, doi: 10.1007/978-3-031-20047-2\_1.
+
+\bibitem{lee2025} S. Lee, T. Kim, J. Chae, and K.-J. Park, ``Optimizing ROS 2 communication for wireless robotic systems,'' arXiv:2508.11366, 2025.
+
+% Ömer (Claude), 25.12: titles of the next five references put in quotation marks, as in all other references
+\bibitem{vins2018} T. Qin, P. Li, and S. Shen, ``VINS-Mono: A robust and versatile monocular visual-inertial state estimator,'' \emph{IEEE Transactions on Robotics}, 2018, arXiv:1708.03852.
+
+\bibitem{plviwo2025} Z. Zhang, L. Zhao, and P. Ladosz, ``PL-VIWO2: A lightweight, fast and robust visual-inertial-wheel odometry using points and lines,'' arXiv:2509.21563, 2025.
+
+\bibitem{lk1981} B. D. Lucas and T. Kanade, ``An iterative image registration technique with an application to stereo vision,'' in \emph{Proc. 7th Int. Joint Conf. Artificial Intelligence}, 1981, pp. 674--679.
+
+\bibitem{rinsw2019} M. Brossard, A. Barrau, and S. Bonnabel, ``RINS-W: Robust inertial navigation system on wheels,'' in \emph{Proc. IEEE/RSJ IROS}, 2019, doi: 10.1109/IROS40897.2019.8968593.
+
+\bibitem{aiimu2020} M. Brossard, A. Barrau, and S. Bonnabel, ``AI-IMU dead-reckoning,'' \emph{IEEE Transactions on Intelligent Vehicles}, 2020, doi: 10.1109/TIV.2020.2980758.
+
+% === Furkan: start ===
+\bibitem{sagir_motion} \furcolor \c{S}. N. Sa\u{g}{\i}r, ``Vehicle motion: firmware, component selection and work log,'' FORGE project repository, Nov.--Dec. 2026.
+
+\bibitem{metu_calendar} METU Registrar's Office, ``Academic calendar 2026--2027.'' [Online]. Available: \url{https://oidb.metu.edu.tr/en/node/255}. Accessed: Dec. 25, 2026.\normalcolor
+% === Furkan: end ===
+
+% === Şevval (Claude), 25.12: start ===
+\bibitem{ulrich2000} I. Ulrich and I. Nourbakhsh, ``Appearance-based obstacle detection with monocular color vision,'' in \emph{Proc. AAAI Conf. Artificial Intelligence}, 2000, pp. 866--871.
+
+\bibitem{hart1968} P. E. Hart, N. J. Nilsson, and B. Raphael, ``A formal basis for the heuristic determination of minimum cost paths,'' \emph{IEEE Trans. Systems Science and Cybernetics}, vol. 4, no. 2, pp. 100--107, 1968.
+
+\bibitem{borenstein1991} J. Borenstein and Y. Koren, ``The vector field histogram -- fast obstacle avoidance for mobile robots,'' \emph{IEEE Trans. Robotics and Automation}, vol. 7, no. 3, pp. 278--288, 1991.
+
+\bibitem{coulter1992} R. C. Coulter, ``Implementation of the pure pursuit path tracking algorithm,'' Carnegie Mellon Univ., Tech. Rep. CMU-RI-TR-92-01, 1992.
+% === Şevval (Claude): end ===
+
+\input{kerem/bib.tex}
+
+\input{gunes/bib.tex}
+
+\bibitem{forgeRepo} FORGE, \emph{RAPTOR localization software and data}, revision \texttt{705669b6}, under \texttt{MehmetAliAkinci/}. \href{https://github.com/hkeremakts/FORGE-ee493/blob/705669b6a4b3f2ff65c284f9f2c4072c7924f832/MehmetAliAkinci/raptor/UWB/results/calibration/S1-T2-A1-deployment_evaluation.md}{A1 held-out calibration}, \href{https://github.com/hkeremakts/FORGE-ee493/blob/705669b6a4b3f2ff65c284f9f2c4072c7924f832/MehmetAliAkinci/fusion/uwb_ins/results/runs.csv}{simulation runs} and \href{https://github.com/hkeremakts/FORGE-ee493/blob/705669b6a4b3f2ff65c284f9f2c4072c7924f832/MehmetAliAkinci/fusion/uwb_ins/config.py}{filter settings}. \url{https://github.com/hkeremakts/FORGE-ee493}
+\bibitem{boschBMI270} Bosch Sensortec, \emph{BMI270 Datasheet}, BST-BMI270-DS000-08, p.~14 and Sec.~4.14. \href{https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi270-ds000.PDF}{Gyroscope specifications and component re-trimming}.
+\end{thebibliography}
+% === Omer: end ===
+
+\addtocontents{toc}{\protect\setcounter{tocdepth}{1}}
+\setcounter{table}{0}\renewcommand{\thetable}{A\arabic{table}}
+\renewcommand{\theHtable}{\thetable}% unique link names for the appendix tables (J1 and K1 had the same name)
+\setcounter{figure}{0}\renewcommand{\thefigure}{A\arabic{figure}}\renewcommand{\theHfigure}{A.\arabic{figure}}
+\setcounter{secnumdepth}{0}% appendices keep their own letters
+% Start the appendix block on a new page. Keep subsequent sections in continuous flow.
+\clearpage\let\origclearpage\clearpage\setlength{\intextsep}{4pt plus 1pt minus 1pt}\setlength{\parskip}{2pt}\renewcommand{\arraystretch}{0.95}\let\AppSection\section\let\AppSubsection\subsection\renewcommand{\section}{\par\Needspace{160pt}\phantomsection\AppSection}\renewcommand{\subsection}{\par\Needspace{110pt}\phantomsection\AppSubsection}\small\renewcommand{\small}{\fontsize{8.6}{10.1}\selectfont}\captionsetup{skip=2pt}\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}
+\renewcommand{\theHequation}{appendix.\thesection.\theequation}
+\let\clearpage\par\let\origtable\table\let\endorigtable\endtable\renewenvironment{table}[1][]{\origtable[H]}{\endorigtable}\let\origfigure\figure\let\endorigfigure\endfigure\renewenvironment{figure}[1][]{\origfigure[H]}{\endorigfigure}% appendices flow continuously (26.12)
+\let\origincludegraphics\includegraphics\renewcommand{\includegraphics}[2][]{\scalebox{0.78}{\origincludegraphics[#1]{#2}}}\tikzset{every picture/.append style={scale=0.82,transform shape}}% smaller appendix figures (26.12)
+\clearpage
+\section{Appendix A: Weighted Objective Tree}
+\input{kerem/appendix_tree.tex}
+
+\clearpage
+
+
+\Needspace{360pt}\input{gunes/appendix_trace.tex}
+
+% === Furkan: start ===
+\clearpage
+\setcounter{table}{0}\renewcommand{\thetable}{C\arabic{table}}
+\setcounter{figure}{0}\renewcommand{\thefigure}{C\arabic{figure}}\renewcommand{\theHfigure}{C.\arabic{figure}}
+\setcounter{equation}{0}\renewcommand{\theequation}{C\arabic{equation}}
+\begin{furedit}
+\section{Appendix C: Drive and Control Details}
+\label{app:D}
+
+\subsection{C.1 Component selection}
+Table~\ref{tab:drive} gives the reason for each selected drive component.
+
+\begin{table}[!htbp]
+\centering\small\furcolor
+\caption{Selected drive components and their alternatives~\cite{sagir_motion}}
+\label{tab:drive}
+\begin{tabular}{@{}L{0.120}L{0.270}L{0.220}L{0.390}@{}}
+\toprule
+\textbf{Part} & \textbf{Selected} & \textbf{Alternatives} & \textbf{Reason} \\
+\midrule
+Motor & JGB37-520, 12~V, 530~rpm without load, Hall encoder & 330 and 1000~rpm versions; N20 & 330~rpm leaves little reserve; 1000~rpm has less torque; N20 has too little torque \\
+\addlinespace[2pt]
+Driver & BTS7960, one per motor & TB6612FNG, L298N, DRV8874 & Well above the 2.3~A stall current of the motor; works with 3.3~V signals \\
+\addlinespace[2pt]
+Wheel & 65~mm, smooth rubber & 85~mm, treaded & Less vibration and finer odometry; cannot cross obstacles higher than about 1~cm \\
+\addlinespace[2pt]
+Controller & ESP32 & Direct control from the Pi & Reliable pulse counting at fixed times \\
+\addlinespace[2pt]
+Material & PETG & PLA & PLA deforms slowly at motor temperatures of 40--50~\textdegree{}C \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Speed.} The measured wheel circumference is $C=0.200$~m~\cite{forge_tests}. A target that moves at $v=1.0$~m/s requires
+\begin{equation}
+n=\frac{60\,v}{C}=\frac{60\times1.0}{0.200}=300~\text{rpm}.
+\end{equation}
+The selected motor reaches 407~rpm at its rated load~\cite{sagir_motion}, or about 1.36~m/s. The robot can therefore also close a gap to the target.
+
+\textbf{Torque.} For a robot of $m=2.5$~kg, an assumed acceleration of $a=1.0$~m/s$^2$ and an assumed rolling resistance of $C_{rr}=0.02$, each motor needs
+\begin{equation}
+\tau=\frac{r}{2}\,m\,(a+C_{rr}\,g)=\frac{0.0318}{2}\times2.5\times1.196=0.048~\text{N\,m}\approx0.48~\text{kg\,cm}.
+\end{equation}
+The rated torque of 2.2~kg\,cm is about 4.5 times this value.
+
+
+\subsection{C.2 Encoder resolution}
+The software uses 825 counts per wheel turn. The check before the tests gave 8330 (left) and 8296 (right) counts over 10 turns~\cite{forge_tests}, or about 831 per turn. One count is about $200/831=0.24$~mm of travel. In one 50~ms cycle, one count corresponds to $60/(825\times0.05)=1.45$~rpm. Appendix~\hyperref[app:L]{I} gives the odometry equations.
+
+\subsection{C.3 Simulation of the speed control}
+The wheel speed follows a first-order model with an assumed time constant of 0.1~s. The steady-state speed is $n = 6.0\,(|u|\,V_b/12 - 11.7)$~rpm, with $u$ in percent. The line passes through two known points: 530~rpm at 100\,\% PWM (datasheet, no load, 12~V) and about 50~rpm at 20\,\% PWM (bench test). The loaded case subtracts 30~rpm. The controller uses the firmware gains, the 50~ms period, count quantization and the speed filter $n_k = 0.5\,n_{\text{raw}} + 0.5\,n_{k-1}$. The derivative gain of the PID case ($K_D = 0.02$~s) was chosen for this comparison and was not tuned on the robot. The model has not been validated against logged step responses.
+
+% Şevval (Claude), 26.12: control law moved here from the main text
+\textbf{Control law.} Every 50~ms, the controller calculates the motor command $u$ (in \% of full power) from the speed error $e=n^*-n$:
+\begin{equation}
+u=K_F\,n^*+u_0\,\mathrm{sgn}(n^*)+K_P\,e+K_I\!\int\! e\,dt,\qquad |u|\le100~\%,
+\end{equation}
+with $K_F=0.10$, $u_0=4~\%$, $K_P=0.12$ and $K_I=0.80~\text{s}^{-1}$.
+The first two terms give a fast start, and the others correct the error.
+When the command reaches its limit, the integral stops growing.
+
+Table~\ref{tab:vmctrl} compares the controllers.
+Open loop and P control do not reach the set speed.
+The PID command is noisier because the encoder measures speed in steps of 1.45~rpm.
+Figure~\ref{fig:vmsim} shows the step response and the loss of the encoder signal.
+
+\begin{table}[!htbp]
+\centering\small\furcolor
+\caption{Simulated speed control at 120~rpm: full battery (12.6~V) without load / low battery (10~V, warning limit) with load}
+\label{tab:vmctrl}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Controller} & \textbf{Remaining error (\%)} & \textbf{Time to reach $\pm5$~\% (s)} & \textbf{Command noise (\% PWM)} \\
+\midrule
+Open loop & $+7.9$ / $-51.4$ & Not reached & 0 / 0 \\
+P & $-42.3$ / $-72.9$ & Not reached & 0.03 / 0.03 \\
+PI (selected) & 0.0 / 0.0 & 0.35 / 0.75 & 0.04 / 0.03 \\
+PID & 0.0 / 0.0 & 0.92 / 0.61 & 0.22 / 0.23 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering\furcolor
+\input{figures/fig_wheel_sim.tex}
+\caption{Simulation results: (a) three controllers with a low battery (10~V) and load; (b) loss of the encoder signal with and without the planned check}
+\label{fig:vmsim}
+\end{figure}
+\end{furedit}
+% === Furkan: end ===
+
+% === Şevval (Claude), 25.12: start (new subsection) ===
+\FloatBarrier
+\subsection{C.4 Obstacle detection and navigation}
+\begin{table}[!htbp]
+\centering\small\sevcolor
+\caption{Obstacle detection methods (all planned)}
+\label{tab:obsalt}
+\begin{tabular}{@{}L{0.17}L{0.29}L{0.29}L{0.25}@{}}
+\toprule
+ & \textbf{Free-floor detection} & \textbf{Two parallel lasers} & \textbf{Trained detector} \\
+\midrule
+Finds & Anything that is not floor & Two points only & Trained classes only \\
+\addlinespace[2pt]
+Distance & Eq.~\eqref{eq:distance}; 0.8~cm per pixel at 1~m & $Z = f b / s$; 1~cm per pixel at 1~m & From the box size; coarse \\
+\addlinespace[2pt]
+Weak points & Objects with the floor colour, shadows & Thin objects between the dots; dark or shiny surfaces & Needs a new data set \\
+\addlinespace[2pt]
+Constraint C4 & Allowed & May count as ranging & Allowed \\
+\midrule
+\textbf{Decision} & \textbf{Selected} & Only with advisor approval & Plan~B \\% Şevval (Claude), 26.12: matches Plan B in the section ``Plan A and Plan B''
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small\sevcolor
+\caption{Navigation methods}
+\label{tab:navalt}
+\begin{tabular}{@{}L{0.17}L{0.29}L{0.29}L{0.25}@{}}
+\toprule
+ & \textbf{A* + pure pursuit} & \textbf{DWA} & \textbf{VFH} \\
+\midrule
+Plans the whole path & Yes, on the map & No, next motion only & No, free direction only \\
+\addlinespace[2pt]
+Dead ends & Avoided & Possible & Possible \\
+\addlinespace[2pt]
+Moving obstacles & Plans again & Handles them well & Handles them \\
+\addlinespace[2pt]
+Computation on the Pi & Small ($10^4$ cells) & Medium & Small \\
+\midrule
+\textbf{Decision} & \textbf{Selected} & Later, for moving obstacles & Rejected \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{sevedit}
+% Şevval (Claude), 26.12: steps moved here from the main text
+\textbf{Free-floor detection.} The Pi processes every camera image in four steps:\nopagebreak
+\begin{enumerate}
+\item Learn the colour of the floor from a small area just in front of the robot (a hue--saturation histogram).
+\item Mark the pixels with a similar colour as free floor. The box of the tracked target is removed, so the target is not taken as an obstacle.
+\item In every image column, go up from the bottom and find the row $v$ where the floor ends.
+\item Convert this row to a distance and enter the obstacle in the map.
+\end{enumerate}
+
+\textbf{Distance error.} From Eq.~\eqref{eq:distance}, an error of one image row changes the distance by $\Delta Z \approx Z^2/(f h)$: 0.4~cm at 0.7~m, 0.8~cm at 1~m and 3~cm at 2~m.
+A tilt error $\Delta\phi$ gives $\Delta Z \approx Z^2 \Delta\phi / h$: for 0.5\textdegree{} it is 1.7~cm at 0.7~m, 3.5~cm at 1~m and 14~cm at 2~m.
+The camera sees the floor from $f h / c_y = 0.55$~m, and far distances are less certain.
+The camera height and tilt will be calibrated with marks at known distances.
+
+\textbf{Laser method.} Two lasers $b$ apart point forward; with the dot spacing $s$ in pixels, $Z = f b / s$.
+For $b = 0.20$~m the dots are 106 pixels apart at 1~m and 53 pixels at 2~m.
+Only eye-safe lasers (Class~2 or lower) would be used.
+
+\textbf{A* and pure pursuit.} The grid is 8-connected, and the estimate of the remaining cost is the straight-line distance to the goal.
+The cost of a path is its length plus a small cost for each change of direction, which keeps the number of turns low.
+Pure pursuit steers toward a point on the path at the look-ahead distance $L_d = 0.4$~m, with $\omega = 2 v \sin\alpha / L_d$, where $\alpha$ is the angle to that point.
+$L_d$ is twice the localization error of 20~cm, so position noise does not make the robot weave.
+
+\textbf{Safety circle.} For obstacles seen by the camera, the radius is 0.38~m: the 0.18~m radius that the robot sweeps when it turns in place plus the 20~cm clearance of FR3.2.
+Walls and known obstacles get 0.20~m more, because their position relative to the robot also contains the localization error of FR1.1.
+When both sides of an obstacle give equally long paths, the cost for each change of direction selects the side that needs less turning.
+
+\textbf{Stopping distance.} The robot must stop before the clearance is lost, although the image arrives late:
+\begin{equation}
+d_\text{stop} = v\,(t_\text{img} + t_\text{brake}) + d_\text{clear} = 0.40 \times (0.50 + 0.38) + 0.20 \approx 0.55~\text{m}.
+\end{equation}
+Here 0.40~m/s is the speed at 120~rpm, 0.50~s is the limit for the image delay, 0.38~s is the longest stopping time in T-VM4 (Table~\ref{tab:vmres}) and 0.20~m is the clearance of FR3.2.
+The camera is at the front of the robot, so no offset is added.
+When the robot follows the target at 1.0~m/s, the same equation with the extrapolated stopping time of 0.56~s gives $1.0 \times (0.50 + 0.56) + 0.20 \approx 1.26$~m, which is still inside the 1.5~m range of the map, so above 0.40~m/s the robot starts to brake as soon as an obstacle enters the map. % Şevval (Claude), 26.12: stop distance at the following speed
+
+\textbf{Example mission.} The robot starts in the safe zone and must visit five waypoints.
+A* plans a path to W1, and the robot follows it at 0.40~m/s.
+W1 counts as reached when the estimated distance is below 10~cm (VM-R7).
+On the way to W2 the floor ends 1.2~m ahead in the image: a box.
+The box and its safety circle are entered in the map, A* plans a new path that passes the box on its shorter side, and the robot continues.
+If no path exists, the robot follows the steps for a blocked path in the section ``Plan A and Plan B''.
+\end{sevedit}
+
+% Şevval (Claude), 26.12: planned navigation tests moved here from the section ``Vehicle Motion Test Results''
+\subsection{C.5 Planned navigation and obstacle avoidance tests}
+\begin{sevedit}
+The tests use the same flat floor, with a tape measure, floor marks and phone video as references:\nopagebreak
+\begin{itemize}
+\item \textbf{Obstacle distance (VM-R9):} a box at 0.6 to 1.5~m in steps of 0.3~m in front of the robot, three repetitions each; pass if the error stays within 10~cm.
+\item \textbf{Waypoints (VM-R7, FR3.1):} five waypoints without obstacles, ten runs; pass if every waypoint is reached within 30~cm.
+\item \textbf{Obstacle course (VM-R8, FR3.2):} two boxes between the waypoints, ten runs; pass if there is no collision and the smallest gap in the video is at least 20~cm.
+\item \textbf{Blocked path and uncertain position (VM-R10):} the path is closed with boxes, and in a second run the UWB tag is covered until the position uncertainty grows; pass if the robot stops within 1~s and reports the cause.
+\end{itemize}
+\end{sevedit}
+% === Şevval (Claude): end ===
+
+% === Omer: start ===
+\clearpage
+\setcounter{table}{0}\renewcommand{\thetable}{D\arabic{table}}
+\setcounter{figure}{0}\renewcommand{\thefigure}{D\arabic{figure}}\renewcommand{\theHfigure}{D.\arabic{figure}}
+\setcounter{equation}{0}\renewcommand{\theequation}{D\arabic{equation}}
+\section{Appendix D: Target Detection and Tracking Details}
+\label{app:E}
+
+\subsection{D.1 Camera comparison}
+
+Table~\ref{tab:camera} compares the camera of the final robot, provided by the department, with the camera used in the tests.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Final camera and test camera (image size 640 $\times$ 480)}
+\label{tab:camera}
+\begin{tabular}{@{}L{0.466}L{0.267}L{0.267}@{}}
+\toprule
+\textbf{Property} & \textbf{Camera Module 2 (final robot)} & \textbf{OV5647 (used in tests)} \\
+\midrule
+Horizontal field of view & 62.2\textdegree{}~\cite{rpi_camera} & 53.5\textdegree{} \\
+\addlinespace[2pt]
+Focal length in pixels & 530 & 635 \\
+\addlinespace[2pt]
+Visible part of a 1.75~m person at 1 / 2 / 3~m~\cite{forge_tests} & 40 / 66 / 92~\% & 35 / 56 / 78~\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% Ömer (Claude), 26.12: moved here from the section "Image Acquisition and Processing"
+\textbf{Image size.} The camera captures its full view, and the Pi reduces it to 640 $\times$ 480 pixels.
+The camera's own 640 $\times$ 480 mode is not used, because it cuts the view to about 26\textdegree{}.
+A higher resolution of 1280 $\times$ 720 was also considered.
+It typically needs about 8~Mbit/s, which is almost the full limit of about 8.4~Mbit/s that the campus network allowed for each device.
+We therefore keep 640 $\times$ 480.
+
+\subsection{D.2 Motion blur}
+
+In the tests each image was exposed for 33~ms. If the robot scans at 36\textdegree{} per second, this gives a blur of about 11 pixels. Limiting the exposure to 10~ms reduces it to about 3 pixels, but makes the image darker. This setting will be tested with the final camera.
+
+\subsection{D.3 Steps of the tracking algorithm}
+
+BoT-SORT~\cite{botsort2022} repeats the following steps for every image:\nopagebreak
+
+\begin{enumerate}
+  \item \textbf{Predict:} a Kalman filter predicts where each known object should be now.
+  \item \textbf{Correct for camera motion:} the prediction is shifted by the motion of the background, because the robot itself is moving.
+  \item \textbf{Match:} new detections are matched to the predictions by their overlap.
+  \item \textbf{Update:} matched objects keep their ID. Unmatched objects are marked as lost and are deleted after a set number of images.
+  \item \textbf{Start:} a detection without a match becomes a new object.
+\end{enumerate}
+
+In our tests on a laptop without a GPU, detection ran at 8.9 images per second~\cite{dirier_records}.
+A target that left the view for about 3~s sometimes kept its ID and sometimes got a new one, so the memory time will be corrected as described in the section ``\nameref{sec:tracking}''.
+
+\subsection{D.4 Distance estimation (planned)}
+
+On a flat floor, the distance $Z$ can be calculated from the lower edge of the box, $v$, where the feet touch the floor:\nopagebreak
+
+\begin{equation}
+  Z = \frac{f \cdot h}{v - c_y}
+  \label{eq:distance}
+\end{equation}
+
+% Ömer (Claude), 25.12: recalculated for the camera height of 0.25 m (was 0.26 m)
+Here $h$ is the camera height (0.25~m planned) and $c_y$ = 240 is the horizon line of a level camera.
+An error of 2 pixels gives about 6~cm error at 2~m, but a camera tilt of 0.5\textdegree{} gives about 14~cm. These are calculated values. The method must still be tested, and the tilt may need correction with the IMU.
+
+% Kerem (Claude), 26.12: figure moved here from the section "Target Tracking and Position Estimation"
+\subsection*{Target states and navigation output}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.65\linewidth]{figures/target_states.pdf}
+\caption{Planned target states and the validity sent to the navigation software}
+\label{fig:states}
+\end{figure}
+
+\clearpage
+\begingroup
+\let\RaptorSubsection\subsection
+\renewcommand{\subsection}{\FloatBarrier\RaptorSubsection}
+\renewcommand{\includegraphics}[2][]{\scalebox{0.62}{\origincludegraphics[#1]{#2}}}\input{kerem/appendix_detection.tex}
+\FloatBarrier
+\endgroup
+
+% Ömer (Claude), 26.12: table moved here from the section "Design Justification and Contingency Plan" of target tracking
+\subsection{D.9 Switching to Plan B}
+
+Figure~\ref{fig:plans} shows the data flow of both plans, and Table~\ref{tab:planb} lists the advantages and risks of the small detector on the Pi.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.65\linewidth]{figures/plan_a_plan_b.pdf}
+\caption{Data flow in Plan A and Plan B. Dashed parts are planned.}
+\label{fig:plans}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Advantages and risks of switching to Plan B}
+\label{tab:planb}
+\begin{tabular}{@{}L{0.214}L{0.393}L{0.393}@{}}
+\toprule
+\textbf{Topic} & \textbf{Effect} & \textbf{Precaution} \\
+\midrule
+Advantage & The mission continues for up to 10~s without Wi-Fi and without an operator. & The return to the safe zone and the safe stop stay active as the last steps. \\
+\addlinespace[2pt]
+Risk: low speed of detection & A published test of a similar small model reached about 3 images per second on a Pi 4~\cite{qengineering}. Our own model has not been measured. & At 3 images per second and 0.2~m/s, the robot moves about 7~cm between images. At least 2 images per second are required. \\
+\addlinespace[2pt]
+Risk: lower accuracy & A smaller model can miss the target more often. & Pause following if the target is not confirmed; waypoint driving continues. \\
+\addlinespace[2pt]
+Risk: load on the Pi & More heat and power use; localization could slow down. & Give localization a higher priority and measure temperature and update rate. \\
+\addlinespace[2pt]
+Risk: shared camera & The video stream and the small detector need the same camera. & One program reads the camera and supplies both. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Needspace{300pt}\input{gunes/appendix_power.tex}
+
+\clearpage
+\setcounter{table}{0}\renewcommand{\thetable}{F\arabic{table}}
+\section{Appendix F: Interfaces and Message Formats}
+\label{app:I}
+\begingroup\small\setlength{\parskip}{2pt}\renewcommand{\arraystretch}{0.85}
+
+Table~\ref{tab:interfaces} lists the data that the subsystems exchange, and Table~\ref{tab:messages} gives the messages between the laptop, the Pi and the ESP32.
+
+% Ömer (Claude), 26.12: axes, conversions and table moved here from the section "Subsystem Interfaces and Communication Protocols"
+\textbf{Axes.} The \emph{arena axes} start at a marked point on the floor, with $x$ and $y$ in metres. A heading of 0\textdegree{} points along $+x$ and grows when the robot turns left. The \emph{robot axes} point forward ($x$) and left ($y$). The \emph{start axes} begin where the robot was switched on or reset.
+
+\textbf{Conversions.} The wheel odometry counts from the start point of the robot in centimetres. It must be moved and rotated into the arena axes and converted to metres.
+The direction of the target must change its sign, as explained in the section ``\nameref{sec:interfaces}''.
+
+\begin{table}[!htbp]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Interfaces between the subsystems}
+\label{tab:interfaces}
+\begin{tabular}{@{}L{0.171}L{0.220}L{0.192}L{0.154}L{0.135}L{0.128}@{}}
+\toprule
+\textbf{From $\rightarrow$ to} & \textbf{Data} & \textbf{Unit and axes} & \textbf{Method} & \textbf{Rate} & \textbf{Status} \\
+\midrule
+Camera (Pi) $\rightarrow$ laptop & Video & 640 $\times$ 480 pixels & Wi-Fi, TCP, H.264 & 30 images/s, 3~Mbit/s & Working \\
+\addlinespace[2pt]
+Laptop $\rightarrow$ Pi & Drive commands, emergency stop & Wheel power in \% & Wi-Fi, UDP & 20 per second & Tested without motors \\
+\addlinespace[2pt]
+Laptop $\rightarrow$ Pi & Direction, distance and state of the target & \textdegree{} and m; robot axes & Wi-Fi, UDP & One per image & Planned \\
+\addlinespace[2pt]
+Laptop $\rightarrow$ Pi & Mission data (Table~\ref{tab:messages}) & m; arena axes & Wi-Fi & Before start; after changes & Planned \\
+\addlinespace[2pt]
+UWB tag $\rightarrow$ Pi & Distances to the four anchors & m & USB serial & About 5 per second & Working \\
+\addlinespace[2pt]
+IMU $\rightarrow$ Pi & Acceleration, turning rate & m/s\textsuperscript{2}, \textdegree{}/s; robot axes & I\textsuperscript{2}C & 100 per second & Working \\
+\addlinespace[2pt]
+Localization $\rightarrow$ navigation & Position, heading, validity & m and \textdegree{}; arena axes & Inside the Pi & $\ge$~10 per second (FR1.2) & Planned \\
+\addlinespace[2pt]
+Obstacle detection $\rightarrow$ navigation & Distance and direction of obstacles & m; robot axes & Inside the Pi & One per image & Planned \\
+\addlinespace[2pt]
+Localization (Pi) $\rightarrow$ laptop & Position, heading, validity & m and \textdegree{}; arena axes & Wi-Fi & $\ge$~5 per second (FR5.1) & Planned \\
+\addlinespace[2pt]
+Pi $\rightarrow$ laptop & Status data (Table~\ref{tab:messages}) & V, A, \%; state & Wi-Fi & $\ge$~5 per second (FR5.1) & Planned \\
+\addlinespace[2pt]
+Pi $\rightarrow$ ESP32 & Wheel speed command & rpm & USB serial & $\ge$~4 per second & Working \\
+\addlinespace[2pt]
+ESP32 $\rightarrow$ Pi $\rightarrow$ laptop & Wheel speed, position, heading, warnings & rpm, cm and \textdegree{}; start axes & USB serial, then Wi-Fi, UDP & 2 per second; $\ge$~5 required (FR5.1) & Working, but too slow \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Messages between the laptop, the Raspberry Pi and the ESP32}
+\label{tab:messages}
+\begin{tabular}{@{}L{0.182}L{0.160}L{0.455}L{0.203}@{}}
+\toprule
+\textbf{Message} & \textbf{Connection} & \textbf{Content} & \textbf{Rate} \\
+\midrule
+D & Laptop $\rightarrow$ Pi & Message number, left and right wheel power (\%) & 20 per second \\
+\addlinespace[2pt]
+X & Laptop $\rightarrow$ Pi & Message number; emergency stop & 3 times when pressed \\
+\addlinespace[2pt]
+O & Laptop $\rightarrow$ Pi & Message number; set the position to zero & When needed \\
+\addlinespace[2pt]
+P / PONG & Both directions & Message number and time, to measure the delay & 2 per second \\
+\addlinespace[2pt]
+T & Pi $\rightarrow$ laptop & Target and measured wheel speed, position and heading from the ESP32 & 2 per second \\
+\addlinespace[2pt]
+W & Pi $\rightarrow$ laptop & Warning text, for example ``motors stopped'' & When needed \\
+\addlinespace[2pt]
+Detection result (planned) & Laptop $\rightarrow$ Pi & Image number, image time, class, ID, confidence, direction, distance, target state & One per image \\
+\addlinespace[2pt]
+% >>> Ömer (Claude), 25.12: planned messages added to match the interface table
+Mission (planned) & Laptop $\rightarrow$ Pi & Obstacle map, anchor coordinates, waypoints, target class, mission time & Before start; after changes \\
+\addlinespace[2pt]
+Position (planned) & Pi $\rightarrow$ laptop & Position, heading and validity from localization & $\ge$~5 per second \\
+\addlinespace[2pt]
+Status (planned) & Pi $\rightarrow$ laptop & Battery voltage, current and charge; state of each part and anchor; mission step & $\ge$~5 per second \\
+\addlinespace[2pt]
+% <<< Ömer (Claude)
+I, G, L, R & Pi $\rightarrow$ ESP32 & Forward, backward, turn left, turn right, with the wheel speed in rpm & At least every 0.25~s while driving \\
+\addlinespace[2pt]
+S & Pi $\rightarrow$ ESP32 & Stop & When needed \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% Ömer (Claude), 26.12: table moved here from the section "Communication System"
+Table~\ref{tab:comm} compares the communication solutions.
+On the campus Wi-Fi, a message to the robot and back (ping) took 7~ms on average and 31~ms at most, without losses~\cite{dirier_records}.
+
+\begin{table}[!htbp]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Comparison of communication solutions}
+\label{tab:comm}
+\begin{tabular}{@{}L{0.192}L{0.310}L{0.310}L{0.188}@{}}
+\toprule
+\textbf{Solution} & \textbf{Advantages} & \textbf{Disadvantages} & \textbf{Use in RAPTOR} \\
+\midrule
+Campus Wi-Fi & No extra hardware; available in the building & Limited speed; the address of the robot can change; no control over the network & Used in the tests \\
+\addlinespace[2pt]
+Own 5~GHz router & Fixed addresses; not shared with other users & Extra cost; range must be tested in the arena; permission may be needed & Proposed for the final system \\
+\addlinespace[2pt]
+Ethernet cable & Stable connection & The robot cannot move freely & Setup and emergency access \\
+\addlinespace[2pt]
+UDP & The newest command is used at once & Lost messages are not sent again & Commands and results \\
+\addlinespace[2pt]
+TCP & Complete data in the correct order & Late data when messages are lost & Video \\
+\addlinespace[2pt]
+ROS 2 & Standard messages and many ready tools & More setup; default settings perform poorly on unstable Wi-Fi~\cite{lee2025} & Possible later on the robot \\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier\endgroup
+% === Omer: end ===
+
+% === Furkan: start ===
+\clearpage
+\setcounter{table}{0}\renewcommand{\thetable}{G\arabic{table}}
+\begin{furedit}
+\section{Appendix G: User Scenarios}
+\label{app:J}
+\begingroup\small\setlength{\parskip}{2pt}
+
+\textbf{Operating the user interface.} The operator connects to the robot, and the program starts the camera and the command link.
+Coloured dots show whether each part is running.
+The operator then follows the video with the detected target, the wheel speeds and the position.
+If something fails, a bar names the problem and offers a solution, for example ``No ESP32 found''.
+The emergency stop works with one click or the space bar, and the robot cannot move again until the operator releases it.
+For an autonomous mission, the operator will enter the walls and known obstacles in the map, check the anchor coordinates, enter the waypoints and the mission time, select the target and press \emph{Start}; the robot then works alone and can be stopped at any time.
+A second tab shows the UWB, IMU and fused positions on a map.
+
+\textbf{Example of a fault.} When localization marks the position as INVALID, navigation stops the robot and the GUI must show the same state as an alarm. This connection is planned.
+
+\textbf{Choice of program type.} A web page needs no installation, but a browser gives less control over the keyboard and cannot run the detector on the GPU of the laptop as easily.
+The position map is a web page shown inside the desktop program.
+
+\textbf{Next steps of the interface.} The ESP32 sends its data only twice per second at present, so this rate must be raised to at least five.
+The video delay is 0.153~s without detection and 0.842~s with detection on a laptop without a GPU~\cite{dirier_records}; it must still be measured on the GPU laptop.
+
+Table~\ref{tab:scenarios} shows what the operator does in each situation and how the program and the robot react.
+
+\begin{table}[!htbp]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}\furcolor
+\caption{Scenarios for the ground station program}
+\label{tab:scenarios}
+\begin{tabular}{@{}L{0.150}L{0.280}L{0.360}L{0.210}@{}}
+\toprule
+\textbf{Situation} & \textbf{Operator} & \textbf{Program and robot} & \textbf{Status} \\
+\midrule
+Start & Selects the robot and presses \emph{Connect} & Starts the camera and the command link; shows the state of each part & Working \\
+\addlinespace[2pt]
+Manual driving & Uses the keys W, A, S and D & Sends the command 20 times per second & Tested without motors \\
+\addlinespace[2pt]
+Autonomous mission & Checks the obstacle map and the anchor coordinates, enters waypoints and mission time, selects the target and presses \emph{Start} & Checks position, camera, battery and Wi-Fi link, then starts & Planned \\
+\addlinespace[2pt]
+Emergency & Presses the red button or the space bar & Stops the robot; it stays stopped until it is released & Tested without motors \\
+\addlinespace[2pt]
+Wi-Fi loss & Sees the warning and waits or walks to the robot & Manual driving: the Pi sends the stop command after 0.5~s; the robot should stand still after about 0.9~s. Mission: Plan B of target tracking, return to the safe zone after 10~s, or a stop if this is not possible & Stop tested without motors; mission planned \\
+\addlinespace[2pt]
+Invalid position & Sees the alarm and checks the UWB anchors & Navigation stops the robot until the position is valid again & Planned \\
+\addlinespace[2pt]
+Faulty UWB anchor & Sees which anchor is faulty and checks it; enters the new coordinates if it was moved & Localization excludes the anchor, and the mission continues with the other three & Planned \\
+\addlinespace[2pt]
+Target lost & Watches the target state; no action needed & Shows LOST; the robot uses the predicted direction for up to 3~s and then searches (SEARCH) & Planned \\
+\addlinespace[2pt]
+Blocked waypoint & Sees which waypoint was skipped & The robot plans again; if there is still no path, it skips the waypoint and reports it & Planned \\
+\addlinespace[2pt]
+Low battery & Ends the mission, charges the battery and restarts the robot & Warning below 10~V; the ESP32 stops the motors at 9~V and accepts no motion command until the restart & Planned \\
+\addlinespace[2pt]
+Encoder fault & Sees the alarm; clears it after a slow test of both encoders & Both motors stop; if the position is valid, the robot returns slowly to the safe zone & Planned \\
+\addlinespace[2pt]
+End of the mission & Checks the result and the log file & The robot returns to the safe zone; the program closes the log file & Planned \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:guitests} lists the planned tests of the functions in Table~\ref{tab:guireq}.
+
+\begin{table}[!htbp]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}\furcolor
+\caption{Planned module tests of the user interface}
+\label{tab:guitests}
+\begin{tabular}{@{}L{0.22}L{0.46}L{0.32}@{}}
+\toprule
+\textbf{Test} & \textbf{Procedure} & \textbf{Pass if} \\
+\midrule
+Live data (GUI-1, GUI-3) & Play recorded robot data for 10~min and count the updates of the map and the status & $\ge$~5 updates per second \\
+\addlinespace[2pt]
+Alarms (GUI-4) & Send test messages for a low battery, a faulty anchor, an encoder fault and an invalid position, 10 times each & Correct alarm in every trial, less than 0.5~s after the message \\
+\addlinespace[2pt]
+Mission set-up (GUI-5) & Enter the obstacle map, the anchor coordinates, five waypoints, a target and the mission time and press \emph{Start}, 10 times & The Pi receives the same values in every trial \\
+\addlinespace[2pt]
+Emergency stop (GUI-6) & Press the red button and the space bar while the robot drives, 10 times each; film the robot and the screen & Standstill in less than 0.5~s in every trial \\
+\addlinespace[2pt]
+Data log (GUI-7) & Compare the log file with the recorded data of the live-data test & No missing message; every message has a time \\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier\endgroup
+\end{furedit}
+% === Furkan: end ===
+
+
+\Needspace{575pt}\input{gunes/appendix_bom.tex}
+
+% === Localization appendix: start ===
+\clearpage
+\setcounter{table}{0}\renewcommand{\thetable}{I\arabic{table}}
+\setcounter{figure}{0}\renewcommand{\thefigure}{I\arabic{figure}}
+\setcounter{equation}{0}\renewcommand{\theequation}{I\arabic{equation}}\renewcommand{\theHequation}{loc.\arabic{equation}}
+\section{Appendix I: Localization Details}
+\label{app:L}
+
+\subsection{I.1 Measurement models}
+
+\textbf{UWB range model.} The solver estimates two coordinates while preserving the three-dimensional antenna geometry. For anchor $i$ at $(x_i, y_i, z_i)$, the tag height $z_t$ is fixed (metres and radians):
+\begin{align}
+h_i(x,y) &= \sqrt{(x-x_i)^2 + (y-y_i)^2 + (z_t-z_i)^2} \\
+J(x,y) &= \sum_i \left[ r_i - h_i(x,y) \right]^2
+\end{align}
+The measured slant range is $r_i$. A linear estimate initializes the damped Newton solver, which minimizes $J$. The height difference already appears in $h_i$, so the nonlinear solver must not apply a second height correction. The filter predicts the tag location from the IMU pose and the measured mounting offset.
+
+\textbf{Error state and range screening.} The nominal state contains position, velocity, orientation and gyroscope and accelerometer biases. The error vector of the current filter, before camera poses are added, is
+\begin{equation}
+\delta\mathbf{x} = \left[ \delta\mathbf{p}^T, \delta\mathbf{v}^T, \delta\boldsymbol{\theta}^T, \delta\mathbf{b}_g^T, \delta\mathbf{b}_a^T \right]^T
+\end{equation}
+The normalized innovation squared (NIS) compares a range residual with its predicted variance:
+\begin{equation}
+\nu_i = r_i - h_i, \qquad \mathrm{NIS}_i = \frac{\nu_i^2}{H_i P H_i^T + R_i}
+\end{equation}
+Here $H_i$ is the range Jacobian, $P$ the predicted error covariance and $R_i$ the range noise variance. The default scalar gate accepts an NIS of at most 9. A joint consistency check then screens the surviving ranges. Persistent exclusions require corroborating anchor residuals and sufficient remaining geometry. The gate is a software setting, not a measured fault-detection probability.
+
+\textbf{Wheel travel.} Count increments are converted to distance with the rolling radius $r$ and the counts per revolution $N$, so each increment is $2\pi r \,\Delta n / N$. With effective wheel separation $b$ and positive heading change to the left,
+\begin{equation}
+\Delta s = \frac{\Delta s_r + \Delta s_l}{2}, \qquad \Delta\psi = \frac{\Delta s_r - \Delta s_l}{b}
+\end{equation}
+Equal wheel increments give zero heading change, and equal and opposite increments give zero forward displacement. These two checks expose sign and scale errors before integration.
+
+\textbf{Camera alignment.} Calibrate lens distortion, camera intrinsics and the camera-to-IMU transform. Align timestamps before matching image, IMU and encoder intervals. A rigid camera mount is assumed. If the camera pans relative to the chassis, its changing orientation must enter the model.
+
+\par
+\subsection{I.2 Evidence and verification limits}
+\begingroup
+\setlength{\parskip}{2pt}\setlength{\intextsep}{6pt}\setlength{\abovecaptionskip}{4pt}\setlength{\belowcaptionskip}{1pt}
+The hand-pushed platform used a UWB tag, an IMU and a planar EKF~\cite{forge_tests} (Table~\ref{tab:locobs}). Figure~\ref{fig:locflow} shows the subsequent ES-EKF implementation.
+\begin{figure}[!htbp]
+\centering
+\resizebox{0.74\linewidth}{!}{%
+\begin{tikzpicture}[>=latex,font=\sffamily\small,y=0.93cm,
+ loc/.style={draw=black,line width=.5pt,text=black,rounded corners=2pt,align=center,minimum height=1.06cm,inner sep=2pt,fill=white},
+ flow/.style={->,line width=.75pt,draw=black,rounded corners=2pt}]
+\node[loc,minimum width=3.3cm] (tag) at (0,0) {\textbf{UWB tag}\\[1pt]{\footnotesize Four ranges}};
+\node[loc,minimum width=3.45cm] (chk) at (4.25,0) {\textbf{Packet checks}\\[1pt]{\footnotesize Time and validity}};
+\node[loc,minimum width=3.4cm] (nls) at (8.5,0) {\textbf{UWB-only fit}\\[1pt]{\footnotesize Nonlinear solver}};
+\node[loc,minimum width=3.4cm] (ref) at (12.75,0) {\textbf{Reference}\\[1pt]{\footnotesize Tag position}};
+\node[loc,minimum width=3.3cm] (imu) at (0,-2) {\textbf{IMU}\\[1pt]{\footnotesize Accel. and gyro}};
+\node[loc,minimum width=3.45cm] (pred) at (4.25,-2) {\textbf{Prediction}\\[1pt]{\footnotesize Motion and biases}};
+\node[loc,minimum width=3.4cm] (upd) at (8.5,-2) {\textbf{ES-EKF update}\\[1pt]{\footnotesize Range residuals}};
+\node[loc,minimum width=3.4cm] (out) at (12.75,-2) {\textbf{Fused state}\\[1pt]{\footnotesize Pose and velocity}};
+\node[loc,minimum width=3.9cm] (motion) at (8.5,-3.65) {\textbf{Motion constraints}\\[1pt]{\footnotesize ZUPT, ZARU, NHC}};
+\draw[flow] (tag) -- (chk);
+\draw[flow] (chk) -- (nls);
+\draw[flow] (nls) -- (ref);
+\draw[flow] (imu) -- (pred);
+\draw[flow] (pred) -- (upd);
+\draw[flow] (upd) -- (out);
+\draw[flow] (chk.south) -- ++(0,-.44) -| (upd.north);
+\draw[flow] (motion) -- (upd);
+\draw[flow] (out.south) -- (12.75,-4.85) -- node[midway,above,font=\footnotesize]{Posterior for the next IMU sample} (4.25,-4.85) -- (pred.south);
+\end{tikzpicture}%
+}
+\caption{The UWB fix initializes and checks the filter. Only ranges enter routine updates.}
+\label{fig:locflow}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Range spread and output rates from the module tests}
+\label{tab:locobs}
+\begin{tabular}{@{}L{0.500}L{0.250}L{0.250}@{}}
+\toprule
+\textbf{Metric} & \textbf{Setup} & \textbf{Value} \\
+\midrule
+A1 range standard deviation & 1~m & 1.93~cm \\
+A1 range standard deviation & 3~m & 2.38~cm \\
+Output rate & UWB only & 5.0~Hz \\
+Output rate & Fused & 17.7~Hz \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Range spread measures repeatability on one link. It cannot establish 2D position accuracy. The earlier fused rate exceeds 10~Hz, but end-to-end latency and localization with camera input remain unverified.
+
+Range accuracy varied considerably between measurement sessions. In the calibration campaign, offset correction reduced the held-out range RMSE of anchor A1 from 59.3~mm to 34.5~mm. In a separate session, errors were much larger, with biases of up to $-30$~cm and an RMSE of 26--30~cm at 3~m. The cause has not yet been identified. The calibration result should therefore not be assumed to hold for other setups until it is repeated for all anchors in the arena.
+
+\textbf{IMU characterization.} A five-hour stationary MPU6500 recording contained 1,801,647 samples. Mean angular rates after warm-up were $+0.989$, $-0.050$ and $-1.099$\textdegree{}/s along the three sensor axes. These offsets motivate startup bias estimation and apply only to that power cycle. The BMI270 offers component re-trimming (CRT). Bosch lists typical gyro sensitivity error at $25^\circ$C as $\pm2\%$ before and $\pm0.4\%$ after CRT~\cite{boschBMI270}. For a $90^\circ$ turn, these correspond to scale errors of $1.8^\circ$ and $0.36^\circ$. Bias still requires separate calibration. We will compare both IMUs on identical turns and stationary runs.
+
+\textbf{Simulation limits.} Table~\ref{tab:locsim} compares both fusion variants with the same inertial profile and nonholonomic constraints. During simulated dropout, median availability was 66.5\% for UWB alone and 100\% for both fusion variants. Errors were calculated only where position estimates existed. A synchronized reference trajectory is still required to verify moving-robot accuracy, accounting for the offset between the tag and the robot reference point.
+\par\endgroup
+\clearpage
+\subsection{I.3 Motion constraints and sensor recovery}
+\begingroup
+\setlength{\parskip}{2pt}\setlength{\intextsep}{6pt}\setlength{\abovecaptionskip}{4pt}\setlength{\belowcaptionskip}{1pt}
+Figure~\ref{fig:lochybrid} separates zero velocity from zero rotation. A quiet gyroscope alone cannot establish rest.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{0.74\linewidth}{!}{%
+\begin{tikzpicture}[>=latex,font=\sffamily\small,y=1cm,
+ loc/.style={draw=black,line width=.5pt,text=black,rounded corners=2pt,align=center,minimum height=1.06cm,inner sep=2pt,fill=white},
+ flow/.style={->,line width=.75pt,draw=black,rounded corners=2pt}]
+\node[loc,minimum width=4.35cm] (raw) at (0,0) {\textbf{IMU samples}\\[1pt]{\footnotesize Calibrate and timestamp}};
+\node[loc,minimum width=4.5cm] (pre) at (5.75,0) {\textbf{ES-EKF prediction}\\[1pt]{\footnotesize State and covariance}};
+\node[loc,minimum width=4.35cm] (rin) at (0,-1.85) {\textbf{RINS-W veto}\\[1pt]{\footnotesize Block if $P(\mathrm{rest})<0.50$}};
+\node[loc,minimum width=4.5cm] (cand) at (5.75,-1.85) {\textbf{Stationary candidate}\\[1pt]{\footnotesize Detector and speed check}};
+\node[loc,minimum width=4.35cm] (gyro) at (11.5,-1.85) {\textbf{Gyroscope check}\\[1pt]{\footnotesize Near-zero angular rate?}};
+\node[loc,minimum width=4.5cm] (zupt) at (5.75,-3.75) {\textbf{ZUPT decision}\\[1pt]{\footnotesize Test zero-velocity residual}};
+\node[loc,minimum width=4.35cm] (ai) at (0,-5.8) {\textbf{AI-IMU weighting}\\[1pt]{\footnotesize NHC variance $1$--$25\times$}};
+\node[loc,minimum width=4.5cm] (nhc) at (5.75,-5.8) {\textbf{NHC if rolling}\\[1pt]{\footnotesize Limit lateral and vertical speed}};
+\node[loc,minimum width=4.35cm] (zaru) at (11.5,-3.75) {\textbf{ZARU if accepted}\\[1pt]{\footnotesize Correct gyroscope bias}};
+\node[loc,minimum width=4.35cm] (rng) at (0,-7.7) {\textbf{UWB if available}\\[1pt]{\footnotesize Screen ranges}};
+\node[loc,minimum width=10.1cm] (one) at (8.625,-7.7) {\textbf{Apply accepted corrections to the shared state}\\[1pt]{\footnotesize Propagate the corrected state at the next IMU sample}};
+\draw[flow] (raw) -- (pre);
+\draw[flow] (pre) -- (cand);
+\draw[flow] (pre.east) -| (gyro.north);
+\draw[flow] (rin) -- (cand);
+\draw[flow] (cand) -- (zupt);
+\draw[flow] (gyro) -- (zaru);
+\draw[flow] (zupt) -- node[right,font=\footnotesize]{No} (nhc);
+\draw[flow] (ai) -- (nhc);
+\draw[flow] (nhc.south) -- (nhc.south |- one.north);
+\draw[flow] (zupt.east) -- ++(.68,0) -- (8.68,-4.65) node[right,font=\footnotesize]{Yes} -- (8.68,-7.14);
+\draw[flow] (zaru.south) -- (zaru.south |- one.north);
+\draw[flow] (rng) -- (one);
+\end{tikzpicture}%
+}
+\caption{Hybrid IMU update. Accepted ZUPT and NHC corrections are mutually exclusive. IMU-only tests omit UWB.}
+\label{fig:lochybrid}
+\end{figure}
+
+RINS-W can veto a stop update. AI-IMU can weaken rolling constraints. Both were off in the 24-route simulation, where deterministic checks reduced false stops from 1,274 to 277. Five routes still underestimated uncertainty (limit: two). Verify covariance coverage before relying on VM-R10.
+
+\textbf{Plan B.} Pyramidal Lucas--Kanade flow~\cite{lk1981} tracks static points outside the target across two frames. Camera calibration, mount height and tilt project matches onto a level, textured floor. A robust fit rejects outliers. Inverting the fitted floor motion gives displacement and heading increments for wheel odometry correction.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Temporary sensor faults and recovery in localization}
+\label{tab:locfaults}
+\begin{tabular}{@{}L{0.200}L{0.420}L{0.380}@{}}
+\toprule
+\textbf{Condition} & \textbf{Estimator response} & \textbf{Recovery criterion} \\
+\midrule
+Visual track loss & Suspend visual updates. Continue with UWB, IMU and wheels. & Resume after consistent static feature tracks return. \\
+Wheel slip & Downweight wheel updates and relax the rolling constraint. & Restore normal weighting after motion estimates agree. \\
+UWB outage & Use local odometry temporarily. Request a stop if uncertainty exceeds the validated limit. & Check returning ranges against the predicted state before resuming corrections. \\
+\bottomrule
+\end{tabular}
+\end{table}
+\par\endgroup
+\clearpage
+\Needspace{215pt}\subsection{I.4 Single-anchor fault detection and recovery}
+\label{app:locanchor}
+
+A fixed range offset and an incorrect anchor coordinate can both produce persistent residuals. The monitor will identify the unreliable link. A residual alone cannot establish why the link failed. Figure~\ref{fig:locanchor} shows the proposed decision process for both camera designs.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.74\linewidth}{!}{%
+\begin{tikzpicture}[>=latex,font=\sffamily\small,y=1cm,
+ loc/.style={draw=black,line width=.5pt,text=black,rounded corners=2pt,align=center,minimum height=1.06cm,inner sep=2pt,fill=white},
+ flow/.style={->,line width=.75pt,draw=black,rounded corners=2pt}]
+\node[loc,minimum width=6.3cm] (check) at (5.65,0) {\textbf{Monitor each anchor independently}\\[1pt]{\footnotesize Packet age and normalized innovation}};
+\node[loc,minimum width=4.85cm] (left) at (0,-1.87) {\textbf{Fresh and consistent}\\[1pt]{\footnotesize $\mathrm{NIS}_i\leq9$}};
+\node[loc,minimum width=4.85cm] (mid) at (5.65,-1.87) {\textbf{Reject suspect sample}\\[1pt]{\footnotesize $\mathrm{NIS}_i>9$}};
+\node[loc,minimum width=4.85cm] (right) at (11.3,-1.87) {\textbf{No fresh range}\\[1pt]{\footnotesize Proposed timeout: 0.6 s}};
+\node[loc,minimum width=4.85cm] (a) at (0,-3.5) {\textbf{Active link}\\[1pt]{\footnotesize Update if joint check passes}};
+\node[loc,minimum width=4.85cm] (b) at (5.65,-3.5) {\textbf{Test for persistent bias}\\[1pt]{\footnotesize 5 consecutive rejects}};
+\node[loc,minimum width=4.85cm] (c) at (11.3,-3.5) {\textbf{Exclude and notify}\\[1pt]{\footnotesize Keep tracking packet age}};
+\node[loc,minimum width=4.85cm] (d) at (11.3,-5.35) {\textbf{Monitor only}\\[1pt]{\footnotesize 10 consecutive inliers}};
+\node[loc,minimum width=4.85cm] (e) at (5.65,-5.35) {\textbf{Readmit link}\\[1pt]{\footnotesize Resume range updates}};
+\node[loc,minimum width=4.85cm] (f) at (0,-5.35) {\textbf{Return to active set}\\[1pt]{\footnotesize Resume normal checks}};
+\draw[flow] (check.south) -- (mid.north);
+\draw[flow] (check.south) -- ++(0,-.30) -| (left.north);
+\draw[flow] (check.south) -- ++(0,-.30) -| (right.north);
+\draw[flow] (left) -- (a);
+\draw[flow] (mid) -- (b);
+\draw[flow] (right) -- (c);
+\draw[flow] (b) -- (c);
+\draw[flow] (c) -- (d);
+\draw[flow] (d) -- (e);
+\draw[flow] (e) -- (f);
+\end{tikzpicture}%
+}
+\caption{Proposed per-link decisions. An isolated link cannot correct the pose during its recovery test. Thresholds are initial settings.}
+\label{fig:locanchor}
+\end{figure}
+
+\textbf{Implemented rule.} The filter settings~\cite{forgeRepo} require five consecutive gated rejections on one link for exclusion and ten consecutive consistent innovations for readmission. At 5~Hz, the fifth rejection occurs 0.8~s after the first. Waiting for the first packet and processing it can exhaust the 1~s budget. Measure delay from fault onset, including missed detections. A missing range is not a rejected reading. We propose a separate 0.6~s timeout for missing data.
+
+\textbf{Cross-check.} Test all four three-anchor subsets. Require a well-conditioned horizontal Jacobian of rank two. Compare each solution with odometry since the last trusted pose, normalizing the difference by their combined uncertainty. Exclude the omitted anchor only for a unique, persistent match. Otherwise suspend UWB updates. After relocation, synchronize coordinates before testing recovery.
+
+\textbf{Verification protocol.} Repeat the same route with no fault and with each anchor affected in turn. Inject signed offsets of 0.20, 0.50 and 1.00~m, suppress packets, then test physical relocation before and after coordinate synchronization. Compare monitoring enabled and disabled on identical logs. Tune on separate runs. For each fault type, report the fraction of all trials correctly isolated within 1~s, missed events, false isolations per fault-free minute and recovery time. Compare the maximum horizontal error against 0.40~m using a synchronized reference throughout each fault, including detection delay. Report missing poses and stops separately. No hardware compliance claim is made.
+
+\par
+\phantomsection
+\subsection{I.5 RAPTOR in Webots}
+\label{app:raptorwebots}
+\noindent Webots R2025a supplies sensor readings to the localization software and logs the true pose separately for comparison.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering\small
+\captionof{table}{RAPTOR simulation setup and scope}
+\label{tab:raptorwebots}
+\begin{tabular}{@{}L{0.21}L{0.79}@{}}
+\toprule
+\textbf{Component} & \textbf{Configuration} \\
+\midrule
+Environment & A $10\times10$~m mission arena and a smaller test area with provisional anchor coordinates. \\
+Robot & Two driven wheels, a caster, wheel encoders, an IMU and a forward-facing camera. \\
+UWB & The model computes the distance from tag T2 to each of four anchors in three dimensions. \\
+Fault tests & The simulator can inject bias, drop ranges or move an anchor. Replay lets estimators process the same recorded measurements. \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+\medskip
+\begin{minipage}[t]{.49\linewidth}
+\centering
+\origincludegraphics[width=1\linewidth]{05_RAPTOR_Sensor_Placement.png}\par
+\captionof{figure}{RAPTOR sensor heights in Webots. The camera is at 25~cm and T2 at 27~cm.}
+\label{fig:raptorwebots}
+\end{minipage}\hfill\begin{minipage}[t]{.49\linewidth}\centering
+\origincludegraphics[width=1\linewidth]{08_UWB_Ranging_Visualization.png}\par
+\captionof{figure}{Simulated ranges from T2 to the four anchors in the test area.}
+\label{fig:uwbwebots}
+\end{minipage}
+\end{center}
+% === Localization appendix: end ===
+
+\clearpage
+\setcounter{table}{0}\renewcommand{\thetable}{J\arabic{table}}
+\setcounter{figure}{0}\renewcommand{\thefigure}{J\arabic{figure}}
+\section{Appendix J: Extra Features}
+\label{app:extraM}
+
+\subsection{J.1 Navigation and mission decisions}
+\noindent\begin{minipage}{\linewidth}
+\centering
+\resizebox{.74\linewidth}{!}{%
+\begin{tikzpicture}[>=latex,font=\sffamily\small,stage/.style={draw=black,rounded corners=2pt,align=center,minimum width=4.85cm,minimum height=1.04cm,inner sep=2pt}]
+\node[stage] (n00) at (0,0) {\textbf{Track moving objects}\\[2pt]{\footnotesize Camera detections and pose}};
+\node[stage] (n01) at (5.65,0) {\textbf{Predict crossings}\\[2pt]{\footnotesize Project tracks onto the floor}};
+\node[stage] (n02) at (11.3,0) {\textbf{Select local motion}\\[2pt]{\footnotesize DWA checks speed and turn}};
+\draw[->,thick] (n00) -- (n01);
+\draw[->,thick] (n01) -- (n02);
+\node[stage] (n10) at (0,-1.54) {\textbf{Detect a blocked goal}\\[2pt]{\footnotesize A* finds no feasible path}};
+\node[stage] (n11) at (5.65,-1.54) {\textbf{Rank permitted goals}\\[2pt]{\footnotesize Path cost and waiting time}};
+\node[stage] (n12) at (11.3,-1.54) {\textbf{Update the mission}\\[2pt]{\footnotesize Defer and retry blocked goals}};
+\draw[->,thick] (n10) -- (n11);
+\draw[->,thick] (n11) -- (n12);
+\end{tikzpicture}%
+}
+\captionof{figure}{Local avoidance and replanning preserve mandatory waypoint order.}
+\end{minipage}\par
+
+\subsection{J.2 UWB fault detection and anchor recovery}
+\noindent\begin{minipage}{\linewidth}
+\centering
+\resizebox{.74\linewidth}{!}{%
+\begin{tikzpicture}[>=latex,font=\sffamily\small,stage/.style={draw=black,rounded corners=2pt,align=center,minimum width=4.85cm,minimum height=1.04cm,inner sep=2pt}]
+\node[stage] (n00) at (0,0) {\textbf{Collect link histories}\\[2pt]{\footnotesize Signed residuals, NIS and age}};
+\node[stage] (n01) at (5.65,0) {\textbf{Score each link}\\[2pt]{\footnotesize Train a small decision tree}};
+\node[stage] (n02) at (11.3,0) {\textbf{Flag suspect links}\\[2pt]{\footnotesize Confirm with I.4 checks}};
+\draw[->,thick] (n00) -- (n01);
+\draw[->,thick] (n01) -- (n02);
+\node[stage] (n10) at (0,-1.54) {\textbf{Isolate a moved anchor}\\[2pt]{\footnotesize Log ranges and trusted poses}};
+\node[stage] (n11) at (5.65,-1.54) {\textbf{Fit horizontal position}\\[2pt]{\footnotesize Robust least squares, fixed height}};
+\node[stage] (n12) at (11.3,-1.54) {\textbf{Check unused poses}\\[2pt]{\footnotesize Propose coordinates in the GUI}};
+\draw[->,thick] (n10) -- (n11);
+\draw[->,thick] (n11) -- (n12);
+\end{tikzpicture}%
+}
+\captionof{figure}{The isolated anchor supplies ranges but cannot influence reference poses.}
+\end{minipage}\par
+
+\subsection{J.3 Proposed tests and fallback actions}
+\noindent\begin{minipage}{\linewidth}
+\centering\footnotesize
+\captionof{table}{Proposed thresholds for ten trials per condition. Rows 1--2 follow the proposal~\cite{forge_proposal}.}
+\renewcommand{\arraystretch}{1.00}
+\begin{tabular}{@{}L{0.225}L{0.365}L{0.41}@{}}
+\toprule
+\textbf{Extension} & \textbf{Trial and fallback} & \textbf{Proposed pass criterion} \\
+\midrule
+Target re-identification & Reveal the target near a distractor. Reject uncertain matches. & Correct identity within 3~s in at least 9/10 trials and zero false pursuits. \\
+\addlinespace[3pt]
+Predictive trajectory estimation & Forecast 0.5~s ahead. Fall back to the standard scan. & Mean error at least 10\% lower than holding the last position on matched tracks. \\
+\midrule
+Dynamic obstacle avoidance & Vary crossing speed. Stop if no command is safe. & Zero collisions, clearance $\geq20$~cm and lower median delay than stop-and-wait. \\
+\addlinespace[3pt]
+Learning-based fault detection & Replay unseen faults. Retain deterministic checks (I.4). & Detect $\geq90\%$ within 1~s with fewer false alarms per minute than I.4 alone. \\
+\addlinespace[3pt]
+Adaptive mission replanning & Block and reopen paths. Defer only eligible goals. & Complete all goals in permitted order with median time at least 5\% below baseline. \\
+\addlinespace[3pt]
+Automatic anchor relocalization & Fit from non-collinear poses. Check unused poses and require GUI approval. & Median coordinate error $\leq10$~cm and zero false moves in ten bias-only trials. \\
+\bottomrule
+\end{tabular}
+\end{minipage}\par
+
+\clearpage
+\setcounter{table}{0}\renewcommand{\thetable}{K\arabic{table}}
+\section{Appendix K: System Verification Plan}
+\label{app:systemN}
+
+Run each physical test ten times per condition~\cite{forge_proposal} in a marked $10\times10$~m or larger arena. Calibrate an independent overhead view against surveyed floor marks. Before scoring, require errors $\leq2$~cm and $\leq1^\circ$ at unused check poses (proposed limits, not measured accuracy). Synchronize logs by a common trigger and verify clock offset $\leq1$~ms. Match source and published pose IDs. Measure latency from acquisition of the triggering sample to availability at navigation, including queueing. Log camera age separately.
+
+\begingroup\small\setlength{\LTpre}{3pt}\setlength{\LTpost}{3pt}
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.02}\setlength{\LTcapwidth}{\linewidth}\begin{longtable}{@{}L{0.20}L{0.365}L{0.435}@{}}
+\caption{System acceptance criteria~\cite{forge_proposal}. VM checks, full outage durations and milestones are team proposals.}
+\label{tab:systemverification}\\
+\toprule \textbf{Test and ID} & \textbf{Procedure} & \textbf{Pass criteria} \\\midrule\endfirsthead
+\multicolumn{3}{@{}l}{\textbf{Table \thetable} (continued)}\\
+% Repeat column headings on continuation pages.
+\toprule
+\textbf{Test and ID} & \textbf{Procedure} & \textbf{Pass criteria} \\
+\midrule\endhead\bottomrule\endfoot\bottomrule\endlastfoot
+Pose and load \newline FR1.1, FR1.2 & Compare A and B on turns and straight runs with tracking active. & RMSE $<20$~cm, wrapped heading error $<5^\circ$, rate $\geq10$~Hz and maximum latency $<100$~ms. \\
+\addlinespace[2pt]
+Total UWB loss \newline FR2.5, VM-R10 & Suppress all four links for 1, 3 and 5~s. Record drift, stop time and recovery. & No stale corrections. Stop within 1~s of $2\sigma>50$~cm. Resume only after consistent fixes and $2\sigma<30$~cm. \\
+\addlinespace[2pt]
+Anchor fault \newline FR2.1, FR2.2 & Apply offsets, drop packets and move one anchor at a time (I.4). Count missed events in the denominator. & Identify the affected link within 1~s in $\geq90\%$ of trials. Position error stays $<40$~cm throughout each single fault. \\
+\addlinespace[1pt]
+Vision loss \newline FR2.4, FR2.5 \newline VM-R10 & Suppress visual tracks and then degrade positioning. Log rejected updates, uncertainty and wheel speed. & Flag degraded perception within 0.5~s. Stop within 1~s if $2\sigma>50$~cm. Resume only below 30~cm with valid inputs. \\
+\addlinespace[1pt]
+Wi-Fi loss \newline FR2.3--FR2.5 \newline VM-R4 & Cut Wi-Fi for 0.5, 5 and 12~s and through return. Repeat with a blocked route and invalid pose. Test manual loss separately. & Flag by 0.5~s. Tolerate up to 10~s in auto, slowing down after 5~s. Beyond 10~s return within 30~cm of the goal or stop within 1~s if unsafe. Manual stop by 1.0~s. \\
+\addlinespace[1pt]
+Wheel faults \newline VM-R11, FR3.2 & Run a low-grip segment and check wheel weighting. Test a blocked wheel separately on a restrained rig. & Downweight slipping wheels and retain clearance. Both motors stop within 0.5~s of blockage. \\
+\addlinespace[1pt]
+Route and return \newline FR3.1, FR3.2, FR2.5 & Run ten routes with static obstacles and boundaries. Test safe return with a valid pose. & Visit $\geq5$ waypoints within 30~cm each. Maintain $\geq20$~cm clearance, zero collisions in ten runs and return within 30~cm of the safe-zone reference. \\
+\addlinespace[1pt]
+Search and loss \newline FR4.1, FR4.2, FR4.4 & Time a full scan, introduce the target, then occlude and reveal it. Check identity on return. & Scan $360^\circ$ in $\leq10$~s. Detect within 2~s of visibility and reacquire the same target within 3~s of reappearance. \\
+\addlinespace[1pt]
+Following \newline FR3.3, FR4.3 & Move the target at speeds up to 1~m/s. Score in-frame time and separation from video. & Target in view for $\geq90\%$ of following time. Track at 1--2~m and never approach closer than 0.7~m. \\
+\addlinespace[1pt]
+GUI and stop \newline FR5.1, FR5.2 & Compare source and display timestamps. Issue commands and record emergency stop to wheel standstill. & Refresh $\geq5$~Hz with display delay $<0.5$~s. Commands execute correctly and emergency stop takes $<0.5$~s. \\
+\addlinespace[1pt]
+Power, C10 & Log the 5~V rail and resets during starts and a full mission. & Run $\geq30$~min on one charge without a supply reset. \\
+\addlinespace[1pt]
+Integration delay \newline T13, T14 & Replay T8--T11 interfaces and rehearse before M3. & No open interface failures at M3. Retest failures before M4. \\
+% Bottom rule supplied by the table footer.
+\end{longtable}
+\endgroup
+
+\setcounter{table}{0}\renewcommand{\thetable}{L\arabic{table}}
+\setcounter{figure}{0}\renewcommand{\thefigure}{L\arabic{figure}}
+\setcounter{equation}{0}\renewcommand{\theequation}{L\arabic{equation}}\renewcommand{\theHequation}{design.\arabic{equation}}
+\section{Appendix L: System and Subsystem Design Evidence}\label{app:designEvidence}
+\providecommand{\RaptorRequirements}{}\RaptorRequirements
+\providecommand{\RaptorConcepts}{}\RaptorConcepts
+\providecommand{\RaptorBody}{}\RaptorBody
+\providecommand{\RaptorFusion}{}\RaptorFusion
+\providecommand{\RaptorDrive}{}\RaptorDrive
+\providecommand{\RaptorTracking}{}\RaptorTracking
+\providecommand{\RaptorLinks}{}\RaptorLinks
+\providecommand{\RaptorPower}{}\RaptorPower
+% Show Appendix M only when at least one evidence block is defined.
+\newif\ifRaptorControlsPresent
+\ifdefined\RaptorLocTests\RaptorControlsPresenttrue\fi
+\ifdefined\RaptorMotionTests\RaptorControlsPresenttrue\fi
+\ifdefined\RaptorVisionTests\RaptorControlsPresenttrue\fi
+\ifdefined\RaptorTasks\RaptorControlsPresenttrue\fi
+\ifdefined\RaptorIntegration\RaptorControlsPresenttrue\fi
+\ifdefined\RaptorRisk\RaptorControlsPresenttrue\fi
+\ifdefined\RaptorEthics\RaptorControlsPresenttrue\fi
+\ifRaptorControlsPresent
+\clearpage
+\setcounter{table}{0}\renewcommand{\thetable}{M\arabic{table}}
+\setcounter{figure}{0}\renewcommand{\thefigure}{M\arabic{figure}}
+\section{Appendix M: Test Evidence and Project Controls}\label{app:controls}
+\providecommand{\RaptorLocTests}{}\RaptorLocTests
+\providecommand{\RaptorMotionTests}{}\RaptorMotionTests
+\providecommand{\RaptorVisionTests}{}\RaptorVisionTests
+\providecommand{\RaptorTasks}{}\RaptorTasks
+\providecommand{\RaptorIntegration}{}\RaptorIntegration
+\providecommand{\RaptorRisk}{}\RaptorRisk
+\providecommand{\RaptorEthics}{}\RaptorEthics
+\fi
+\let\clearpage\origclearpage
+\end{document}

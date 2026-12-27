@@ -1,0 +1,101 @@
+% === Güneş: start ===
+\clearpage
+\setcounter{table}{0}\renewcommand{\thetable}{E\arabic{table}}
+\setcounter{figure}{0}\renewcommand{\thefigure}{E\arabic{figure}}
+\setcounter{equation}{0}\renewcommand{\theequation}{E\arabic{equation}}
+\section{Appendix E: Electrical Wiring and Power Calculation}
+\label{app:H}
+
+\subsection{E.1 Wiring}
+Table~\ref{tab:wiring} lists the connections.
+All grounds are connected together.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Planned wiring}
+\label{tab:wiring}
+\begin{tabular}{@{}L{0.060}L{0.350}L{0.390}L{0.200}@{}}
+\toprule
+\textbf{No.} & \textbf{From} & \textbf{To} & \textbf{Wire} \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{Battery and distribution}} \\
+1 & Cell 1, negative & BMS, 0V & 16--18~AWG \\
+2 & Between cells 1 and 2 & BMS, 4.2V & Thin balance wire \\
+3 & Between cells 2 and 3 & BMS, 8.4V & Thin balance wire \\
+4 & Cell 3, positive & BMS, 12.6V & 16--18~AWG \\
+5 & BMS output, positive & 10~A fuse, then XT60 positive & 16--18~AWG \\
+6 & BMS output, negative & Gauge resistor, 10~m$\Omega$, then XT60 negative & 16--18~AWG \\
+7 & Charging socket & BMS output positive, negative behind the gauge resistor & 18~AWG \\
+8 & XT60 positive (robot side) & Main switch, then split point & 16--18~AWG \\
+9 & XT60 negative (robot side) & Common ground & 16--18~AWG \\
+\multicolumn{4}{@{}l}{\textit{Logic line}} \\
+10 & Split point and ground & XL4015 input & 18~AWG \\
+11 & XL4015 output, 5.1~V & Raspberry Pi 4, USB-C input & 18~AWG, short \\
+12 & Raspberry Pi 4, USB & ESP32 and UWB tag & USB cable \\
+\multicolumn{4}{@{}l}{\textit{Motor line}} \\
+13 & Split point & Hardware e-stop & 18~AWG \\
+14 & E-stop output & B+ of both drivers, 1000~\textmu F capacitor & 18~AWG \\
+15 & Common ground & B$-$ of both drivers, capacitor & 18~AWG \\
+16 & Drivers, M+ and M$-$ & Left and right motor & 20~AWG \\
+\multicolumn{4}{@{}l}{\textit{Monitoring}} \\
+17 & Gauge or sensor board, SDA and SCL & ESP32 GPIO~16 and 17 & Signal wire \\
+18 & Gauge or sensor board, supply & Battery line (Plan~A) or ESP32 3.3~V (Plan~B) & Signal wire \\
+19 & Motor line behind the e-stop & Divider 100~k$\Omega$ / 22~k$\Omega$, ESP32 GPIO~39 & Signal wire \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The main switch must be rated for at least 10~A, the same as the fuse, because the total current flows through it.
+
+\subsection{E.2 Estimates used in the power budget}
+No load current has been measured yet.
+Table~\ref{tab:power-budget} uses these values:\nopagebreak
+
+\begin{itemize}
+\item \textbf{Raspberry Pi 4:} the documentation gives 0.6~A for the bare board, a 3.0~A supply and up to 1.2~A for USB devices~\cite{rpi_power}. The board itself can thus use up to $3.0-1.2=1.8$~A.
+We estimate 1.2~A on average, the middle of 0.6 and 1.8~A.
+\item \textbf{Motors:} the current is 0.12~A without load, 1.0~A at the rated load and 2.3~A at stall (Table~\ref{tab:spec}).
+We estimate 0.5~A per motor on average. The needed torque is well below the rated torque, so this leaves room for acceleration and turning.
+\item \textbf{Converter:} we estimate an efficiency of 88~\%.
+\item \textbf{Drivers:} their own supply current is a few milliamperes~\cite{bts7960} and is neglected.
+\end{itemize}
+
+\subsection{E.3 Calculation}
+\textbf{Average.}
+The logic line needs $1.66\times5.1=8.47$~W, which is $8.47/0.88=9.62$~W at the battery.
+The motors need $2\times0.5\times10.8=10.8$~W.
+The total is 20.4~W, or $20.4/10.8=1.89$~A.
+
+\textbf{Peak.}
+At full charge, the stall current is $2.3\times12.6/12=2.42$~A per motor, or 4.83~A for both.
+The logic line adds $2.71\times5.1/0.88=15.7$~W, or $15.7/12.6=1.25$~A.
+The total is 6.08~A, or $6.08\times12.6=76.6$~W.
+The 10~A fuse is above this value, and the cells can deliver 20~A.
+
+\textbf{Run time.}
+The nominal energy is $10.8\times2.5=27.0$~Wh, and the usable energy is $0.80\times27.0=21.6$~Wh.
+Table~\ref{tab:runtime-cases} shows the effect of the load.
+For 30~min, the average power must stay below $21.6/0.5=43.2$~W.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Run time for different loads, with the estimates above}
+\label{tab:runtime-cases}
+\begin{tabular}{@{}L{0.490}L{0.150}L{0.180}L{0.180}@{}}
+\toprule
+\textbf{Case} & \textbf{Power} & \textbf{Battery current} & \textbf{Run time} \\
+\midrule
+Expected load & 20.4~W & 1.89~A & 63~min \\
+Motors at their rated current & 31.2~W & 2.89~A & 42~min \\
+Motors at their rated current, logic line at its peak & 37.3~W & 3.45~A & 35~min \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Monitoring.}
+The current is measured with a 10~m$\Omega$ resistor.
+At the 6.08~A peak it gives $6.08\times10=61$~mV and loses $6.08^2\times0.010=0.37$~W.
+The gauge of Plan~A or the sensor of Plan~B must accept this voltage; this is a condition for the selection of the model.
+The divider behind the e-stop gives $12.6\times22/122=2.27$~V at full charge, which is inside the 0.15--2.45~V range recommended for the ESP32~\cite{espadc}.
+% === Güneş: end ===
+

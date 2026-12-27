@@ -1,0 +1,25 @@
+% === Kerem: start ===
+\begin{tikzpicture}[font=\sffamily\scriptsize, >=latex, node distance=4mm,
+  s/.style={draw, rounded corners=2pt, fill=white, align=center, text width=22mm, minimum height=11mm},
+  t/.style={s, fill=black!6},
+  a/.style={->, thick}]
+% training branch
+\node[t] (coco) {COCO weights\\(80 classes)};
+\node[t, right=of coco] (data) {Public data:\\person, rc\_car, rover};
+\node[t, right=of data] (lab) {Missing persons\\labelled by a\\larger detector};
+\node[t, right=of lab] (train) {Fine-tune\\YOLO26s};
+\node[t, right=of train] (test) {Test; add data\\against weakness\\(4 rounds)};
+\draw[a] (coco) -- (data); \draw[a] (data) -- (lab); \draw[a] (lab) -- (train); \draw[a] (train) -- (test);
+\draw[a] (test.north) -- ++(0,3mm) -| node[pos=0.25, above, font=\sffamily\tiny] {next round} (data.north);
+% run-time branch
+\node[s, below=12mm of coco] (img) {Newest camera\\image\\640 $\times$ 480};
+\node[s, right=of img] (scale) {Scale to\\640 pixels};
+\node[s, right=of scale, fill=blue!8] (det) {YOLO26s:\\box, class,\\confidence};
+\node[s, right=of det] (thr) {Keep boxes\\with confidence\\above 0.10};
+\node[s, right=of thr] (trk) {BoT-SORT: ID\\(new if $\ge \tau$);\\bearing $\theta$};
+\draw[a] (img) -- (scale); \draw[a] (scale) -- (det); \draw[a] (det) -- (thr); \draw[a] (thr) -- (trk);
+\draw[a, densely dashed] (train.south) -- node[right, font=\sffamily\tiny] {trained model} (det.north);
+\node[anchor=south west, font=\sffamily\scriptsize\bfseries] at ([yshift=6mm]coco.north west) {Training (once, on the GPU laptop)};
+\node[anchor=south west, font=\sffamily\scriptsize\bfseries] at ([yshift=1mm]img.north west) {For every image (13.7~ms on the GPU laptop)};
+\end{tikzpicture}
+% === Kerem: end ===

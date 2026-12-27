@@ -1,0 +1,29 @@
+% === Kerem: start ===
+% Moved here from the main text on 26.12 to shorten the report.
+\subsection{D.8 Planned tests of detection and tracking}
+
+Table~\ref{tab:dettests} lists the module tests that will be done before integration.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Planned module tests of target detection and tracking}
+\label{tab:dettests}
+\begin{tabular}{@{}L{0.22}L{0.46}L{0.32}@{}}
+\toprule
+\textbf{Test} & \textbf{Procedure} & \textbf{Pass if} \\
+\midrule
+False persons (TT-3) & 100 new images of the arena without people & At most 5 false persons ($\le$~0.05 per image) \\
+\addlinespace[2pt]
+Real vehicle (TT-1) & 30 photos of the target vehicle at 0.6--4~m & Recall $\ge$~70~\% \\
+\addlinespace[2pt]
+Final camera (TT-1, TT-4) & Repeat the 1~m, 2~m and 4~m rows with Camera Module~2 at its final height & Recall $\ge$~70~\% at 1--2~m and $\ge$~90~\% at 4~m; direction error $\le$~2\textdegree{} \\
+\addlinespace[2pt]
+Complete delay (FR5.1) & Film a running clock and the GUI on the GPU laptop, 10 readings & Every reading $<$~0.5~s \\
+\addlinespace[2pt]
+Tracking on the moving robot (TT-5 to TT-7) & Full turn, target at up to 1.0~m/s, target hidden for 3~s; 10 runs each & Turn $\le$~10~s; in view $\ge$~90~\% of the time; found again $\le$~3~s \\
+\addlinespace[2pt]
+Detector on the Pi (Plan~B) & Run for 10~min together with localization & $\ge$~2 images/s; position rate stays $\ge$~10~Hz \\
+\bottomrule
+\end{tabular}
+\end{table}
+% === Kerem: end ===

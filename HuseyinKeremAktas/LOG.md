@@ -2,6 +2,15 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-27 – Conceptual Design Report added to documents/
+- **What I did:** (with Claude Code) added the finished team report from the LTX site:
+  `documents/RAPTOR_Conceptual_Design_Report.pdf` (42 pages) and its LaTeX source
+  `documents/RAPTOR_Conceptual_Design_Report_tex/` (main file `main.tex`, built with Tectonic).
+- **Decisions:** none.
+- **Results / measurements:** none new.
+- **Problems / open questions:** in Figure D3 the legend covers part of the bars; the values in the source are correct.
+- **Next steps:** none for the report.
+
 ### 2026-12-15 – Test Document v4: word limits
 - **What I did:** (with Claude Code) shortened both v4 files to the word limits: every procedure step ≤ 25 words
   (long steps split), every section's explanation ≤ 400 words. Rewritten: Section 3 (654 → 346 words), 7.3 (676 → 398),

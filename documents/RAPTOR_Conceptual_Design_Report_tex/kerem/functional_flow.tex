@@ -1,0 +1,24 @@
+% === Kerem: start ===
+\subsection{System Operation}
+\label{sec:flow}
+
+Figure~\ref{fig:flow} shows a complete mission from start to end.
+The upper part is the normal mission, and the lower part shows the safety checks that run during the whole mission.
+The complete sequence is planned; so far only some of its steps have been tested separately.
+
+\begin{figure}[!htbp]
+\centering
+\input{kerem/fig_flow.tex}
+\caption{Functional flow of a mission (planned). The colours show where each step runs}
+\label{fig:flow}
+\end{figure}
+
+The waypoints, the target class and the mission time are loaded before the start.
+The robot starts only if the position, the camera, the battery and the link are in order, and from then on it works without an operator.
+A blocked waypoint is skipped and reported.
+If the target is lost, the robot uses the predicted direction for up to 3~s before it searches again.
+
+\textbf{Safety checks.} These checks run on the robot and have priority over the mission.
+If the robot cannot return to the safe zone because its position is not valid or the way is not free, it stops within 1~s (section ``\nameref{sec:systemtestplan}'').
+The hardware emergency stop cuts the motor power without any software.
+% === Kerem: end ===

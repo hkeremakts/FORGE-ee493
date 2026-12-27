@@ -1,0 +1,39 @@
+% === Güneş: start ===
+\clearpage
+\setcounter{table}{0}\renewcommand{\thetable}{B\arabic{table}}
+\section{Appendix B: Requirement Traceability}
+\label{app:A}
+
+Table~\ref{tab:trace} links every requirement to its subsystem, to the module tests~\cite{forge_tests} and to the planned system tests of Appendix~\hyperref[app:systemN]{K}.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Requirements, responsible subsystems and tests}
+\label{tab:trace}
+\begin{tabular}{@{}L{0.115}L{0.180}L{0.215}L{0.200}L{0.290}@{}}
+\toprule
+\textbf{ID} & \textbf{Subsystem} & \textbf{Module test} & \textbf{System test (planned)} & \textbf{Status} \\
+\midrule
+FR1.1 & Localization & T-LOC2 to T-LOC4 & Pose and load & Position met; heading above 5\textdegree{} in some cases \\
+FR1.2 & Localization & T-LOC2, T-LOC4 & Pose and load & Rate met by the fused output; delay not measured \\
+FR2.1, FR2.2 & Localization & -- & Anchor fault & Simulation only \\
+FR2.3 & Communication & -- & Wi-Fi loss & Not tested \\
+FR2.4 & Target tracking & -- & Vision loss & Not tested \\
+FR2.5 & Vehicle motion, Power & T-VM4 & Vision loss, route and return & Stop time met; triggers, safe zone and hardware e-stop not tested \\
+FR3.1 & Vehicle motion & T-VM1 to T-VM3 & Route and return & Supporting tests only; T-VM2 failed at 1~m \\
+FR3.2 & Vehicle motion & -- & Route and return & Not tested \\
+FR3.3 & Vehicle motion & -- & Following & Not tested \\
+FR4.1 & Target tracking & -- & Search and loss & Not tested \\
+FR4.2 & Target tracking & OD-1 to OD-7 & Search and loss & Image processing only \\
+FR4.3 & Target tracking & OD-1 to OD-7 & Following & Supporting tests only \\
+FR4.4 & Target tracking & OD-1 to OD-7 & Search and loss & Supporting tests only \\
+FR5.1, FR5.2 & User interface, Communication & -- & GUI and stop & Not tested \\
+\midrule
+C6 & Budget & -- & -- & Estimate within the limit; some prices missing \\
+C10 & Power & -- & Power & Estimated 63~min; not tested \\
+C10a, C10b & Power & -- & Low-voltage test & New requirement; not tested \\
+\bottomrule
+\end{tabular}
+\end{table}
+% === Güneş: end ===
+

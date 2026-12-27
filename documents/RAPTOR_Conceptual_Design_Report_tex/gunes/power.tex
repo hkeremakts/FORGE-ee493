@@ -1,0 +1,200 @@
+% === Güneş: start ===
+\subsection{Power Management and Distribution}
+\label{sec:power}
+
+The power subsystem supplies all loads of the robot from one rechargeable battery.
+It protects the battery and the wiring, monitors the battery and lets the operator cut the motor power by hand.
+Figure~\ref{fig:power-rails} shows the design, and Table~\ref{tab:power-req} gives its requirements.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[>=latex,
+  node distance=5mm and 7mm,
+  blk/.style={draw, rounded corners=2pt, align=center, font=\sffamily\footnotesize, minimum height=9mm, inner sep=3pt},
+  lb/.style={font=\sffamily\scriptsize},
+  pwr/.style={->, thick},
+  sig/.style={->, densely dashed}]
+\node[blk] (bat) {3S battery\\Li-ion (Plan A)\\LiPo (Plan B)};
+\node[blk, right=of bat] (bms) {Protection\\board (BMS)};
+\node[blk, right=of bms] (gau) {Gauge (Plan A)\\or sensor (Plan B)};
+\node[blk, right=of gau] (fuse) {Fuse\\10 A};
+\node[blk, right=of fuse] (xt) {XT60\\connector};
+\node[blk, right=of xt] (sw) {Main\\switch};
+\node[blk, above right=9mm and 9mm of sw] (es) {Hardware\\e-stop};
+\node[blk, right=of es] (cap) {Capacitor\\1000 \textmu F};
+\node[blk, right=26mm of cap] (drv) {Two BTS7960\\drivers};
+\node[blk, right=12mm of drv] (mot) {Two motors\\12 V};
+\node[blk, below right=17mm and 9mm of sw] (buck) {XL4015\\5.1 V};
+\node[blk, right=of buck] (pi) {Raspberry Pi 4\\camera, IMU,\\UWB tag};
+\node[blk, minimum width=22mm] (esp) at (drv |- buck) {ESP32};
+\node[blk, above=of gau] (chg) {12.6 V charger\\(DC socket)};
+\draw[pwr] (bat) -- (bms);
+\draw[pwr] (bms) -- (gau);
+\draw[pwr] (gau) -- (fuse);
+\draw[pwr] (fuse) -- (xt);
+\draw[pwr] (xt) -- (sw);
+\draw[pwr] (sw.east) -- ++(4mm,0) |- (es.west);
+\draw[pwr] (sw.east) -- ++(4mm,0) |- (buck.west);
+\draw[pwr] (es) -- (cap);
+\draw[pwr] (cap) -- (drv);
+\draw[pwr] (drv) -- (mot);
+\draw[pwr] (buck) -- (pi);
+\draw[pwr] (pi) -- node[lb, above]{USB} (esp);
+\draw[pwr] (chg) -- (gau);
+\draw[sig] (esp) -- node[lb, right]{PWM} (drv);
+\draw[sig] (gau.south) |- node[lb, pos=0.75, above]{charge, voltage, current (I$^2$C)} ([yshift=-6mm]pi.south) -| (esp.south);
+\end{tikzpicture}}
+\caption{Power distribution and monitoring. Solid arrows: power; dashed arrows: signals. The e-stop opens only the motor branch, so the Pi stays on and can record the event}
+\label{fig:power-rails}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Power requirements and their link to the system requirements}
+\label{tab:power-req}
+\begin{tabular}{@{}L{0.090}L{0.420}L{0.190}L{0.300}@{}}
+\toprule
+\textbf{ID} & \textbf{Requirement} & \textbf{System req.} & \textbf{Verification} \\
+\midrule
+PWR-1 & Run time of at least 30~min on one charge & C10 & Discharge test \\
+PWR-2 & Deliver the 6.1~A peak without a shutdown & FR3.1, FR3.3 & Load test with both motors \\
+PWR-3 & Keep the logic line at 5.1~V $\pm$~5~\% up to 2.7~A & FR1.2, FR4.2 & Dummy load, then the full robot \\
+PWR-4 & Cut the motor power by hand, without software & FR2.5, FR5.2 & E-stop test, stop within 1~s \\
+PWR-5 & Protect cells and wiring against high current and deep discharge & C10, safety & Inspection, low-voltage test \\
+PWR-6 & Monitor the battery state, warn at 10~V, stop the motors at 9~V (Plan~A) & C10a, C10b & Comparison with a multimeter \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Supply lines.}
+The battery feeds two lines.
+The \emph{motor line} (9.0--12.6~V) supplies the two drivers and motors.
+The \emph{logic line} (5.1~V) comes from an XL4015 converter for up to 5~A and supplies the Pi.
+The Pi supplies the camera, the IMU and, over USB, the UWB tag and the ESP32, so these parts need no converter of their own.
+The Pi is supplied through its USB-C connector with a short cable.
+We prefer this to the GPIO pins, because the plug cannot be connected with the wrong polarity.
+
+\textbf{Battery and protection plans.}
+The battery, its protection and its monitoring are planned together:\nopagebreak
+
+\begin{itemize}
+\item \textbf{Plan A (selected), 3S lithium-ion pack with BMS and battery gauge:} the BMS protects the cells. The gauge measures the voltage and the current of the pack and calculates the state of charge (SoC, how full the battery is) and the state of health (SoH, how much capacity is left compared with a new battery).
+The gauge must support three cells in series and have an I\textsuperscript{2}C output; its model will be selected later.
+\item \textbf{Plan B, 3S lithium-polymer (LiPo) pack with BMS and power sensor:} the BMS stays, and a current and power sensor replaces the gauge. The sensor measures only voltage, current and power, so our software estimates the SoC from these values. The SoH then needs a separate capacity test.
+\end{itemize}
+
+We change to Plan~B if the gauge cannot be set to the chemistry of our cells or if the lithium-ion pack fails the load tests.
+If only the gauge fails, the lithium-ion pack stays, and the power sensor of Plan~B replaces the gauge. % Şevval (Claude), 26.12: a gauge problem alone should not replace a working pack
+Both packs have the same full voltage of 12.6~V, so the rest of the circuit stays the same.
+In both plans, a 10~m$\Omega$ resistor in the battery line is used to measure the current, and the ESP32 reads the values over I\textsuperscript{2}C.
+
+Table~\ref{tab:battery-options} compares the plans.
+The motors are made for 12~V, so a pack of three cells in series (3S) drives them directly.
+Four cells (4S) reach 16.8~V and need a second high-current converter for the motors, so this option was rejected.
+We selected Plan~A because it meets the needed run time and current with a low mass and because the gauge gives the SoC and SoH directly.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Battery and protection plans. The run time is for the average load of Table~\ref{tab:power-budget}. The LiPo data are typical values, because no pack has been selected}
+\label{tab:battery-options}
+\begin{tabular}{@{}L{0.225}L{0.275}L{0.250}L{0.250}@{}}
+\toprule
+\textbf{Criterion} & \textbf{Plan A: 3S Li-ion (selected)} & \textbf{Plan B: 3S LiPo} & \textbf{4S Li-ion (rejected)} \\
+\midrule
+Protection & BMS & BMS & BMS \\
+Monitoring & Battery gauge & Current and power sensor & -- \\
+Software warning / stop & 10.0 / 9.0~V & 10.5 / 9.9~V & -- \\
+Nominal / full voltage & 10.8 / 12.6~V & 11.1 / 12.6~V & 14.4 / 16.8~V \\
+Capacity & 2.5~Ah~\cite{samsung25r} & 2.2~Ah & 2.5~Ah \\
+Nominal energy & 27.0~Wh & 24.4~Wh & 36.0~Wh \\
+Continuous current & 20~A~\cite{samsung25r} & $>$~20~A & 20~A \\
+Mass of the cells & 135~g~\cite{samsung25r} & 180~g & 180~g \\
+Estimated run time & 63~min & 57~min & 79~min \\
+Motor supply & Direct & Direct & Needs a second converter \\
+Main disadvantage & Gauge must be set to the cell chemistry & Soft cells, easier to damage; no direct SoH & Cost, losses and mass \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The cell data sheet gives 3.6~V per cell, so the pack has $3\times3.6=10.8$~V nominal.
+The often used value of 11.1~V assumes 3.7~V per cell.
+
+\textbf{Power budget.}
+The currents of the loads have not been measured yet.
+Table~\ref{tab:power-budget} therefore combines data sheet values with our estimates, which Appendix~\hyperref[app:H]{E} explains.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Estimated power budget. The currents are totals for the given number of parts. The average currents are estimates}
+\label{tab:power-budget}
+\begin{tabular}{@{}L{0.255}L{0.125}L{0.125}L{0.125}L{0.370}@{}}
+\toprule
+\textbf{Load} & \textbf{Line} & \textbf{Average} & \textbf{Peak} & \textbf{Basis} \\
+\midrule
+Raspberry Pi 4 & 5.1~V & 1.20~A & 1.80~A & Supply rating minus USB limit~\cite{rpi_power} \\
+Camera & 5.1~V & 0.25~A & 0.25~A & Estimate, to be measured \\
+UWB tag & 5.1~V & 0.10~A & 0.15~A & Module needs 40--45~mA~\cite{dwm3001c}; margin for the board \\
+ESP32 and encoders & 5.1~V & 0.10~A & 0.50~A & 80~mA average, supply $\ge$~500~mA~\cite{esp32wroom} \\
+IMU & 5.1~V & 0.01~A & 0.01~A & Estimate, to be measured \\
+\textbf{Logic line} & 5.1~V & \textbf{1.66~A} & \textbf{2.71~A} & Below the 5~A of the converter \\
+\midrule
+Two motors & Battery & 1.00~A & 4.83~A & Stall current 2.3~A each at 12~V, scaled to 12.6~V \\
+Logic line, at the battery & Battery & 0.89~A & 1.25~A & Estimated converter efficiency 88~\% \\
+\midrule
+\textbf{Total current} & Battery & \textbf{1.89~A} & \textbf{6.08~A} & \\
+\textbf{Total power} & Battery & \textbf{20.4~W} & \textbf{76.6~W} & Average at 10.8~V, peak at 12.6~V \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Run time.}
+The run time follows from the usable energy and the average power:
+\begin{equation}
+t_{\mathrm{run}}=\frac{\eta_{\mathrm{use}}\,V_{\mathrm{nom}}\,Q}{P_{\mathrm{avg}}}
+=\frac{0.80\times10.8~\text{V}\times2.5~\text{Ah}}{20.4~\text{W}}=1.06~\text{h}\approx63~\text{min}.
+\label{eq:trun}
+\end{equation}
+We count only 80~\% of the energy, because the robot stops before the cells are empty and because cells age.
+This is about twice the required time.
+With both motors at their rated current of 1.0~A, the run time falls to 42~min.
+If the logic line also stays at its peak, it falls to 35~min.
+All three estimates stay above the 30~min of C10; the limit is an average power of 43~W.
+These are calculations, and a discharge test must confirm them.
+
+\textbf{Protection.}
+Each part has its own task:\nopagebreak
+
+\begin{itemize}
+\item \textbf{Protection board (BMS, 40~A):} has four protections, against overcharge, deep discharge, overcurrent and short circuit, and balances the cells while charging.
+We expect it to switch off at about 4.25~V and 2.5~V per cell, as similar boards do.
+\item \textbf{Fuse (10~A):} protects the wiring. It is above the 6.1~A peak and below the 40~A limit of the BMS.
+\item \textbf{XT60 connector:} its shape prevents a connection with the wrong polarity.
+\item \textbf{Hardware e-stop:} opens the motor branch without software. The model will be selected later.
+It will be a latching mushroom button with a normally closed contact for at least 10~A at 12.6~V DC. The ESP32 measures the motor line behind the button and reports its state to the Pi.
+\end{itemize}
+
+\textbf{Software power control.}
+In both plans, the ESP32 uses the measured values to control the motor power and sends them over USB to the Pi for the user interface.
+In Plan~A, the robot gives a warning below 10~V (3.3~V per cell), and the ESP32 stops the motors at 9~V (3.0~V per cell), before the BMS cuts all power.
+The converter needs an input of at least 8~V~\cite{xl4015}, so the stop at 9~V leaves a margin of 1~V and the Pi stays on.
+The motors stop only if the voltage stays below the limit for 2~s, because it drops for a short time when the motors start; this time will be adjusted in the tests.
+After the stop, the ESP32 accepts no motion command until the battery has been charged and the robot restarted, because the voltage rises again without load.
+In Plan~B, the limits are 10.5 and 9.9~V (3.5 and 3.3~V per cell): LiPo cells should not fall below about 3.0~V each, and the stop at 3.3~V leaves a margin for the voltage drop under load. % Şevval (Claude), 26.12: was "because LiPo cells should not fall below about 3.0 V each" (9.9 V is 3.3 V per cell)
+The ESP32 also reduces the motor power when the SoC is low or the current is too high.
+The limits for this reduction will be set after the first load tests.
+
+\textbf{Charging.}
+The pack is charged through a DC socket behind the gauge while the main switch is off, so the gauge also counts the charge that flows in.
+The charger will be a 12.6~V, 2~A lithium-ion adapter, which needs about 2~h for a full charge.
+
+\textbf{Standards.}
+For the cells we follow IEC 62133-2~\cite{iec62133} (section ``\nameref{sec:mech}'') and use a matching charger.
+ISO 13850 describes the emergency stop of machines~\cite{iso13850}; our button therefore stays pressed until it is released by hand and works without software.
+The prototype will not be certified.
+
+\textbf{Status and next steps.}
+The cells, BMS, fuses, main switch, converter and connectors have been bought; the e-stop, the charger and the battery gauge have not.
+The complete circuit has not been tested yet.
+The planned tests are: (1) converter output with a dummy load before the Pi is connected, (2) current of each load, (3) gauge readings compared with a multimeter, which decides between Plan~A and Plan~B, (4) low-voltage warning and stop, (5) e-stop and (6) a full discharge.
+% === Güneş: end ===

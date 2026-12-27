@@ -1,0 +1,54 @@
+% === Kerem: start ===
+\label{app:tree}
+\setcounter{equation}{0}\renewcommand{\theequation}{A\arabic{equation}}
+
+\subsection*{A.1 Objective tree}
+
+Figure~\ref{fig:tree} shows the complete tree.
+The objective weights come from the pairwise comparison of the Proposal Report~\cite{forge_proposal}.
+The local weights of the requirements were set by how much each requirement adds to its objective.
+For example, under O1 the position and heading (FR1.1) is weighted more than the update rate (FR1.2), because a fast but wrong position cannot be used.
+Under O4, detecting the target (FR4.2) and keeping it in view (FR4.3) are weighted most, because searching and reacquiring are needed only when they fail.
+
+\begin{figure}[!htbp]
+\centering
+\input{kerem/fig_tree.tex}
+\caption{Weighted objective tree. The numbers on the right are the local weight and, in brackets, the final weight of each requirement (Equation~\ref{eq:treeweight}).}
+\label{fig:tree}
+\end{figure}
+
+\subsection*{A.2 Comparison of the concepts}
+
+Table~\ref{tab:conceptwhy} scores the three concepts from 1 (poor) to 5 (very good) for each objective and gives the reason for each score.
+The scores are the engineering judgement of the team; SC2 and SC3 were not built or tested.
+The total score of a concept is
+\begin{equation}
+  S = \sum_{i=1}^{5} w_i \, s_i ,
+  \label{eq:concept}
+\end{equation}
+where $w_i$ is the weight of objective O$i$ in Figure~\ref{fig:tree} and $s_i$ is the score.
+SC1 has the highest total, and it stays first if any single score changes by one point.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Weighted scores of the three concepts (1 = poor, 5 = very good) and the reasons}
+\label{tab:conceptwhy}
+\begin{tabular}{@{}L{0.16}L{0.28}L{0.28}L{0.28}@{}}
+\toprule
+\textbf{Objective} & \textbf{SC1 Split} & \textbf{SC2 On-board} & \textbf{SC3 Off-board} \\
+\midrule
+O1 Localization (0.250) & \textbf{4:} runs on the Pi next to the sensors, no network delay & \textbf{3:} shares the Pi with the detector, so the update rate can fall & \textbf{2:} sensor data must cross Wi-Fi; a link loss stops the estimate \\
+\addlinespace[2pt]
+O2 Robustness (0.167) & \textbf{4:} safe stop on the robot; Plan B on the Pi if Wi-Fi fails & \textbf{5:} no dependence on Wi-Fi & \textbf{2:} the robot cannot move safely without the link \\
+\addlinespace[2pt]
+O3 Navigation and control (0.167) & \textbf{4:} control loop on the robot, target bearing from the laptop & \textbf{3:} slow detection limits following & \textbf{2:} motor commands depend on Wi-Fi delay \\
+\addlinespace[2pt]
+O4 Target detection and tracking (0.250) & \textbf{5:} 13.7~ms per image on a GPU & \textbf{2:} about 2 images per second expected, smaller model & \textbf{5:} same GPU as SC1 \\
+\addlinespace[2pt]
+O5 Monitoring (0.167) & \textbf{4:} video and results already on the laptop & \textbf{3:} extra stream needed for the user interface & \textbf{5:} all data on the laptop \\
+\midrule
+\textbf{Weighted total $S$} & \textbf{4.25} & \textbf{3.08} & \textbf{3.25} \\
+\bottomrule
+\end{tabular}
+\end{table}
+% === Kerem: end ===

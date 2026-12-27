@@ -1,0 +1,116 @@
+% === Güneş: start ===
+\subsection{System-Level Requirements and Constraints}
+\label{sec:req-system}
+
+Table~\ref{tab:req-system} lists the functional and performance requirements of RAPTOR.
+The numbers and thresholds are those of the Proposal Report~\cite{forge_proposal}, except for the time limit of a communication loss (FR2.3, FR2.5).
+Compared with the proposal, each requirement now also states how it is measured, under which condition it applies and which subsystem is responsible.
+Table~\ref{tab:req-constraints} gives the constraints and the processing, power, physical and cost limits.
+
+\textbf{Refinements since the proposal.}
+Except for the communication loss, the thresholds are unchanged, but the requirements are now easier to test:\nopagebreak
+
+\begin{itemize}
+\item \textbf{FR1.1, position:} the error is the RMS of the floor distance between the estimate and a tape-measured reference, so static and moving tests use the same measure.
+\item \textbf{FR1.1, heading:} the heading is relative to the start direction, because the IMU has no magnetometer.
+\item \textbf{FR1.2, update rate:} only newly computed estimates count, so repeated outputs do not raise the rate.
+\item \textbf{FR2.5, stopping time:} the time runs from the trigger to standstill and is read from video frames.
+\item \textbf{FR4.2, detection time:} the 2~s limit is split into at most 0.5~s for image processing and 1.5~s for capture and transfer~\cite{forge_tests}.
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\renewcommand{\arraystretch}{0.97}
+\caption{System-level requirements~\cite{forge_proposal}. ``Nominal'' means the operating conditions C1--C9 of Table~\ref{tab:req-constraints}}
+\label{tab:req-system}
+\begin{tabular}{@{}L{0.072}L{0.200}L{0.275}L{0.135}L{0.125}L{0.193}@{}}
+\toprule
+\textbf{ID} & \textbf{Requirement} & \textbf{How it is measured} & \textbf{Threshold} & \textbf{Condition} & \textbf{Responsible} \\
+\midrule
+FR1.1 & Estimate 2D position and heading from UWB, IMU and camera & RMS position error; heading error relative to the start direction & $<$~20~cm; $<$~5\textdegree{} & Nominal & Localization \\
+FR1.2 & Update the estimate in real time & New estimates per second; delay from sensor sample to output & $\ge$~10~Hz; $<$~100~ms & Nominal & Localization \\
+FR2.1 & Detect UWB and anchor faults & Time from the start of the fault to its detection; share of detected faults & $\le$~1~s; $\ge$~90~\% & Offset, lost packets or moved anchor & Localization \\
+FR2.2 & Operate with one faulty anchor & Position error as in FR1.1 & $<$~40~cm & One faulty anchor & Localization \\
+FR2.3 & Tolerate communication loss & Longest interruption without a stop of the mission & $\le$~10~s & Wi-Fi results interrupted & Communication \\
+FR2.4 & Detect degraded perception & Time from the loss of usable image data to the warning & $\le$~0.5~s & Camera tracks lost & Target tracking \\
+FR2.5 & Stop safely or return to the safe zone & Triggers: $2\sigma$ position uncertainty, communication loss & $>$~50~cm; $>$~10~s & Fault or link loss & Localization, Communication \\
+ & & Time from trigger to standstill & $\le$~1~s & & Vehicle motion, Power \\
+ & & Distance to the safe-zone point & $\le$~30~cm & & Vehicle motion \\
+FR3.1 & Visit given waypoints autonomously & Number of waypoints; arrival error & $\ge$~5; $\le$~30~cm & Nominal & Vehicle motion \\
+FR3.2 & Avoid obstacles and arena boundaries & Collisions; clearance & 0 in 10 runs; $\ge$~20~cm & Static obstacles & Vehicle motion \\
+FR3.3 & Follow the target at a safe distance & Following distance; smallest distance & 1.0--2.0~m; $\ge$~0.7~m & Nominal & Vehicle motion \\
+FR4.1 & Search for the target & Time of a 360\textdegree{} scan & $\le$~10~s & Nominal & Target tracking \\
+FR4.2 & Detect the target & Time from its appearance to its detection & $\le$~2~s & Nominal & Target tracking, Communication \\
+FR4.3 & Keep the target in view & Share of time in the image & $\ge$~90~\% & Target up to 1.0~m/s & Target tracking \\
+FR4.4 & Reacquire a lost target & Time from its reappearance to reacquisition & $\le$~3~s & Target visible again & Target tracking \\
+FR5.1 & Show robot, sensor and tracking status & Refresh rate; display delay & $\ge$~5~Hz; $<$~0.5~s & Nominal & User interface \\
+FR5.2 & Accept commands and emergency stop & Emergency stop response time & $<$~0.5~s & Operator command & User interface, Communication, Power \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Constraints and limits. C1--C10 follow the Proposal Report~\cite{forge_proposal}}
+\label{tab:req-constraints}
+\begin{tabular}{@{}L{0.115}L{0.420}L{0.465}@{}}
+\toprule
+\textbf{ID} & \textbf{Constraint or limit} & \textbf{Source and present status} \\
+\midrule
+C1 & Indoor arena of at least 10~m $\times$ 10~m without GNSS & Given. The localization tests used a smaller anchor rectangle of about 8.6~m $\times$ 3.4--3.9~m~\cite{forge_tests} \\
+C2 & Autonomous mobile ground robot & Given \\
+C3 & Localization from four UWB anchors at known positions, IMU and camera & Given \\
+C4 & No LiDAR, GPS or additional ranging devices & Given \\
+C5 & Target: person, mobile rover or RC car & Given \\
+C6 & Completed within EE493--EE494; total cost at most USD~350 & Given; cost in the section ``\nameref{sec:cost}'' \\
+C7 & Flat, level floor; light between 100 and 1000~lux & Defined by the team \\
+C8 & One target moving at up to 1.0~m/s & Defined by the team \\
+C9 & Only static obstacles & Defined by the team; moving obstacles are an extra feature \\
+C10 & Mission of at least 30~min on one battery charge & Defined by the team. Estimated in the section ``\nameref{sec:power}'', not yet measured \\
+\midrule
+Processing & Raspberry Pi~4 on the robot; laptop for target detection & Table~7 of the Proposal Report; design choice \\
+Power & One 3S lithium-ion battery for the motor line and the 5.1~V line & Design choice, section ``\nameref{sec:power}'' \\
+Physical & No limit is given for mass or size & Present values in Table~\ref{tab:spec} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Requirement Revisions and Justifications}
+\label{sec:req-revisions}
+
+Table~\ref{tab:req-revisions} compares the targets of the Proposal Report with the present targets.
+Only one threshold has changed: the time limit of a communication loss was raised from 2~s to 10~s.
+The limits of the module tests are first-stage limits and do not replace the final targets, and a test result alone does not change a threshold.
+The only additions are two power requirements.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Previous and present targets}
+\label{tab:req-revisions}
+\begin{tabular}{@{}L{0.115}L{0.225}L{0.225}L{0.435}@{}}
+\toprule
+\textbf{ID} & \textbf{Proposal target} & \textbf{Present target} & \textbf{Justification} \\
+\midrule
+FR1.1 & Position $<$~20~cm, heading $<$~5\textdegree{} & Unchanged & The largest position error in the module tests was 18.8~cm, so the target is realistic. The heading error reached 7.4\textdegree{}; the target is kept because wheel and camera data are not used yet (Table~\ref{tab:locreq}) \\
+\addlinespace[2pt]
+FR1.2 & $\ge$~10~Hz, $<$~100~ms & Unchanged & The fused output reached 17.7~Hz. The delay has not been measured \\
+\addlinespace[2pt]
+FR2.1, FR2.2 & $\le$~1~s, $\ge$~90~\%; $<$~40~cm & Unchanged & No hardware test yet; the planned test is in Appendix~\hyperref[app:systemN]{K} \\
+\addlinespace[2pt]
+FR2.3, FR2.5 & Communication loss of at most 2~s & At most 10~s & The main functions and a fallback detector run on the Pi, so a short Wi-Fi problem need not end the mission (Plan~B, section ``\nameref{sec:planb}'') \\
+\addlinespace[2pt]
+FR2.5 & Stop within 1~s & Unchanged & The robot stopped 0.32--0.38~s after the command was released and 0.19~s after Wi-Fi was lost~\cite{forge_tests} \\
+\addlinespace[2pt]
+C6 & At most USD~350 & Unchanged & The present estimate is USD~273 (Table~\ref{tab:cost-summary}) \\
+\addlinespace[2pt]
+C10 & $\ge$~30~min & Unchanged & The estimated run time is 63~min, and 35~min in the worst case studied (Table~\ref{tab:runtime-cases}) \\
+\midrule
+C10a (new) & -- & Battery state shown in the user interface; warning below 10~V & The operator must know when to charge the robot before a mission \\
+\addlinespace[2pt]
+C10b (new) & -- & Motors stopped by software at 9~V & Protects the cells and stops the robot in a controlled way before the protection board cuts all power \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Test Sheet~2 of the RAPTOR Test Documents~\cite{forge_tests} reports the experimental 2D localization measurements used to assess FR1.1 and FR1.2 in \hyperref[sec:locresults]{Localization Test Results}.
+% === Güneş: end ===

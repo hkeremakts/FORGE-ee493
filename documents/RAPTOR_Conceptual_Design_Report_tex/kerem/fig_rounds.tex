@@ -1,0 +1,15 @@
+% === Kerem: start ===
+\begin{tikzpicture}[font=\sffamily\footnotesize]
+\begin{axis}[width=\linewidth, height=5.4cm, ybar, bar width=9pt,
+  ymin=40, ymax=100, ylabel={Persons found (\%)},
+  symbolic x coords={Whole body,Torso and legs,Hips and legs,Legs only}, xtick=data,
+  enlarge x limits=0.15, area legend, legend style={at={(0.99,0.98)}, anchor=north east, legend columns=4, draw=none, font=\sffamily\scriptsize},
+  grid=major, grid style={black!12}, ymajorgrids=true, xmajorgrids=false]
+\addplot[fill=black!25, draw=none] coordinates {(Whole body,91.2) (Torso and legs,83.4) (Hips and legs,71.4) (Legs only,53.9)};
+\addplot[fill=blue!25, draw=none] coordinates {(Whole body,89.9) (Torso and legs,81.1) (Hips and legs,71.4) (Legs only,52.5)};
+\addplot[fill=blue!50, draw=none] coordinates {(Whole body,90.8) (Torso and legs,86.2) (Hips and legs,76.0) (Legs only,54.4)};
+\addplot[fill=blue!80!black, draw=none] coordinates {(Whole body,92.2) (Torso and legs,85.7) (Hips and legs,78.3) (Legs only,59.4)};
+\legend{Round 1, Round 2, Round 3, Round 4}
+\end{axis}
+\end{tikzpicture}
+% === Kerem: end ===

@@ -1,0 +1,43 @@
+% === Kerem: start ===
+% Moved here from the main text on 26.12 to shorten the report.
+\subsection{D.5 Detection methods}
+
+Table~\ref{tab:detalt} compares classical and learning-based methods.
+Values marked \emph{measured} come from our own tests on the GPU laptop (NVIDIA RTX 3060 Laptop)~\cite{kerem_records}.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Detection methods compared for RAPTOR}
+\label{tab:detalt}
+\begin{tabular}{@{}L{0.20}L{0.27}L{0.27}L{0.26}@{}}
+\toprule
+\textbf{Method} & \textbf{Accuracy} & \textbf{Speed and data} & \textbf{Decision} \\
+\midrule
+Colour or marker (AprilTag~\cite{olson2011}) & Reliable only when the target carries the marker and it faces the camera & Very fast, also on the Pi; no training data & Plan B for our own rover \\
+\addlinespace[2pt]
+HOG features + SVM~\cite{dalal2005} & Person only; weak for partly visible people & Fast on a CPU; new classes need new training & Rejected \\
+\addlinespace[2pt]
+Background subtraction & Fails when the camera moves & Very fast; no training data & Rejected \\
+\addlinespace[2pt]
+YOLO11s & mAP50-95 0.717 (val) / 0.747 (test), \emph{measured} & 56.6 images/s, \emph{measured} & Compared, not chosen \\
+\addlinespace[2pt]
+\textbf{YOLO26s}~\cite{ultralytics_yolo26} & mAP50-95 0.731 (val) / 0.751 (test), \emph{measured} & 60.6 images/s, \emph{measured} & \textbf{Selected} \\
+\addlinespace[2pt]
+RF-DETR~\cite{rfdetr} & Transformer detector, can be more accurate on small datasets & Heavier and slower to train; not tested & Kept as an option \\
+\addlinespace[2pt]
+Small detector on the Pi & Lower accuracy than the laptop model & About 3 images/s on a Pi~4~\cite{qengineering} & Plan B without Wi-Fi \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+YOLO11s and YOLO26s were trained with the same data and settings (100 epochs, 640~pixels).
+YOLO26s had the higher overall accuracy on both the validation and the test images.
+Figure~\ref{fig:detpipe} shows the training and the detection steps.
+
+\begin{figure}[!htbp]
+\centering
+\input{kerem/fig_pipeline.tex}
+\caption{Training of the detector (top) and detection steps for each image with the planned tracker setting (bottom)}
+\label{fig:detpipe}
+\end{figure}
+% === Kerem: end ===

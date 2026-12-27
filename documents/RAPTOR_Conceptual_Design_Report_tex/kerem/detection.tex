@@ -1,0 +1,31 @@
+% === Kerem: start ===
+% Target detection: alternatives and selected algorithm (H. K. Aktaş).
+\subsubsection{Target Detection Algorithm}
+\label{sec:detalg}
+
+\textbf{Selection.} The detector must find a person, an RC car or a rover in one image, also when the robot moves and when only part of the target is visible.
+We compared seven methods (Table~\ref{tab:detalt} in Appendix~\hyperref[app:E]{D}).
+Classical methods were rejected because they handle only one class or need a fixed camera.
+YOLO26s was selected because it had a slightly higher overall accuracy than YOLO11s (mAP50-95 0.751 and 0.747 on the test images) at a similar speed.
+It was fine-tuned in four rounds on images of persons, RC cars and rovers; each round added data against a weakness found in the previous tests (Appendix~\hyperref[app:E]{D}).
+
+\textbf{Detection steps.} For each object the detector returns a box, a class (person, rc\_car or rover) and a confidence between 0 and 1.
+In the planned setting, boxes with a confidence above 0.10 go to the tracker, so that a partly hidden target is not lost too early.
+Only a box with a confidence of at least the threshold $\tau$ can start a new target.
+The present software still removes all boxes below $\tau$ before tracking.
+
+\textbf{Confidence threshold.} A low threshold finds more targets but also accepts more false ones.
+Figure~\ref{fig:threshold} shows both effects on the module-test images.
+At $\tau$ = 0.25 the detector found 291 of 294 persons, but it drew 8 false persons in 56 images without people, mostly on a white plastic bag.
+At $\tau$ = 0.40 it still found 291 persons and drew only 2 false ones (0.036 per image, below the limit of 0.05).
+Above $\tau$ = 0.60 the number of found persons falls quickly.
+We therefore use $\tau$ = 0.40 to start a new target.
+Since this value was chosen after the test, it must be confirmed with new images without people.
+
+\begin{figure}[!htbp]
+\centering
+\input{kerem/fig_threshold.tex}
+\caption{Effect of the confidence threshold $\tau$ on found persons (left) and on false persons (right); round-4 model, module-test images~\cite{forge_tests}}
+\label{fig:threshold}
+\end{figure}
+% === Kerem: end ===

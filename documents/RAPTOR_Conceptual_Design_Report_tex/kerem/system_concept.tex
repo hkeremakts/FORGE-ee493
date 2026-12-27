@@ -1,0 +1,43 @@
+% === Kerem: start ===
+% Weighted objective tree and concept selection (H. K. Aktaş).
+\subsection{Weighted Objective Tree}
+\label{sec:objtree}
+
+The weights of the five objectives come from the pairwise comparison in the Proposal Report~\cite{forge_proposal}.
+Localization (O1) and target detection and tracking (O4) each have a weight of 0.250, and robustness (O2), navigation and control (O3) and monitoring (O5) each have 0.167.
+Below each objective, its functional requirements share the weight of the objective.
+The final weight of a requirement is the product of the weights along its branch:
+\begin{equation}
+  W_{ij} = w_i \, v_{ij}, \qquad \sum_{j} v_{ij} = 1,
+  \label{eq:treeweight}
+\end{equation}
+where $w_i$ is the weight of objective O$i$ and $v_{ij}$ is the local weight of its requirement FR$i.j$.
+Appendix~\hyperref[app:tree]{A} shows the complete tree (Figure~\ref{fig:tree}).
+The largest final weights belong to the position estimate (FR1.1, 0.150), the update rate (FR1.2, 0.100), the operator commands and emergency stop (FR5.2, 0.100), target detection (FR4.2, 0.088) and keeping the target in view (FR4.3, 0.075).
+
+\subsection{Concept Selection}
+\label{sec:concepts}
+
+\textbf{Constraints.} Every concept must first meet the project constraints: no LiDAR, no GNSS and no extra ranging devices, and a budget of USD~350~\cite{forge_proposal}.
+A LiDAR-based robot was therefore not considered.
+All concepts use the Raspberry Pi~4 supplied by the department; this is a design choice, not a constraint.
+Three concepts remain.
+They use the same sensors and differ in \emph{where} each task runs:\nopagebreak
+
+\begin{itemize}
+  \item \textbf{SC1 Split (selected).} Localization and motion control run on the robot (Raspberry Pi and ESP32). Detection and tracking run on a laptop with a GPU, which receives the camera video over Wi-Fi.
+  \item \textbf{SC2 On-board.} All tasks run on the Raspberry Pi, including a small detector.
+  \item \textbf{SC3 Off-board.} The robot only sends its sensor data. The laptop estimates the position, detects the target and sends the motor commands.
+\end{itemize}
+
+We compared the concepts for each objective by engineering judgement; SC2 and SC3 were not built or tested.
+Table~\ref{tab:conceptwhy} in Appendix~\hyperref[app:tree]{A} gives the comparison.
+
+\textbf{Trade-off.} SC1 is selected because it combines the strongest points of the other two concepts.
+Localization and the safe stop stay on the robot, and the detector runs on a GPU, which needs 13.7~ms per image~\cite{forge_tests} instead of about 0.5~s expected on the Pi~4 when localization runs at the same time.
+The sacrifice of SC1 is that detection depends on Wi-Fi.
+SC2 does not depend on Wi-Fi, but it cannot detect fast or accurately enough.
+SC3 places the position estimate and the motor commands behind the Wi-Fi link, so a link loss would stop the robot.
+SC2 is therefore kept as the fallback: when the link is lost, the robot switches to Plan~B (section ``\nameref{sec:planb}'').
+The risk of this switch is a slower and less accurate detection; Table~\ref{tab:planb} lists the precautions.
+% === Kerem: end ===

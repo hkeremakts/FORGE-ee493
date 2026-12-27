@@ -1,0 +1,31 @@
+% === Kerem: start ===
+A robot follows a person through a warehouse.
+Satellite positioning does not work indoors, a shelf blocks one of its radio beacons, and then the Wi-Fi drops.
+What should the robot do next?
+RAPTOR is our answer: a small ground robot that is designed to keep working when one of its senses fails, and to stop safely when it can no longer trust its own data.
+It drives through given waypoints, finds a moving person or vehicle and follows it at 1--2~m.
+The commercial robots we compared that follow people cost more than USD~3,000.
+RAPTOR uses no LiDAR, only one camera, radio ranging (UWB) and a motion sensor (IMU), and its parts must cost less than USD~350.
+
+\textbf{One robot, three computers.} A laptop with a GPU is the eye: it finds the target in the camera video.
+A Raspberry Pi~4 on the robot is the navigator: it estimates the position and plans the path.
+An ESP32 microcontroller handles the real-time wheel control.
+We chose this split design over a robot that computes everything itself and one controlled fully by the laptop: the laptop gives fast detection, while the robot can still locate itself and stop safely without it.
+Its weak point is Wi-Fi, so we planned for losing it: a small detector on the robot takes over for up to 10~s, and then the robot returns to a safe zone or stops.
+
+\textbf{What already works.} Tested separately, the subsystems give good reasons for confidence.
+The detector found 291 of 294 persons and needs only 13.7~ms per image.
+The RMS position error was up to 18.8~cm (target: below 20~cm) on a platform pushed by hand.
+The wheel speed stayed within 2~\% of its set value up to 0.4~m/s.
+One battery charge should last about 63~min, twice the required 30~min.
+
+\textbf{What does not work yet.} The heading error reached 7.4\textdegree{} (target: below 5\textdegree{}).
+The wheels measured 4.5~\% too much distance over 1~m (limit 3~\%), and the robot sends its data to the user interface only 2 times per second (at least 5 required).
+The detector sometimes sees people who are not there: 0.143 per image (limit 0.05).
+A higher confidence threshold reduced this to 0.036 on the same images, which must be confirmed on new ones.
+Waypoint driving, obstacle avoidance and following are designed but not tested, and the subsystems have not yet worked together on the moving robot.
+
+\textbf{What comes next.} In the spring semester we will close these gaps, put the subsystems together and then make them fail on purpose, one fault at a time.
+The main risks are heading and UWB calibration drift, false targets and loss of Wi-Fi; each has a planned response.
+The cost estimate is USD~273, with some prices estimated.
+% === Kerem: end ===

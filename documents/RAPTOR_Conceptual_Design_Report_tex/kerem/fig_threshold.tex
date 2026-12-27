@@ -1,0 +1,23 @@
+% === Kerem: start ===
+\begin{tikzpicture}[font=\sffamily\footnotesize]
+\begin{axis}[name=left, width=0.52\linewidth, height=5.2cm,
+  xlabel={Confidence threshold $\tau$}, ylabel={Persons found (of 294)},
+  xmin=0.22, xmax=0.83, ymin=240, ymax=300, grid=major, grid style={black!12},
+  xtick={0.25,0.40,0.50,0.60,0.70,0.80}, xticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2}]
+\addplot[blue!70!black, thick, mark=*, mark size=1.6pt] coordinates {
+ (0.25,291) (0.30,291) (0.35,291) (0.40,291) (0.45,290) (0.50,288) (0.55,288)
+ (0.60,286) (0.65,279) (0.70,274) (0.75,263) (0.80,250)};
+\draw[densely dashed, orange!85!black, thick] (axis cs:0.40,240) -- (axis cs:0.40,300);
+\node[anchor=west, font=\sffamily\scriptsize, orange!85!black] at (axis cs:0.41,246) {selected $\tau$ = 0.40};
+\end{axis}
+\begin{axis}[at={(left.east)}, anchor=west, xshift=1.4cm, width=0.44\linewidth, height=5.2cm,
+  ybar, bar width=14pt, ymin=0, ymax=0.17, ylabel={False persons per image},
+  xlabel={Confidence threshold $\tau$}, symbolic x coords={0.25,0.40,0.50}, xtick=data,
+  enlarge x limits=0.3, nodes near coords, nodes near coords style={font=\sffamily\scriptsize,/pgf/number format/fixed,/pgf/number format/precision=3},
+  yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2}, grid=major, grid style={black!12}]
+\addplot[fill=blue!55!black!70, draw=none] coordinates {(0.25,0.143) (0.40,0.036) (0.50,0.018)};
+\draw[red!75!black, thick, dashed] ({rel axis cs:0,0}|-{axis cs:0.25,0.05}) -- ({rel axis cs:1,0}|-{axis cs:0.25,0.05});
+\node[anchor=south east, font=\sffamily\scriptsize, red!75!black] at ({rel axis cs:1,0}|-{axis cs:0.25,0.05}) {limit 0.05};
+\end{axis}
+\end{tikzpicture}
+% === Kerem: end ===

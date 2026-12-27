@@ -1,0 +1,58 @@
+% === Kerem: start ===
+\input{kerem/appendix_detection_methods.tex}
+
+\subsection{D.6 Training rounds of the detector}
+
+The detector starts from weights trained on the COCO dataset~\cite{lin2014coco}, so it already knows what a person looks like.
+It is then fine-tuned on public datasets of people, RC cars and small robots.
+Persons that were not labelled in the RC car and rover images are added automatically by a larger detector, so that the model does not learn people as background.
+The training was repeated in four rounds.
+Each round added data against a weakness found in the previous tests.
+Round~2 added RC cars filmed from floor level, round~3 a second rover type and images of legs, and round~4 images from a camera on a mobile robot~\cite{mees2016}.
+Over the four rounds, the share of people found when only their legs are visible rose from 53.9 to 59.4~\%.
+
+Table~\ref{tab:rounds} lists the four training rounds.
+Every new model was compared with the previous one on the test images of the new round~\cite{kerem_records}.
+Figure~\ref{fig:rounds} shows the share of found people in a separate test with 217 people, where parts of the body were cut away.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Training rounds of the detector (mAP50-95 on the test images of that round, previous $\rightarrow$ new model)}
+\label{tab:rounds}
+\begin{tabular}{@{}L{0.09}L{0.47}L{0.44}@{}}
+\toprule
+\textbf{Round} & \textbf{Data added} & \textbf{Result} \\
+\midrule
+1 & 11,784 training images of persons, RC cars and rovers; YOLO26s and YOLO11s trained in the same way & YOLO26s 0.751, YOLO11s 0.747 (test); 60.6 and 56.6 images/s \\
+\addlinespace[2pt]
+2 & RC cars filmed from floor level (F1TENTH) & RC car 0.630 $\rightarrow$ 0.729; all classes 0.728 $\rightarrow$ 0.762 \\
+\addlinespace[2pt]
+3 & A second rover type, images of legs, 1,084 cut-outs & Person 0.657 $\rightarrow$ 0.758; rover 0.741 $\rightarrow$ 0.834; all 0.709 $\rightarrow$ 0.772 \\
+\addlinespace[2pt]
+4 & Images from a camera on a mobile robot~\cite{mees2016}, leg cut-outs from COCO~\cite{lin2014coco}, cut-outs in the view of our low camera & Person 0.581 $\rightarrow$ 0.712; all 0.713 $\rightarrow$ 0.754 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\input{kerem/fig_rounds.tex}
+\caption{Persons found by the four models when only part of the body is visible (217 people)~\cite{kerem_records}}
+\label{fig:rounds}
+\end{figure}
+
+\subsection{D.7 Example detections}
+
+Figure~\ref{fig:detexamples} shows detections of the round-4 model on module-test images~\cite{forge_tests}.
+
+\begin{figure}[!htbp]
+\centering
+\IfFileExists{figures/det_examples.jpg}{%
+  \includegraphics[width=\linewidth]{figures/det_examples.jpg}}{%
+  \fbox{\parbox{0.9\linewidth}{\centering\teamnote{Kerem: upload figures/det\_examples.jpg}}}}
+\caption{Detections of the round-4 model on module-test images}
+\label{fig:detexamples}
+\end{figure}
+
+\input{kerem/appendix_detection_tests.tex}
+% === Kerem: end ===

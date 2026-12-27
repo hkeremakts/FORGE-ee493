@@ -1,0 +1,26 @@
+% === Kerem: start ===
+\textbf{Risks of target detection.} Table~\ref{tab:detrisks} adds the risks of the detector, rated in the same way.
+
+\begin{table}[!htbp]
+\centering\footnotesize
+\caption{Detector risks before mitigation and planned responses}
+\label{tab:detrisks}
+\begin{tabular}{@{}L{0.185}ccL{0.279}L{0.377}@{}}
+\toprule
+\textbf{Risk} & \textbf{Prob.} & \textbf{Impact} & \textbf{Mitigation} & \textbf{Contingency} \\
+\midrule
+False target & H & H & Train with arena images without people. Start a target only above $\tau$ = 0.40 and after 3 images. & If more than 0.05 false persons per image remain, raise $\tau$ to 0.50. About 1~\% more persons are missed. \\
+\addlinespace[1pt]
+Target vehicle not recognised & H & H & Train with photos of the real target vehicle. & If recall is below 70~\%, put an AprilTag~\cite{olson2011} on the vehicle, which must face the camera, or use a person as the target. \\
+\addlinespace[1pt]
+Dark or blurred images & M & M & Limit the exposure to 10~ms. Test at the 100~lux limit of C7. & Turn more slowly and allow a longer exposure. \\
+\addlinespace[1pt]
+No GPU laptop, or delay too long & M & H & Measure the complete delay before T13. & Use a CPU laptop with 480-pixel input and ByteTrack: 23 images/s, mAP50-95 0.712 instead of 0.731~\cite{kerem_records}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Risks of the alternative concept.} With SC2 (everything on the robot), the Wi-Fi risk would disappear and no GPU laptop would be needed.
+However, the detector would share the Pi with localization: we expect only about 2 images per second (a published test of a similar model reached about 3~\cite{qengineering}), so a moving target could be lost, localization could slow down and no fallback detector would remain.
+We therefore keep SC1 as the main solution.
+% === Kerem: end ===

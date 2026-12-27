@@ -1,0 +1,51 @@
+% === Kerem: start ===
+% Weighted objective tree (drawn with TikZ so that no image file is needed).
+\begin{tikzpicture}[font=\sffamily\scriptsize,>=latex,
+  root/.style={draw,fill=black!80,text=white,rounded corners=2pt,align=center,minimum width=20mm,minimum height=9mm},
+  obj/.style={draw,fill=blue!8,rounded corners=2pt,align=left,text width=38mm,minimum height=7mm},
+  req/.style={draw,fill=white,rounded corners=1pt,align=left,text width=64mm,minimum height=4.6mm,inner sep=2pt}]
+\node[req] (FR11) at (9.6,-0.00) {\textbf{FR1.1} 2D position and heading \hfill 0.60 (0.150)};
+\node[req] (FR12) at (9.6,-0.56) {\textbf{FR1.2} Real-time update \hfill 0.40 (0.100)};
+\node[obj] (O1) at (3.6,-0.28) {\textbf{O1} Localization\\weight 0.250};
+\draw (O1.east) -- ++(0.25,0) |- (FR11.west);
+\draw (O1.east) -- ++(0.25,0) |- (FR12.west);
+\node[req] (FR21) at (9.6,-1.47) {\textbf{FR2.1} Detect UWB faults \hfill 0.20 (0.033)};
+\node[req] (FR22) at (9.6,-2.03) {\textbf{FR2.2} Work with one faulty anchor \hfill 0.20 (0.033)};
+\node[req] (FR23) at (9.6,-2.59) {\textbf{FR2.3} Tolerate packet loss \hfill 0.15 (0.025)};
+\node[req] (FR24) at (9.6,-3.15) {\textbf{FR2.4} Detect perception loss \hfill 0.20 (0.033)};
+\node[req] (FR25) at (9.6,-3.71) {\textbf{FR2.5} Safe stop / return \hfill 0.25 (0.042)};
+\node[obj] (O2) at (3.6,-2.59) {\textbf{O2} Robustness\\weight 0.167};
+\draw (O2.east) -- ++(0.25,0) |- (FR21.west);
+\draw (O2.east) -- ++(0.25,0) |- (FR22.west);
+\draw (O2.east) -- ++(0.25,0) |- (FR23.west);
+\draw (O2.east) -- ++(0.25,0) |- (FR24.west);
+\draw (O2.east) -- ++(0.25,0) |- (FR25.west);
+\node[req] (FR31) at (9.6,-4.62) {\textbf{FR3.1} Visit waypoints \hfill 0.35 (0.058)};
+\node[req] (FR32) at (9.6,-5.18) {\textbf{FR3.2} Avoid obstacles \hfill 0.40 (0.067)};
+\node[req] (FR33) at (9.6,-5.74) {\textbf{FR3.3} Follow the target \hfill 0.25 (0.042)};
+\node[obj] (O3) at (3.6,-5.18) {\textbf{O3} Navigation and control\\weight 0.167};
+\draw (O3.east) -- ++(0.25,0) |- (FR31.west);
+\draw (O3.east) -- ++(0.25,0) |- (FR32.west);
+\draw (O3.east) -- ++(0.25,0) |- (FR33.west);
+\node[req] (FR41) at (9.6,-6.65) {\textbf{FR4.1} Search for the target \hfill 0.15 (0.038)};
+\node[req] (FR42) at (9.6,-7.21) {\textbf{FR4.2} Detect the target \hfill 0.35 (0.088)};
+\node[req] (FR43) at (9.6,-7.77) {\textbf{FR4.3} Keep it in view \hfill 0.30 (0.075)};
+\node[req] (FR44) at (9.6,-8.33) {\textbf{FR4.4} Reacquire a lost target \hfill 0.20 (0.050)};
+\node[obj] (O4) at (3.6,-7.49) {\textbf{O4} Target detection and tracking\\weight 0.250};
+\draw (O4.east) -- ++(0.25,0) |- (FR41.west);
+\draw (O4.east) -- ++(0.25,0) |- (FR42.west);
+\draw (O4.east) -- ++(0.25,0) |- (FR43.west);
+\draw (O4.east) -- ++(0.25,0) |- (FR44.west);
+\node[req] (FR51) at (9.6,-9.24) {\textbf{FR5.1} Display the status \hfill 0.40 (0.067)};
+\node[req] (FR52) at (9.6,-9.80) {\textbf{FR5.2} Commands and e-stop \hfill 0.60 (0.100)};
+\node[obj] (O5) at (3.6,-9.52) {\textbf{O5} Monitoring\\weight 0.167};
+\draw (O5.east) -- ++(0.25,0) |- (FR51.west);
+\draw (O5.east) -- ++(0.25,0) |- (FR52.west);
+\node[root] (root) at (0,-4.90) {RAPTOR\\weight 1.0};
+\draw (root.east) -- ++(0.3,0) |- (O1.west);
+\draw (root.east) -- ++(0.3,0) |- (O2.west);
+\draw (root.east) -- ++(0.3,0) |- (O3.west);
+\draw (root.east) -- ++(0.3,0) |- (O4.west);
+\draw (root.east) -- ++(0.3,0) |- (O5.west);
+\end{tikzpicture}
+% === Kerem: end ===

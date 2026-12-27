@@ -1,0 +1,9 @@
+% === Güneş: start ===
+% Note commands used in the files of the folder gunes/. They follow \shownotestrue / \shownotesfalse.
+% \TBP{name}{text}: information that a team member must provide. It disappears with \shownotesfalse.
+\newcommand{\TBP}[2]{\teamnote{#1 to provide: #2}}
+% \ASM{sentence}: an assumption. Red while the notes are shown, normal text afterwards.
+\newcommand{\ASM}[1]{\ifshownotes\textcolor{red}{\textbf{[Assumption: #1]}}\else#1\fi}
+% \AV{value}: an assumed value in a table. The raised A stays after the notes are hidden.
+\newcommand{\AV}[1]{\ifshownotes\textcolor{red}{#1\textsuperscript{A}}\else#1\textsuperscript{A}\fi}
+% === Güneş: end ===

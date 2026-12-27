@@ -1,0 +1,42 @@
+% === Güneş: start ===
+\subsection{Ethical, Safety and Environmental Considerations}
+\label{sec:ethics}
+
+RAPTOR drives indoors, close to people, with a lithium battery and a camera.
+The main concerns are therefore battery safety, unexpected motion, the privacy of the people in view and electronic waste.
+Table~\ref{tab:ethics} gives a measure for each risk.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Ethical, safety and environmental risks and measures}
+\label{tab:ethics}
+\begin{tabular}{@{}L{0.150}L{0.350}L{0.500}@{}}
+\toprule
+\textbf{Area} & \textbf{Risk} & \textbf{Measure} \\
+\midrule
+Battery & Overcharge, deep discharge or a short circuit overheats the cells & Protection board; warning below 10~V and motor stop at 9~V; only a matching 12.6~V charger, never left unattended \\
+\addlinespace[2pt]
+Electrical & A short circuit overheats the wiring & 10~A fuse next to the battery, insulated joints, wires sized for the current \\
+\addlinespace[2pt]
+Electrical & Wrong polarity or voltage damages the electronics & Keyed connector; polarity and converter output are measured before a new circuit is connected \\
+\addlinespace[2pt]
+Motion & The robot keeps moving after a command or the link is lost & The motors stop without a new command; the robot stopped 0.19~s after Wi-Fi was lost~\cite{forge_tests} \\
+\addlinespace[2pt]
+Motion & A software fault moves the robot & Hardware e-stop that cuts the motor power, and a stop button in the user interface \\
+\addlinespace[2pt]
+Motion & Collision with the followed person & Distance of at least 0.7~m (FR3.3) \\
+\addlinespace[2pt]
+Privacy & The camera records people who did not agree & % Ömer (Claude), 25.12: replaces the note to Ömer
+The laptop processes the video live, and no video recordings are kept. Single screenshots are saved only when a test needs them. \\
+\addlinespace[2pt]
+Misuse & A robot that follows people could be used for surveillance & The robot follows only a selected target in a test area where the participants are informed \\
+\addlinespace[2pt]
+Environment & Batteries and electronics become waste & Rechargeable cells; parts can be removed and reused; old cells go to a battery collection point \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The team also has a duty to report its results honestly.
+Estimates, assumptions and measured values are therefore distinguished in this report.
+% === Güneş: end ===
+

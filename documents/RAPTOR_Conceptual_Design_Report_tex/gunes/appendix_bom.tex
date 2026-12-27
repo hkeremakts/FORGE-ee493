@@ -1,0 +1,73 @@
+% === Güneş: start ===
+\clearpage
+\setcounter{table}{0}\renewcommand{\thetable}{H\arabic{table}}
+\section{Appendix H: Bill of Materials}
+\label{app:K}
+
+Table~\ref{tab:bom} lists the prices in TL, including VAT.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Bill of materials. The prices of parts that have not been bought yet are estimates}
+\label{tab:bom}
+\begin{tabular}{@{}L{0.055}L{0.415}L{0.060}L{0.125}L{0.125}L{0.220}@{}}
+\toprule
+\textbf{No.} & \textbf{Item} & \textbf{Qty} & \textbf{Unit} & \textbf{Total} & \textbf{Source and status} \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Power, bought}} \\
+P1 & Samsung INR18650-25R cell, 2500~mAh & 3 & 400.00 & 1,200.00 & Hepsiburada \\
+P2 & Holder for three 18650 cells & 1 & 39.81 & 39.81 & Robotistan \\
+P3 & Protection board, 3S, 40~A, balancing & 1 & 91.25 & 91.25 & Robotistan \\
+P4 & Blade fuse holder & 1 & 48.38 & 48.38 & Robotistan \\
+P5 & Blade fuse, 10~A & 100 & 1.00 & 100.00 & Approximate price \\
+P6 & Main switch & 1 & 75.94 & 75.94 & Robotistan \\
+P7 & XL4015 converter, 5~A & 1 & 184.35 & 184.35 & Robotistan \\
+P8 & XT60 connector with cable & 2 & 100.44 & 200.88 & Robotistan \\
+ & \textit{Subtotal} & & & 1,940.61 & \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Power, to be bought}} \\
+P9 & XL4015 converter, 5~A & 1 & 184.35 & 184.35 & Robotistan \\
+P10 & Lithium-ion charger, 12.6~V, 2~A & 1 & 209.78 & 209.78 & Model not final \\
+P11 & Emergency stop button, 10~A, latching & 1 & 78.78 & 78.78 & Model not final \\
+P12 & Battery gauge board for three cells & 1 & 500.00 & 500.00 & Estimate, model not selected \\
+P13 & Resistor set (100~k$\Omega$, 22~k$\Omega$) & 1 & 79.39 & 79.39 & Direnc.net \\
+P14 & Electrolytic capacitor, 1000~\textmu F, 25~V & 1 & 4.23 & 4.23 & Direnc.net, not final \\
+P15 & Charging socket, DC jack 5.5~$\times$~2.1~mm & 1 & 13.23 & 13.23 & Direnc.net, not final \\
+P16 & Silicone wire, 16~AWG, 1~m red and 1~m black & 1 & 88.96 & 88.96 & Robotistan, not final \\
+P17 & Heat-shrink tubing set, 750 pieces & 1 & 211.71 & 211.71 & Direnc.net, not final \\
+ & \textit{Subtotal} & & & 1,370.43 & \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Vehicle motion}} \\
+M1 & JGB37-520 encoder motor, 12~V, 530~rpm & 3 & 665.41 & 1,996.23 & Direnc.net, one spare \\
+M2 & BTS7960 motor driver & 2 & 275.40 & 550.80 & Robotzade \\
+M3 & ESP32 development board & 1 & 367.20 & 367.20 & Robotzade \\
+M4 & Wheel, 65~mm & 2 & 309.00 & 618.00 & Motorobit \\
+M5 & Wheel coupling, 6~mm & 2 & 123.60 & 247.20 & Motorobit \\
+M6 & Silicone wire, 18~AWG, 1~m & 1 & 39.78 & 39.78 & Robotzade \\
+M7 & Ball caster, 1/2~inch metal ball (Pololu 953), M2 screws included & 1 & 149.03 & 149.03 & Pololu \\
+M8 & Screws M3~$\times$~8, 20 pieces & 1 & 24.88 & 24.88 & Direnc.net \\
+M9 & Screws M3~$\times$~10, 20 pieces & 1 & 26.46 & 26.46 & Direnc.net \\
+M10 & Screws M3~$\times$~16, 20 pieces & 1 & 44.46 & 44.46 & Direnc.net \\
+M11 & Nuts M3, 20 pieces & 1 & 32.12 & 32.12 & Direnc.net \\
+M12 & Washers M3, 40 pieces & 1 & 19.58 & 19.58 & Direnc.net \\
+M13 & Ceramic capacitor, 0.1~\textmu F, 100~V & 4 & 0.95 & 3.80 & Direnc.net \\
+M14 & Jumper wires, female--female, 20~cm, 40 pieces & 1 & 25.46 & 25.46 & Direnc.net \\
+ & \textit{Subtotal} & & & 4,145.00 & \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Chassis production}} \\
+C1 & 3D printing of all chassis parts in PETG & 1 & 680.00 & 680.00 & Paid \\
+ & \textit{Subtotal} & & & 680.00 & \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Communication, possible purchase}} \\
+N1 & Wi-Fi router, 5~GHz & 1 & 1,600.00 & 1,600.00 & Estimate, model not selected \\
+\midrule
+R1 & Equipment rental & 1 & 4,041.60 & 4,041.60 & USD~80 \\
+\midrule
+ & \textbf{Total} & & & \textbf{13,777.64} & USD~272.72 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The cost estimate contains no parts for localization, target tracking and the user interface.
+% === Güneş: end ===
+

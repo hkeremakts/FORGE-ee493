@@ -1,0 +1,49 @@
+% === Kerem: start ===
+\usetikzlibrary{shapes.geometric}%
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\sffamily\footnotesize, >=latex,
+  s/.style={draw, rounded corners=2pt, align=center, text width=26mm, minimum height=12mm, inner sep=2pt},
+  pi/.style={s, fill=green!10}, lap/.style={s, fill=blue!10}, both/.style={s, fill=orange!14},
+  q/.style={draw, diamond, aspect=2.1, align=center, inner sep=0.5pt, fill=white},
+  e/.style={draw, rounded corners=6mm, align=center, text width=22mm, minimum height=12mm, fill=black!8},
+  a/.style={->, thick}, t/.style={font=\sffamily\scriptsize, inner sep=1.5pt}]
+% row 1
+\node[e]   (st)  at (0,0)     {Start};
+\node[lap] (in)  at (3.7,0)   {Load waypoints\\and target class};
+\node[q]   (ok)  at (7.6,0)   {Checks\\passed?};
+\node[pi]  (wp)  at (11.7,0)  {Drive to the next\\waypoint, avoid\\obstacles};
+\node[q]   (all) at (15.8,0)  {All\\visited?};
+% row 2
+\node[both](se)  at (15.8,-3.1) {Search: robot\\turns, laptop\\looks for target};
+\node[q]   (fo)  at (11.7,-3.1) {Seen in 3\\images?};
+\node[both](fl)  at (7.6,-3.1)  {Follow target\\at 1--2 m};
+\node[pi]  (re)  at (3.3,-3.1)  {Return to the\\safe zone};
+\node[e]   (en)  at (0,-3.1)    {End};
+\draw[a] (st)--(in); \draw[a] (in)--(ok);
+\draw[a] (ok)--node[t,above]{yes}(wp); \draw[a] (wp)--(all);
+\draw[a] (ok.north)--++(0,0.45)-|node[t,pos=0.25,above]{no: report and check again}(in.north);
+\draw[a] (all.north)--++(0,0.45)-|node[t,pos=0.25,above]{no}(wp.north);
+\draw[a] (all)--node[t,right]{yes}(se);
+\draw[a] (se)--(fo);
+\draw[a] (fo.south)--++(0,-0.45)-|node[t,pos=0.25,below]{no: keep turning}(se.south);
+\draw[a] (fo)--node[t,above]{yes}(fl);
+\draw[a] (fl.north)--++(0,0.55)-|node[t,pos=0.25,above]{target lost for 3 s}([xshift=-8mm]se.north);
+\draw[a] (fl)--node[t,above]{mission}node[t,below]{time over}(re); \draw[a] (re)--(en);
+% safety
+\draw[densely dashed, rounded corners=3pt] (-1.65,-5.15) rectangle (17.65,-8.4);
+\node[anchor=north west, font=\sffamily\footnotesize\bfseries] at (-1.4,-5.2) {Safety checks, active during the whole mission};
+\foreach \x/\c/\r in {%
+ 0.2/{No laptop result\\for 0.5 s}/{Use the detector\\on the Pi; slow\\down after 5 s},
+ 4.1/{No laptop result\\for more than 10 s}/{Return to the safe\\zone, or stop if this\\is not possible},
+ 8.0/{Uncertainty of position\\$2\sigma >$ 50 cm}/{Stop; continue\\below 30 cm},
+ 11.9/{Battery at 9 V}/{ESP32 stops\\the motors},
+ 15.8/{Emergency stop\\button}/{Motor power is\\cut by hardware}}{
+ \node[draw, align=center, text width=30mm, minimum height=9mm, fill=white] (c) at (\x,-6.35) {\c};
+ \node[draw, rounded corners=2pt, align=center, text width=30mm, minimum height=11mm, fill=red!8] (r) at (\x,-7.6) {\r};
+ \draw[a] (c)--(r);}
+% legend
+\foreach \x/\f/\n in {3.2/blue!10/Laptop, 6.2/green!10/Robot (Pi and ESP32), 11.2/orange!14/Laptop and robot}{
+ \node[draw, fill=\f, minimum width=5mm, minimum height=3mm] at (\x,-8.8) {};
+ \node[t, anchor=west] at (\x+0.35,-8.8) {\n};}
+\end{tikzpicture}}
+% === Kerem: end ===
