@@ -2,6 +2,16 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-28 – Slides for my part of the EE493 oral presentation
+- **What I did:** Prepared 3 slides and a speech of about 280 words for my slot (11:40–14:00): user interface and integration stages, time plan, deliverables, team and ending. Slides: https://claude.ai/artifact/6kT7K3gPwgzDAM3yaborm2 (private until shared). Covers rubric criteria 3 and 5; content follows the Conceptual Design Report (Tables 14–16, Figures 8 and 11) and links to FR5.1, FR5.2 and FR2.5.
+- **Decisions:**
+  - **Decision:** Show the eight integration stages in three groups, each with its reason. **Alternatives considered:** the full Table 16; eight separate boxes. **Reason:** criterion 3 asks why each step is needed, and the full table is not readable at 20 pt.
+  - **Decision:** Merge the 15 work packages into five rows in the Gantt chart. **Alternatives considered:** Figure 11 of the report as it is. **Reason:** its text is too small for a slide; bar dates are the same as in the report.
+  - **Decision:** Say openly that the robot data arrives 2 times per second (FR5.1 needs 5) and that the stop was tested only without motors. **Alternatives considered:** leaving it for the questions. **Reason:** the team plan asks us to name unmet limits.
+- **Results / measurements:** No new measurements.
+- **Problems / open questions:** The interface picture shows the window before a connection; a picture with live video would be stronger.
+- **Next steps:** Practise with a timer, replace the interface picture if possible, and merge the slides into the team file.
+
 ### 2026-12-03 – ESP32 toolchain setup and Test 5 bench test (ESP32 + BTS7960 + JGB37-520)
 - **What I did:** Supporting Motion Control (FR3.1–FR3.3).
   - Set up the ESP32 toolchain on my PC: Arduino IDE 2.x, the Espressif ESP32 board package and the Silicon Labs CP210x USB–UART driver (our ESP32 DevKit V1 uses a CP2102). Board: "ESP32 Dev Module", port COM5.
