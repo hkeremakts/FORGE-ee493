@@ -2,6 +2,32 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-26 – Conceptual Design Report: my sections checked, appendix references fixed, missing prices estimated
+- **What I did:** Checked my files in the shared LaTeX project (ConceptualDesignReport, folder `gunes/`) for changes made by others. Fixed two appendix letters that were out of date after the appendices were relabelled:
+  - `gunes/cost.tex`: unit prices, Appendix K → **H** (Bill of Materials). C6.
+  - `gunes/power.tex`: assumptions of the power budget, Appendix H → **E** (Electrical Wiring and Power Calculation). C10.
+  - `gunes/appendix_bom.tex`: added the four power parts without a price (P14–P17), marked as assumed prices. Updated the totals in `cost.tex` and `requirements.tex`. C6.
+- **Decisions:**
+  - **Decision:** Change only the two printed letters and keep the link labels (`app:K`, `app:H`).
+    **Alternatives considered:** Renaming the labels to match the new letters.
+    **Reason:** The links already point to the right appendices, and teammates are editing the report at the same time. The letters are typed by hand, so they must be checked again before submission.
+  - **Decision:** Use estimated shop prices from a web search for the missing parts and mark them as assumed.
+    **Alternatives considered:** Leaving the parts out of the total until they are bought.
+    **Reason:** The total is more complete with an estimate. The shop pages could not be opened directly, so the prices must be checked when ordering.
+- **Results / measurements:**
+  - Estimated prices (TL): 1000 µF 25 V capacitor 4.23, DC charging socket 13.23, 16 AWG wire (1 m red + 1 m black) 88.96, heat-shrink set 211.71. Sum 318.13.
+  - Estimated project total: 11,471.53 → 11,789.66 TL (USD 227.07 → 233.37). Remaining: USD 116.63 of 350.
+  - The PDF builds without errors. No hardware work.
+- **Problems / open questions:**
+  - `gunes/range_error.tex` says A2, A3 and A4 were also calibrated, but the planning section says the calibration of all anchors (T4) is not complete. To be clarified with Mehmet Ali. FR1.1.
+  - `kerem/executive_summary.tex` and the Conclusion in `main.tex` still say USD 227. Their owners need to change it to USD 233.
+  - Confirm that the charging socket fits the charger plug and carries 2 A, and that 2 m of 16 AWG wire is enough.
+  - `requirements.tex` is now printed in Appendix L, and sentences in `requirements.tex` and `power.tex` were shortened (Mehmet Ali's LOG, 2026-12-26). I still need to read both again. There is no copy of my first version to compare with.
+- **Next steps:**
+  1. Ask Mehmet Ali about the A2–A4 calibration.
+  2. Tell Kerem and the owner of the Conclusion about the new total (USD 233), and replace the estimated prices when the parts are bought.
+  3. Read `power.tex` and `requirements.tex` again, and check all appendix letters before submission.
+
 ### 2026-11-22 – README filled, UWB gating filter, power parts status
 - **What I did:**
   - Filled README.md with my roles (Power Management lead, Motion Control member, budget and procurement manager, UWB range filtering) and the related requirements.
