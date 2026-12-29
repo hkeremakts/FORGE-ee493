@@ -2,6 +2,20 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-30 - Review of the localization slides for the oral presentation
+- **Record ID:** maa-2026-12-30-oral-presentation-slide-review
+- **Source:** Claude; work date 2026-12-30; owner's draft slide PDF and the EE 493 oral presentation rubric, supplied in chat.
+- **Requirements:** FR1.1, FR1.2, FR2.1, FR2.2 as quoted in the Conceptual Design Report.
+- **What I did:** Reviewed the five draft pages against the rubric, the Conceptual Design Report, fusion/uwb_ins/config.py, engine.py and Simulation/README.md. No slide file changed.
+- **Decisions:** No engineering decision made.
+- **Results / measurements:**
+  - **Observed:** Draft has empty video boxes and empty measured values. It labels anchor isolation and recovery as planned, while the code already excludes and readmits anchors.
+  - **Simulation:** Not run now; existing values from Simulation/README.md were read (T13, T15).
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** None.
+- **Problems / open questions:** Anchor fault handling is not validated on hardware. Simulated anchor relocation (T15) reached 0.64 m, above the 0.40 m limit.
+- **Next steps:** Owner to choose one fault slide, fill measured values and add the videos.
+
 ### 2026-12-26 - CDR layout: smaller appendix figures and fewer page-end gaps
 
 - **Record ID:** maa-20261226-cdr-appendix-figure-layout
