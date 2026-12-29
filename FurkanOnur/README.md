@@ -19,6 +19,7 @@ The ground station GUI shows the robot position, target track, sensor health, mi
 | `LOG.md` | Dated work log |
 | `dataset_candidates.md` | Proposed public datasets for Kerem's detection model (obstacles, low camera angle) |
 | `test_document_review/` | Corrected Object Detection test document and patched generator, for handover to Kerem |
+| `test_documents/` | Subsystem test documents. Final version: `FORGE_RAPTOR_Test_VehicleMotion.pdf` (all three test sheets: Vehicle Motion, 2D Localization, Object Detection) |
 
 ## How to run it
 Ground station: not runnable yet.
@@ -33,6 +34,7 @@ Motion Control bench test (Test 5: ESP32 + BTS7960 + JGB37-520):
 - Support work for detection: dataset candidates for obstacles and low-angle views listed in `dataset_candidates.md`, to be reviewed by Kerem.
 - Support work for detection: reviewed Kerem's Object Detection test document against the rubric; corrected version in `test_document_review/`, to be applied by Kerem.
 - **Motion Control support (2026-12-03):** ESP32 toolchain set up and Test 5 run on the left motor. Forward works. Reverse fails because the GPIO19 → LPWM signal does not reach the driver; the BTS7960 itself was shown to be fine. Encoders give no signal (count stays 0). Right motor not tested yet. See LOG.md.
+- **Test documents (2026-12-29):** Subsystem test sheets in the new template, Vehicle Motion results filled in. Final version: `test_documents/FORGE_RAPTOR_Test_VehicleMotion.pdf`.
 
 ## Open problems
 - Platform choice for the ground station GUI (web-based vs. desktop app).

@@ -2,6 +2,20 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-29 – Subsystem test documents (new test-sheet template)
+- **What I did:** Moved the FORGE RAPTOR subsystem test document (Vehicle Motion, 2D Localization, Object Detection) into the new Test-Sheet template, shortened it to the template limits and checked it against the assessment rubric. Rewrote the Vehicle Motion tests (T-VM1 ground speed over 3 m, T-VM2 straight line, T-VM3 turn in place, T-VM4 safe stop), filled in the measured results, added a formula table, a Results and Discussion section, and a column showing which RAPTOR requirement each test supports.
+- **Decisions:**
+  - **Decision:** One test sheet per subsystem in a single .docx. **Alternatives considered:** One sheet per test; three separate files. **Reason:** The template is a module-level sheet; one file is easier to submit.
+  - **Decision:** T-VM1 measures ground speed over 3 m with a hand stopwatch and compares v = 3 m / t with v_exp = n·C/60. **Alternatives considered:** Wheels-lifted rpm check; video timing. **Reason:** Tests the real driving speed including slip; stopwatch timing chosen by the team, its ≈ 0.2 s uncertainty is stated in the document.
+  - **Decision:** 5 trials per row and parameter sweeps (60/90/120 rpm, 1–3 m, 180°/360°, stop at three speeds). **Alternatives considered:** 3 trials, fixed parameters. **Reason:** The rubric marks too few trials and missing sensitivity parameters as weaknesses.
+  - **Decision:** Every measuring device is verified against an independent reference (Table 1, with measured value and Passed column). **Alternatives considered:** Using the robot's own encoder values as the measurement. **Reason:** The rubric requires ground truth and verification; the encoders are part of the system under test.
+  - **Decision:** Bold = requirement or limit from the RAPTOR project document, plain = requirement or limit set by our team (VM-R1–R4, LOC-1–6, OD criteria). **Alternatives considered:** No visual distinction. **Reason:** Makes clear which limits are imposed and which are our own.
+  - **Decision:** VM-R3 heading limit set to ±10°. **Alternatives considered:** ±5°. **Reason:** Encoder heading is not used alone; the localization heading comes from the gyroscope corrected by UWB.
+  - **Decision:** Results column states the RAPTOR requirement each test "supports", not "satisfies". **Alternatives considered:** "Satisfies". **Reason:** A module test cannot prove a system-level requirement such as FR1.1 alone.
+- **Results / measurements:** Measured wheel circumference C = 200 mm (effective diameter 63.7 mm). T-VM1 passed (−1.6 / +1.9 / 0.0 %), T-VM2 failed at 1 m (+4.5 %) and passed at 2–3 m, T-VM3 passed, T-VM4 passed (0.32–0.38 s button, 0.19 s Wi-Fi loss). Encoder over-counting is explained by two firmware constants: C 200 mm instead of 204 mm and 831 instead of 825 counts per revolution.
+- **Problems / open questions:** Results do not yet include the planned figures, 95 % confidence intervals and the full sensitivity results; the Date row must state the retest date if some tests were repeated after a firmware change; raw trial values are not in the document.
+- **Next steps:** Set C = 200 mm and 831 counts per revolution in the firmware, repeat T-VM2 and T-VM3; add figures and confidence intervals to the results; team review before submission.
+
 ### 2026-12-28 – Slides for my part of the EE493 oral presentation
 - **What I did:** Prepared 3 slides and a speech of about 280 words for my slot (11:40–14:00): user interface and integration stages, time plan, deliverables, team and ending. Slides: https://claude.ai/artifact/6kT7K3gPwgzDAM3yaborm2 (private until shared). Covers rubric criteria 3 and 5; content follows the Conceptual Design Report (Tables 14–16, Figures 8 and 11) and links to FR5.1, FR5.2 and FR2.5.
 - **Decisions:**
