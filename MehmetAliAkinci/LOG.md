@@ -2,6 +2,20 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-30 - Second review of the presentation slides: test table check
+- **Record ID:** maa-2026-12-30-oral-presentation-test-table-check
+- **Source:** Claude; work date 2026-12-30; owner's updated slide PDF, supplied in chat; follows maa-2026-12-30-oral-presentation-slide-review.
+- **Requirements:** FR1.1 as quoted in the Conceptual Design Report.
+- **What I did:** Compared the test slide table with section 5.1 of the Conceptual Design Report. Videos were not viewable; only their still frames. No slide file changed.
+- **Decisions:** No engineering decision made.
+- **Results / measurements:**
+  - **Observed:** Slide shows fused RMSE 28.3 cm at P3, while the report states a maximum of 18.8 cm. RMS of the three listed points is 14.7 cm (UWB) and 17.7 cm (fused); the slide shows 15.0 and 19.0 cm.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** Slide table values; their source run was not identified.
+- **Problems / open questions:** Source run and overall-value method of the slide table are unknown.
+- **Next steps:** Owner to confirm the source of the table values before presenting.
+
 ### 2026-12-30 - Review of the localization slides for the oral presentation
 - **Record ID:** maa-2026-12-30-oral-presentation-slide-review
 - **Source:** Claude; work date 2026-12-30; owner's draft slide PDF and the EE 493 oral presentation rubric, supplied in chat.
