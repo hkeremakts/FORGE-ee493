@@ -26,6 +26,28 @@ Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 - **Problems / open questions:** The interface picture shows the window before a connection; a picture with live video would be stronger.
 - **Next steps:** Practise with a timer, replace the interface picture if possible, and merge the slides into the team file.
 
+### 2026-12-26 – Conceptual Design Report: my sections and final check
+- **What I did:** Work of 25–26 December on the team report in the shared LTX project.
+  - Wrote or revised my parts: system architecture (4.1), drive and control parts of 4.6, GUI (4.10), Vehicle Motion test results (5.2), 6.1, 6.2, 6.4, the GUI test plan in 6.8, the Conclusion (7), the drive appendix (C) and the user scenarios (G).
+  - Reran the wheel-speed simulation at 10 V, the battery warning limit, and redrew Figure C1 in LaTeX.
+  - Updated the Gantt chart, the interface tables (F1, F2) and the appendix links.
+  - Checked the full report against the rubric, both in the PDF and in the LaTeX source. Links to FR2.5, FR3.1–FR3.3, FR5.1 and FR5.2.
+- **Decisions:**
+  - **Decision:** Desktop program for the ground station GUI. **Alternatives considered:** Web page. **Reason:** It combines the GPU detector, video and driving commands in one window, and can stop the robot in manual driving when the window loses focus.
+  - **Decision:** PI control with feed-forward for the wheel speed. **Alternatives considered:** Open loop, P, PID. **Reason:** Open loop and P leave a speed error; PI removes it.
+  - **Decision:** Active braking for the stop, if needed. **Alternatives considered:** Only switching off the motor drive. **Reason:** Backup for a shorter stop.
+  - **Decision:** Simulate at 10 V instead of a higher battery voltage. **Alternatives considered:** 11.1 V. **Reason:** 10 V is the battery warning limit, so it is the worst case in normal operation.
+  - **Decision:** State the 18.8 cm localization result as "RMS position error". **Alternatives considered:** "Position error". **Reason:** The value is the largest RMS value, not the largest single error.
+- **Results / measurements:**
+  - Simulation only (120 rpm, 10 V, loaded): steady-state speed error −51.4 % for open loop and −72.9 % for P. PI and PID reach the set speed in 0.75 s and 0.61 s.
+  - No new hardware measurements. The Vehicle Motion results are in the entry of 2026-12-29.
+  - The report was built without errors: 42 pages, 20 of them body text.
+- **Problems / open questions:**
+  - Six values do not meet their limits yet: heading error (7.4°, target 5°), wheel distance error at 1 m (4.5 %, limit 3 %), false persons (0.143 per image, limit 0.05), GUI data rate (2 per second, at least 5 required), UWB range bias (−30 cm in one session, limit 10 cm) and the ESP32 backup stop if the Pi fails (5 s, limit 1 s).
+  - Does the present firmware already brake actively on a stop command? To be confirmed by Şevval.
+  - The complete GUI has not been tested; the stop command was tested only without motors.
+- **Next steps:** Raise the ESP32 data rate to at least 5 per second (FR5.1), shorten the ESP32 command timeout, and test the GUI and the stop with motors (FR5.2).
+
 ### 2026-12-03 – ESP32 toolchain setup and Test 5 bench test (ESP32 + BTS7960 + JGB37-520)
 - **What I did:** Supporting Motion Control (FR3.1–FR3.3).
   - Set up the ESP32 toolchain on my PC: Arduino IDE 2.x, the Espressif ESP32 board package and the Silicon Labs CP210x USB–UART driver (our ESP32 DevKit V1 uses a CP2102). Board: "ESP32 Dev Module", port COM5.
