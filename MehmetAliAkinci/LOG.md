@@ -2,6 +2,20 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-30 - Canva prompt for a power path slide
+- **Record ID:** maa-2026-12-30-oral-presentation-power-path-prompt
+- **Source:** Claude; work date 2026-12-30; Conceptual Design Report section 4.11 and page 6 of the presentation PDF.
+- **Requirements:** PWR-1 to PWR-6 as listed in the report.
+- **What I did:** Wrote a Canva prompt for an appendix slide showing the power path. The slide itself was not created.
+- **Decisions:** Parts the report lists as not yet bought (emergency stop, charger, battery gauge) are marked as such.
+- **Results / measurements:**
+  - **Observed:** Not tested; the report states the complete circuit is untested.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Report estimates: 20.4 W average, 76.6 W peak, 63 min.
+  - **Unverified imported claims:** Purchase status as of the report dated 2026-12-26.
+- **Problems / open questions:** Purchase status may have changed since the report.
+- **Next steps:** Build the slide and have the power system owner check it.
+
 ### 2026-12-30 - Consistency review of the full team presentation
 - **Record ID:** maa-2026-12-30-oral-presentation-full-deck-review
 - **Source:** Claude; work date 2026-12-30; 25-page presentation PDF and the EE 493 oral presentation rubric, supplied in chat.
