@@ -3,7 +3,7 @@
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
 ### 2026-12-30 – Time plan slide simplified
-- **What I did:** Removed the open module work (T3, T4, T5, 15–28 February) and the word "done" from the time plan slide, and the matching sentences from the speech.
+- **What I did:** Removed the open module work (T3, T4, T5, 15–28 February), the word "done" and the reserve label (24–30 May, now part of the system tests bar) from the time plan slide, and the matching sentences from the speech.
 - **Decisions:**
   - **Decision:** Leave the three open module points off the slide and out of the speech. **Alternatives considered:** keeping the orange bar and naming the three points. **Reason:** my choice for a simpler slide; the points are still open and stay in the Conceptual Design Report (Section 6.4), so I answer them if asked.
 - **Results / measurements:** No new measurements.
