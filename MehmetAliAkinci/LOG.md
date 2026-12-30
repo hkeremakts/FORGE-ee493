@@ -2,6 +2,20 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-30 - Consistency review of the full team presentation
+- **Record ID:** maa-2026-12-30-oral-presentation-full-deck-review
+- **Source:** Claude; work date 2026-12-30; 25-page presentation PDF and the EE 493 oral presentation rubric, supplied in chat.
+- **Requirements:** FR1.1, FR1.2 and FR2.1 as quoted in the Conceptual Design Report.
+- **What I did:** Viewed all 25 pages as still images and checked them for contradictions and rubric gaps. No slide file changed.
+- **Decisions:** No engineering decision made.
+- **Results / measurements:**
+  - **Observed:** Link-loss stop time is 0.19 s on page 17 and 0.73 s on page 19. A 1 m in 1.20 s video is shown while speed is reported met up to 0.4 m/s. The localization table on page 14 is unchanged. No deliverables list, sources or closing slide.
+  - **Simulation:** Not performed.
+  - **Theoretical expectations:** Not assessed.
+  - **Unverified imported claims:** Team test values on the other members' slides.
+- **Problems / open questions:** The items above need confirmation by their slide owners.
+- **Next steps:** Fix or explain the contradictions before the presentation.
+
 ### 2026-12-30 - Second review of the presentation slides: test table check
 - **Record ID:** maa-2026-12-30-oral-presentation-test-table-check
 - **Source:** Claude; work date 2026-12-30; owner's updated slide PDF, supplied in chat; follows maa-2026-12-30-oral-presentation-slide-review.
