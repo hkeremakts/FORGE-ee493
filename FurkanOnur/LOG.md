@@ -2,6 +2,14 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-30 – Interface and integration slides separated
+- **What I did:** Split the first slide of my oral presentation part into two: the operator interface, and the eight integration stages. My part now has 4 slides; the speech and its timing are unchanged (11:40–14:00).
+- **Decisions:**
+  - **Decision:** Use separate slides for the interface and the integration stages. **Alternatives considered:** one shared slide with a new title and a picture label. **Reason:** on one slide, the eight stages looked like stages of the GUI; the team plan also asks for one main idea per slide.
+- **Results / measurements:** No new measurements.
+- **Problems / open questions:** The team plan gives my part 3 slides; the team must agree to 4.
+- **Next steps:** Tell the team about the extra slide and replace the interface picture with one that shows live video.
+
 ### 2026-12-29 – Subsystem test documents (new test-sheet template)
 - **What I did:** Moved the FORGE RAPTOR subsystem test document (Vehicle Motion, 2D Localization, Object Detection) into the new Test-Sheet template, shortened it to the template limits and checked it against the assessment rubric. Rewrote the Vehicle Motion tests (T-VM1 ground speed over 3 m, T-VM2 straight line, T-VM3 turn in place, T-VM4 safe stop), filled in the measured results, added a formula table, a Results and Discussion section, and a column showing which RAPTOR requirement each test supports.
 - **Decisions:**
