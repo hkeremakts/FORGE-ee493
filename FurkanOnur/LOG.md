@@ -2,6 +2,14 @@
 
 Newest entry at the top. Format is defined in [RULEBOOK.md](../RULEBOOK.md).
 
+### 2026-12-30 – Time plan slide simplified
+- **What I did:** Removed the open module work (T3, T4, T5, 15–28 February) and the word "done" from the time plan slide, and the matching sentences from the speech.
+- **Decisions:**
+  - **Decision:** Leave the three open module points off the slide and out of the speech. **Alternatives considered:** keeping the orange bar and naming the three points. **Reason:** my choice for a simpler slide; the points are still open and stay in the Conceptual Design Report (Section 6.4), so I answer them if asked.
+- **Results / measurements:** No new measurements.
+- **Problems / open questions:** The team plan asks us to name unmet limits openly; the other speakers should cover these three points in their parts.
+- **Next steps:** Practise the shorter speech with a timer.
+
 ### 2026-12-30 – Interface and integration slides separated
 - **What I did:** Split the first slide of my oral presentation part into two: the operator interface, and the eight integration stages. My part now has 4 slides; the speech and its timing are unchanged (11:40–14:00).
 - **Decisions:**
